@@ -26,7 +26,7 @@ commons-pool
 commons-text
 commons-validator
 failureaccess
-flexmark-all-0.64.0-lib
+flexmark-all-0.64.8-lib
 flogger
 flogger-log4j-backend
 flogger-system-backend

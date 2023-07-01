@@ -263,7 +263,7 @@
 
     ["com.sun.mail:javax.mail:1.6.0:sources","3bee30c0aa5d5b2978f19d9da4ddaba45f6e887fa263819897cb8b2948f8800f",226634486],
 
-    ["com.vladsch.flexmark:flexmark-all:0.64.0:lib","5e5ae8457f1589e16ea90b1106b2ee165193ae9b3bbc158f126bd5fdd198c5f0",-1382975252,{"requests":[{"classifier":"lib","force_version":true}]}],
+    ["com.vladsch.flexmark:flexmark-all:0.64.8:lib","04c80636ccfe23b5a8a2ff69265ae1b60a6f4c1cba56986732a310ffb5edd547",-390232705,{"requests":[{"classifier":"lib","force_version":true}]}],
 
     ["commons-codec:commons-codec:1.20.0","6af66595f9f6a7bb58ce66518d6888d40b547c366d2262f06676eee19528ff66",-710285449,{"requests":[{"force_version":true}],"variants":["commons-codec:commons-codec:jar:sources"]}],
 

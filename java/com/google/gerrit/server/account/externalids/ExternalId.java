@@ -155,9 +155,6 @@ public record ExternalId(
   /** Scheme for xri resources. OpenID in particular makes use of these external IDs. */
   public static final String SCHEME_XRI = "xri";
 
-  /** Scheme for Google OAuth external IDs. */
-  public static final String SCHEME_GOOGLE_OAUTH = "google-oauth";
-
   /** Key for an external ID. */
   public record Key(String scheme, String id, boolean isCaseInsensitive) implements Serializable {
     private static final long serialVersionUID = 1L;

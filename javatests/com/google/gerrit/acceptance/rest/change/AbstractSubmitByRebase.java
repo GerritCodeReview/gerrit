@@ -15,6 +15,7 @@
 package com.google.gerrit.acceptance.rest.change;
 
 import static com.google.common.truth.Truth.assertThat;
+import static com.google.common.truth.Truth.assertWithMessage;
 import static com.google.gerrit.acceptance.GitUtil.getChangeId;
 import static com.google.gerrit.acceptance.GitUtil.pushHead;
 import static com.google.gerrit.acceptance.testsuite.project.TestProjectUpdate.allow;
@@ -496,5 +497,473 @@ public abstract class AbstractSubmitByRebase extends AbstractSubmit {
 
     assertRefUpdatedEvents();
     assertChangeMergedEvents();
+  }
+
+  @Test
+  @TestProjectInput(useContentMerge = InheritableBoolean.TRUE)
+  public void submitStackedChanges() throws Throwable {
+    PushOneCommit.Result change1 = createChange("Change 1", "a.txt", "content 1");
+    PushOneCommit.Result change2 = createChange("Change 2", "a.txt", "content 1\ncontent 2");
+
+    assertMergeable(change1.getChangeId());
+    assertMergeable(change2.getChangeId());
+
+    approve(change1.getChangeId());
+    submit(change1.getChangeId());
+
+    assertMergeable(change2.getChangeId());
+
+    approve(change2.getChangeId());
+    submit(change2.getChangeId());
+
+    verifyStackedSubmissionHistory(change1, change2, /* hasConcurrentCommit= */ false);
+  }
+
+  @Test
+  @TestProjectInput(useContentMerge = InheritableBoolean.TRUE)
+  public void submitStackedChangesWithConcurrentCommit() throws Throwable {
+    RevCommit initialHead = projectOperations.project(project).getHead("master");
+
+    PushOneCommit.Result change1 = createChange("Change 1", "a.txt", "content 1");
+    PushOneCommit.Result change2 = createChange("Change 2", "a.txt", "content 1\ncontent 2");
+
+    testRepo.reset(initialHead);
+    PushOneCommit.Result concurrent =
+        createChange("Concurrent Commit", "b.txt", "concurrent content");
+    approve(concurrent.getChangeId());
+    submit(concurrent.getChangeId());
+
+    assertMergeable(change1.getChangeId());
+    assertMergeable(change2.getChangeId());
+
+    // Submitting Change 1 forces a rebase onto the concurrent commit under both strategies,
+    // rewriting Change 1's SHA on master.
+    approve(change1.getChangeId());
+    submit(change1.getChangeId());
+
+    // Stacked child Change 2 must remain mergeable despite Change 1's SHA changing on submit.
+    assertMergeable(change2.getChangeId());
+
+    approve(change2.getChangeId());
+    submit(change2.getChangeId());
+
+    verifyStackedSubmissionHistory(change1, change2, /* hasConcurrentCommit= */ true);
+  }
+
+  @Test
+  @TestProjectInput(useContentMerge = InheritableBoolean.FALSE)
+  public void submitStackedChangesWithConcurrentCommitWithoutContentMerge() throws Throwable {
+    RevCommit initialHead = projectOperations.project(project).getHead("master");
+
+    PushOneCommit.Result change1 = createChange("Change 1", "a.txt", "content 1");
+    PushOneCommit.Result change2 = createChange("Change 2", "a.txt", "content 1\ncontent 2");
+
+    testRepo.reset(initialHead);
+    PushOneCommit.Result concurrent =
+        createChange("Concurrent Commit", "b.txt", "concurrent content");
+    approve(concurrent.getChangeId());
+    submit(concurrent.getChangeId());
+
+    assertMergeable(change1.getChangeId());
+    assertMergeable(change2.getChangeId());
+
+    approve(change1.getChangeId());
+    submit(change1.getChangeId());
+
+    assertMergeable(change2.getChangeId());
+
+    approve(change2.getChangeId());
+    submit(change2.getChangeId());
+
+    verifyStackedSubmissionHistory(change1, change2, /* hasConcurrentCommit= */ true);
+  }
+
+  @Test
+  @TestProjectInput(useContentMerge = InheritableBoolean.TRUE)
+  public void stackedChangeConflictingWithCommitAfterRebasedAncestor() throws Throwable {
+    RevCommit initialHead = projectOperations.project(project).getHead("master");
+
+    PushOneCommit.Result change1 = createChange("Change 1", "a.txt", "content 1");
+    PushOneCommit.Result change2 = createChange("Change 2", "a.txt", "content 1\ncontent 2");
+
+    testRepo.reset(initialHead);
+    PushOneCommit.Result concurrent =
+        createChange("Concurrent Commit", "b.txt", "concurrent content");
+    approve(concurrent.getChangeId());
+    submit(concurrent.getChangeId());
+
+    // Change 1 is rebased on submit, so Change 2 is only mergeable via the rebased-ancestor base.
+    approve(change1.getChangeId());
+    submit(change1.getChangeId());
+    assertMergeable(change2.getChangeId());
+
+    // A later commit rewrites the line that Change 2 edits. The retry with the rebased ancestor
+    // as the merge base must still report this real conflict.
+    testRepo.git().fetch().call();
+    testRepo.reset(projectOperations.project(project).getHead("master"));
+    PushOneCommit.Result conflicting = createChange("Conflicting Commit", "a.txt", "other");
+    approve(conflicting.getChangeId());
+    submit(conflicting.getChangeId());
+    assertNotMergeable(change2.getChangeId());
+  }
+
+  @Test
+  @TestProjectInput(useContentMerge = InheritableBoolean.TRUE)
+  public void submitStackedChangesTogether() throws Throwable {
+    RevCommit initialHead = projectOperations.project(project).getHead("master");
+
+    PushOneCommit.Result change1 = createChange("Change 1", "a.txt", "content 1");
+    PushOneCommit.Result change2 = createChange("Change 2", "a.txt", "content 1\ncontent 2");
+
+    testRepo.reset(initialHead);
+    PushOneCommit.Result concurrent =
+        createChange("Concurrent Commit", "b.txt", "concurrent content");
+    approve(concurrent.getChangeId());
+    submit(concurrent.getChangeId());
+
+    approve(change1.getChangeId());
+    approve(change2.getChangeId());
+
+    // Submitting child Change 2 directly submits and rebases both changes in topological order.
+    submit(change2.getChangeId());
+
+    verifyStackedSubmissionHistory(change1, change2, /* hasConcurrentCommit= */ true);
+  }
+
+  @Test
+  @TestProjectInput(useContentMerge = InheritableBoolean.TRUE)
+  public void submitStackedChangesWithContentMergeConflict() throws Throwable {
+    RevCommit initialHead = projectOperations.project(project).getHead("master");
+
+    PushOneCommit.Result change1 = createChange("Change 1", "a.txt", "content 1");
+    PushOneCommit.Result change2 = createChange("Change 2", "a.txt", "content 1\ncontent 2");
+
+    testRepo.reset(initialHead);
+    PushOneCommit.Result concurrent =
+        createChange("Conflicting Commit", "a.txt", "conflicting content");
+    approve(concurrent.getChangeId());
+    submit(concurrent.getChangeId());
+
+    RevCommit headAfterConcurrent = projectOperations.project(project).getHead("master");
+
+    submitWithConflict(
+        change1.getChangeId(),
+        String.format(
+            """
+            Cannot rebase %s: Change %s could not be rebased due to a conflict during merge.
+
+            merge conflict(s):
+            * a.txt
+            """,
+            change1.getCommit().name(), change1.getChange().getId()));
+
+    assertThat(projectOperations.project(project).getHead("master")).isEqualTo(headAfterConcurrent);
+    assertNew(change1.getChangeId());
+    assertNew(change2.getChangeId());
+  }
+
+  @Test
+  @TestProjectInput(useContentMerge = InheritableBoolean.TRUE)
+  public void submitDeeplyStackedChanges() throws Throwable {
+    RevCommit initialHead = projectOperations.project(project).getHead("master");
+
+    PushOneCommit.Result change1 = createChange("Change 1", "a.txt", "content 1");
+    PushOneCommit.Result change2 = createChange("Change 2", "a.txt", "content 1\ncontent 2");
+    PushOneCommit.Result change3 =
+        createChange("Change 3", "a.txt", "content 1\ncontent 2\ncontent 3");
+
+    testRepo.reset(initialHead);
+    PushOneCommit.Result concurrent =
+        createChange("Concurrent Commit", "b.txt", "concurrent content");
+    approve(concurrent.getChangeId());
+    submit(concurrent.getChangeId());
+
+    approve(change1.getChangeId());
+    submit(change1.getChangeId());
+
+    // Change 1 was rebased on submit, so neither its child nor its grandchild shares a commit with
+    // master after the original base. Both must still be reported as mergeable.
+    assertMergeable(change2.getChangeId());
+    assertMergeable(change3.getChangeId());
+
+    approve(change2.getChangeId());
+    submit(change2.getChangeId());
+
+    assertMergeable(change3.getChangeId());
+
+    approve(change3.getChangeId());
+    submit(change3.getChangeId());
+
+    RevCommit masterHead = parse(projectOperations.project(project).getHead("master"));
+    assertThat(masterHead.getShortMessage()).isEqualTo("Change 3");
+
+    RevCommit masterParent = parse(masterHead.getParent(0));
+    assertThat(masterParent.getShortMessage()).isEqualTo("Change 2");
+
+    RevCommit masterGrandparent = parse(masterParent.getParent(0));
+    assertThat(masterGrandparent.getShortMessage()).isEqualTo("Change 1");
+
+    RevCommit masterGreatGrandparent = parse(masterGrandparent.getParent(0));
+    assertThat(masterGreatGrandparent.getShortMessage()).isEqualTo("Concurrent Commit");
+
+    // Both strategies rebase deep chains to Patchset 2 when forced by concurrent commits.
+    assertCurrentRevision(change3.getChangeId(), 2, masterHead);
+    assertCurrentRevision(change2.getChangeId(), 2, masterParent);
+    assertCurrentRevision(change1.getChangeId(), 2, masterGrandparent);
+  }
+
+  @Test
+  @TestProjectInput(useContentMerge = InheritableBoolean.TRUE)
+  public void stackedChangeOnAbandonedChangeAfterRebasedAncestor() throws Throwable {
+    RevCommit initialHead = projectOperations.project(project).getHead("master");
+
+    PushOneCommit.Result change1 = createChange("Change 1", "a.txt", "content 1");
+    PushOneCommit.Result change2 = createChange("Change 2", "a.txt", "content 1\ncontent 2");
+    PushOneCommit.Result change3 =
+        createChange("Change 3", "a.txt", "content 1\ncontent 2\ncontent 3");
+
+    testRepo.reset(initialHead);
+    PushOneCommit.Result concurrent =
+        createChange("Concurrent Commit", "b.txt", "concurrent content");
+    approve(concurrent.getChangeId());
+    submit(concurrent.getChangeId());
+
+    // Abandon before change1's submit so the post-submit reindex evaluates change3 while change2
+    // is already abandoned.
+    gApi.changes().id(change2.getChangeId()).abandon();
+
+    approve(change1.getChangeId());
+    submit(change1.getChangeId());
+
+    assertMergeable(change3.getChangeId());
+  }
+
+  @Test
+  @TestProjectInput(useContentMerge = InheritableBoolean.TRUE)
+  public void conflictsDoesNotReportAncestorOfQueriedChange() throws Throwable {
+    createChange("Change 1", "a.txt", "content 1");
+    PushOneCommit.Result change2 = createChange("Change 2", "a.txt", "content 2");
+
+    // change1 can only be submitted together with or before change2, so they cannot conflict even
+    // though change2 rewrites the line that change1 adds.
+    assertThat(gApi.changes().query("conflicts:" + change2.getChange().getId().get()).get())
+        .isEmpty();
+  }
+
+  @Test
+  @TestProjectInput(useContentMerge = InheritableBoolean.TRUE)
+  public void conflictsWithRebasedAncestorIsSymmetric_queryStackedChangeFirst() throws Throwable {
+    String[] ids =
+        createStackedAndIndependentChangeAfterRebasedAncestor("line 1\nline 2\nline 3 changed");
+    assertThat(gApi.changes().query("conflicts:" + ids[0]).get()).isEmpty();
+    assertThat(gApi.changes().query("conflicts:" + ids[1]).get()).isEmpty();
+  }
+
+  @Test
+  @TestProjectInput(useContentMerge = InheritableBoolean.TRUE)
+  public void conflictsWithRebasedAncestorIsSymmetric_queryIndependentChangeFirst()
+      throws Throwable {
+    String[] ids =
+        createStackedAndIndependentChangeAfterRebasedAncestor("line 1\nline 2\nline 3 changed");
+    assertThat(gApi.changes().query("conflicts:" + ids[1]).get()).isEmpty();
+    assertThat(gApi.changes().query("conflicts:" + ids[0]).get()).isEmpty();
+  }
+
+  @Test
+  @TestProjectInput(useContentMerge = InheritableBoolean.TRUE)
+  public void conflictsWithRebasedAncestorReportsRealConflict_queryStackedChangeFirst()
+      throws Throwable {
+    String[] ids =
+        createStackedAndIndependentChangeAfterRebasedAncestor("line 1 other\nline 2\nline 3");
+    assertThat(conflictNumbers(ids[0])).containsExactly(Integer.parseInt(ids[1]));
+    assertThat(conflictNumbers(ids[1])).containsExactly(Integer.parseInt(ids[0]));
+  }
+
+  @Test
+  @TestProjectInput(useContentMerge = InheritableBoolean.TRUE)
+  public void conflictsWithRebasedAncestorReportsRealConflict_queryIndependentChangeFirst()
+      throws Throwable {
+    String[] ids =
+        createStackedAndIndependentChangeAfterRebasedAncestor("line 1 other\nline 2\nline 3");
+    assertThat(conflictNumbers(ids[1])).containsExactly(Integer.parseInt(ids[0]));
+    assertThat(conflictNumbers(ids[0])).containsExactly(Integer.parseInt(ids[1]));
+  }
+
+  @Test
+  @TestProjectInput(useContentMerge = InheritableBoolean.TRUE)
+  public void conflictsWithSubmittedMiddleAncestorNotInTarget_queryStackedChangeFirst()
+      throws Throwable {
+    String[] ids =
+        createDeepStackWithSubmittedMiddleAncestor(
+            "line 1\nline 2\nline 3\nline 4\nline 5 changed");
+    assertThat(gApi.changes().query("conflicts:" + ids[0]).get()).isEmpty();
+    assertThat(gApi.changes().query("conflicts:" + ids[1]).get()).isEmpty();
+  }
+
+  @Test
+  @TestProjectInput(useContentMerge = InheritableBoolean.TRUE)
+  public void conflictsWithSubmittedMiddleAncestorNotInTarget_queryIndependentChangeFirst()
+      throws Throwable {
+    String[] ids =
+        createDeepStackWithSubmittedMiddleAncestor(
+            "line 1\nline 2\nline 3\nline 4\nline 5 changed");
+    assertThat(gApi.changes().query("conflicts:" + ids[1]).get()).isEmpty();
+    assertThat(gApi.changes().query("conflicts:" + ids[0]).get()).isEmpty();
+  }
+
+  @Test
+  @TestProjectInput(useContentMerge = InheritableBoolean.TRUE)
+  public void conflictsWithSubmittedMiddleAncestorNotInTargetReportsRealConflict()
+      throws Throwable {
+    String[] ids =
+        createDeepStackWithSubmittedMiddleAncestor("line 1\nline 2\nline 3 other\nline 4\nline 5");
+    assertThat(conflictNumbers(ids[0])).containsExactly(Integer.parseInt(ids[1]));
+    assertThat(conflictNumbers(ids[1])).containsExactly(Integer.parseInt(ids[0]));
+  }
+
+  private ImmutableList<Integer> conflictNumbers(String changeId) throws Exception {
+    return gApi.changes().query("conflicts:" + changeId).get().stream()
+        .map(c -> c._number)
+        .collect(ImmutableList.toImmutableList());
+  }
+
+  /**
+   * Creates a stack Change 1 <- Change 2 <- Change 3, submits Change 1 so it is rebased onto a
+   * concurrent commit, creates Change 4 on top of that branch tip with {@code change4Content}, and
+   * then submits Change 2 so its rebased commit is not in Change 4 (or Change 1).
+   *
+   * @return the change numbers of Change 3 and Change 4
+   */
+  private String[] createDeepStackWithSubmittedMiddleAncestor(String change4Content)
+      throws Throwable {
+    RevCommit initialHead = projectOperations.project(project).getHead("master");
+
+    PushOneCommit.Result change1 =
+        createChange("Change 1", "a.txt", "line 1\nline 2\nline 3\nline 4\nline 5");
+    PushOneCommit.Result change2 =
+        createChange("Change 2", "a.txt", "line 1 changed\nline 2\nline 3\nline 4\nline 5");
+    PushOneCommit.Result change3 =
+        createChange("Change 3", "a.txt", "line 1 changed\nline 2\nline 3 changed\nline 4\nline 5");
+
+    testRepo.reset(initialHead);
+    PushOneCommit.Result concurrent =
+        createChange("Concurrent Commit", "b.txt", "concurrent content");
+    approve(concurrent.getChangeId());
+    submit(concurrent.getChangeId());
+
+    approve(change1.getChangeId());
+    submit(change1.getChangeId());
+
+    testRepo.git().fetch().call();
+    testRepo.reset(projectOperations.project(project).getHead("master"));
+    PushOneCommit.Result change4 = createChange("Change 4", "a.txt", change4Content);
+
+    approve(change2.getChangeId());
+    submit(change2.getChangeId());
+
+    return new String[] {
+      String.valueOf(change3.getChange().getId().get()),
+      String.valueOf(change4.getChange().getId().get())
+    };
+  }
+
+  /**
+   * Creates Change 2 stacked on Change 1, submits Change 1 so that it is rebased onto a concurrent
+   * commit, and then creates Change 3 on top of the new branch tip with {@code change3Content}.
+   *
+   * @return the change numbers of Change 2 and Change 3
+   */
+  private String[] createStackedAndIndependentChangeAfterRebasedAncestor(String change3Content)
+      throws Throwable {
+    RevCommit initialHead = projectOperations.project(project).getHead("master");
+
+    PushOneCommit.Result change1 = createChange("Change 1", "a.txt", "line 1\nline 2\nline 3");
+    PushOneCommit.Result change2 =
+        createChange("Change 2", "a.txt", "line 1 changed\nline 2\nline 3");
+
+    testRepo.reset(initialHead);
+    PushOneCommit.Result concurrent =
+        createChange("Concurrent Commit", "b.txt", "concurrent content");
+    approve(concurrent.getChangeId());
+    submit(concurrent.getChangeId());
+
+    approve(change1.getChangeId());
+    submit(change1.getChangeId());
+
+    testRepo.git().fetch().call();
+    testRepo.reset(projectOperations.project(project).getHead("master"));
+    PushOneCommit.Result change3 = createChange("Change 3", "a.txt", change3Content);
+
+    // The conflicts cache is keyed by the sorted pair of commits, so the first query decides the
+    // answer for both; callers run the queries in both orders.
+    return new String[] {
+      String.valueOf(change2.getChange().getId().get()),
+      String.valueOf(change3.getChange().getId().get())
+    };
+  }
+
+  /**
+   * Asserts that the change is mergeable both in the index and when computed on demand in a
+   * request.
+   *
+   * <p>The index is checked first: the reindex after a ref update computes mergeability without a
+   * user in scope, and the Mergeable REST endpoint recomputes it in request scope and reindexes the
+   * change if the value differs, which would hide a wrong indexed value.
+   */
+  private void assertMergeable(String changeId) throws Exception {
+    if (mcb.includeInIndex()) {
+      assertWithMessage("change %s is not indexed as mergeable", changeId)
+          .that(gApi.changes().query("is:mergeable change:" + changeId).get())
+          .hasSize(1);
+    }
+    assertThat(gApi.changes().id(changeId).current().mergeable().mergeable).isTrue();
+  }
+
+  private void assertNotMergeable(String changeId) throws Exception {
+    if (mcb.includeInIndex()) {
+      assertWithMessage("change %s is indexed as mergeable", changeId)
+          .that(gApi.changes().query("is:mergeable change:" + changeId).get())
+          .isEmpty();
+    }
+    assertThat(gApi.changes().id(changeId).current().mergeable().mergeable).isFalse();
+  }
+
+  private void verifyStackedSubmissionHistory(
+      PushOneCommit.Result change1, PushOneCommit.Result change2, boolean hasConcurrentCommit)
+      throws Throwable {
+    RevCommit masterHead = parse(projectOperations.project(project).getHead("master"));
+    assertThat(masterHead.getShortMessage()).isEqualTo("Change 2");
+
+    assertThat(masterHead.getParentCount()).isEqualTo(1);
+    RevCommit masterParent = parse(masterHead.getParent(0));
+    assertThat(masterParent.getShortMessage()).isEqualTo("Change 1");
+
+    assertThat(masterParent.getParentCount()).isEqualTo(1);
+    RevCommit masterGrandparent = parse(masterParent.getParent(0));
+
+    SubmitType submitType = getSubmitType();
+
+    if (submitType == SubmitType.REBASE_ALWAYS) {
+      // REBASE_ALWAYS always forces a rebase, creating a new PatchSet (PatchSet 2)
+      assertCurrentRevision(change2.getChangeId(), 2, masterHead);
+      assertCurrentRevision(change1.getChangeId(), 2, masterParent);
+
+      if (hasConcurrentCommit) {
+        assertThat(masterGrandparent.getShortMessage()).isEqualTo("Concurrent Commit");
+      }
+    } else if (submitType == SubmitType.REBASE_IF_NECESSARY) {
+      if (hasConcurrentCommit) {
+        // Concurrent commit forces a rebase for both changes (PatchSet 2)
+        assertCurrentRevision(change2.getChangeId(), 2, masterHead);
+        assertCurrentRevision(change1.getChangeId(), 2, masterParent);
+        assertThat(masterGrandparent.getShortMessage()).isEqualTo("Concurrent Commit");
+      } else {
+        // Without a concurrent commit, both changes can fast-forward (PatchSet 1)
+        assertCurrentRevision(change2.getChangeId(), 1, masterHead);
+        assertCurrentRevision(change1.getChangeId(), 1, masterParent);
+        assertThat(masterHead.getId()).isEqualTo(change2.getCommit());
+        assertThat(masterParent.getId()).isEqualTo(change1.getCommit());
+      }
+    }
   }
 }

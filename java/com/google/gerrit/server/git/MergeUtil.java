@@ -90,6 +90,7 @@ import org.eclipse.jgit.errors.MissingObjectException;
 import org.eclipse.jgit.errors.NoMergeBaseException;
 import org.eclipse.jgit.errors.NoMergeBaseException.MergeBaseFailureReason;
 import org.eclipse.jgit.errors.RevisionSyntaxException;
+import org.eclipse.jgit.lib.AnyObjectId;
 import org.eclipse.jgit.lib.CommitBuilder;
 import org.eclipse.jgit.lib.Config;
 import org.eclipse.jgit.lib.Constants;
@@ -799,8 +800,29 @@ public class MergeUtil {
   }
 
   private boolean canMerge(CodeReviewCommit mergeTip, Repository repo, CodeReviewCommit toMerge) {
+    return canMerge(repo, mergeTip, toMerge, /* base= */ null);
+  }
+
+  /**
+   * Tests whether {@code toMerge} can be merged into {@code mergeTip} without conflicts.
+   *
+   * <p>Unlike {@link #canMerge(MergeSorter, Repository, CodeReviewCommit, CodeReviewCommit)} this
+   * does not check for missing dependencies.
+   *
+   * @param base the merge base to use; if {@code null}, the merger computes it from the commit
+   *     graph
+   */
+  public boolean canMerge(
+      Repository repo,
+      CodeReviewCommit mergeTip,
+      CodeReviewCommit toMerge,
+      @Nullable AnyObjectId base) {
     try (ObjectInserter ins = new InMemoryInserter(repo)) {
-      return newThreeWayMerger(ins, repo).merge(mergeTip, toMerge);
+      ThreeWayMerger m = newThreeWayMerger(ins, repo);
+      if (base != null) {
+        m.setBase(base);
+      }
+      return m.merge(mergeTip, toMerge);
     } catch (LargeObjectException e) {
       logger.atWarning().log("%s cannot be merged due to LargeObjectException", toMerge.name());
       return false;

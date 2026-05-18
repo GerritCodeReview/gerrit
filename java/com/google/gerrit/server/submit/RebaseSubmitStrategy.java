@@ -20,6 +20,7 @@ import static com.google.gerrit.server.submit.CommitMergeStatus.EMPTY_COMMIT;
 import com.google.common.collect.ImmutableList;
 import com.google.gerrit.common.Nullable;
 import com.google.gerrit.entities.BooleanProjectConfig;
+import com.google.gerrit.entities.BranchNameKey;
 import com.google.gerrit.entities.PatchSet;
 import com.google.gerrit.exceptions.StorageException;
 import com.google.gerrit.extensions.restapi.BadRequestException;
@@ -34,16 +35,27 @@ import com.google.gerrit.server.patch.DiffNotAvailableException;
 import com.google.gerrit.server.permissions.PermissionBackendException;
 import com.google.gerrit.server.project.InvalidChangeOperationException;
 import com.google.gerrit.server.project.NoSuchChangeException;
+import com.google.gerrit.server.query.change.ChangeData;
 import com.google.gerrit.server.update.ChangeContext;
 import com.google.gerrit.server.update.PostUpdateContext;
 import com.google.gerrit.server.update.RepoContext;
 import java.io.IOException;
 import java.util.Collection;
 import java.util.List;
-import org.eclipse.jgit.lib.Repository;
+import java.util.Optional;
+import org.eclipse.jgit.lib.ObjectId;
+import org.eclipse.jgit.revwalk.RevCommit;
+import org.eclipse.jgit.revwalk.RevWalk;
+import org.eclipse.jgit.revwalk.filter.RevFilter;
 
 /** This strategy covers RebaseAlways and RebaseIfNecessary ones. */
 public class RebaseSubmitStrategy extends SubmitStrategy {
+  // Maximum number of ancestors to inspect when walking a change's single-parent stack for a
+  // rebased-and-merged base, to bound index and NoteDb queries on deeply stacked conflicting
+  // chains. This does not limit how many commits have landed on the target branch since the stack
+  // was uploaded.
+  private static final int MAX_ANCESTOR_DEPTH = 50;
+
   private final boolean rebaseAlways;
 
   RebaseSubmitStrategy(SubmitStrategy.Arguments args, boolean rebaseAlways) {
@@ -225,12 +237,159 @@ public class RebaseSubmitStrategy extends SubmitStrategy {
   }
 
   static boolean dryRun(
-      SubmitDryRun.Arguments args,
-      Repository repo,
-      CodeReviewCommit mergeTip,
-      CodeReviewCommit toMerge) {
+      SubmitDryRun.Arguments args, CodeReviewCommit mergeTip, CodeReviewCommit toMerge) {
+    if (args.mergeUtil.hasMissingDependencies(args.mergeSorter, toMerge)) {
+      return false;
+    }
     // Test for merge instead of cherry pick to avoid false negatives
     // on commit chains.
-    return args.mergeUtil.canMerge(args.mergeSorter, repo, mergeTip, toMerge);
+    if (args.mergeUtil.canMerge(args.repo, mergeTip, toMerge, /* base= */ null)) {
+      return true;
+    }
+    // If an ancestor change in the stack was rebased when submitted onto the target branch, its
+    // SHA changed, so ThreeWayMerger's default Git-graph LCA fell back to a commit before that
+    // ancestor and re-applied its delta. Retry with the nearest such ancestor as the explicit
+    // merge base.
+    //
+    // The 3-way merge is symmetric in its two sides, and the conflicts: operator relies on that by
+    // caching the result under a sorted pair of commits (see ConflictKey), so if the stack below
+    // toMerge has no rebased ancestor, also look below mergeTip (which is the other change's
+    // commit, not a branch tip, in that case).
+    Optional<ObjectId> base;
+    try {
+      base = findRebasedAncestorBase(args, mergeTip, toMerge);
+      if (base.isEmpty()) {
+        base = findRebasedAncestorBase(args, toMerge, mergeTip);
+      }
+    } catch (IOException e) {
+      // Like MergeUtil#canMerge, report repository errors as StorageException: the conflicts:
+      // operator treats an IOException from the dry run as "no conflict" and caches that.
+      throw new StorageException(
+          String.format(
+              "Cannot find rebased ancestor between %s and %s", mergeTip.name(), toMerge.name()),
+          e);
+    }
+    if (base.isPresent()) {
+      return args.mergeUtil.canMerge(args.repo, mergeTip, toMerge, base.get());
+    }
+    return false;
+  }
+
+  /**
+   * Finds the nearest ancestor of {@code start} whose change was submitted with a different commit
+   * SHA (i.e. was rebased on submit) that is reachable from {@code target}.
+   *
+   * <p>The walk continues past ancestors whose change is not merged yet (whether open or abandoned)
+   * as well as ancestors that were rebased on submit to a commit not reachable from {@code target}.
+   * Both dry-run caches are keyed by commit only, so the result must not change when an
+   * intermediate ancestor is abandoned, restored, or submitted after {@code target} was created.
+   *
+   * <p>Index and NoteDb errors propagate as {@link StorageException}, and {@link #dryRun} wraps
+   * repository {@link IOException}s in {@link StorageException} as well, so neither the
+   * mergeability cache nor the conflicts cache records a result for a failed check.
+   */
+  private static Optional<ObjectId> findRebasedAncestorBase(
+      SubmitDryRun.Arguments args, CodeReviewCommit target, CodeReviewCommit start)
+      throws IOException {
+    if (start.getParentCount() != 1) {
+      return Optional.empty();
+    }
+    // Use a separate RevWalk sharing the existing ObjectReader so MergeBaseGenerator's REWRITE
+    // flags in getMergeBase and isMergedInto do not mutate args.rw.
+    try (RevWalk rw = new RevWalk(args.rw.getObjectReader())) {
+      rw.setRetainBody(false);
+      RevCommit targetCommit = rw.parseCommit(target);
+      RevCommit current = rw.parseCommit(start);
+      // null if target and start's parent have no merge base or several (criss-cross history).
+      RevCommit lca = getMergeBase(rw, targetCommit, rw.parseCommit(current.getParent(0)));
+      if (targetCommit.equals(lca)) {
+        return Optional.empty();
+      }
+
+      for (int depth = 0; depth < MAX_ANCESTOR_DEPTH && current.getParentCount() == 1; depth++) {
+        RevCommit parent = rw.parseCommit(current.getParent(0));
+
+        // If parent is already reachable from target in the commit graph, no ancestor at or below
+        // it was rewritten on submit; ThreeWayMerger's default LCA in canMerge will already find
+        // parent.
+        if (lca != null ? parent.equals(lca) : rw.isMergedInto(parent, targetCommit)) {
+          return Optional.empty();
+        }
+
+        // Look up the parent change on the destination branch by its patchset commit SHA.
+        List<ChangeData> changes =
+            args.queryProvider.get().byBranchCommit(args.destBranch, parent.name());
+
+        boolean keepWalking = false;
+        for (ChangeData cd : changes) {
+          switch (getAncestorState(rw, cd, args.destBranch, parent, targetCommit)) {
+            case MERGED_INTO_TARGET -> {
+              return Optional.of(parent.copy());
+            }
+            case CONTINUE -> keepWalking = true;
+            case OTHER -> {}
+          }
+        }
+        if (!keepWalking) {
+          return Optional.empty();
+        }
+        current = parent;
+      }
+    }
+    return Optional.empty();
+  }
+
+  @Nullable
+  private static RevCommit getMergeBase(RevWalk rw, RevCommit a, RevCommit b) throws IOException {
+    rw.reset();
+    rw.setRevFilter(RevFilter.MERGE_BASE);
+    rw.markStart(a);
+    rw.markStart(b);
+    RevCommit base = rw.next();
+    if (base == null || rw.next() != null) {
+      return null;
+    }
+    return base;
+  }
+
+  private enum AncestorState {
+    MERGED_INTO_TARGET,
+    CONTINUE,
+    OTHER
+  }
+
+  private static AncestorState getAncestorState(
+      RevWalk rw, ChangeData cd, BranchNameKey destBranch, RevCommit commit, RevCommit target)
+      throws IOException {
+    // Reload from NoteDb if the indexed change is not already in the terminal MERGED state so
+    // asynchronous index lag right after an ancestor is submitted cannot return a stale NEW
+    // status and poison the immutable MergeabilityCache.
+    if (cd.change() == null || !cd.change().isMerged()) {
+      cd.reloadChange();
+    }
+    // The index entry that matched the branch may be stale, e.g. if the change was moved.
+    if (!cd.change().getDest().equals(destBranch)) {
+      return AncestorState.OTHER;
+    }
+    if (cd.change().isMerged()) {
+      if (cd.currentPatchSet() != null) {
+        ObjectId mergedCommitId = cd.currentPatchSet().commitId();
+        // Merged as this commit itself (not rewritten on submit), and we already know commit is
+        // not reachable from target, so stop walking along branch history.
+        if (mergedCommitId.equals(commit)) {
+          return AncestorState.OTHER;
+        }
+        RevCommit mergedCommit = rw.parseCommit(mergedCommitId);
+        if (rw.isMergedInto(mergedCommit, target)) {
+          return AncestorState.MERGED_INTO_TARGET;
+        }
+        // Rebased on submit to a commit not in target (e.g. submitted after target was created):
+        // keep walking so the cached dry-run result does not depend on whether this ancestor has
+        // been submitted yet.
+        return AncestorState.CONTINUE;
+      }
+      return AncestorState.OTHER;
+    }
+    return AncestorState.CONTINUE;
   }
 }

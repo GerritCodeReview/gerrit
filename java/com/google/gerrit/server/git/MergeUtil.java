@@ -799,8 +799,29 @@ public class MergeUtil {
   }
 
   private boolean canMerge(CodeReviewCommit mergeTip, Repository repo, CodeReviewCommit toMerge) {
+    return canMerge(repo, mergeTip, toMerge, /* base= */ null);
+  }
+
+  /**
+   * Tests whether {@code toMerge} can be merged into {@code mergeTip} without conflicts.
+   *
+   * <p>Unlike {@link #canMerge(MergeSorter, Repository, CodeReviewCommit, CodeReviewCommit)} this
+   * does not check for missing dependencies.
+   *
+   * @param base the merge base to use; if {@code null}, the merger computes it from the commit
+   *     graph
+   */
+  public boolean canMerge(
+      Repository repo,
+      CodeReviewCommit mergeTip,
+      CodeReviewCommit toMerge,
+      @Nullable RevCommit base) {
     try (ObjectInserter ins = new InMemoryInserter(repo)) {
-      return newThreeWayMerger(ins, repo).merge(mergeTip, toMerge);
+      ThreeWayMerger m = newThreeWayMerger(ins, repo);
+      if (base != null) {
+        m.setBase(base);
+      }
+      return m.merge(mergeTip, toMerge);
     } catch (LargeObjectException e) {
       logger.atWarning().log("%s cannot be merged due to LargeObjectException", toMerge.name());
       return false;

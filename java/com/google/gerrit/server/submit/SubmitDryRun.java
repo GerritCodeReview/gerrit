@@ -31,6 +31,8 @@ import com.google.gerrit.server.project.NoSuchProjectException;
 import com.google.gerrit.server.project.ProjectCache;
 import com.google.gerrit.server.project.ProjectState;
 import com.google.gerrit.server.query.change.InternalChangeQuery;
+import com.google.gerrit.server.util.ManualRequestContext;
+import com.google.gerrit.server.util.OneOffRequestContext;
 import com.google.inject.Inject;
 import com.google.inject.Provider;
 import java.io.IOException;
@@ -52,12 +54,22 @@ public class SubmitDryRun {
     final CodeReviewRevWalk rw;
     final MergeUtil mergeUtil;
     final MergeSorter mergeSorter;
+    final Provider<InternalChangeQuery> queryProvider;
+    final BranchNameKey destBranch;
 
-    Arguments(Repository repo, CodeReviewRevWalk rw, MergeUtil mergeUtil, MergeSorter mergeSorter) {
+    Arguments(
+        Repository repo,
+        CodeReviewRevWalk rw,
+        MergeUtil mergeUtil,
+        MergeSorter mergeSorter,
+        Provider<InternalChangeQuery> queryProvider,
+        BranchNameKey destBranch) {
       this.repo = repo;
       this.rw = rw;
       this.mergeUtil = mergeUtil;
       this.mergeSorter = mergeSorter;
+      this.queryProvider = queryProvider;
+      this.destBranch = destBranch;
     }
   }
 
@@ -68,15 +80,18 @@ public class SubmitDryRun {
   private final ProjectCache projectCache;
   private final MergeUtilFactory mergeUtilFactory;
   private final Provider<InternalChangeQuery> queryProvider;
+  private final OneOffRequestContext requestContext;
 
   @Inject
   SubmitDryRun(
       ProjectCache projectCache,
       MergeUtilFactory mergeUtilFactory,
-      Provider<InternalChangeQuery> queryProvider) {
+      Provider<InternalChangeQuery> queryProvider,
+      OneOffRequestContext requestContext) {
     this.projectCache = projectCache;
     this.mergeUtilFactory = mergeUtilFactory;
     this.queryProvider = queryProvider;
+    this.requestContext = requestContext;
   }
 
   public boolean run(
@@ -104,26 +119,34 @@ public class SubmitDryRun {
                 alreadyAccepted,
                 canMerge,
                 queryProvider,
-                ImmutableSet.of(toMergeCommit)));
+                ImmutableSet.of(toMergeCommit)),
+            queryProvider,
+            destBranch);
 
-    switch (submitType) {
-      case CHERRY_PICK:
-        return CherryPick.dryRun(args, tipCommit, toMergeCommit);
-      case FAST_FORWARD_ONLY:
-        return FastForwardOnly.dryRun(args, tipCommit, toMergeCommit);
-      case MERGE_ALWAYS:
-        return MergeAlways.dryRun(args, tipCommit, toMergeCommit);
-      case MERGE_IF_NECESSARY:
-        return MergeIfNecessary.dryRun(args, tipCommit, toMergeCommit);
-      case REBASE_IF_NECESSARY:
-        return RebaseIfNecessary.dryRun(args, repo, tipCommit, toMergeCommit);
-      case REBASE_ALWAYS:
-        return RebaseAlways.dryRun(args, repo, tipCommit, toMergeCommit);
-      case INHERIT:
-      default:
-        String errorMsg = "No submit strategy for: " + submitType;
-        logger.atSevere().log("%s", errorMsg);
-        throw new StorageException(errorMsg);
+    // The result is cached per commit without regard to the user, so it must not depend on who
+    // is asking. Strategies may also run change index queries, which need a CurrentUser in scope,
+    // but mergeability is also computed from ChangeIndexer (e.g. the reindex after an ancestor
+    // change is submitted), where no user is in scope.
+    try (ManualRequestContext ignored = requestContext.open()) {
+      switch (submitType) {
+        case CHERRY_PICK:
+          return CherryPick.dryRun(args, tipCommit, toMergeCommit);
+        case FAST_FORWARD_ONLY:
+          return FastForwardOnly.dryRun(args, tipCommit, toMergeCommit);
+        case MERGE_ALWAYS:
+          return MergeAlways.dryRun(args, tipCommit, toMergeCommit);
+        case MERGE_IF_NECESSARY:
+          return MergeIfNecessary.dryRun(args, tipCommit, toMergeCommit);
+        case REBASE_IF_NECESSARY:
+          return RebaseIfNecessary.dryRun(args, tipCommit, toMergeCommit);
+        case REBASE_ALWAYS:
+          return RebaseAlways.dryRun(args, tipCommit, toMergeCommit);
+        case INHERIT:
+        default:
+          String errorMsg = "No submit strategy for: " + submitType;
+          logger.atSevere().log("%s", errorMsg);
+          throw new StorageException(errorMsg);
+      }
     }
   }
 

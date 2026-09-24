@@ -21,7 +21,6 @@ dropwizard-core
 error-prone-annotations
 flogger
 flogger-google-extensions
-flogger-log4j-backend
 flogger-log4j2-backend
 flogger-system-backend
 gson
@@ -32,14 +31,12 @@ guice-library
 guice-servlet
 h2
 hamcrest
-impl-log4j
 j2objc
 jcl-over-slf4j
 jimfs
 jruby
 log-api
 log-ext
-log4j
 log4j2-api
 log4j2-core
 log4j2-slf4j-impl

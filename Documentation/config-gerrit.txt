@@ -5328,40 +5328,19 @@ If none of the above is available, the log file won't be deleted.
 +
 Defaults to `-1`, i.e. being disabled.
 
-[[log.backend]]log.backend::
-+
-Selects the logging backend. Both backends ship in the same `gerrit.war`; the
-choice takes effect on the next restart.
-+
-* `log4j1`: Log4j 1.x (reload4j). This is the default.
-* `log4j2`: Log4j2.
-+
-Switching the backend also selects the matching Flogger backend and the SLF4J
-provider (for third-party logging such as JGit and Apache MINA sshd), so all
-logging follows the selected backend.
-+
-NOTE: For the standalone daemon (started via `gerrit.sh` or `java -jar
-gerrit.war daemon`) the launcher reads this value and configures the backend
-automatically. When `gerrit.war` is deployed into an external servlet container
-the launcher does not run, so the operator must pass the matching JVM system
-properties: `-Dflogger.backend_factory` and `-Dslf4j.provider`. The `log4j2`
-values are
-`com.google.common.flogger.backend.log4j2.Log4j2BackendFactory#getInstance` and
-`org.apache.logging.slf4j.SLF4JServiceProvider`; the `log4j1` values are
-`com.google.common.flogger.backend.log4j.Log4jBackendFactory#getInstance` and
-`org.slf4j.reload4j.Reload4jServiceProvider`.
-+
-Default is `log4j1`.
-
 [[log.debugBootstrap]]log.debugBootstrap::
 +
-When `true`, enables the selected backend's own bootstrap diagnostics: the
-log4j2 `StatusLogger` (via `-Dlog4j2.debug`) or reload4j's config-load debug
-(via `-Dlog4j.debug`). This surfaces where the configuration file is found and
-how the appenders are built. Like the backend selection it is read by
-`gerrit.sh`, so it applies to the standalone daemon and takes effect on the next
-restart. The output goes to the console, not `error_log`; run the daemon in the
-foreground (`gerrit.sh run` or `--console-log`) to see it.
+When `true`, enables Log4j2's own bootstrap diagnostics: the `StatusLogger` (via
+`-Dlog4j2.debug`). This surfaces where the configuration file is found and how
+the appenders are built. It is read by `gerrit.sh`, so it applies to the
+standalone daemon and takes effect on the next restart. The output goes to the
+console, not `error_log`; run the daemon in the foreground (`gerrit.sh run` or
+`--console-log`) to see it.
++
+This option only has an effect when Gerrit is launched through `gerrit.sh`, which
+translates it into the `-Dlog4j2.debug=true` JVM argument. When running the WAR
+directly (`java -jar gerrit.war daemon`) the option is ignored; pass
+`-Dlog4j2.debug=true` on the `java` command line instead.
 +
 Default is `false`.
 

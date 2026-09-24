@@ -117,21 +117,21 @@
 
     ["com.google.errorprone:error_prone_annotations:2.46.0:sources","04767f1e647ef132c5a7c24fb67ecf169ac90dd92024393669e95f86ef2161d7",2068940341],
 
-    ["com.google.flogger:flogger-log4j2-backend:0.8","84699c47cafa15a8f44882b2b40f9e507eb03a3cd6cb244c884214c53b26c408",1521828580,{"requests":[{"force_version":true}],"variants":["com.google.flogger:flogger-log4j2-backend:jar:sources"]}],
+    ["com.google.flogger:flogger-log4j2-backend:0.9","af0cdcb273ed1a6484677b4a6e96813b527a33faf12a63dd4ea4ef5765b6d298",1618620335,{"requests":[{"force_version":true}],"variants":["com.google.flogger:flogger-log4j2-backend:jar:sources"]}],
 
-    ["com.google.flogger:flogger-log4j2-backend:0.8:sources","21432ad60675dd437362b73d529bc3c05b596dfab3858296cf417df2c45d6402",439681223],
+    ["com.google.flogger:flogger-log4j2-backend:0.9:sources","f98156e8f297b538a5b03b5eea409edf7c7736ae8c7641e05948555112cba77e",506579809],
 
-    ["com.google.flogger:flogger-system-backend:0.8","eb4428e483c5332381778d78c6a19da63b4fef3fa7e40f62dadabea0d7600cb4",-542797531,{"requests":[{"force_version":true}],"variants":["com.google.flogger:flogger-system-backend:jar:sources"]}],
+    ["com.google.flogger:flogger-system-backend:0.9","1658db89e5d9e6c6e63565d80ad041466cb330b8686ba972d843686c62852fac",854352403,{"requests":[{"force_version":true}],"variants":["com.google.flogger:flogger-system-backend:jar:sources"]}],
 
-    ["com.google.flogger:flogger-system-backend:0.8:sources","8985d66e053713e4f8125dfb77256aee2d290f692dc9564d8f2bd4a6027f1655",1075362078],
+    ["com.google.flogger:flogger-system-backend:0.9:sources","e46768da84b0239ccbdc8bfee4c3d5fec2cd83deabb3130780bc78050c4897b5",333426652],
 
-    ["com.google.flogger:flogger:0.8","bebe7cd82be6c8d5208d6e960cd4344ea10672132ef06f5d4c71a48ab442b963",-494641742,{"requests":[{"force_version":true}],"variants":["com.google.flogger:flogger:jar:sources"]}],
+    ["com.google.flogger:flogger:0.9","b524636155975d0fbcbe6fe3977c23b35404f48b1458c68779004abba15fc765",1858845504,{"requests":[{"force_version":true}],"variants":["com.google.flogger:flogger:jar:sources"]}],
 
-    ["com.google.flogger:flogger:0.8:sources","46ec404ace4db71b3657bae1219e58e2b4a65917afe2ba6de0b1eee0a8778e07",-132933310],
+    ["com.google.flogger:flogger:0.9:sources","12f5fc277f8d657fd657c03982f0822b8348f9033c3b33fcf9cd62d6c6b6cf86",789532320],
 
-    ["com.google.flogger:google-extensions:0.8","0dcaf56444dd96f97713e43619cd3342b4ff8532bda21ffdf7a9eb7eb37e6c5a",1967644268,{"requests":[{"force_version":true}],"variants":["com.google.flogger:google-extensions:jar:sources"]}],
+    ["com.google.flogger:google-extensions:0.9","bd742ea0206b0a9b5bad2066c2616797d9701b0bb6345149de30a6145111e5e7",-134213216,{"requests":[{"force_version":true}],"variants":["com.google.flogger:google-extensions:jar:sources"]}],
 
-    ["com.google.flogger:google-extensions:0.8:sources","bf52cbcbf9576a84b5652c6913f708ff55ae41cd5ad07d44a9b07ec5477a1947",2118966885],
+    ["com.google.flogger:google-extensions:0.9:sources","70810482677c40d81fa1cb60404c3caa569c20fbbef7f22fb32e72c7f574e09e",410722136],
 
     ["com.google.guava:failureaccess:1.0.3","cbfc3906b19b8f55dd7cfd6dfe0aa4532e834250d7f080bd8d211a3e246b59cb",1998358488,{"requests":[{"force_version":true}],"variants":["com.google.guava:failureaccess:jar:sources"]}],
 
@@ -527,10 +527,6 @@
 
     ["org.bouncycastle:bcutil-jdk18on:1.86:sources","a79e8cdbc04a24aecf64503eda9a4aa61019132484c64f7ce32a68ac30ef6df7",75455658],
 
-    ["org.checkerframework:checker-compat-qual:2.5.3","d76b9afea61c7c082908023f0cbc1427fab9abd2df915c8b8a3e7a509bccbc6d",-963696355,{"variants":["org.checkerframework:checker-compat-qual:jar:sources"]}],
-
-    ["org.checkerframework:checker-compat-qual:2.5.3:sources","68011773fd60cfc7772508134086787210ba2a1443e3f9c3f5d4233a226c3346",-743366187],
-
     ["org.checkerframework:checker-qual:3.10.0","a4dc882ca6aac496d33381e5e5eb0604c45483b004bc3eac9368f1bb17cb2512",-146624922,{"variants":["org.checkerframework:checker-qual:jar:sources"]}],
 
     ["org.checkerframework:checker-qual:3.10.0:sources","5f93b80bad8b625f33a240079413e8690667568d6f099c4dbb9f4f50b8e11fad",-951237401],
@@ -818,19 +814,18 @@
       "com.google.protobuf:protobuf-java"
     ],
     "com.google.flogger:flogger": [
-      "org.checkerframework:checker-compat-qual"
+      "org.jspecify:jspecify"
     ],
     "com.google.flogger:flogger-log4j2-backend": [
-      "com.google.errorprone:error_prone_annotations",
       "com.google.flogger:flogger",
       "com.google.flogger:flogger-system-backend",
       "org.apache.logging.log4j:log4j-api",
       "org.apache.logging.log4j:log4j-core",
-      "org.checkerframework:checker-compat-qual"
+      "org.jspecify:jspecify"
     ],
     "com.google.flogger:flogger-system-backend": [
       "com.google.flogger:flogger",
-      "org.checkerframework:checker-compat-qual"
+      "org.jspecify:jspecify"
     ],
     "com.google.flogger:google-extensions": [
       "com.google.flogger:flogger",
@@ -1499,8 +1494,6 @@
       "org.bouncycastle:bcprov-jdk18on:jar:sources",
       "org.bouncycastle:bcutil-jdk18on",
       "org.bouncycastle:bcutil-jdk18on:jar:sources",
-      "org.checkerframework:checker-compat-qual",
-      "org.checkerframework:checker-compat-qual:jar:sources",
       "org.checkerframework:checker-qual",
       "org.checkerframework:checker-qual:jar:sources",
       "org.commonmark:commonmark",
@@ -1877,8 +1870,6 @@
       "org.bouncycastle:bcprov-jdk18on:jar:sources",
       "org.bouncycastle:bcutil-jdk18on",
       "org.bouncycastle:bcutil-jdk18on:jar:sources",
-      "org.checkerframework:checker-compat-qual",
-      "org.checkerframework:checker-compat-qual:jar:sources",
       "org.checkerframework:checker-qual",
       "org.checkerframework:checker-qual:jar:sources",
       "org.commonmark:commonmark",

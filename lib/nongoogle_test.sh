@@ -39,6 +39,8 @@ jruby
 log-api
 log-ext
 log4j
+log4j2-api
+log4j2-core
 lucene-analyzers-common
 lucene-backward-codecs
 lucene-core

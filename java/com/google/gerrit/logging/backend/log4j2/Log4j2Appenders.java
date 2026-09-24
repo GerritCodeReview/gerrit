@@ -18,6 +18,7 @@ import com.google.gerrit.common.Die;
 import com.google.gerrit.logging.backend.api.LogAppenderConfig;
 import java.io.IOException;
 import java.nio.file.Path;
+import java.util.ArrayList;
 import org.apache.logging.log4j.LogManager;
 import org.apache.logging.log4j.core.Appender;
 import org.apache.logging.log4j.core.LoggerContext;
@@ -27,6 +28,7 @@ import org.apache.logging.log4j.core.appender.RollingFileAppender;
 import org.apache.logging.log4j.core.appender.rolling.TimeBasedTriggeringPolicy;
 import org.apache.logging.log4j.core.config.AppenderRef;
 import org.apache.logging.log4j.core.config.Configuration;
+import org.apache.logging.log4j.core.config.LoggerConfig;
 
 /** Shared Log4j 2.x appender construction used by the factory and the binder. */
 final class Log4j2Appenders {
@@ -110,6 +112,12 @@ final class Log4j2Appenders {
       return p.toRealPath().normalize();
     } catch (IOException e) {
       return p.toAbsolutePath().normalize();
+    }
+  }
+
+  static void removeAllAppenders(LoggerConfig lc) {
+    for (String name : new ArrayList<>(lc.getAppenders().keySet())) {
+      lc.removeAppender(name);
     }
   }
 }

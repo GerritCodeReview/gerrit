@@ -16,45 +16,35 @@ package com.google.gerrit.pgm.util;
 
 import com.google.gerrit.common.FileUtil;
 import com.google.gerrit.extensions.events.LifecycleListener;
+import com.google.gerrit.logging.backend.api.LoggingBootstrap;
+import com.google.gerrit.logging.layouts.ErrorLogLayout;
 import com.google.gerrit.server.config.LogConfig;
 import com.google.gerrit.server.config.SitePaths;
-import com.google.gerrit.server.util.SystemLog;
-import com.google.gerrit.util.logging.LogTimestampFormatter;
 import java.io.IOException;
 import java.nio.file.Path;
-import org.apache.log4j.ConsoleAppender;
-import org.apache.log4j.Level;
-import org.apache.log4j.LogManager;
-import org.apache.log4j.Logger;
-import org.apache.log4j.PatternLayout;
 
 public class ErrorLogFile {
-  static final String LOG_NAME = "error_log";
-  static final String JSON_SUFFIX = ".json";
-
-  public static void errorOnlyConsole() {
-    LogManager.resetConfiguration();
-
-    PatternLayout layout = new PatternLayout();
-    layout.setConversionPattern("%-5p %c %x: %m%n");
-
-    ConsoleAppender dst = new ConsoleAppender();
-    dst.setLayout(layout);
-    dst.setTarget("System.err");
-    dst.setThreshold(Level.ERROR);
-    dst.activateOptions();
-
-    Logger root = LogManager.getRootLogger();
-    root.removeAllAppenders();
-    root.addAppender(dst);
+  // The concrete LoggingBootstrap is supplied by the pgm entry point (the boundary that may name
+  // the
+  // backend); this class and the rest of pgm/util stay free of any logging-backend dependency.
+  public static void errorOnlyConsole(LoggingBootstrap bootstrap) {
+    bootstrap.errorOnlyConsole();
   }
 
-  public static LifecycleListener start(Path sitePath, LogConfig config, boolean consoleLog)
+  public static LifecycleListener start(
+      Path sitePath, LogConfig config, boolean consoleLog, LoggingBootstrap bootstrap)
       throws IOException {
     Path logdir =
         FileUtil.mkdirsOrDie(new SitePaths(sitePath).logs_dir, "Cannot create log directory");
-    if (SystemLog.shouldConfigure()) {
-      initLogSystem(logdir, config, consoleLog);
+    if (bootstrap.shouldConfigure()) {
+      bootstrap.configureErrorLog(
+          logdir,
+          consoleLog,
+          config.isTextLogging(),
+          config.isJsonLogging(),
+          config.shouldRotate(),
+          new ErrorLogLayout(),
+          new ErrorLogJsonLayout());
     }
 
     return new LifecycleListener() {
@@ -63,39 +53,8 @@ public class ErrorLogFile {
 
       @Override
       public void stop() {
-        LogManager.shutdown();
+        bootstrap.shutdown();
       }
     };
-  }
-
-  private static void initLogSystem(Path logdir, LogConfig config, boolean consoleLog) {
-    Logger root = LogManager.getRootLogger();
-    root.removeAllAppenders();
-
-    PatternLayout errorLogLayout =
-        new PatternLayout(
-            "[%d{" + LogTimestampFormatter.TIMESTAMP_FORMAT + "}] [%t] %-5p %c %x: %m%n");
-
-    if (consoleLog) {
-      ConsoleAppender dst = new ConsoleAppender();
-      dst.setLayout(errorLogLayout);
-      dst.setTarget("System.err");
-      dst.setThreshold(Level.INFO);
-      dst.activateOptions();
-
-      root.addAppender(dst);
-    }
-
-    boolean rotate = config.shouldRotate();
-
-    if (config.isTextLogging() || !consoleLog) {
-      root.addAppender(SystemLog.createAppender(logdir, LOG_NAME, errorLogLayout, rotate));
-    }
-
-    if (config.isJsonLogging()) {
-      root.addAppender(
-          SystemLog.createAppender(
-              logdir, LOG_NAME + JSON_SUFFIX, new ErrorLogJsonLayout(), rotate));
-    }
   }
 }

@@ -14,25 +14,24 @@
 
 package com.google.gerrit.pgm.util;
 
-import com.google.gerrit.util.logging.JsonLayout;
-import com.google.gerrit.util.logging.JsonLogEntry;
+import com.google.gerrit.logging.backend.api.GerritLogRecord;
+import com.google.gerrit.logging.layouts.GerritJsonLayout;
+import com.google.gerrit.logging.layouts.GerritJsonLogEntry;
 import com.google.gson.annotations.SerializedName;
 import java.net.InetAddress;
 import java.net.UnknownHostException;
 import java.util.HashMap;
 import java.util.Map;
-import org.apache.log4j.spi.LoggingEvent;
-import org.apache.log4j.spi.ThrowableInformation;
 
 /** Layout for formatting error log events in the JSON format. */
-public class ErrorLogJsonLayout extends JsonLayout {
+public class ErrorLogJsonLayout extends GerritJsonLayout {
   @Override
-  public JsonLogEntry toJsonLogEntry(LoggingEvent event) {
-    return new ErrorJsonLogEntry(event);
+  public GerritJsonLogEntry toJsonLogEntry(GerritLogRecord record) {
+    return new ErrorJsonLogEntry(record);
   }
 
   @SuppressWarnings("unused")
-  private class ErrorJsonLogEntry extends JsonLogEntry {
+  private class ErrorJsonLogEntry extends GerritJsonLogEntry {
     /** Timestamp of when the log entry was created. */
     @SerializedName("@timestamp")
     public final String timestamp;
@@ -60,8 +59,7 @@ public class ErrorLogJsonLayout extends JsonLayout {
     public final String loggerName;
 
     /** Mapped diagnostic context. */
-    @SuppressWarnings("rawtypes")
-    public final Map mdc;
+    public final Map<String, String> mdc;
 
     /** Nested diagnostic context. */
     public final String ndc;
@@ -78,26 +76,26 @@ public class ErrorLogJsonLayout extends JsonLayout {
 
     /**
      * Map containing information of a logged exception. It contains the following key-value pairs:
-     * exception_class: Which class threw the exception exception_method: Which method threw the
-     * exception stacktrace: The exception stacktrace
+     * exception_class: Which class threw the exception exception_message: The exception message
+     * stacktrace: The exception stacktrace
      */
     public Map<String, String> exception;
 
-    public ErrorJsonLogEntry(LoggingEvent event) {
-      this.timestamp = timestampFormatter.format(event.getTimeStamp());
+    public ErrorJsonLogEntry(GerritLogRecord record) {
+      this.timestamp = timestampFormatter.format(record.getTimeMillis());
       this.sourceHost = getSourceHost();
-      this.message = event.getRenderedMessage();
-      this.file = event.getLocationInformation().getFileName();
-      this.lineNumber = event.getLocationInformation().getLineNumber();
-      this.clazz = event.getLocationInformation().getClassName();
-      this.method = event.getLocationInformation().getMethodName();
-      this.loggerName = event.getLoggerName();
-      this.mdc = event.getProperties();
-      this.ndc = event.getNDC();
-      this.level = event.getLevel().toString();
-      this.threadName = event.getThreadName();
-      if (event.getThrowableInformation() != null) {
-        this.exception = getException(event.getThrowableInformation());
+      this.message = record.getMessage();
+      this.file = record.getSourceFileName();
+      this.lineNumber = record.getSourceLineNumber();
+      this.clazz = record.getSourceClassName();
+      this.method = record.getSourceMethodName();
+      this.loggerName = record.getLoggerName();
+      this.mdc = record.getFields();
+      this.ndc = record.getNdc();
+      this.level = record.getLevel();
+      this.threadName = record.getThreadName();
+      if (record.getThrowable() != null) {
+        this.exception = getException(record);
       }
     }
 
@@ -109,22 +107,30 @@ public class ErrorLogJsonLayout extends JsonLayout {
       }
     }
 
-    private Map<String, String> getException(ThrowableInformation throwable) {
+    private Map<String, String> getException(GerritLogRecord record) {
       HashMap<String, String> exceptionInformation = new HashMap<>();
+      Throwable throwable = record.getThrowable();
 
-      String throwableName = throwable.getThrowable().getClass().getCanonicalName();
+      String throwableName = throwable.getClass().getCanonicalName();
       if (throwableName != null) {
         exceptionInformation.put("exception_class", throwableName);
       }
 
-      String throwableMessage = throwable.getThrowable().getMessage();
+      String throwableMessage = throwable.getMessage();
       if (throwableMessage != null) {
         exceptionInformation.put("exception_message", throwableMessage);
       }
 
-      String[] stackTrace = throwable.getThrowableStrRep();
+      String stackTrace = record.getThrown();
       if (stackTrace != null) {
-        exceptionInformation.put("stacktrace", String.join("\n", stackTrace));
+        // getThrown() renders via printStackTrace, which terminates the last frame with a line
+        // separator; the JSON field historically had none (Log4j 1.x joined the frames), so drop
+        // a single trailing separator.
+        if (stackTrace.endsWith(System.lineSeparator())) {
+          stackTrace =
+              stackTrace.substring(0, stackTrace.length() - System.lineSeparator().length());
+        }
+        exceptionInformation.put("stacktrace", stackTrace);
       }
       return exceptionInformation;
     }

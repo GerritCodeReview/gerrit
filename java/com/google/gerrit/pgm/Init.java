@@ -25,6 +25,7 @@ import com.google.gerrit.common.PageLinks;
 import com.google.gerrit.common.PluginData;
 import com.google.gerrit.index.SchemaDefinitions;
 import com.google.gerrit.index.project.ProjectSchemaDefinitions;
+import com.google.gerrit.logging.backend.log4j1.Log4j1LoggingBootstrap;
 import com.google.gerrit.pgm.init.BaseInit;
 import com.google.gerrit.pgm.init.Browser;
 import com.google.gerrit.pgm.init.InitPlugins;
@@ -116,7 +117,7 @@ public class Init extends BaseInit {
   @Override
   protected boolean beforeInit(SiteInit init) throws Exception {
     indexStatus = new GerritIndexStatus(init.site);
-    ErrorLogFile.errorOnlyConsole();
+    ErrorLogFile.errorOnlyConsole(new Log4j1LoggingBootstrap());
 
     if (!skipPlugins) {
       final List<PluginData> plugins =

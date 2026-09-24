@@ -6,6 +6,7 @@ junit_tests(
     deps = [
         "//java/com/google/gerrit/logging/backend/api",
         "//java/com/google/gerrit/logging/backend/log4j1",
+        "//java/com/google/gerrit/logging/layouts",
         "//lib:junit",
         "//lib/log:log4j",
         "//lib/truth",

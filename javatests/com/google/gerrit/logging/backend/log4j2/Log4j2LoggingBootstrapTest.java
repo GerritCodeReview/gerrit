@@ -15,16 +15,49 @@
 package com.google.gerrit.logging.backend.log4j2;
 
 import static com.google.common.truth.Truth.assertThat;
+import static org.junit.Assert.assertThrows;
 
+import com.google.gerrit.common.Die;
 import org.junit.Test;
 
 /**
- * Guards the external-config seam of {@link Log4j2LoggingBootstrap}: the property name it exposes
- * to the pgm layer must be the one {@link Log4j2LoggingBootstrap#shouldConfigure} actually
- * consults.
+ * Guards {@link Log4j2LoggingBootstrap#shouldConfigure}: absent external config enables
+ * programmatic setup, a single file disables it, and a composite {@code a.xml,b.xml} list is
+ * rejected (it would silently drop the programmatic logs).
  */
 public class Log4j2LoggingBootstrapTest {
   private static final String CONFIG_PROPERTY = "log4j2.configurationFile";
+
+  @Test
+  public void absentExternalConfigEnablesProgrammaticConfig() {
+    withConfigProperty(null, () -> assertThat(shouldConfigure()).isTrue());
+  }
+
+  @Test
+  public void singleExternalConfigDisablesProgrammaticConfig() {
+    withConfigProperty(
+        "file:/var/gerrit/etc/log4j2.xml", () -> assertThat(shouldConfigure()).isFalse());
+  }
+
+  @Test
+  public void compositeExternalConfigIsRejected() {
+    withConfigProperty(
+        "a.xml,b.xml",
+        () -> {
+          Die die = assertThrows(Die.class, Log4j2LoggingBootstrapTest::shouldConfigure);
+          assertThat(die).hasMessageThat().contains("Composite");
+        });
+  }
+
+  @Test
+  public void nonXmlExternalConfigIsRejected() {
+    withConfigProperty(
+        "file:/var/gerrit/etc/log4j2.json",
+        () -> {
+          Die die = assertThrows(Die.class, Log4j2LoggingBootstrapTest::shouldConfigure);
+          assertThat(die).hasMessageThat().contains("Non-XML");
+        });
+  }
 
   @Test
   public void externalConfigPropertyNamesTheGatingProperty() {
@@ -34,6 +67,10 @@ public class Log4j2LoggingBootstrapTest {
     // programmatic setup.
     withConfigProperty(
         "file:/var/gerrit/etc/log4j2.xml", () -> assertThat(bootstrap.shouldConfigure()).isFalse());
+  }
+
+  private static boolean shouldConfigure() {
+    return new Log4j2LoggingBootstrap().shouldConfigure();
   }
 
   private static void withConfigProperty(String value, Runnable body) {

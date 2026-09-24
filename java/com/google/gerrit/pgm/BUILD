@@ -23,7 +23,7 @@ java_library(
         "//java/com/google/gerrit/json",
         "//java/com/google/gerrit/launcher",
         "//java/com/google/gerrit/lifecycle",
-        "//java/com/google/gerrit/logging/backend/log4j1",
+        "//java/com/google/gerrit/logging/backend/select",
         "//java/com/google/gerrit/lucene",
         "//java/com/google/gerrit/metrics",
         "//java/com/google/gerrit/metrics/dropwizard",

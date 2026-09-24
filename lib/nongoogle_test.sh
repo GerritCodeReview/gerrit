@@ -22,6 +22,7 @@ error-prone-annotations
 flogger
 flogger-google-extensions
 flogger-log4j-backend
+flogger-log4j2-backend
 flogger-system-backend
 gson
 guava
@@ -41,6 +42,7 @@ log-ext
 log4j
 log4j2-api
 log4j2-core
+log4j2-slf4j-impl
 lucene-analyzers-common
 lucene-backward-codecs
 lucene-core

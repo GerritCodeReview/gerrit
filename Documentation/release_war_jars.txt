@@ -29,6 +29,7 @@ failureaccess
 flexmark-all-0.64.0-lib
 flogger
 flogger-log4j-backend
+flogger-log4j2-backend
 flogger-system-backend
 google-extensions
 gson
@@ -64,6 +65,9 @@ jsoup
 jsr305
 libcache
 libinsecure_cipher_factory
+log4j-api
+log4j-core
+log4j-slf4j2-impl
 lucene-analysis-common
 lucene-backward-codecs
 lucene-core

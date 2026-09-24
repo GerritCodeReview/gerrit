@@ -34,18 +34,18 @@ import org.junit.runners.JUnit4;
 public class Log4j1LoggingBootstrapTest {
   @Test
   public void mainInlinedBackendMatchesBootstrap() throws Exception {
-    assertThat(inlinedBackend("Main"))
+    assertThat(inlinedBackend("Main", "FLOGGER_LOG4J1"))
         .isEqualTo(new Log4j1LoggingBootstrap().floggerBackendFactory());
   }
 
   @Test
   public void initLoggingInlinedBackendMatchesBootstrap() throws Exception {
-    assertThat(inlinedBackend("com.google.gerrit.pgm.init.InitLogging"))
+    assertThat(inlinedBackend("com.google.gerrit.pgm.init.InitLogging", "LOG4J1_BACKEND_FACTORY"))
         .isEqualTo(new Log4j1LoggingBootstrap().floggerBackendFactory());
   }
 
-  private static String inlinedBackend(String className) throws Exception {
-    Field field = Class.forName(className).getDeclaredField("LOG4J_BACKEND_FACTORY");
+  private static String inlinedBackend(String className, String fieldName) throws Exception {
+    Field field = Class.forName(className).getDeclaredField(fieldName);
     field.setAccessible(true);
     return (String) field.get(null);
   }

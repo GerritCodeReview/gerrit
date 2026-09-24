@@ -7,6 +7,7 @@ package_group(
     name = "backend_boundaries",
     packages = [
         "//java/com/google/gerrit/httpd/init",  # WebAppInitializer (WAR sys-injector)
+        "//java/com/google/gerrit/logging/backend/select",
         "//java/com/google/gerrit/pgm",  # Daemon / Init (standalone + bootstrap)
         "//java/com/google/gerrit/testing",  # InMemoryModule (in-memory test injector)
         "//javatests/com/google/gerrit/logging/backend/log4j1",  # this backend's own tests

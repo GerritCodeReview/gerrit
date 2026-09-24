@@ -16,10 +16,30 @@ TESTING_SRC = [
 
 PROLOG_SRC = ["rules/prolog/*.java"]
 
+# PluginLogFile is carved into its own target because it exposes org.apache.log4j
+# types in Gerrit's published plugin API. Keeping it in a narrow, allowlisted target
+# lets the dependency guard treat it as the single external-plugin backend consumer
+# while the rest of :server becomes backend-free. Its Java package (FQDN) is
+# unchanged; it is re-exported to plugins through //plugins:plugin-api.
+PLUGIN_LOG_SRC = ["util/PluginLogFile.java"]
+
 java_library(
     name = "constants",
     srcs = CONSTANTS_SRC,
     visibility = ["//visibility:public"],
+)
+
+java_library(
+    name = "plugin-log",
+    srcs = PLUGIN_LOG_SRC,
+    visibility = ["//visibility:public"],
+    deps = [
+        ":server",
+        "//java/com/google/gerrit/common:annotations",
+        "//java/com/google/gerrit/extensions:api",
+        "//lib/errorprone:annotations",
+        "//lib/log:log4j",
+    ],
 )
 
 # Giant kitchen-sink target.
@@ -33,7 +53,7 @@ java_library(
     srcs = glob(
         ["**/*.java"],
         exclude = CONSTANTS_SRC + GERRIT_GLOBAL_MODULE_SRC + TESTING_SRC +
-                  PROLOG_SRC,
+                  PROLOG_SRC + PLUGIN_LOG_SRC,
     ),
     resource_strip_prefix = "resources",
     resources = ["//resources/com/google/gerrit/server"],
@@ -54,6 +74,8 @@ java_library(
         "//java/com/google/gerrit/jgit",
         "//java/com/google/gerrit/json",
         "//java/com/google/gerrit/lifecycle",
+        "//java/com/google/gerrit/logging/backend/api",
+        "//java/com/google/gerrit/logging/layouts",
         "//java/com/google/gerrit/mail",
         "//java/com/google/gerrit/metrics",
         "//java/com/google/gerrit/prettify:server",

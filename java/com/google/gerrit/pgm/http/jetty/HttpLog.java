@@ -21,15 +21,15 @@ import com.google.gerrit.httpd.GetUserFilter;
 import com.google.gerrit.httpd.RequestMetricsFilter;
 import com.google.gerrit.httpd.restapi.LogRedactUtil;
 import com.google.gerrit.httpd.restapi.RestApiServlet;
-import com.google.gerrit.logging.backend.log4j1.Log4j1LayoutAdapter;
+import com.google.gerrit.logging.backend.api.LogAppenderHandle;
+import com.google.gerrit.logging.backend.api.StructuredLogEmitter;
+import com.google.gerrit.logging.backend.api.StructuredLogEntry;
 import com.google.gerrit.server.config.LogConfig;
-import com.google.gerrit.server.util.SystemLog;
+import com.google.gerrit.server.util.DedicatedLogs;
 import com.google.gerrit.server.util.time.TimeUtil;
 import com.google.inject.Inject;
-import org.apache.log4j.AsyncAppender;
-import org.apache.log4j.Level;
-import org.apache.log4j.Logger;
-import org.apache.log4j.spi.LoggingEvent;
+import java.util.ArrayList;
+import java.util.List;
 import org.eclipse.jetty.server.Request;
 import org.eclipse.jetty.server.RequestLog;
 import org.eclipse.jetty.server.Response;
@@ -37,7 +37,7 @@ import org.eclipse.jetty.util.component.AbstractLifeCycle;
 
 /** Writes the {@code httpd_log} file with per-request data. */
 class HttpLog extends AbstractLifeCycle implements RequestLog {
-  private static final Logger log = Logger.getLogger(HttpLog.class);
+  private static final String LOGGER_NAME = HttpLog.class.getName();
   private static final String LOG_NAME = "httpd_log";
   private static final String JSON_SUFFIX = ".json";
 
@@ -61,22 +61,20 @@ class HttpLog extends AbstractLifeCycle implements RequestLog {
   protected static final String P_COMMAND_STATUS = "Command-Status";
   protected static final String P_TRACE_ID = "Trace-Id";
 
-  private final AsyncAppender async;
+  private final StructuredLogEmitter emitter;
+  private final List<LogAppenderHandle> handles;
 
   @Inject
-  HttpLog(SystemLog systemLog, LogConfig config) {
-    async = new AsyncAppender();
-
+  HttpLog(DedicatedLogs dedicatedLogs, StructuredLogEmitter emitter, LogConfig config) {
+    this.emitter = emitter;
+    List<LogAppenderHandle> opened = new ArrayList<>();
     if (config.isTextLogging()) {
-      async.addAppender(
-          systemLog.createAsyncAppender(LOG_NAME, new Log4j1LayoutAdapter(new HttpLogLayout())));
+      opened.add(dedicatedLogs.open(LOG_NAME, new HttpLogLayout(), false));
     }
-
     if (config.isJsonLogging()) {
-      async.addAppender(
-          systemLog.createAsyncAppender(
-              LOG_NAME + JSON_SUFFIX, new Log4j1LayoutAdapter(new HttpLogJsonLayout())));
+      opened.add(dedicatedLogs.open(LOG_NAME + JSON_SUFFIX, new HttpLogJsonLayout(), false));
     }
+    this.handles = opened;
   }
 
   @Override
@@ -84,24 +82,20 @@ class HttpLog extends AbstractLifeCycle implements RequestLog {
 
   @Override
   protected void doStop() throws Exception {
-    async.close();
+    for (LogAppenderHandle handle : handles) {
+      handle.close();
+    }
   }
 
   @Override
   public void log(Request req, Response rsp) {
-    final LoggingEvent event =
-        new LoggingEvent( //
-            Logger.class.getName(), // fqnOfCategoryClass
-            log, // logger
-            TimeUtil.nowMs(), // when
-            Level.INFO, // level
-            "", // message text
-            Thread.currentThread().getName(), // thread name
-            null, // exception information
-            null, // current NDC string
-            null, // caller location
-            null // MDC properties
-            );
+    StructuredLogEntry.Builder event =
+        StructuredLogEntry.builder()
+            .setLoggerName(LOGGER_NAME)
+            .setLevel("INFO")
+            .setTimeMillis(TimeUtil.nowMs())
+            .setThreadName(Thread.currentThread().getName())
+            .setMessage("");
 
     String path = req.getHttpURI().getPath();
     String query = req.getHttpURI().getQuery();
@@ -110,7 +104,7 @@ class HttpLog extends AbstractLifeCycle implements RequestLog {
 
     String user = (String) req.getAttribute(GetUserFilter.USER_ATTR_KEY);
     if (user != null) {
-      event.setProperty(P_USER, user);
+      event.putField(P_USER, user);
     }
 
     set(event, P_HOST, Request.getRemoteAddr(req));
@@ -136,18 +130,21 @@ class HttpLog extends AbstractLifeCycle implements RequestLog {
       set(event, P_MEMORY, ctx.getAllocatedMemory());
     }
 
-    async.append(event);
-  }
-
-  private static void set(LoggingEvent event, String key, String val) {
-    if (val != null && !val.isEmpty()) {
-      event.setProperty(key, val);
+    StructuredLogEntry entry = event.build();
+    for (LogAppenderHandle target : handles) {
+      emitter.emit(target, entry);
     }
   }
 
-  private static void set(LoggingEvent event, String key, long val) {
+  private static void set(StructuredLogEntry.Builder event, String key, String val) {
+    if (val != null && !val.isEmpty()) {
+      event.putField(key, val);
+    }
+  }
+
+  private static void set(StructuredLogEntry.Builder event, String key, long val) {
     if (0 < val) {
-      event.setProperty(key, String.valueOf(val));
+      event.putField(key, String.valueOf(val));
     }
   }
 }

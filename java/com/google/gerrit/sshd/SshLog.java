@@ -18,7 +18,9 @@ import com.google.common.collect.ListMultimap;
 import com.google.common.collect.Multimap;
 import com.google.common.collect.MultimapBuilder;
 import com.google.gerrit.extensions.events.LifecycleListener;
-import com.google.gerrit.logging.backend.log4j1.Log4j1LayoutAdapter;
+import com.google.gerrit.logging.backend.api.LogAppenderHandle;
+import com.google.gerrit.logging.backend.api.StructuredLogEmitter;
+import com.google.gerrit.logging.backend.api.StructuredLogEntry;
 import com.google.gerrit.server.CurrentUser;
 import com.google.gerrit.server.IdentifiedUser;
 import com.google.gerrit.server.PeerDaemonUser;
@@ -32,21 +34,19 @@ import com.google.gerrit.server.config.GerritServerConfig;
 import com.google.gerrit.server.config.LogConfig;
 import com.google.gerrit.server.group.GroupAuditService;
 import com.google.gerrit.server.ioutil.HexFormat;
-import com.google.gerrit.server.util.SystemLog;
+import com.google.gerrit.server.util.DedicatedLogs;
 import com.google.gerrit.server.util.time.TimeUtil;
 import com.google.gerrit.sshd.SshScope.Context;
 import com.google.inject.Inject;
 import com.google.inject.Provider;
 import com.google.inject.Singleton;
-import org.apache.log4j.AsyncAppender;
-import org.apache.log4j.Level;
-import org.apache.log4j.Logger;
-import org.apache.log4j.spi.LoggingEvent;
+import java.util.ArrayList;
+import java.util.List;
 import org.eclipse.jgit.lib.Config;
 
 @Singleton
 class SshLog implements LifecycleListener, GerritConfigListener {
-  private static final Logger log = Logger.getLogger(SshLog.class);
+  private static final String LOGGER_NAME = SshLog.class.getName();
 
   private static final String JSON_SUFFIX = ".json";
 
@@ -66,27 +66,30 @@ class SshLog implements LifecycleListener, GerritConfigListener {
 
   private final Provider<SshSession> session;
   private final Provider<Context> context;
-  private volatile AsyncAppender async;
   private final GroupAuditService auditService;
-  private final SystemLog systemLog;
+  private final DedicatedLogs dedicatedLogs;
+  private final StructuredLogEmitter emitter;
 
   private final boolean json;
   private final boolean text;
 
   private final Object lock = new Object();
+  private volatile List<LogAppenderHandle> handles;
 
   @Inject
   SshLog(
       final Provider<SshSession> session,
       final Provider<Context> context,
-      SystemLog systemLog,
+      DedicatedLogs dedicatedLogs,
+      StructuredLogEmitter emitter,
       @GerritServerConfig Config config,
       LogConfig logConfig,
       GroupAuditService auditService) {
     this.session = session;
     this.context = context;
     this.auditService = auditService;
-    this.systemLog = systemLog;
+    this.dedicatedLogs = dedicatedLogs;
+    this.emitter = emitter;
 
     this.json = logConfig.isJsonLogging();
     this.text = logConfig.isTextLogging();
@@ -99,19 +102,15 @@ class SshLog implements LifecycleListener, GerritConfigListener {
   /** Returns true if a change in state has occurred */
   public boolean enableLogging() {
     synchronized (lock) {
-      if (async == null) {
-        async = new AsyncAppender();
-
+      if (handles == null) {
+        List<LogAppenderHandle> opened = new ArrayList<>();
         if (text) {
-          async.addAppender(
-              systemLog.createAsyncAppender(LOG_NAME, new Log4j1LayoutAdapter(new SshLogLayout())));
+          opened.add(dedicatedLogs.open(LOG_NAME, new SshLogLayout(), false));
         }
-
         if (json) {
-          async.addAppender(
-              systemLog.createAsyncAppender(
-                  LOG_NAME + JSON_SUFFIX, new Log4j1LayoutAdapter(new SshLogJsonLayout())));
+          opened.add(dedicatedLogs.open(LOG_NAME + JSON_SUFFIX, new SshLogJsonLayout(), false));
         }
+        handles = opened;
         return true;
       }
       return false;
@@ -121,9 +120,11 @@ class SshLog implements LifecycleListener, GerritConfigListener {
   /** Returns true if a change in state has occurred */
   public boolean disableLogging() {
     synchronized (lock) {
-      if (async != null) {
-        async.close();
-        async = null;
+      if (handles != null) {
+        for (LogAppenderHandle handle : handles) {
+          handle.close();
+        }
+        handles = null;
         return true;
       }
       return false;
@@ -139,38 +140,26 @@ class SshLog implements LifecycleListener, GerritConfigListener {
   }
 
   void onLogin() {
-    LoggingEvent entry = log("LOGIN FROM " + session.get().getRemoteAddressAsString());
-    if (async != null) {
-      async.append(entry);
-    }
+    emit(entry("LOGIN FROM " + session.get().getRemoteAddressAsString()).build());
     audit(context.get(), "0", "LOGIN");
   }
 
   void onAuthFail(SshSession sd) {
-    final LoggingEvent event =
-        new LoggingEvent( //
-            Logger.class.getName(), // fqnOfCategoryClass
-            log, // logger
-            TimeUtil.nowMs(), // when
-            Level.INFO, // level
-            "AUTH FAILURE FROM " + sd.getRemoteAddressAsString(), // message text
-            "SSHD", // thread name
-            null, // exception information
-            null, // current NDC string
-            null, // caller location
-            null // MDC properties
-            );
-
-    event.setProperty(P_SESSION, id(sd.getSessionId()));
-    event.setProperty(P_USER_NAME, sd.getUsername());
+    StructuredLogEntry.Builder event =
+        StructuredLogEntry.builder()
+            .setLoggerName(LOGGER_NAME)
+            .setLevel("INFO")
+            .setTimeMillis(TimeUtil.nowMs())
+            .setThreadName("SSHD")
+            .setMessage("AUTH FAILURE FROM " + sd.getRemoteAddressAsString())
+            .putField(P_SESSION, id(sd.getSessionId()))
+            .putField(P_USER_NAME, sd.getUsername());
 
     final String error = sd.getAuthenticationError();
     if (error != null) {
-      event.setProperty(P_STATUS, error);
+      event.putField(P_STATUS, error);
     }
-    if (async != null) {
-      async.append(event);
-    }
+    emit(event.build());
     audit(null, "FAIL", "AUTH");
   }
 
@@ -184,12 +173,13 @@ class SshLog implements LifecycleListener, GerritConfigListener {
 
     String cmd = extractWhat(dcmd);
 
-    final LoggingEvent event = log(cmd);
-    event.setProperty(P_WAIT, ctx.getWait() + "ms");
-    event.setProperty(P_EXEC, ctx.getExec() + "ms");
-    event.setProperty(P_TOTAL_CPU, ctx.getTotalCpu() + "ms");
-    event.setProperty(P_USER_CPU, ctx.getUserCpu() + "ms");
-    event.setProperty(P_MEMORY, String.valueOf(ctx.getAllocatedMemory()));
+    StructuredLogEntry.Builder event =
+        entry(cmd)
+            .putField(P_WAIT, ctx.getWait() + "ms")
+            .putField(P_EXEC, ctx.getExec() + "ms")
+            .putField(P_TOTAL_CPU, ctx.getTotalCpu() + "ms")
+            .putField(P_USER_CPU, ctx.getUserCpu() + "ms")
+            .putField(P_MEMORY, String.valueOf(ctx.getAllocatedMemory()));
 
     final String status =
         switch (exitValue) {
@@ -198,19 +188,17 @@ class SshLog implements LifecycleListener, GerritConfigListener {
           case BaseCommand.STATUS_NOT_ADMIN -> "not-admin";
           default -> String.valueOf(exitValue);
         };
-    event.setProperty(P_STATUS, status);
+    event.putField(P_STATUS, status);
     String peerAgent = sshSession.getPeerAgent();
     if (peerAgent != null) {
-      event.setProperty(P_AGENT, peerAgent);
+      event.putField(P_AGENT, peerAgent);
     }
 
     if (message != null) {
-      event.setProperty(P_MESSAGE, message);
+      event.putField(P_MESSAGE, message);
     }
 
-    if (async != null) {
-      async.append(event);
-    }
+    emit(event.build());
     audit(context.get(), status, dcmd);
   }
 
@@ -260,35 +248,26 @@ class SshLog implements LifecycleListener, GerritConfigListener {
   }
 
   void onLogout() {
-    LoggingEvent entry = log("LOGOUT");
-    if (async != null) {
-      async.append(entry);
-    }
+    emit(entry("LOGOUT").build());
     audit(context.get(), "0", "LOGOUT");
   }
 
-  private LoggingEvent log(String msg) {
+  private StructuredLogEntry.Builder entry(String msg) {
     final SshSession sd = session.get();
     final CurrentUser user = sd.getUser();
 
-    final LoggingEvent event =
-        new LoggingEvent( //
-            Logger.class.getName(), // fqnOfCategoryClass
-            log, // logger
-            TimeUtil.nowMs(), // when
-            Level.INFO, // level
-            msg, // message text
-            Thread.currentThread().getName(), // thread name
-            null, // exception information
-            null, // current NDC string
-            null, // caller location
-            null // MDC properties
-            );
+    StructuredLogEntry.Builder event =
+        StructuredLogEntry.builder()
+            .setLoggerName(LOGGER_NAME)
+            .setLevel("INFO")
+            .setTimeMillis(TimeUtil.nowMs())
+            .setThreadName(Thread.currentThread().getName())
+            .setMessage(msg)
+            .putField(P_SESSION, id(sd.getSessionId()));
 
-    event.setProperty(P_SESSION, id(sd.getSessionId()));
     String traceId = context.get().getTraceId();
     if (traceId != null) {
-      event.setProperty(P_TRACE_ID, context.get().getTraceId());
+      event.putField(P_TRACE_ID, traceId);
     }
 
     String userName = "-";
@@ -303,10 +282,19 @@ class SshLog implements LifecycleListener, GerritConfigListener {
       userName = PeerDaemonUser.USER_NAME;
     }
 
-    event.setProperty(P_USER_NAME, userName);
-    event.setProperty(P_ACCOUNT_ID, accountId);
+    event.putField(P_USER_NAME, userName);
+    event.putField(P_ACCOUNT_ID, accountId);
 
     return event;
+  }
+
+  private void emit(StructuredLogEntry entry) {
+    List<LogAppenderHandle> targets = handles;
+    if (targets != null) {
+      for (LogAppenderHandle target : targets) {
+        emitter.emit(target, entry);
+      }
+    }
   }
 
   private static String id(int id) {

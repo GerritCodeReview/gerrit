@@ -78,6 +78,11 @@ public final class Log4j2LoggingBootstrap implements LoggingBootstrap {
   }
 
   @Override
+  public String backendName() {
+    return "log4j2";
+  }
+
+  @Override
   public void errorOnlyConsole() {
     Log4j2ProgrammaticLogRegistry.get()
         .put(

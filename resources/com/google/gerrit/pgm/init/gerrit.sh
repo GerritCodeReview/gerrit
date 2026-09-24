@@ -357,7 +357,9 @@ fi
 # Point Flogger and SLF4J at the backend selected by [log] backend (default log4j1). Both
 # stacks ship in gerrit.war; these must be set before the JVM initializes logging, so derive them
 # here from the fresh config. Skipped if the operator already set flogger.backend_factory in
-# container.javaOptions, so an explicit choice always wins.
+# container.javaOptions, so an explicit choice always wins. When [log] debugBootstrap = true,
+# also enable the backend's own bootstrap diagnostics (log4j2 StatusLogger / reload4j config debug),
+# which print to the console; run in the foreground (or via --console-log) to see them.
 case "$JAVA_OPTIONS" in
   *flogger.backend_factory=*) : ;;
   *)
@@ -372,6 +374,7 @@ case "$JAVA_OPTIONS" in
       test "x`get_config --get log.debugBootstrap`" = "xtrue" && JAVA_OPTIONS="$JAVA_OPTIONS -Dlog4j2.debug=true"
     else
       JAVA_OPTIONS="$JAVA_OPTIONS -Dflogger.backend_factory=com.google.common.flogger.backend.log4j.Log4jBackendFactory#getInstance -Dslf4j.provider=org.slf4j.reload4j.Reload4jServiceProvider"
+      test "x`get_config --get log.debugBootstrap`" = "xtrue" && JAVA_OPTIONS="$JAVA_OPTIONS -Dlog4j.debug=true"
     fi
     ;;
 esac

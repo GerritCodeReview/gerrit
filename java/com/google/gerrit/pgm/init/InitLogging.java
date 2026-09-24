@@ -27,10 +27,14 @@ public class InitLogging implements InitStep {
   private static final String JAVA_OPTIONS = "javaOptions";
   private static final String FLOGGER_BACKEND_PROPERTY = "flogger.backend_factory";
   private static final String FLOGGER_LOGGING_CONTEXT = "flogger.logging_context";
-  // Gerrit-managed flogger backend factory values. Both backends ship in the single WAR and Main
-  // selects one from [log] backend at launch, so a forced/stale value in container.javaOptions
-  // would override that choice. init therefore *clears* either managed value (see
-  // clearManagedBackend); a genuine custom backend is left for the operator to own.
+  // Gerrit-managed flogger backend factory values. Main pins the Log4j2 factory at launch only when
+  // flogger.backend_factory is unset, so a stale Gerrit-written value in container.javaOptions
+  // would
+  // override it. init therefore *clears* either managed value (see clearManagedBackend), leaving
+  // only a genuine custom backend for the operator to own. The Log4j1 value is still cleared even
+  // though that backend is gone: a site upgrading straight from a pre-Log4j2 release (skipping the
+  // dual-backend step that used to strip it) would otherwise keep a dead
+  // flogger.backend_factory entry pointing at a class no longer on the classpath.
   private static final String LOG4J2_BACKEND_FACTORY =
       "com.google.common.flogger.backend.log4j2.Log4j2BackendFactory#getInstance";
   private static final String LOG4J1_BACKEND_FACTORY =
@@ -58,9 +62,9 @@ public class InitLogging implements InitStep {
 
   /**
    * Removes any Gerrit-managed {@code flogger.backend_factory} option (either backend's factory) so
-   * that {@code Main} selects the flogger backend from {@code [log] backend} at launch. A custom
-   * (non-Gerrit) backend value is left untouched, and {@code Main} honours it because it only sets
-   * the property when unset.
+   * that {@code Main} applies its single Log4j2 default at launch. A custom (non-Gerrit) backend
+   * value is left untouched, and {@code Main} honours it because it only sets the property when
+   * unset.
    */
   @VisibleForTesting
   static void clearManagedBackend(List<String> javaOptions) {

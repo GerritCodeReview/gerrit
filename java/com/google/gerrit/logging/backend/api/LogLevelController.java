@@ -19,9 +19,8 @@ import java.util.SortedMap;
 /**
  * Inspects and mutates the log levels of the backend's live loggers.
  *
- * <p>This seam backs the {@code set-level} / {@code ls-level} SSH commands. It hides the backend's
- * logger registry and level model: Log4j 1.x enumerates {@code LogManager.getCurrentLoggers()} and
- * calls {@code setLevel(Level)}; Log4j2 walks the {@code LoggerContext} configuration instead.
+ * <p>This seam backs the {@code set-level} / {@code ls-level} SSH commands, walking the Log4j2
+ * {@code LoggerContext} configuration to inspect and mutate logger levels.
  */
 public interface LogLevelController {
   /**

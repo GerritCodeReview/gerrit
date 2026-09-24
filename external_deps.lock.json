@@ -447,6 +447,14 @@
 
     ["org.apache.james:apache-mime4j-dom:0.8.10:sources","d0f9c94e68498421ea0a5972190b35281047fd500b8e56c688c8c3fb04bb90ce",293155381],
 
+    ["org.apache.logging.log4j:log4j-api:2.26.1","f1810a4704ccce019d02bba029dc02a4f2ac0c997f647b465e7d409c1927f822",-1847979291,{"requests":[{"force_version":true}],"variants":["org.apache.logging.log4j:log4j-api:jar:sources"]}],
+
+    ["org.apache.logging.log4j:log4j-api:2.26.1:sources","d136436fb50076930f99aa5f45a83c661f71b84c4bb99d08ba3850ff794281bd",-16265933],
+
+    ["org.apache.logging.log4j:log4j-core:2.26.1","2ec8c3bf5a6d7c89be8620116a2fc973f7dda1ad0261ad393c4d4726edfd3dcb",-1019674445,{"requests":[{"force_version":true}],"variants":["org.apache.logging.log4j:log4j-core:jar:sources"]}],
+
+    ["org.apache.logging.log4j:log4j-core:2.26.1:sources","b17be9b1618ecf0f9792d5eebcf224815a4f209cfa6d0bee1fb81a20dd50f539",-805473550],
+
     ["org.apache.lucene:lucene-analysis-common:10.5.1","f710afd91a820987a48f3a215e076715b9237b324cf5458281109ef0d2a17b73",968781002,{"requests":[{"force_version":true}],"variants":["org.apache.lucene:lucene-analysis-common:jar:sources"]}],
 
     ["org.apache.lucene:lucene-analysis-common:10.5.1:sources","e3fef65eabb8c8c23d82ce8c8a73b1cff34e595fbfa97cb5fbfc14997a1ff9d0",-280073955],
@@ -1003,6 +1011,9 @@
       "commons-io:commons-io",
       "org.apache.james:apache-mime4j-core"
     ],
+    "org.apache.logging.log4j:log4j-core": [
+      "org.apache.logging.log4j:log4j-api"
+    ],
     "org.apache.lucene:lucene-analysis-common": [
       "org.apache.lucene:lucene-core"
     ],
@@ -1447,6 +1458,10 @@
       "org.apache.james:apache-mime4j-core:jar:sources",
       "org.apache.james:apache-mime4j-dom",
       "org.apache.james:apache-mime4j-dom:jar:sources",
+      "org.apache.logging.log4j:log4j-api",
+      "org.apache.logging.log4j:log4j-api:jar:sources",
+      "org.apache.logging.log4j:log4j-core",
+      "org.apache.logging.log4j:log4j-core:jar:sources",
       "org.apache.lucene:lucene-analysis-common",
       "org.apache.lucene:lucene-analysis-common:jar:sources",
       "org.apache.lucene:lucene-backward-codecs",
@@ -1823,6 +1838,10 @@
       "org.apache.james:apache-mime4j-core:jar:sources",
       "org.apache.james:apache-mime4j-dom",
       "org.apache.james:apache-mime4j-dom:jar:sources",
+      "org.apache.logging.log4j:log4j-api",
+      "org.apache.logging.log4j:log4j-api:jar:sources",
+      "org.apache.logging.log4j:log4j-core",
+      "org.apache.logging.log4j:log4j-core:jar:sources",
       "org.apache.lucene:lucene-analysis-common",
       "org.apache.lucene:lucene-analysis-common:jar:sources",
       "org.apache.lucene:lucene-backward-codecs",
@@ -2056,6 +2075,27 @@
     "org.apache.james:apache-mime4j-dom:jar:sources": {
       "org.apache.james.mime4j.dom.MessageServiceFactory": [
         "org.apache.james.mime4j.message.MessageServiceFactoryImpl"
+      ]
+    },
+    "org.apache.logging.log4j:log4j-api": {
+      "org.apache.logging.log4j.util.PropertySource": [
+        "org.apache.logging.log4j.util.EnvironmentPropertySource",
+        "org.apache.logging.log4j.util.SystemPropertiesPropertySource"
+      ]
+    },
+    "org.apache.logging.log4j:log4j-core": {
+      "javax.annotation.processing.Processor": [
+        "org.apache.logging.log4j.core.config.plugins.processor.GraalVmProcessor",
+        "org.apache.logging.log4j.core.config.plugins.processor.PluginProcessor"
+      ],
+      "org.apache.logging.log4j.core.util.ContextDataProvider": [
+        "org.apache.logging.log4j.core.impl.ThreadContextDataProvider"
+      ],
+      "org.apache.logging.log4j.message.ThreadDumpMessage$ThreadInfoFactory": [
+        "org.apache.logging.log4j.core.message.ExtendedThreadInfoFactory"
+      ],
+      "org.apache.logging.log4j.spi.Provider": [
+        "org.apache.logging.log4j.core.impl.Log4jProvider"
       ]
     },
     "org.apache.lucene:lucene-analysis-common": {

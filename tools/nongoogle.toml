@@ -10,6 +10,7 @@ flogger = "0.8"
 # to keep Bazel and extension dependencies in sync.
 guava = "33.8.0-jre"
 guice = "6.0.0"
+log4j2 = "2.26.1"
 lucene = "10.5.1"
 slf4j = "2.0.20"
 sshd = "2.21.0"
@@ -44,6 +45,8 @@ jruby = { module = "org.jruby:jruby", version = "10.1.2.0" }
 log-api = { module = "org.slf4j:slf4j-api", version.ref = "slf4j" }
 log-ext = { module = "org.slf4j:slf4j-ext", version.ref = "slf4j" }
 log4j = { module = "ch.qos.reload4j:reload4j", version = "1.2.26" }
+log4j2-api = { module = "org.apache.logging.log4j:log4j-api", version.ref = "log4j2" }
+log4j2-core = { module = "org.apache.logging.log4j:log4j-core", version.ref = "log4j2" }
 lucene-analyzers-common = { module = "org.apache.lucene:lucene-analysis-common", version.ref = "lucene" }
 lucene-backward-codecs = { module = "org.apache.lucene:lucene-backward-codecs", version.ref = "lucene" }
 lucene-core = { module = "org.apache.lucene:lucene-core", version.ref = "lucene" }

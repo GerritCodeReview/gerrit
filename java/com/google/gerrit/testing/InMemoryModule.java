@@ -37,7 +37,7 @@ import com.google.gerrit.httpd.auth.restapi.OAuthRestModule;
 import com.google.gerrit.index.IndexType;
 import com.google.gerrit.index.SchemaDefinitions;
 import com.google.gerrit.index.project.ProjectSchemaDefinitions;
-import com.google.gerrit.logging.backend.select.LoggingBackend;
+import com.google.gerrit.logging.backend.log4j2.Log4j2LoggingModule;
 import com.google.gerrit.metrics.DisabledMetricMaker;
 import com.google.gerrit.metrics.MetricMaker;
 import com.google.gerrit.server.CacheRefreshExecutor;
@@ -223,7 +223,7 @@ public class InMemoryModule extends FactoryModule {
     install(cfgInjector.getInstance(AccountCacheImpl.AccountCacheBindingModule.class));
 
     install(cfgInjector.getInstance(GerritGlobalModule.class));
-    install(LoggingBackend.from(cfg).loggingModule());
+    install(new Log4j2LoggingModule());
     install(new AccountNoteDbWriteStorageModule());
     install(new AccountNoteDbReadStorageModule());
     install(new ExternalIdCacheImpl.ExternalIdCacheModule());

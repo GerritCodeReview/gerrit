@@ -1,25 +1,22 @@
 = Gerrit Code Review - Logging
 
-Gerrit logs through link:https://google.github.io/flogger/[Flogger,role=external].
-Both logging backends - Log4j 1.x (reload4j) and Log4j2 - ship in `gerrit.war`;
-one is selected at startup from `[log] backend` (default `log4j1`).
-Application code never references the backend directly.
+Gerrit logs through link:https://google.github.io/flogger/[Flogger,role=external]
+to Log4j2. Application code logs through Flogger and never references the backend
+directly.
 
 == Architecture
 
 * Frontend API: Flogger (`FluentLogger`). Application code logs here.
 * Neutral seams: `com.google.gerrit.logging.backend.api` - backend-agnostic
   interfaces and value types, with no logging-backend dependency.
-* Backends: `com.google.gerrit.logging.backend.log4j1` (reload4j) and
-  `com.google.gerrit.logging.backend.log4j2` (`log4j-api` / `log4j-core`), each
-  with its Flogger binding (`flogger-log4j-backend` / `flogger-log4j2-backend`).
-* Selector: `com.google.gerrit.logging.backend.select.LoggingBackend` resolves
-  `[log] backend` and wires the matching backend.
+* Backend: `com.google.gerrit.logging.backend.log4j2` (`log4j-api` /
+  `log4j-core`), with the `flogger-log4j2-backend` Flogger binding.
 
 The concrete backend is wired only at the injector boundaries (`Daemon`, `Init`,
 `WebAppInitializer`, `InMemoryModule`) and, before the injector exists, by the
-`Main` launcher (which sets the Flogger backend and SLF4J provider system
-properties from the same config); everything else depends on the neutral seams.
+`Main` launcher (which points Flogger at the Log4j2 backend); everything else
+depends on the neutral seams. SLF4J (third-party logging from JGit and Apache
+MINA sshd) discovers its single Log4j2 provider automatically.
 
 == Structured logs vs. diagnostic logs
 
@@ -31,62 +28,38 @@ differently across the backends.
 (`SshLog`, `HttpLog`, `GcLog`) build a `StructuredLogEntry` and attach each
 value as a named field with `putField` (for example the trace id, sourced at
 the producer from `TraceContext` or the request scope), then emit it through
-the backend-neutral `StructuredLogEmitter`. The layout renders named fields
-via `getField`. Because the field is set by Gerrit code and not by the logging
-backend, the output is identical on Log4j 1.x and Log4j2.
+the `StructuredLogEmitter`. The layout renders named fields via `getField`, so
+the field is set by Gerrit code and is stable and self-describing.
 
 *Diagnostic logs* - `error_log` and the plugin logs. These are free-form
 Flogger messages from anywhere in the code (or, for plugin logs, a named plugin
 logger routed to its own file), so there is no producer to attach fields. The
-per-request context is ambient (Flogger's `LoggingContext`): the Log4j 1.x
-backend appends it to the message as a `[CONTEXT ...]` blob, while the Log4j2
-backend routes it to the event's context data instead of the text.
-`GerritLogRecord.getContextTags` re-exposes that context so `ErrorLogLayout` can
-append it to the text on Log4j2, keeping parity with Log4j 1.x. These logs stay
-diagnostic because their events originate from arbitrary call sites; making them
-structured would mean threading a producer through every logger.
+per-request context is ambient (Flogger's `LoggingContext`): Flogger's Log4j2
+backend routes it to the event's context data rather than the message text.
+`GerritLogRecord.getContextTags` re-exposes that context so `ErrorLogLayout`
+appends it to the text (and the JSON layouts render it as `mdc`). These logs
+stay diagnostic because their events originate from arbitrary call sites; making
+them structured would mean threading a producer through every logger.
 
 `gc_log` used to be diagnostic - `GarbageCollection` logged through a static
-Flogger logger, so the trace context rode along only as the ambient blob (and
-was therefore dropped from the `gc_log` text under Log4j2, which routes it to
-context data). It is now structured: `GcLog` attaches the trace id as a
-`traceId` field, so both backends emit the same line. The trade-off is that a
-structured producer carries only the fields it sets - `gc_log` no longer shows
+Flogger logger, so the trace context was ambient and was dropped from the
+`gc_log` text (Log4j2 routes it to context data, which the layout did not
+render). It is now structured: `GcLog` attaches the trace id as a `traceId`
+field. The trade-off is that a structured producer carries only the fields it
+sets - `gc_log` no longer shows
 the ambient `SSH_SESSION` / `request` tags the blob happened to include. The
 direction is to harmonize toward structured wherever a single producer can own
 the emission.
 
-== Flogger version pin and the reload4j sunset
+== Flogger version
 
-The reload4j (Log4j 1.x) flavour pins Flogger to `0.8`: the
-`flogger-log4j-backend` binding was removed in Flogger 0.9 (commit `f07e740`,
-May 2025), so no Flogger release after 0.8 ships a Log4j 1.x binding. Upgrading
-Flogger therefore requires dropping the reload4j flavour first. The order is:
-retire reload4j, then bump Flogger to 0.9+.
-
-Staying on 0.8 has a cost on the *log4j2* side. Flogger 0.8's log4j2 backend
-passes only the exception's root cause to Log4j2 (`Log4j2LogEventUtil` uses
-`Throwables.getRootCause`), so under the log4j2 backend `error_log` stack traces
-are truncated to the root cause and the wrapping frames are lost. Flogger 0.9
-fixed this (commit `07d130e`) to pass the full exception. So keeping reload4j
-both pins Flogger and degrades the log4j2 flavour's exception output - a concrete
-incentive to finish the migration to log4j2-only.
-
-== Selecting the backend
-
-Both backends are bundled in a single `gerrit.war`. Choose one with
-link:config-gerrit.html#log.backend[`log.backend`] (default `log4j1`)
-and restart. For example, to switch to Log4j2, add to
-`$site_path/etc/gerrit.config`:
-
-----
-[log]
-  backend = log4j2
-----
-
-then restart with `$site_path/bin/gerrit.sh restart`. The change takes effect on
-the next start; the Gerrit logs (Flogger) and third-party logs (JGit and Apache
-MINA sshd, via SLF4J) then all use the selected backend.
+With reload4j retired, Flogger is no longer pinned to `0.8`. The
+`flogger-log4j-backend` (Log4j 1.x) binding was removed in Flogger 0.9 (commit
+`f07e740`, May 2025); with the Log4j 1.x backend gone, Flogger can be bumped to
+0.9+. That bump also fixes the Log4j2 backend to pass the full exception rather
+than only its root cause (`Log4j2LogEventUtil` used `Throwables.getRootCause` in
+0.8, truncating `error_log` stack traces to the root cause; fixed in commit
+`07d130e`).
 
 == Configuration
 

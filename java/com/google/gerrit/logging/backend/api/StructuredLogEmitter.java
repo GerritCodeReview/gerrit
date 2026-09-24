@@ -17,10 +17,8 @@ package com.google.gerrit.logging.backend.api;
 /**
  * Emits a {@link StructuredLogEntry} to a backend appender.
  *
- * <p>This seam hides how structured fields are attached to the backend event and appended: Log4j
- * 1.x builds a {@code LoggingEvent} and sets per-key properties; Log4j2 carries them as a {@code
- * MapMessage}/{@code ObjectMessage}. Producers stay backend-neutral by building a {@link
- * StructuredLogEntry} and emitting it here.
+ * <p>This seam hides how structured fields are attached to the backend event and appended.
+ * Producers stay backend-neutral by building a {@link StructuredLogEntry} and emitting it here.
  */
 public interface StructuredLogEmitter {
   /** Converts {@code entry} to a backend event and appends it to {@code target}. */
@@ -31,6 +29,10 @@ public interface StructuredLogEmitter {
    * named {@code loggerName}. Used by plugin logs whose appenders are attached to a named (static)
    * logger via {@link LoggerAppenderBinder#addIfAbsent}, so emission works regardless of which
    * injector holds the producer.
+   *
+   * <p>Plugin-facing API: the bundled {@code delete-project} plugin's {@code DeleteLog} emits its
+   * structured {@code delete_log} through this overload. It has no gerrit-core caller, so do not
+   * remove it as "unused".
    */
   void emit(String loggerName, StructuredLogEntry entry);
 }

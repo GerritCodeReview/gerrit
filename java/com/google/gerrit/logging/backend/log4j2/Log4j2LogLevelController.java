@@ -56,8 +56,7 @@ public final class Log4j2LogLevelController implements LogLevelController {
    * or an operator's file), restoring every logger's configured level and dropping runtime
    * overrides. Gerrit's programmatically-attached logs (error_log, the dedicated GC/SSH/HTTP logs,
    * plugin logs) are re-applied by {@link GerritLog4j2ConfigurationFactory} during the reconfigure,
-   * so no appender is lost. This is why the old Log4j 1.x {@code
-   * PropertyConfigurator.configure(log4j.properties)} re-read becomes a plain reconfigure here.
+   * so no appender is lost.
    */
   @Override
   public void reset() {

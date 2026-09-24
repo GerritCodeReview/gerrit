@@ -48,6 +48,7 @@ package_group(
         "//java/com/google/gerrit/util/logging",
         "//javatests/com/google/gerrit/common",
         "//javatests/com/google/gerrit/logging/backend/log4j1",
+        "//javatests/com/google/gerrit/logging/backend/log4j2",  # cross-backend parity test
         "//javatests/com/google/gerrit/mail",
         "//plugins",
     ],
@@ -65,4 +66,25 @@ java_library(
     data = ["//lib:LICENSE-Apache2.0"],
     visibility = ["//visibility:public"],
     exports = ["@external_deps//:net_minidev_json_smart"],
+)
+
+# Log4j 2.x backend, added in Phase 2 alongside reload4j (not yet shipped/selected).
+# Confined to the Log4j2 seam implementation leaf and its tests, mirroring the
+# :log4j (reload4j) guard.
+package_group(
+    name = "log4j2_users",
+    packages = [
+        "//java/com/google/gerrit/logging/backend/log4j2",
+        "//javatests/com/google/gerrit/logging/backend/log4j2",
+    ],
+)
+
+java_library(
+    name = "log4j2",
+    data = ["//lib:LICENSE-Apache2.0"],
+    visibility = [":log4j2_users"],
+    exports = [
+        "@external_deps//:org_apache_logging_log4j_log4j_api",
+        "@external_deps//:org_apache_logging_log4j_log4j_core",
+    ],
 )

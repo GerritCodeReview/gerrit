@@ -142,6 +142,8 @@
     "org.apache.httpcomponents:httpcore": -215175681,
     "org.apache.james:apache-mime4j-core": -1179449391,
     "org.apache.james:apache-mime4j-dom": -1166393204,
+    "org.apache.logging.log4j:log4j-api": 1609949196,
+    "org.apache.logging.log4j:log4j-core": 26841131,
     "org.apache.lucene:lucene-analysis-common": -894438603,
     "org.apache.lucene:lucene-backward-codecs": 1670381248,
     "org.apache.lucene:lucene-core": 217510296,
@@ -431,6 +433,10 @@
     "org.apache.james:apache-mime4j-core:jar:sources": -22221334,
     "org.apache.james:apache-mime4j-dom": -1145067327,
     "org.apache.james:apache-mime4j-dom:jar:sources": -296670150,
+    "org.apache.logging.log4j:log4j-api": -1175312709,
+    "org.apache.logging.log4j:log4j-api:jar:sources": 682344680,
+    "org.apache.logging.log4j:log4j-core": -771291131,
+    "org.apache.logging.log4j:log4j-core:jar:sources": -625900064,
     "org.apache.lucene:lucene-analysis-common": 117494556,
     "org.apache.lucene:lucene-analysis-common:jar:sources": 184261997,
     "org.apache.lucene:lucene-backward-codecs": 497823300,
@@ -1357,6 +1363,20 @@
       },
       "version": "0.8.10"
     },
+    "org.apache.logging.log4j:log4j-api": {
+      "shasums": {
+        "jar": "f1810a4704ccce019d02bba029dc02a4f2ac0c997f647b465e7d409c1927f822",
+        "sources": "d136436fb50076930f99aa5f45a83c661f71b84c4bb99d08ba3850ff794281bd"
+      },
+      "version": "2.26.1"
+    },
+    "org.apache.logging.log4j:log4j-core": {
+      "shasums": {
+        "jar": "2ec8c3bf5a6d7c89be8620116a2fc973f7dda1ad0261ad393c4d4726edfd3dcb",
+        "sources": "b17be9b1618ecf0f9792d5eebcf224815a4f209cfa6d0bee1fb81a20dd50f539"
+      },
+      "version": "2.26.1"
+    },
     "org.apache.lucene:lucene-analysis-common": {
       "shasums": {
         "jar": "f710afd91a820987a48f3a215e076715b9237b324cf5458281109ef0d2a17b73",
@@ -2110,6 +2130,9 @@
     "org.apache.james:apache-mime4j-dom": [
       "commons-io:commons-io",
       "org.apache.james:apache-mime4j-core"
+    ],
+    "org.apache.logging.log4j:log4j-core": [
+      "org.apache.logging.log4j:log4j-api"
     ],
     "org.apache.lucene:lucene-analysis-common": [
       "org.apache.lucene:lucene-core"
@@ -3579,6 +3602,80 @@
       "org.apache.james.mime4j.field.structured.parser",
       "org.apache.james.mime4j.internal",
       "org.apache.james.mime4j.message"
+    ],
+    "org.apache.logging.log4j:log4j-api": [
+      "org.apache.logging.log4j",
+      "org.apache.logging.log4j.internal",
+      "org.apache.logging.log4j.internal.annotation",
+      "org.apache.logging.log4j.internal.map",
+      "org.apache.logging.log4j.message",
+      "org.apache.logging.log4j.simple",
+      "org.apache.logging.log4j.simple.internal",
+      "org.apache.logging.log4j.spi",
+      "org.apache.logging.log4j.status",
+      "org.apache.logging.log4j.util",
+      "org.apache.logging.log4j.util.internal"
+    ],
+    "org.apache.logging.log4j:log4j-core": [
+      "org.apache.logging.log4j.core",
+      "org.apache.logging.log4j.core.appender",
+      "org.apache.logging.log4j.core.appender.db",
+      "org.apache.logging.log4j.core.appender.db.jdbc",
+      "org.apache.logging.log4j.core.appender.mom",
+      "org.apache.logging.log4j.core.appender.mom.jeromq",
+      "org.apache.logging.log4j.core.appender.mom.kafka",
+      "org.apache.logging.log4j.core.appender.nosql",
+      "org.apache.logging.log4j.core.appender.rewrite",
+      "org.apache.logging.log4j.core.appender.rolling",
+      "org.apache.logging.log4j.core.appender.rolling.action",
+      "org.apache.logging.log4j.core.appender.routing",
+      "org.apache.logging.log4j.core.async",
+      "org.apache.logging.log4j.core.config",
+      "org.apache.logging.log4j.core.config.arbiters",
+      "org.apache.logging.log4j.core.config.builder.api",
+      "org.apache.logging.log4j.core.config.builder.impl",
+      "org.apache.logging.log4j.core.config.composite",
+      "org.apache.logging.log4j.core.config.json",
+      "org.apache.logging.log4j.core.config.plugins",
+      "org.apache.logging.log4j.core.config.plugins.convert",
+      "org.apache.logging.log4j.core.config.plugins.processor",
+      "org.apache.logging.log4j.core.config.plugins.processor.internal",
+      "org.apache.logging.log4j.core.config.plugins.util",
+      "org.apache.logging.log4j.core.config.plugins.validation",
+      "org.apache.logging.log4j.core.config.plugins.validation.constraints",
+      "org.apache.logging.log4j.core.config.plugins.validation.validators",
+      "org.apache.logging.log4j.core.config.plugins.visitors",
+      "org.apache.logging.log4j.core.config.properties",
+      "org.apache.logging.log4j.core.config.status",
+      "org.apache.logging.log4j.core.config.xml",
+      "org.apache.logging.log4j.core.config.yaml",
+      "org.apache.logging.log4j.core.context.internal",
+      "org.apache.logging.log4j.core.filter",
+      "org.apache.logging.log4j.core.filter.mutable",
+      "org.apache.logging.log4j.core.impl",
+      "org.apache.logging.log4j.core.internal.annotation",
+      "org.apache.logging.log4j.core.jackson",
+      "org.apache.logging.log4j.core.jmx",
+      "org.apache.logging.log4j.core.jmx.internal",
+      "org.apache.logging.log4j.core.layout",
+      "org.apache.logging.log4j.core.layout.internal",
+      "org.apache.logging.log4j.core.lookup",
+      "org.apache.logging.log4j.core.message",
+      "org.apache.logging.log4j.core.net",
+      "org.apache.logging.log4j.core.net.ssl",
+      "org.apache.logging.log4j.core.osgi",
+      "org.apache.logging.log4j.core.parser",
+      "org.apache.logging.log4j.core.pattern",
+      "org.apache.logging.log4j.core.script",
+      "org.apache.logging.log4j.core.selector",
+      "org.apache.logging.log4j.core.time",
+      "org.apache.logging.log4j.core.time.internal",
+      "org.apache.logging.log4j.core.tools",
+      "org.apache.logging.log4j.core.tools.picocli",
+      "org.apache.logging.log4j.core.util",
+      "org.apache.logging.log4j.core.util.datetime",
+      "org.apache.logging.log4j.core.util.internal",
+      "org.apache.logging.log4j.core.util.internal.instant"
     ],
     "org.apache.lucene:lucene-analysis-common": [
       "org.apache.lucene.analysis.ar",
@@ -5131,6 +5228,10 @@
       "org.apache.james:apache-mime4j-core:jar:sources",
       "org.apache.james:apache-mime4j-dom",
       "org.apache.james:apache-mime4j-dom:jar:sources",
+      "org.apache.logging.log4j:log4j-api",
+      "org.apache.logging.log4j:log4j-api:jar:sources",
+      "org.apache.logging.log4j:log4j-core",
+      "org.apache.logging.log4j:log4j-core:jar:sources",
       "org.apache.lucene:lucene-analysis-common",
       "org.apache.lucene:lucene-analysis-common:jar:sources",
       "org.apache.lucene:lucene-backward-codecs",
@@ -5497,6 +5598,10 @@
       "org.apache.james:apache-mime4j-core:jar:sources",
       "org.apache.james:apache-mime4j-dom",
       "org.apache.james:apache-mime4j-dom:jar:sources",
+      "org.apache.logging.log4j:log4j-api",
+      "org.apache.logging.log4j:log4j-api:jar:sources",
+      "org.apache.logging.log4j:log4j-core",
+      "org.apache.logging.log4j:log4j-core:jar:sources",
       "org.apache.lucene:lucene-analysis-common",
       "org.apache.lucene:lucene-analysis-common:jar:sources",
       "org.apache.lucene:lucene-backward-codecs",
@@ -5722,6 +5827,27 @@
     "org.apache.james:apache-mime4j-dom:jar:sources": {
       "org.apache.james.mime4j.dom.MessageServiceFactory": [
         "org.apache.james.mime4j.message.MessageServiceFactoryImpl"
+      ]
+    },
+    "org.apache.logging.log4j:log4j-api": {
+      "org.apache.logging.log4j.util.PropertySource": [
+        "org.apache.logging.log4j.util.EnvironmentPropertySource",
+        "org.apache.logging.log4j.util.SystemPropertiesPropertySource"
+      ]
+    },
+    "org.apache.logging.log4j:log4j-core": {
+      "javax.annotation.processing.Processor": [
+        "org.apache.logging.log4j.core.config.plugins.processor.GraalVmProcessor",
+        "org.apache.logging.log4j.core.config.plugins.processor.PluginProcessor"
+      ],
+      "org.apache.logging.log4j.core.util.ContextDataProvider": [
+        "org.apache.logging.log4j.core.impl.ThreadContextDataProvider"
+      ],
+      "org.apache.logging.log4j.message.ThreadDumpMessage$ThreadInfoFactory": [
+        "org.apache.logging.log4j.core.message.ExtendedThreadInfoFactory"
+      ],
+      "org.apache.logging.log4j.spi.Provider": [
+        "org.apache.logging.log4j.core.impl.Log4jProvider"
       ]
     },
     "org.apache.lucene:lucene-analysis-common": {

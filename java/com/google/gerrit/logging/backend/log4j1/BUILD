@@ -10,6 +10,7 @@ package_group(
         "//java/com/google/gerrit/pgm",  # Daemon / Init (standalone + bootstrap)
         "//java/com/google/gerrit/testing",  # InMemoryModule (in-memory test injector)
         "//javatests/com/google/gerrit/logging/backend/log4j1",  # this backend's own tests
+        "//javatests/com/google/gerrit/logging/backend/log4j2",  # cross-backend parity test
     ],
 )
 

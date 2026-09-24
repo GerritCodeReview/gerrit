@@ -10,7 +10,6 @@ java_library(
         "//java/com/google/gerrit/extensions:api",
         "//java/com/google/gerrit/lifecycle",
         "//java/com/google/gerrit/logging/backend/api",
-        "//java/com/google/gerrit/logging/backend/log4j1",
         "//java/com/google/gerrit/logging/layouts",
         "//java/com/google/gerrit/metrics",
         "//java/com/google/gerrit/metrics/dropwizard",

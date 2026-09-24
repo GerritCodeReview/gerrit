@@ -32,10 +32,31 @@ java_library(
     exports = ["@external_deps//:org_slf4j_jcl_over_slf4j"],
 )
 
+# Import/dependency guard: only these packages may depend on the raw Log4j 1.x (reload4j)
+# library directly. New entries mean new org.apache.log4j.* usage outside the seams and
+# should be a deliberate, reviewed decision (most app code depends on the neutral
+# //java/com/google/gerrit/logging/backend/api seams instead). The remaining in-tree
+# consumers are the backend leaf, the frozen plugin-API leaves (PluginLogFile, JsonLayout)
+# and SystemLog (removed at Phase 5), plus tests and the re-exporting plugin-api.
+package_group(
+    name = "log4j_users",
+    packages = [
+        "//java/com/google/gerrit/acceptance",
+        "//java/com/google/gerrit/git",
+        "//java/com/google/gerrit/logging/backend/log4j1",
+        "//java/com/google/gerrit/server",
+        "//java/com/google/gerrit/util/logging",
+        "//javatests/com/google/gerrit/common",
+        "//javatests/com/google/gerrit/logging/backend/log4j1",
+        "//javatests/com/google/gerrit/mail",
+        "//plugins",
+    ],
+)
+
 java_library(
     name = "log4j",
     data = ["//lib:LICENSE-Apache2.0"],
-    visibility = ["//visibility:public"],
+    visibility = [":log4j_users"],
     exports = ["@external_deps//:ch_qos_reload4j_reload4j"],
 )
 

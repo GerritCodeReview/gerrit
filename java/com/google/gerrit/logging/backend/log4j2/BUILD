@@ -5,7 +5,6 @@ load("@rules_java//java:defs.bzl", "java_library")
 package_group(
     name = "backend_boundaries",
     packages = [
-        "//java/com/google/gerrit/logging/backend/select",
         "//java/com/google/gerrit/httpd/init",
         "//java/com/google/gerrit/pgm",
         "//java/com/google/gerrit/testing",

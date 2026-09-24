@@ -1,0 +1,171 @@
+= Gerrit Code Review - Logging
+
+Gerrit logs through link:https://google.github.io/flogger/[Flogger,role=external].
+Both logging backends - Log4j 1.x (reload4j) and Log4j2 - ship in `gerrit.war`;
+one is selected at startup from `[log] backend` (default `log4j1`).
+Application code never references the backend directly.
+
+== Architecture
+
+* Frontend API: Flogger (`FluentLogger`). Application code logs here.
+* Neutral seams: `com.google.gerrit.logging.backend.api` - backend-agnostic
+  interfaces and value types, with no logging-backend dependency.
+* Backends: `com.google.gerrit.logging.backend.log4j1` (reload4j) and
+  `com.google.gerrit.logging.backend.log4j2` (`log4j-api` / `log4j-core`), each
+  with its Flogger binding (`flogger-log4j-backend` / `flogger-log4j2-backend`).
+* Selector: `com.google.gerrit.logging.backend.select.LoggingBackend` resolves
+  `[log] backend` and wires the matching backend.
+
+The concrete backend is wired only at the injector boundaries (`Daemon`, `Init`,
+`WebAppInitializer`, `InMemoryModule`) and, before the injector exists, by the
+`Main` launcher (which sets the Flogger backend and SLF4J provider system
+properties from the same config); everything else depends on the neutral seams.
+
+== Structured logs vs. diagnostic logs
+
+Gerrit's logs fall into two families by how they carry per-request context
+(the trace id in particular). The distinction matters because the two behave
+differently across the backends.
+
+*Structured logs* - `sshd_log`, `httpd_log`, `gc_log`. Their producers
+(`SshLog`, `HttpLog`, `GcLog`) build a `StructuredLogEntry` and attach each
+value as a named field with `putField` (for example the trace id, sourced at
+the producer from `TraceContext` or the request scope), then emit it through
+the backend-neutral `StructuredLogEmitter`. The layout renders named fields
+via `getField`. Because the field is set by Gerrit code and not by the logging
+backend, the output is identical on Log4j 1.x and Log4j2.
+
+*Diagnostic logs* - `error_log` and the plugin logs. These are free-form
+Flogger messages from anywhere in the code (or, for plugin logs, a named plugin
+logger routed to its own file), so there is no producer to attach fields. The
+per-request context is ambient (Flogger's `LoggingContext`): the Log4j 1.x
+backend appends it to the message as a `[CONTEXT ...]` blob, while the Log4j2
+backend routes it to the event's context data instead of the text.
+`GerritLogRecord.getContextTags` re-exposes that context so `ErrorLogLayout` can
+append it to the text on Log4j2, keeping parity with Log4j 1.x. These logs stay
+diagnostic because their events originate from arbitrary call sites; making them
+structured would mean threading a producer through every logger.
+
+`gc_log` used to be diagnostic - `GarbageCollection` logged through a static
+Flogger logger, so the trace context rode along only as the ambient blob (and
+was therefore dropped from the `gc_log` text under Log4j2, which routes it to
+context data). It is now structured: `GcLog` attaches the trace id as a
+`traceId` field, so both backends emit the same line. The trade-off is that a
+structured producer carries only the fields it sets - `gc_log` no longer shows
+the ambient `SSH_SESSION` / `request` tags the blob happened to include. The
+direction is to harmonize toward structured wherever a single producer can own
+the emission.
+
+== Flogger version pin and the reload4j sunset
+
+The reload4j (Log4j 1.x) flavour pins Flogger to `0.8`: the
+`flogger-log4j-backend` binding was removed in Flogger 0.9 (commit `f07e740`,
+May 2025), so no Flogger release after 0.8 ships a Log4j 1.x binding. Upgrading
+Flogger therefore requires dropping the reload4j flavour first. The order is:
+retire reload4j, then bump Flogger to 0.9+.
+
+Staying on 0.8 has a cost on the *log4j2* side. Flogger 0.8's log4j2 backend
+passes only the exception's root cause to Log4j2 (`Log4j2LogEventUtil` uses
+`Throwables.getRootCause`), so under the log4j2 backend `error_log` stack traces
+are truncated to the root cause and the wrapping frames are lost. Flogger 0.9
+fixed this (commit `07d130e`) to pass the full exception. So keeping reload4j
+both pins Flogger and degrades the log4j2 flavour's exception output - a concrete
+incentive to finish the migration to log4j2-only.
+
+== Selecting the backend
+
+Both backends are bundled in a single `gerrit.war`. Choose one with
+link:config-gerrit.html#log.backend[`log.backend`] (default `log4j1`)
+and restart. For example, to switch to Log4j2, add to
+`$site_path/etc/gerrit.config`:
+
+----
+[log]
+  backend = log4j2
+----
+
+then restart with `$site_path/bin/gerrit.sh restart`. The change takes effect on
+the next start; the Gerrit logs (Flogger) and third-party logs (JGit and Apache
+MINA sshd, via SLF4J) then all use the selected backend.
+
+== Configuration
+
+By default Gerrit configures logging programmatically on top of a built-in
+`log4j2.xml`: the `error_log`, the dedicated GC / SSH / HTTP request logs, and
+plugin logs.
+
+The built-in configuration can be overridden with an external file via the
+`log4j2.configurationFile` system property. See
+link:config-gerrit.html#container.javaOptions[container.javaOptions] for how to
+set it and which built-in loggers an external configuration disables. The rest of
+this document covers what happens after a configuration is loaded: reloading it
+at runtime.
+
+The external file must be an XML configuration: Gerrit's `ConfigurationFactory`
+handles only `.xml`. A `.json` / `.yaml` / `.properties` external configuration is
+rejected at startup, because a stock factory would parse it without running
+Gerrit's factory and would silently drop the plugin logs.
+
+== Runtime reconfiguration
+
+Gerrit's programmatically-attached logs are re-applied on every (re)configure by
+a custom Log4j2 `ConfigurationFactory`, so they survive a live reload instead of
+being dropped when Log4j2 replaces the configuration. There are four
+(re)configure paths:
+
+. init / bootstrap - the initial configuration at daemon or WAR start.
+. SSH command - `gerrit logging set-level reset`
+  (see link:cmd-logging-set-level.html[gerrit logging set-level]).
+. `monitorInterval` - Log4j2 watches the configuration file and reloads it.
+. Remote reload - the configuration is hosted over HTTP(S) and re-fetched.
+
+=== monitorInterval (automatic reload)
+
+Set `monitorInterval` on an external configuration and Log4j2 reloads it
+periodically after an on-disk edit, without restarting Gerrit:
+
+----
+<Configuration monitorInterval="30">
+  ...
+</Configuration>
+----
+
+The value is in seconds. On each reload Gerrit rebuilds its programmatic logs,
+so no appender is lost.
+
+=== HTTP-hosted configuration reload
+
+`log4j2.configurationFile` may point at an `http(s)` URL. Combined with
+`monitorInterval`, Gerrit re-fetches and reloads the configuration when it
+changes. Log4j2 uses a conditional GET, so the host must honour `Last-Modified`
+/ `If-Modified-Since`:
+
+----
+[container]
+  javaOptions = -Dlog4j2.configurationFile=https://config.example.com/log4j2.xml
+----
+
+NOTE: Since the Log4Shell mitigations, Log4j2 allows only `https`, `file` and
+`jar` configuration protocols by default. The property replaces that list rather
+than adding to it, so to load configuration over plain `http` keep the defaults
+and add `http`:
+
+----
+[container]
+  javaOptions = -Dlog4j2.Configuration.allowedProtocols=http,https,file,jar
+----
+
+== Composite configuration is unsupported
+
+A composite configuration (a comma-separated list, for example
+`-Dlog4j2.configurationFile=a.xml,b.xml`) is rejected at startup: the merged
+`CompositeConfiguration` never runs Gerrit's factory, so the programmatic logs
+would be silently dropped. Use a single configuration file. Upstream fix:
+link:https://github.com/apache/logging-log4j2/issues/4328[apache/logging-log4j2#4328,role=external].
+
+GERRIT
+------
+Part of link:index.html[Gerrit Code Review]
+
+SEARCHBOX
+---------

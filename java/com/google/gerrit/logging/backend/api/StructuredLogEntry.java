@@ -23,15 +23,14 @@ import java.util.Objects;
  * Backend-neutral, structured log event built by a producer (the SSH and HTTP request logs).
  *
  * <p>This is the write-side counterpart of {@link GerritLogRecord}: producers assemble a message
- * plus ordered structured fields here, and a {@link StructuredLogEmitter} converts it into the
- * backend's event type (Log4j 1.x {@code LoggingEvent} properties vs. Log4j2 {@code MapMessage}).
- * Field insertion order is preserved so text layouts render fields deterministically.
+ * plus ordered structured fields here, and a {@link StructuredLogEmitter} converts it into a Log4j2
+ * {@code MapMessage}. Field insertion order is preserved so text layouts render fields
+ * deterministically.
  *
  * @param level the level name, e.g. {@code "INFO"}
  * @param timeMillis the event time in milliseconds since the epoch
  * @param threadName the name of the producing thread
  * @param message the log message
- * @param thrown the rendered throwable, or {@code null} if there is none
  * @param fields the structured fields in insertion order (unmodifiable)
  */
 public record StructuredLogEntry(
@@ -40,7 +39,6 @@ public record StructuredLogEntry(
     long timeMillis,
     String threadName,
     String message,
-    String thrown,
     Map<String, String> fields) {
   public StructuredLogEntry {
     Objects.requireNonNull(loggerName, "loggerName");
@@ -61,7 +59,6 @@ public record StructuredLogEntry(
     private long timeMillis;
     private String threadName = "";
     private String message = "";
-    private String thrown;
     private final LinkedHashMap<String, String> fields = new LinkedHashMap<>();
 
     private Builder() {}
@@ -91,11 +88,6 @@ public record StructuredLogEntry(
       return this;
     }
 
-    public Builder setThrown(String thrown) {
-      this.thrown = thrown;
-      return this;
-    }
-
     /** Adds or replaces a structured field. Null values are ignored. */
     public Builder putField(String key, String value) {
       if (value != null) {
@@ -105,8 +97,7 @@ public record StructuredLogEntry(
     }
 
     public StructuredLogEntry build() {
-      return new StructuredLogEntry(
-          loggerName, level, timeMillis, threadName, message, thrown, fields);
+      return new StructuredLogEntry(loggerName, level, timeMillis, threadName, message, fields);
     }
   }
 }

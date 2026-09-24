@@ -62,12 +62,12 @@ public class DedicatedLogs {
 
   /**
    * Opens an async file appender for {@code name} using {@code layout}. When logging is configured
-   * externally and this is not a plugin log, reuses the operator-configured appender of the same
-   * name instead of creating a fresh one.
+   * externally, reuses the operator-configured appender of the same name instead of creating a
+   * fresh one.
    */
-  public LogAppenderHandle open(String name, GerritLayout layout, boolean forPlugin) {
-    LogAppenderConfig config = configFor(name, layout, forPlugin);
-    if (forPlugin || loggingBootstrap.shouldConfigure()) {
+  public LogAppenderHandle open(String name, GerritLayout layout) {
+    LogAppenderConfig config = configFor(name, layout, /* forPlugin= */ false);
+    if (loggingBootstrap.shouldConfigure()) {
       return appenderFactory.create(config);
     }
     return appenderFactory.reuseExisting(config);

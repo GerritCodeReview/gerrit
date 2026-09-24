@@ -17,10 +17,9 @@ package com.google.gerrit.logging.backend.api;
 /**
  * Creates backend file appenders from a neutral {@link LogAppenderConfig}.
  *
- * <p>This hides the largest backend difference: constructing rolling/async file appenders and their
- * error handling (Log4j 1.x {@code DailyRollingFileAppender} + {@code AsyncAppender} vs. the Log4j2
- * builder API wired through a {@code LoggerContext}). Gerrit's dedicated logs ({@code error_log},
- * {@code sshd_log}, {@code httpd_log}, {@code gc_log}, and plugin logs) obtain appenders here.
+ * <p>Constructs the rolling/async file appenders and their error handling via the Log4j2 builder
+ * API wired through a {@code LoggerContext}. Gerrit's dedicated logs ({@code error_log}, {@code
+ * sshd_log}, {@code httpd_log}, {@code gc_log}, and plugin logs) obtain appenders here.
  */
 public interface LogFileAppenderFactory {
   /** Creates an async file appender per {@code config} and returns a handle to it. */

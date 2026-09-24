@@ -84,12 +84,12 @@ public final class Log4j2LogRecord implements GerritLogRecord {
   @Override
   @Nullable
   public String getField(String key) {
-    return event.getContextData() == null ? null : event.getContextData().getValue(key);
+    return event.getContextData().getValue(key);
   }
 
   @Override
   public Map<String, String> getFields() {
-    return event.getContextData() == null ? Map.of() : event.getContextData().toMap();
+    return event.getContextData().toMap();
   }
 
   @Override

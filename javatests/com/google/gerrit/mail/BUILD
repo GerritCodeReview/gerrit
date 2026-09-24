@@ -16,7 +16,6 @@ junit_tests(
         "//lib:jgit",
         "//lib:jgit-junit",
         "//lib/guice",
-        "//lib/log:log4j",
         "//lib/truth",
         "//lib/truth:truth-java8-extension",
     ],

@@ -17,16 +17,15 @@ package com.google.gerrit.logging.backend.log4j2;
 import com.google.gerrit.logging.backend.api.LogFileAppenderFactory;
 import com.google.gerrit.logging.backend.api.LogLevelController;
 import com.google.gerrit.logging.backend.api.LoggerAppenderBinder;
+import com.google.gerrit.logging.backend.api.LoggingBootstrap;
 import com.google.gerrit.logging.backend.api.StructuredLogEmitter;
 import com.google.inject.AbstractModule;
 
 /**
  * Binds the logging seams to their Log4j 2.x implementations.
  *
- * <p>The Log4j2 counterpart of {@code Log4j1LoggingModule}. In Phase 2 it is not installed anywhere
- * (the backend is parallel to reload4j); at the Phase-3 switch it replaces {@code
- * Log4j1LoggingModule} at the sys-injector boundaries and {@code Log4j2LoggingBootstrap} replaces
- * the reload4j bootstrap. Application libraries depend only on the seam interfaces.
+ * <p>Installed at the sys-injector boundaries (`Daemon`, `Init`, `WebAppInitializer`,
+ * `InMemoryModule`). Application libraries depend only on the seam interfaces.
  */
 public final class Log4j2LoggingModule extends AbstractModule {
   @Override
@@ -35,5 +34,6 @@ public final class Log4j2LoggingModule extends AbstractModule {
     bind(LoggerAppenderBinder.class).to(Log4j2LoggerAppenderBinder.class);
     bind(StructuredLogEmitter.class).to(Log4j2StructuredLogEmitter.class);
     bind(LogLevelController.class).to(Log4j2LogLevelController.class);
+    bind(LoggingBootstrap.class).to(Log4j2LoggingBootstrap.class);
   }
 }

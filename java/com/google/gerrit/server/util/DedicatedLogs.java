@@ -20,6 +20,7 @@ import com.google.gerrit.logging.backend.api.LogAppenderConfig;
 import com.google.gerrit.logging.backend.api.LogAppenderHandle;
 import com.google.gerrit.logging.backend.api.LogFileAppenderFactory;
 import com.google.gerrit.logging.backend.api.LoggerAppenderBinder;
+import com.google.gerrit.logging.backend.api.LoggingBootstrap;
 import com.google.gerrit.server.config.GerritServerConfig;
 import com.google.gerrit.server.config.LogConfig;
 import com.google.gerrit.server.config.SitePaths;
@@ -30,9 +31,9 @@ import org.eclipse.jgit.lib.Config;
 /**
  * Opens Gerrit's dedicated-log appenders behind the neutral {@link LogFileAppenderFactory} seam.
  *
- * <p>Fills in the site-derived values (log directory, async buffer size, rotation) and applies the
- * same "fresh appender vs. reuse an operator-configured one" decision that {@code SystemLog}
- * historically encapsulated, so producers only supply a name and a neutral {@link GerritLayout}.
+ * <p>Fills in the site-derived values (log directory, async buffer size, rotation) and makes the
+ * "fresh appender vs. reuse an operator-configured one" decision (via {@link LoggingBootstrap}), so
+ * producers only supply a name and a neutral {@link GerritLayout}.
  */
 @Singleton
 public class DedicatedLogs {
@@ -41,6 +42,7 @@ public class DedicatedLogs {
   private final boolean rotateLogs;
   private final LogFileAppenderFactory appenderFactory;
   private final LoggerAppenderBinder binder;
+  private final LoggingBootstrap loggingBootstrap;
 
   @Inject
   DedicatedLogs(
@@ -48,12 +50,14 @@ public class DedicatedLogs {
       @GerritServerConfig Config config,
       LogConfig logConfig,
       LogFileAppenderFactory appenderFactory,
-      LoggerAppenderBinder binder) {
+      LoggerAppenderBinder binder,
+      LoggingBootstrap loggingBootstrap) {
     this.site = site;
     this.asyncLoggingBufferSize = config.getInt("core", "asyncLoggingBufferSize", 64);
     this.rotateLogs = logConfig.shouldRotate();
     this.appenderFactory = appenderFactory;
     this.binder = binder;
+    this.loggingBootstrap = loggingBootstrap;
   }
 
   /**
@@ -63,7 +67,7 @@ public class DedicatedLogs {
    */
   public LogAppenderHandle open(String name, GerritLayout layout, boolean forPlugin) {
     LogAppenderConfig config = configFor(name, layout, forPlugin);
-    if (forPlugin || SystemLog.shouldConfigure()) {
+    if (forPlugin || loggingBootstrap.shouldConfigure()) {
       return appenderFactory.create(config);
     }
     return appenderFactory.reuseExisting(config);

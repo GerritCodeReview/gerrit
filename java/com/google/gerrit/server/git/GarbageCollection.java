@@ -15,7 +15,6 @@
 package com.google.gerrit.server.git;
 
 import com.google.common.collect.Sets;
-import com.google.common.flogger.FluentLogger;
 import com.google.errorprone.annotations.CanIgnoreReturnValue;
 import com.google.gerrit.common.Nullable;
 import com.google.gerrit.common.data.GarbageCollectionResult;
@@ -42,12 +41,11 @@ import org.eclipse.jgit.storage.pack.PackConfig;
 
 /** Serial execution of GC on a list of repositories. */
 public class GarbageCollection {
-  private static final FluentLogger logger = FluentLogger.forEnclosingClass();
-
   private final GitRepositoryManager repoManager;
   private final GarbageCollectionQueue gcQueue;
   private final GcConfig gcConfig;
   private final PluginSetContext<GarbageCollectorListener> listeners;
+  private final GcLog gcLog;
 
   public interface Factory {
     GarbageCollection create();
@@ -58,11 +56,13 @@ public class GarbageCollection {
       GitRepositoryManager repoManager,
       GarbageCollectionQueue gcQueue,
       GcConfig config,
-      PluginSetContext<GarbageCollectorListener> listeners) {
+      PluginSetContext<GarbageCollectorListener> listeners,
+      GcLog gcLog) {
     this.repoManager = repoManager;
     this.gcQueue = gcQueue;
     this.gcConfig = config;
     this.listeners = listeners;
+    this.gcLog = gcLog;
   }
 
   @CanIgnoreReturnValue
@@ -124,11 +124,11 @@ public class GarbageCollection {
     listeners.runEach(l -> l.onGarbageCollected(event));
   }
 
-  private static void logGcInfo(Project.NameKey projectName, String msg) {
+  private void logGcInfo(Project.NameKey projectName, String msg) {
     logGcInfo(projectName, msg, null);
   }
 
-  private static void logGcInfo(Project.NameKey projectName, String msg, Properties statistics) {
+  private void logGcInfo(Project.NameKey projectName, String msg, Properties statistics) {
     StringBuilder b = new StringBuilder();
     b.append("[").append(projectName.get()).append("] ");
     b.append(msg);
@@ -140,10 +140,10 @@ public class GarbageCollection {
       }
       b.append(s);
     }
-    logger.atInfo().log("%s", b);
+    gcLog.atInfo(b.toString());
   }
 
-  private static void logGcConfiguration(
+  private void logGcConfiguration(
       Project.NameKey projectName, Repository repo, boolean aggressive) {
     StringBuilder b = new StringBuilder();
     Config cfg = repo.getConfig();
@@ -176,11 +176,9 @@ public class GarbageCollection {
     return b.toString();
   }
 
-  private static void logGcError(PrintWriter writer, Project.NameKey projectName, Exception e) {
+  private void logGcError(PrintWriter writer, Project.NameKey projectName, Exception e) {
     print(writer, "failed.\n\n");
-    StringBuilder b = new StringBuilder();
-    b.append("[").append(projectName.get()).append("]");
-    logger.atSevere().withCause(e).log("%s", b);
+    gcLog.atError("[" + projectName.get() + "]", e);
   }
 
   private static void print(PrintWriter writer, String message) {

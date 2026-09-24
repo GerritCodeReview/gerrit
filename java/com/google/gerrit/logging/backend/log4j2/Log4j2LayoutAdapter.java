@@ -22,8 +22,8 @@ import org.apache.logging.log4j.core.layout.AbstractStringLayout;
 /**
  * Installs a backend-neutral {@link GerritLayout} as a Log4j 2.x layout.
  *
- * <p>The Log4j2 counterpart of {@code Log4j1LayoutAdapter}: it wraps each {@link LogEvent} as a
- * {@link Log4j2LogRecord} and delegates formatting to the neutral layout.
+ * <p>Wraps each {@link LogEvent} as a {@link Log4j2LogRecord} and delegates formatting to the
+ * neutral layout.
  *
  * <p>Unlike Log4j 1.x — where the appender renders the throwable for layouts that {@link
  * GerritLayout#ignoresThrowable() ignore} it — Log4j2 has no appender-level throwable handling, so

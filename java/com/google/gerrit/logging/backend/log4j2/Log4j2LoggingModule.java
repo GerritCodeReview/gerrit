@@ -24,8 +24,9 @@ import com.google.inject.AbstractModule;
 /**
  * Binds the logging seams to their Log4j 2.x implementations.
  *
- * <p>Installed at the sys-injector boundaries (`Daemon`, `Init`, `WebAppInitializer`,
- * `InMemoryModule`). Application libraries depend only on the seam interfaces.
+ * <p>Installed at the sys-injector boundaries (`Daemon`, `WebAppInitializer`, `InMemoryModule`);
+ * `Init` wires the bootstrap directly through the pre-Guice path. Application libraries depend only
+ * on the seam interfaces.
  */
 public final class Log4j2LoggingModule extends AbstractModule {
   @Override

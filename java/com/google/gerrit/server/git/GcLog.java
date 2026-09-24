@@ -63,10 +63,10 @@ public class GcLog implements LifecycleListener {
   public void start() {
     List<LogAppenderHandle> opened = new ArrayList<>();
     if (textLogging) {
-      opened.add(dedicatedLogs.open(LOG_NAME, new GcLogLayout(), false));
+      opened.add(dedicatedLogs.open(LOG_NAME, new GcLogLayout()));
     }
     if (jsonLogging) {
-      opened.add(dedicatedLogs.open(LOG_NAME + JSON_SUFFIX, new GcLogJsonLayout(), false));
+      opened.add(dedicatedLogs.open(LOG_NAME + JSON_SUFFIX, new GcLogJsonLayout()));
     }
     handles = ImmutableList.copyOf(opened);
   }
@@ -93,8 +93,8 @@ public class GcLog implements LifecycleListener {
     if (targets == null || targets.isEmpty()) {
       return;
     }
-    // The structured seam does not carry a throwable (see Log4j1StructuredLogEmitter), so fold the
-    // rendered stack trace into the message to preserve the GC error output.
+    // The structured seam does not carry a throwable, so fold the rendered stack trace into the
+    // message to preserve the GC error output.
     String msg =
         cause == null
             ? message

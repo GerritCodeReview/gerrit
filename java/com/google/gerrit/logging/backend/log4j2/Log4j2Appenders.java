@@ -97,7 +97,7 @@ final class Log4j2Appenders {
     AsyncAppender async =
         AsyncAppender.newBuilder()
             .setName(config.name())
-            .setBlocking(config.blocking())
+            .setBlocking(true)
             .setBufferSize(config.asyncBufferSize())
             .setConfiguration(cfg)
             .setAppenderRefs(

@@ -18,9 +18,8 @@ package com.google.gerrit.logging.backend.api;
  * Binds a named logger to a dedicated file appender.
  *
  * <p>This seam covers the "attach an appender to a specific logger" pattern used by plugin logs
- * (which attach to a plugin's logger). It hides backend-specific logger manipulation ({@code
- * LogManager.getLogger(name).addAppender(...)} / {@code setAdditivity} on Log4j 1.x vs. {@code
- * Configurator}/{@code LoggerConfig} on Log4j2).
+ * (which attach to a plugin's logger), via the Log4j2 {@code Configurator} / {@code LoggerConfig}
+ * API.
  */
 public interface LoggerAppenderBinder {
   /**

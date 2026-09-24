@@ -14,10 +14,12 @@
 
 package com.google.gerrit.server.util;
 
+import com.google.errorprone.annotations.CanIgnoreReturnValue;
 import com.google.gerrit.logging.backend.api.GerritLayout;
 import com.google.gerrit.logging.backend.api.LogAppenderConfig;
 import com.google.gerrit.logging.backend.api.LogAppenderHandle;
 import com.google.gerrit.logging.backend.api.LogFileAppenderFactory;
+import com.google.gerrit.logging.backend.api.LoggerAppenderBinder;
 import com.google.gerrit.server.config.GerritServerConfig;
 import com.google.gerrit.server.config.LogConfig;
 import com.google.gerrit.server.config.SitePaths;
@@ -38,17 +40,20 @@ public class DedicatedLogs {
   private final int asyncLoggingBufferSize;
   private final boolean rotateLogs;
   private final LogFileAppenderFactory appenderFactory;
+  private final LoggerAppenderBinder binder;
 
   @Inject
   DedicatedLogs(
       SitePaths site,
       @GerritServerConfig Config config,
       LogConfig logConfig,
-      LogFileAppenderFactory appenderFactory) {
+      LogFileAppenderFactory appenderFactory,
+      LoggerAppenderBinder binder) {
     this.site = site;
     this.asyncLoggingBufferSize = config.getInt("core", "asyncLoggingBufferSize", 64);
     this.rotateLogs = logConfig.shouldRotate();
     this.appenderFactory = appenderFactory;
+    this.binder = binder;
   }
 
   /**
@@ -57,17 +62,38 @@ public class DedicatedLogs {
    * name instead of creating a fresh one.
    */
   public LogAppenderHandle open(String name, GerritLayout layout, boolean forPlugin) {
-    LogAppenderConfig config =
-        LogAppenderConfig.builder()
-            .setName(name)
-            .setDir(site.logs_dir)
-            .setLayout(layout)
-            .setRotate(rotateLogs)
-            .setAsyncBufferSize(asyncLoggingBufferSize)
-            .build();
+    LogAppenderConfig config = configFor(name, layout, forPlugin);
     if (forPlugin || SystemLog.shouldConfigure()) {
       return appenderFactory.create(config);
     }
     return appenderFactory.reuseExisting(config);
+  }
+
+  /**
+   * Attaches a dedicated plugin appender named {@code appenderName} to the logger {@code
+   * loggerName} (making it non-additive), reproducing the historical {@code PluginLogFile} behavior
+   * of routing a named logger to its own file. Reload-safe: an appender of the same name is not
+   * added twice.
+   */
+  @CanIgnoreReturnValue
+  public LogAppenderHandle attachToLogger(
+      String loggerName, String appenderName, GerritLayout layout) {
+    return binder.addIfAbsent(loggerName, configFor(appenderName, layout, /* forPlugin= */ true));
+  }
+
+  /** Removes all appenders previously attached to {@code loggerName}. */
+  public void detachLogger(String loggerName) {
+    binder.detach(loggerName);
+  }
+
+  private LogAppenderConfig configFor(String name, GerritLayout layout, boolean forPlugin) {
+    return LogAppenderConfig.builder()
+        .setName(name)
+        .setDir(site.logs_dir)
+        .setLayout(layout)
+        // Plugin logs have always rotated unconditionally; core logs follow log.rotate.
+        .setRotate(forPlugin || rotateLogs)
+        .setAsyncBufferSize(asyncLoggingBufferSize)
+        .build();
   }
 }

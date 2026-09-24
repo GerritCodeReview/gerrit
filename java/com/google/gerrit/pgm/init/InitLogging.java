@@ -26,6 +26,11 @@ public class InitLogging implements InitStep {
   private static final String JAVA_OPTIONS = "javaOptions";
   private static final String FLOGGER_BACKEND_PROPERTY = "flogger.backend_factory";
   private static final String FLOGGER_LOGGING_CONTEXT = "flogger.logging_context";
+  // Inlined copy of the backend the logging bootstrap selects. Kept here (rather than calling the
+  // seam) so pgm/init stays free of any logging-backend dependency; Log4j1LoggingBootstrapTest pins
+  // this to the seam's value so it cannot drift at cutover.
+  private static final String LOG4J_BACKEND_FACTORY =
+      "com.google.common.flogger.backend.log4j.Log4jBackendFactory#getInstance";
 
   private final Section container;
 
@@ -38,10 +43,7 @@ public class InitLogging implements InitStep {
   public void run() throws Exception {
     List<String> javaOptions = new ArrayList<>(Arrays.asList(container.getList(JAVA_OPTIONS)));
     if (!isSet(javaOptions, FLOGGER_BACKEND_PROPERTY)) {
-      javaOptions.add(
-          getJavaOption(
-              FLOGGER_BACKEND_PROPERTY,
-              "com.google.common.flogger.backend.log4j.Log4jBackendFactory#getInstance"));
+      javaOptions.add(getJavaOption(FLOGGER_BACKEND_PROPERTY, LOG4J_BACKEND_FACTORY));
     }
     if (!isSet(javaOptions, FLOGGER_LOGGING_CONTEXT)) {
       javaOptions.add(

@@ -14,11 +14,11 @@
 
 package com.google.gerrit.pgm.http.jetty;
 
+import com.google.gerrit.logging.backend.api.GerritLayout;
+import com.google.gerrit.logging.backend.api.GerritLogRecord;
 import com.google.gerrit.util.logging.LogTimestampFormatter;
-import org.apache.log4j.Layout;
-import org.apache.log4j.spi.LoggingEvent;
 
-public final class HttpLogLayout extends Layout {
+public final class HttpLogLayout implements GerritLayout {
   private final LogTimestampFormatter timestampFormatter;
 
   public HttpLogLayout() {
@@ -26,72 +26,72 @@ public final class HttpLogLayout extends Layout {
   }
 
   @Override
-  public String format(LoggingEvent event) {
+  public String format(GerritLogRecord record) {
     final StringBuilder buf = new StringBuilder(128);
 
-    opt(buf, event, HttpLog.P_HOST);
+    opt(buf, record, HttpLog.P_HOST);
 
     buf.append(' ');
     buf.append('[');
-    buf.append(event.getThreadName());
+    buf.append(record.getThreadName());
     buf.append(']');
 
     buf.append(' ');
     buf.append('-'); // identd on client system (never requested)
 
     buf.append(' ');
-    opt(buf, event, HttpLog.P_USER);
+    opt(buf, record, HttpLog.P_USER);
 
     buf.append(' ');
     buf.append('[');
-    buf.append(timestampFormatter.format(event.getTimeStamp()));
+    buf.append(timestampFormatter.format(record.getTimeMillis()));
     buf.append(']');
 
     buf.append(' ');
     buf.append('"');
-    buf.append(event.getMDC(HttpLog.P_METHOD));
+    buf.append(record.getField(HttpLog.P_METHOD));
     buf.append(' ');
-    buf.append(event.getMDC(HttpLog.P_RESOURCE));
+    buf.append(record.getField(HttpLog.P_RESOURCE));
     buf.append(' ');
-    buf.append(event.getMDC(HttpLog.P_PROTOCOL));
+    buf.append(record.getField(HttpLog.P_PROTOCOL));
     buf.append('"');
 
     buf.append(' ');
-    buf.append(event.getMDC(HttpLog.P_STATUS));
+    buf.append(record.getField(HttpLog.P_STATUS));
 
     buf.append(' ');
-    opt(buf, event, HttpLog.P_CONTENT_LENGTH);
+    opt(buf, record, HttpLog.P_CONTENT_LENGTH);
 
     buf.append(' ');
-    opt(buf, event, HttpLog.P_LATENCY);
+    opt(buf, record, HttpLog.P_LATENCY);
 
     buf.append(' ');
-    dq_opt(buf, event, HttpLog.P_REFERER);
+    dq_opt(buf, record, HttpLog.P_REFERER);
 
     buf.append(' ');
-    dq_opt(buf, event, HttpLog.P_USER_AGENT);
+    dq_opt(buf, record, HttpLog.P_USER_AGENT);
 
     buf.append(' ');
-    opt(buf, event, HttpLog.P_CPU_TOTAL);
+    opt(buf, record, HttpLog.P_CPU_TOTAL);
 
     buf.append(' ');
-    opt(buf, event, HttpLog.P_CPU_USER);
+    opt(buf, record, HttpLog.P_CPU_USER);
 
     buf.append(' ');
-    opt(buf, event, HttpLog.P_MEMORY);
+    opt(buf, record, HttpLog.P_MEMORY);
 
     buf.append(' ');
-    dq_opt(buf, event, HttpLog.P_COMMAND_STATUS);
+    dq_opt(buf, record, HttpLog.P_COMMAND_STATUS);
 
     buf.append(' ');
-    opt(buf, event, HttpLog.P_TRACE_ID);
+    opt(buf, record, HttpLog.P_TRACE_ID);
 
     buf.append('\n');
     return buf.toString();
   }
 
-  private void opt(StringBuilder buf, LoggingEvent event, String key) {
-    String val = (String) event.getMDC(key);
+  private void opt(StringBuilder buf, GerritLogRecord record, String key) {
+    String val = record.getField(key);
     if (val == null) {
       buf.append('-');
     } else {
@@ -99,8 +99,8 @@ public final class HttpLogLayout extends Layout {
     }
   }
 
-  private void dq_opt(StringBuilder buf, LoggingEvent event, String key) {
-    String val = (String) event.getMDC(key);
+  private void dq_opt(StringBuilder buf, GerritLogRecord record, String key) {
+    String val = record.getField(key);
     if (val == null) {
       buf.append('-');
     } else {
@@ -114,7 +114,4 @@ public final class HttpLogLayout extends Layout {
   public boolean ignoresThrowable() {
     return true;
   }
-
-  @Override
-  public void activateOptions() {}
 }

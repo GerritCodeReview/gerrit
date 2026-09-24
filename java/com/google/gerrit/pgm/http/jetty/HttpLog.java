@@ -21,6 +21,7 @@ import com.google.gerrit.httpd.GetUserFilter;
 import com.google.gerrit.httpd.RequestMetricsFilter;
 import com.google.gerrit.httpd.restapi.LogRedactUtil;
 import com.google.gerrit.httpd.restapi.RestApiServlet;
+import com.google.gerrit.logging.backend.log4j1.Log4j1LayoutAdapter;
 import com.google.gerrit.server.config.LogConfig;
 import com.google.gerrit.server.util.SystemLog;
 import com.google.gerrit.server.util.time.TimeUtil;
@@ -67,12 +68,14 @@ class HttpLog extends AbstractLifeCycle implements RequestLog {
     async = new AsyncAppender();
 
     if (config.isTextLogging()) {
-      async.addAppender(systemLog.createAsyncAppender(LOG_NAME, new HttpLogLayout()));
+      async.addAppender(
+          systemLog.createAsyncAppender(LOG_NAME, new Log4j1LayoutAdapter(new HttpLogLayout())));
     }
 
     if (config.isJsonLogging()) {
       async.addAppender(
-          systemLog.createAsyncAppender(LOG_NAME + JSON_SUFFIX, new HttpLogJsonLayout()));
+          systemLog.createAsyncAppender(
+              LOG_NAME + JSON_SUFFIX, new Log4j1LayoutAdapter(new HttpLogJsonLayout())));
     }
   }
 

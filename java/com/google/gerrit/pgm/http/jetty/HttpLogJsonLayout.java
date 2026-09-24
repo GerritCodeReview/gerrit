@@ -30,19 +30,19 @@ import static com.google.gerrit.pgm.http.jetty.HttpLog.P_TRACE_ID;
 import static com.google.gerrit.pgm.http.jetty.HttpLog.P_USER;
 import static com.google.gerrit.pgm.http.jetty.HttpLog.P_USER_AGENT;
 
-import com.google.gerrit.util.logging.JsonLayout;
-import com.google.gerrit.util.logging.JsonLogEntry;
-import org.apache.log4j.spi.LoggingEvent;
+import com.google.gerrit.logging.backend.api.GerritLogRecord;
+import com.google.gerrit.logging.layouts.GerritJsonLayout;
+import com.google.gerrit.logging.layouts.GerritJsonLogEntry;
 
-public class HttpLogJsonLayout extends JsonLayout {
+public class HttpLogJsonLayout extends GerritJsonLayout {
 
   @Override
-  public JsonLogEntry toJsonLogEntry(LoggingEvent event) {
-    return new HttpJsonLogEntry(event);
+  public GerritJsonLogEntry toJsonLogEntry(GerritLogRecord record) {
+    return new HttpJsonLogEntry(record);
   }
 
   @SuppressWarnings("unused")
-  private class HttpJsonLogEntry extends JsonLogEntry {
+  private class HttpJsonLogEntry extends GerritJsonLogEntry {
     public String host;
     public String thread;
     public String user;
@@ -61,24 +61,24 @@ public class HttpLogJsonLayout extends JsonLayout {
     public String commandStatus;
     public String traceId;
 
-    public HttpJsonLogEntry(LoggingEvent event) {
-      this.host = getMdcString(event, P_HOST);
-      this.thread = event.getThreadName();
-      this.user = getMdcString(event, P_USER);
-      this.timestamp = timestampFormatter.format(event.getTimeStamp());
-      this.method = getMdcString(event, P_METHOD);
-      this.resource = getMdcString(event, P_RESOURCE);
-      this.protocol = getMdcString(event, P_PROTOCOL);
-      this.status = getMdcString(event, P_STATUS);
-      this.contentLength = getMdcString(event, P_CONTENT_LENGTH);
-      this.latency = getMdcString(event, P_LATENCY);
-      this.cpuTotal = getMdcString(event, P_CPU_TOTAL);
-      this.cpuUser = getMdcString(event, P_CPU_USER);
-      this.memory = getMdcString(event, P_MEMORY);
-      this.referer = getMdcString(event, P_REFERER);
-      this.userAgent = getMdcString(event, P_USER_AGENT);
-      this.commandStatus = getMdcString(event, P_COMMAND_STATUS);
-      this.traceId = getMdcString(event, P_TRACE_ID);
+    public HttpJsonLogEntry(GerritLogRecord record) {
+      this.host = getField(record, P_HOST);
+      this.thread = record.getThreadName();
+      this.user = getField(record, P_USER);
+      this.timestamp = timestampFormatter.format(record.getTimeMillis());
+      this.method = getField(record, P_METHOD);
+      this.resource = getField(record, P_RESOURCE);
+      this.protocol = getField(record, P_PROTOCOL);
+      this.status = getField(record, P_STATUS);
+      this.contentLength = getField(record, P_CONTENT_LENGTH);
+      this.latency = getField(record, P_LATENCY);
+      this.cpuTotal = getField(record, P_CPU_TOTAL);
+      this.cpuUser = getField(record, P_CPU_USER);
+      this.memory = getField(record, P_MEMORY);
+      this.referer = getField(record, P_REFERER);
+      this.userAgent = getField(record, P_USER_AGENT);
+      this.commandStatus = getField(record, P_COMMAND_STATUS);
+      this.traceId = getField(record, P_TRACE_ID);
     }
   }
 }

@@ -28,21 +28,21 @@ import static com.google.gerrit.sshd.SshLog.P_USER_NAME;
 import static com.google.gerrit.sshd.SshLog.P_WAIT;
 
 import com.google.common.base.Splitter;
-import com.google.gerrit.util.logging.JsonLayout;
-import com.google.gerrit.util.logging.JsonLogEntry;
+import com.google.gerrit.logging.backend.api.GerritLogRecord;
+import com.google.gerrit.logging.layouts.GerritJsonLayout;
+import com.google.gerrit.logging.layouts.GerritJsonLogEntry;
 import java.util.List;
-import org.apache.log4j.spi.LoggingEvent;
 
-public class SshLogJsonLayout extends JsonLayout {
+public class SshLogJsonLayout extends GerritJsonLayout {
   private static final Splitter SPLITTER = Splitter.on(" ");
 
   @Override
-  public JsonLogEntry toJsonLogEntry(LoggingEvent event) {
-    return new SshJsonLogEntry(event);
+  public GerritJsonLogEntry toJsonLogEntry(GerritLogRecord record) {
+    return new SshJsonLogEntry(record);
   }
 
   @SuppressWarnings("unused")
-  private class SshJsonLogEntry extends JsonLogEntry {
+  private class SshJsonLogEntry extends GerritJsonLogEntry {
     public String timestamp;
     public String session;
     public String traceId;
@@ -69,23 +69,23 @@ public class SshLogJsonLayout extends JsonLayout {
     public String objectsTotal;
     public String bytesTotal;
 
-    public SshJsonLogEntry(LoggingEvent event) {
-      this.timestamp = timestampFormatter.format(event.getTimeStamp());
-      this.session = getMdcString(event, P_SESSION);
-      this.traceId = getMdcString(event, P_TRACE_ID);
-      this.thread = event.getThreadName();
-      this.user = getMdcString(event, P_USER_NAME);
-      this.accountId = getMdcString(event, P_ACCOUNT_ID);
-      this.message = (String) event.getMessage();
-      this.waitTime = getMdcString(event, P_WAIT);
-      this.execTime = getMdcString(event, P_EXEC);
-      this.totalCpu = getMdcString(event, P_TOTAL_CPU);
-      this.userCpu = getMdcString(event, P_USER_CPU);
-      this.memory = getMdcString(event, P_MEMORY);
-      this.status = getMdcString(event, P_STATUS);
-      this.agent = getMdcString(event, P_AGENT);
+    public SshJsonLogEntry(GerritLogRecord record) {
+      this.timestamp = timestampFormatter.format(record.getTimeMillis());
+      this.session = getField(record, P_SESSION);
+      this.traceId = getField(record, P_TRACE_ID);
+      this.thread = record.getThreadName();
+      this.user = getField(record, P_USER_NAME);
+      this.accountId = getField(record, P_ACCOUNT_ID);
+      this.message = record.getMessage();
+      this.waitTime = getField(record, P_WAIT);
+      this.execTime = getField(record, P_EXEC);
+      this.totalCpu = getField(record, P_TOTAL_CPU);
+      this.userCpu = getField(record, P_USER_CPU);
+      this.memory = getField(record, P_MEMORY);
+      this.status = getField(record, P_STATUS);
+      this.agent = getField(record, P_AGENT);
 
-      String metricString = getMdcString(event, P_MESSAGE);
+      String metricString = getField(record, P_MESSAGE);
       if (metricString != null && !metricString.isEmpty()) {
         List<String> ssh_metrics = SPLITTER.splitToList(metricString);
         this.timeNegotiating = ssh_metrics.get(0);

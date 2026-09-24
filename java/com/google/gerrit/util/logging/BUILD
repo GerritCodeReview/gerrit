@@ -22,6 +22,5 @@ java_library(
         "//lib:gson",
         "//lib/errorprone:annotations",
         "//lib/flogger:api",
-        "//lib/log:log4j",
     ],
 )

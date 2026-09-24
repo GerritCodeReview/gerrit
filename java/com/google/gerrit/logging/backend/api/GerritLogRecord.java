@@ -14,6 +14,8 @@
 
 package com.google.gerrit.logging.backend.api;
 
+import java.util.Map;
+
 /**
  * Backend-neutral, read-only view of a single log event.
  *
@@ -41,6 +43,13 @@ public interface GerritLogRecord {
   /** Returns the rendered throwable attached to the event, or {@code null} if there is none. */
   String getThrown();
 
+  /**
+   * Returns the raw throwable attached to the event, or {@code null} if there is none. Layouts that
+   * render structured exception details (class, message, stack trace) read this; text layouts that
+   * only need the pre-rendered form use {@link #getThrown()}.
+   */
+  Throwable getThrowable();
+
   /** Returns the nested diagnostic context (NDC) for the event, or {@code null} if none. */
   String getNdc();
 
@@ -49,4 +58,33 @@ public interface GerritLogRecord {
    * null} if the field is absent.
    */
   String getField(String key);
+
+  /** Returns all structured fields (the MDC / event property map); never null. */
+  Map<String, String> getFields();
+
+  /** Returns the name of the class that emitted the event, or {@code null} if unavailable. */
+  String getSourceClassName();
+
+  /** Returns the name of the method that emitted the event, or {@code null} if unavailable. */
+  String getSourceMethodName();
+
+  /** Returns the source file that emitted the event, or {@code null} if unavailable. */
+  String getSourceFileName();
+
+  /** Returns the source line number that emitted the event, or {@code null} if unavailable. */
+  String getSourceLineNumber();
+
+  /**
+   * Returns the flogger {@code LoggingContext} tags to append to a text message (e.g. {@code
+   * "[TRACE_ID=..., request=...]"}), or {@code null} if none.
+   *
+   * <p>Backend-specific. On Log4j 1.x flogger appends the context to the message itself, so this is
+   * {@code null} (the default) to avoid double-rendering. On Log4j2 flogger routes the context to
+   * the event's structured context data instead of the message, so the Log4j2 record re-exposes it
+   * here for text layouts to append, keeping plain-text parity with Log4j 1.x (JSON layouts already
+   * render the context data).
+   */
+  default String getContextTags() {
+    return null;
+  }
 }

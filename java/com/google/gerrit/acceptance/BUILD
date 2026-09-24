@@ -25,6 +25,7 @@ DEPLOY_ENV = [
     "//java/com/google/gerrit/mail",
     "//java/com/google/gerrit/metrics",
     "//java/com/google/gerrit/server",
+    "//java/com/google/gerrit/server:plugin-log",
     "//java/com/google/gerrit/server/audit",
     "//java/com/google/gerrit/server/cancellation",
     "//java/com/google/gerrit/server/flow",

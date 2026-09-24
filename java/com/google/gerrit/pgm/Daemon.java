@@ -47,6 +47,7 @@ import com.google.gerrit.httpd.plugins.HttpPluginModule;
 import com.google.gerrit.httpd.raw.StaticModule;
 import com.google.gerrit.index.IndexType;
 import com.google.gerrit.lifecycle.LifecycleManager;
+import com.google.gerrit.logging.backend.log4j1.Log4j1LoggingBootstrap;
 import com.google.gerrit.logging.backend.log4j1.Log4j1LoggingModule;
 import com.google.gerrit.lucene.LuceneIndexModule;
 import com.google.gerrit.metrics.dropwizard.DropWizardMetricMaker;
@@ -419,7 +420,8 @@ public class Daemon extends SiteProgram {
     manager.add(dbInjector, cfgInjector, sysInjector);
 
     logConfig = sysInjector.getInstance(LogConfig.class);
-    manager.add(ErrorLogFile.start(getSitePath(), logConfig, consoleLog));
+    manager.add(
+        ErrorLogFile.start(getSitePath(), logConfig, consoleLog, new Log4j1LoggingBootstrap()));
 
     sshd &= !sshdOff();
     if (sshd) {

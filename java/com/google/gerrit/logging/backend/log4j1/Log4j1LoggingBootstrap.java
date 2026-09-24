@@ -49,6 +49,11 @@ public class Log4j1LoggingBootstrap implements LoggingBootstrap {
   }
 
   @Override
+  public String backendName() {
+    return "log4j1";
+  }
+
+  @Override
   public void errorOnlyConsole() {
     LogManager.resetConfiguration();
 

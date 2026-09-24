@@ -20,8 +20,8 @@ public class GarbageCollectionModule extends LifecycleModule {
 
   @Override
   protected void configure() {
-    bind(GarbageCollectionLogFile.class).asEagerSingleton();
-    listener().to(GarbageCollectionLogFile.class);
+    bind(GcLog.class).asEagerSingleton();
+    listener().to(GcLog.class);
 
     bind(GarbageCollectionQueue.class);
     factory(GarbageCollection.Factory.class);

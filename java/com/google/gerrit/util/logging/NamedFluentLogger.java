@@ -28,8 +28,8 @@ import java.util.logging.Level;
  * constructor FluentLogger.FluentLogger(LoggerBackend) (which is package protected).
  *
  * <p>This allows to create NamedFluentLogger with given name so that dedicated configuration can be
- * specified by a custom appender in the log4j.properties file. An example of this is the logger
- * used by the replication queue in the replication plugin, and gerrit's Garbage Collection log.
+ * specified by a custom appender in the log4j2.xml file. An example of this is the logger used by
+ * the replication queue in the replication plugin, and gerrit's Garbage Collection log.
  */
 public class NamedFluentLogger extends AbstractLogger<NamedFluentLogger.Api> {
   /** Copied from FluentLogger */

@@ -79,6 +79,7 @@ Apache2.0
 * jetty:util
 * jetty:util-ajax
 * log:log4j
+* log:log4j2
 * lucene:lucene-analyzers-common
 * lucene:lucene-backward-codecs
 * lucene:lucene-core

@@ -32,7 +32,7 @@ java_library(
         "//java/com/google/gerrit/index",
         "//java/com/google/gerrit/index/project",
         "//java/com/google/gerrit/lifecycle",
-        "//java/com/google/gerrit/logging/backend/log4j1",
+        "//java/com/google/gerrit/logging/backend/select",
         "//java/com/google/gerrit/mail",
         "//java/com/google/gerrit/metrics",
         "//java/com/google/gerrit/server",
@@ -59,7 +59,7 @@ java_library(
         "//lib/flogger:api",
         "//lib/guice",
         "//lib/guice:guice-servlet",
-        "//lib/log:impl-log4j",
+        "//lib/log:slf4j-log4j2-bridge",
         "//lib/truth",
     ],
 )

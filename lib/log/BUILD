@@ -18,11 +18,22 @@ java_library(
 )
 
 java_library(
-    name = "impl-log4j",
+    name = "slf4j-log4j2-bridge",
+    data = ["//lib:LICENSE-Apache2.0"],
+    visibility = ["//visibility:public"],
+    # SLF4J -> Log4j2 bridge (routes jgit/mina SLF4J logging to the active Log4j2 backend).
+    exports = ["@external_deps//:org_apache_logging_log4j_log4j_slf4j2_impl"],
+    runtime_deps = [":log4j2"],
+)
+
+# SLF4J -> Log4j 1.x (reload4j) bridge. Bundled alongside the Log4j2 bridge in the single-WAR
+# dual-backend prototype; SLF4J 2.0.9+ selects between them via -Dslf4j.provider (set by Main
+# from [logging] backend), so both can coexist without a multiple-provider warning.
+java_library(
+    name = "slf4j-reload4j-bridge",
     data = ["//lib:LICENSE-slf4j"],
     visibility = ["//visibility:public"],
     exports = ["@external_deps//:org_slf4j_slf4j_reload4j"],
-    runtime_deps = [":log4j"],
 )
 
 java_library(

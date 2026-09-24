@@ -47,8 +47,7 @@ import com.google.gerrit.httpd.plugins.HttpPluginModule;
 import com.google.gerrit.httpd.raw.StaticModule;
 import com.google.gerrit.index.IndexType;
 import com.google.gerrit.lifecycle.LifecycleManager;
-import com.google.gerrit.logging.backend.log4j1.Log4j1LoggingBootstrap;
-import com.google.gerrit.logging.backend.log4j1.Log4j1LoggingModule;
+import com.google.gerrit.logging.backend.select.LoggingBackend;
 import com.google.gerrit.lucene.LuceneIndexModule;
 import com.google.gerrit.metrics.dropwizard.DropWizardMetricMaker;
 import com.google.gerrit.pgm.http.jetty.JettyEnv;
@@ -421,7 +420,8 @@ public class Daemon extends SiteProgram {
 
     logConfig = sysInjector.getInstance(LogConfig.class);
     manager.add(
-        ErrorLogFile.start(getSitePath(), logConfig, consoleLog, new Log4j1LoggingBootstrap()));
+        ErrorLogFile.start(
+            getSitePath(), logConfig, consoleLog, LoggingBackend.from(config).newBootstrap()));
 
     sshd &= !sshdOff();
     if (sshd) {
@@ -479,7 +479,7 @@ public class Daemon extends SiteProgram {
     modules.add(NoteDbSchemaVersionCheck.module());
     modules.add(new DropWizardMetricMaker.RestModule());
     modules.add(new LogFileManagerModule());
-    modules.add(new Log4j1LoggingModule());
+    modules.add(LoggingBackend.from(config).loggingModule());
 
     // Index module shutdown must happen before work queue shutdown, otherwise
     // work queue can get stuck waiting on index futures that will never return.

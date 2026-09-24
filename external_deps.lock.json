@@ -125,6 +125,10 @@
 
     ["com.google.flogger:flogger-log4j-backend:0.8:sources","5ec4c2627f427013e72144ce8135d07f808cbd9a85e45bcbe1f3ce859781af85",1201834485],
 
+    ["com.google.flogger:flogger-log4j2-backend:0.8","84699c47cafa15a8f44882b2b40f9e507eb03a3cd6cb244c884214c53b26c408",1521828580,{"requests":[{"force_version":true}],"variants":["com.google.flogger:flogger-log4j2-backend:jar:sources"]}],
+
+    ["com.google.flogger:flogger-log4j2-backend:0.8:sources","21432ad60675dd437362b73d529bc3c05b596dfab3858296cf417df2c45d6402",439681223],
+
     ["com.google.flogger:flogger-system-backend:0.8","eb4428e483c5332381778d78c6a19da63b4fef3fa7e40f62dadabea0d7600cb4",-542797531,{"requests":[{"force_version":true}],"variants":["com.google.flogger:flogger-system-backend:jar:sources"]}],
 
     ["com.google.flogger:flogger-system-backend:0.8:sources","8985d66e053713e4f8125dfb77256aee2d290f692dc9564d8f2bd4a6027f1655",1075362078],
@@ -454,6 +458,10 @@
     ["org.apache.logging.log4j:log4j-core:2.26.1","2ec8c3bf5a6d7c89be8620116a2fc973f7dda1ad0261ad393c4d4726edfd3dcb",-1019674445,{"requests":[{"force_version":true}],"variants":["org.apache.logging.log4j:log4j-core:jar:sources"]}],
 
     ["org.apache.logging.log4j:log4j-core:2.26.1:sources","b17be9b1618ecf0f9792d5eebcf224815a4f209cfa6d0bee1fb81a20dd50f539",-805473550],
+
+    ["org.apache.logging.log4j:log4j-slf4j2-impl:2.26.1","cbdfb4c2bcc10f0927c61036db54924250f3924ecd13ea913cefe4f99c08fa66",-1604328039,{"requests":[{"force_version":true}],"variants":["org.apache.logging.log4j:log4j-slf4j2-impl:jar:sources"]}],
+
+    ["org.apache.logging.log4j:log4j-slf4j2-impl:2.26.1:sources","a57d9df8d1f64bed28facaae99a122e45c027ea83579292dadddab92f3d5f761",-981397798],
 
     ["org.apache.lucene:lucene-analysis-common:10.5.1","f710afd91a820987a48f3a215e076715b9237b324cf5458281109ef0d2a17b73",968781002,{"requests":[{"force_version":true}],"variants":["org.apache.lucene:lucene-analysis-common:jar:sources"]}],
 
@@ -828,6 +836,14 @@
       "com.google.flogger:flogger",
       "com.google.flogger:flogger-system-backend"
     ],
+    "com.google.flogger:flogger-log4j2-backend": [
+      "com.google.errorprone:error_prone_annotations",
+      "com.google.flogger:flogger",
+      "com.google.flogger:flogger-system-backend",
+      "org.apache.logging.log4j:log4j-api",
+      "org.apache.logging.log4j:log4j-core",
+      "org.checkerframework:checker-compat-qual"
+    ],
     "com.google.flogger:flogger-system-backend": [
       "com.google.flogger:flogger",
       "org.checkerframework:checker-compat-qual"
@@ -1013,6 +1029,11 @@
     ],
     "org.apache.logging.log4j:log4j-core": [
       "org.apache.logging.log4j:log4j-api"
+    ],
+    "org.apache.logging.log4j:log4j-slf4j2-impl": [
+      "org.apache.logging.log4j:log4j-api",
+      "org.apache.logging.log4j:log4j-core",
+      "org.slf4j:slf4j-api"
     ],
     "org.apache.lucene:lucene-analysis-common": [
       "org.apache.lucene:lucene-core"
@@ -1298,6 +1319,8 @@
       "com.google.flogger:flogger",
       "com.google.flogger:flogger-log4j-backend",
       "com.google.flogger:flogger-log4j-backend:jar:sources",
+      "com.google.flogger:flogger-log4j2-backend",
+      "com.google.flogger:flogger-log4j2-backend:jar:sources",
       "com.google.flogger:flogger-system-backend",
       "com.google.flogger:flogger-system-backend:jar:sources",
       "com.google.flogger:flogger:jar:sources",
@@ -1462,6 +1485,8 @@
       "org.apache.logging.log4j:log4j-api:jar:sources",
       "org.apache.logging.log4j:log4j-core",
       "org.apache.logging.log4j:log4j-core:jar:sources",
+      "org.apache.logging.log4j:log4j-slf4j2-impl",
+      "org.apache.logging.log4j:log4j-slf4j2-impl:jar:sources",
       "org.apache.lucene:lucene-analysis-common",
       "org.apache.lucene:lucene-analysis-common:jar:sources",
       "org.apache.lucene:lucene-backward-codecs",
@@ -1678,6 +1703,8 @@
       "com.google.flogger:flogger",
       "com.google.flogger:flogger-log4j-backend",
       "com.google.flogger:flogger-log4j-backend:jar:sources",
+      "com.google.flogger:flogger-log4j2-backend",
+      "com.google.flogger:flogger-log4j2-backend:jar:sources",
       "com.google.flogger:flogger-system-backend",
       "com.google.flogger:flogger-system-backend:jar:sources",
       "com.google.flogger:flogger:jar:sources",
@@ -1842,6 +1869,8 @@
       "org.apache.logging.log4j:log4j-api:jar:sources",
       "org.apache.logging.log4j:log4j-core",
       "org.apache.logging.log4j:log4j-core:jar:sources",
+      "org.apache.logging.log4j:log4j-slf4j2-impl",
+      "org.apache.logging.log4j:log4j-slf4j2-impl:jar:sources",
       "org.apache.lucene:lucene-analysis-common",
       "org.apache.lucene:lucene-analysis-common:jar:sources",
       "org.apache.lucene:lucene-backward-codecs",
@@ -2027,6 +2056,11 @@
         "com.google.common.flogger.backend.log4j.Log4jBackendFactory"
       ]
     },
+    "com.google.flogger:flogger-log4j2-backend": {
+      "com.google.common.flogger.backend.system.BackendFactory": [
+        "com.google.common.flogger.backend.log4j2.Log4j2BackendFactory"
+      ]
+    },
     "com.google.jimfs:jimfs": {
       "java.nio.file.spi.FileSystemProvider": [
         "com.google.common.jimfs.SystemJimfsFileSystemProvider"
@@ -2096,6 +2130,16 @@
       ],
       "org.apache.logging.log4j.spi.Provider": [
         "org.apache.logging.log4j.core.impl.Log4jProvider"
+      ]
+    },
+    "org.apache.logging.log4j:log4j-slf4j2-impl": {
+      "org.slf4j.spi.SLF4JServiceProvider": [
+        "org.apache.logging.slf4j.SLF4JServiceProvider"
+      ]
+    },
+    "org.apache.logging.log4j:log4j-slf4j2-impl:jar:sources": {
+      "org.slf4j.spi.SLF4JServiceProvider": [
+        "org.apache.logging.slf4j.SLF4JServiceProvider"
       ]
     },
     "org.apache.lucene:lucene-analysis-common": {

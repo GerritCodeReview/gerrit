@@ -1,0 +1,66 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+  Copyright (C) 2026 The Android Open Source Project
+
+  Licensed under the Apache License, Version 2.0 (the "License");
+  you may not use this file except in compliance with the License.
+  You may obtain a copy of the License at
+
+      http://www.apache.org/licenses/LICENSE-2.0
+
+  Unless required by applicable law or agreed to in writing, software
+  distributed under the License is distributed on an "AS IS" BASIS,
+  WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+  See the License for the specific language governing permissions and
+  limitations under the License.
+-->
+
+<!--
+  Default Log4j2 configuration. Gerrit's programmatic bootstrap
+  (Log4j2LoggingBootstrap) owns the root's appenders: on every (re)configure it
+  attaches the console and the site's error_log to the root logger. This file
+  therefore defines no "stderr" console of its own. A console defined here would
+  collide with the programmatic one of the same name: Configuration.addAppender
+  is putIfAbsent, so the XML appender would win the map slot and the programmatic
+  console would never be started (staying INITIALIZED), yielding "Attempted to
+  append to non-started appender stderr" on every root event. This file supplies
+  only the per-logger levels below, which silence noisy libraries and are
+  preserved through the bootstrap. Operators can override the whole file with
+  -Dlog4j2.configurationFile=<file>.
+-->
+<!-- shutdownHook="disable": Gerrit's LifecycleManager owns logging shutdown (it
+     stops the bootstrap in ErrorLogFile), so log4j2's own JVM shutdown hook is
+     redundant and can race it. Disabling at the config level also silences the
+     misleading "Shutdown hook enabled. Registering a new one." DEBUG line, which
+     is gated by this attribute, not by -Dlog4j2.shutdownHookEnabled=false (that
+     property only stops the factory from actually registering the hook). The
+     property is kept in gerrit.sh: it also covers operators' external config
+     files, which this attribute does not. -->
+<Configuration shutdownHook="disable">
+  <!-- Do NOT add an <Appenders> block here (especially a Console named "stderr"): the root's
+       appenders are attached programmatically by Log4j2LoggingBootstrap; a same-named appender
+       here wins addAppender's putIfAbsent and leaves the real console unstarted. See above. -->
+  <Loggers>
+    <Root level="info"/>
+
+    <!-- Silence non-critical messages from MINA SSHD -->
+    <Logger name="org.apache.mina" level="warn"/>
+    <Logger name="org.apache.sshd.client" level="warn"/>
+    <Logger name="org.apache.sshd.common" level="warn"/>
+    <Logger name="org.apache.sshd.server" level="warn"/>
+    <Logger name="org.apache.sshd.common.keyprovider.FileKeyPairProvider" level="info"/>
+    <Logger name="com.google.gerrit.sshd.GerritServerSession" level="warn"/>
+
+    <!-- Silence non-critical messages from mime-util -->
+    <Logger name="eu.medsea.mimeutil" level="warn"/>
+
+    <!-- Silence non-critical messages from openid4java -->
+    <Logger name="org.apache.http" level="warn"/>
+    <Logger name="org.apache.xml" level="warn"/>
+    <Logger name="org.openid4java" level="warn"/>
+    <Logger name="org.openid4java.consumer.ConsumerManager" level="fatal"/>
+    <Logger name="org.openid4java.discovery.Discovery" level="error"/>
+    <Logger name="org.openid4java.server.RealmVerifier" level="error"/>
+    <Logger name="org.openid4java.message.AuthSuccess" level="error"/>
+  </Loggers>
+</Configuration>

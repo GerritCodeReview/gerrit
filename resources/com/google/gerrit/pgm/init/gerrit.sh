@@ -354,6 +354,28 @@ if test -n "$GERRIT_OPTIONS" ; then
   JAVA_OPTIONS="$JAVA_OPTIONS $GERRIT_OPTIONS"
 fi
 
+# Point Flogger and SLF4J at the backend selected by [log] backend (default log4j1). Both
+# stacks ship in gerrit.war; these must be set before the JVM initializes logging, so derive them
+# here from the fresh config. Skipped if the operator already set flogger.backend_factory in
+# container.javaOptions, so an explicit choice always wins.
+case "$JAVA_OPTIONS" in
+  *flogger.backend_factory=*) : ;;
+  *)
+    if test "x`get_config --get log.backend`" = "xlog4j2" ; then
+      JAVA_OPTIONS="$JAVA_OPTIONS -Dflogger.backend_factory=com.google.common.flogger.backend.log4j2.Log4j2BackendFactory#getInstance -Dslf4j.provider=org.apache.logging.slf4j.SLF4JServiceProvider"
+      # The standalone daemon is not a servlet webapp, but log4j2 infers one from the bundled
+      # servlet-api and then turns off its GC-free thread-locals and its own shutdown hook. Force
+      # daemon behaviour: keep the thread-locals, and let Gerrit's LifecycleManager own logging
+      # shutdown (ErrorLogFile) rather than log4j2's hook. An explicit operator -D still wins.
+      case "$JAVA_OPTIONS" in *-Dlog4j2.isWebapp=*) : ;; *) JAVA_OPTIONS="$JAVA_OPTIONS -Dlog4j2.isWebapp=false" ;; esac
+      case "$JAVA_OPTIONS" in *-Dlog4j2.shutdownHookEnabled=*) : ;; *) JAVA_OPTIONS="$JAVA_OPTIONS -Dlog4j2.shutdownHookEnabled=false" ;; esac
+      test "x`get_config --get log.debugBootstrap`" = "xtrue" && JAVA_OPTIONS="$JAVA_OPTIONS -Dlog4j2.debug=true"
+    else
+      JAVA_OPTIONS="$JAVA_OPTIONS -Dflogger.backend_factory=com.google.common.flogger.backend.log4j.Log4jBackendFactory#getInstance -Dslf4j.provider=org.slf4j.reload4j.Reload4jServiceProvider"
+    fi
+    ;;
+esac
+
 GERRIT_MEMORY=`get_config --get container.heapLimit`
 if test -n "$GERRIT_MEMORY" ; then
   JAVA_OPTIONS="$JAVA_OPTIONS -Xmx$GERRIT_MEMORY"

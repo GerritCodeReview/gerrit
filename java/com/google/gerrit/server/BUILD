@@ -37,6 +37,7 @@ java_library(
         ":server",
         "//java/com/google/gerrit/common:annotations",
         "//java/com/google/gerrit/extensions:api",
+        "//java/com/google/gerrit/logging/backend/api",
         "//lib/errorprone:annotations",
         "//lib/log:log4j",
     ],

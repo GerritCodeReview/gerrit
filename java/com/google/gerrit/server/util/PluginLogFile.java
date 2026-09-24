@@ -18,6 +18,7 @@ import com.google.errorprone.annotations.InlineMe;
 import com.google.gerrit.common.Nullable;
 import com.google.gerrit.extensions.events.LifecycleListener;
 import com.google.gerrit.extensions.systemstatus.ServerInformation;
+import com.google.gerrit.logging.backend.api.GerritLayout;
 import com.google.gerrit.server.config.LogConfig;
 import org.apache.log4j.Layout;
 import org.apache.log4j.LogManager;
@@ -25,11 +26,18 @@ import org.apache.log4j.Logger;
 
 public abstract class PluginLogFile implements LifecycleListener {
 
+  // Legacy Log4j 1.x path, kept for external plugins that still pass org.apache.log4j layouts.
   private final SystemLog systemLog;
-  private final ServerInformation serverInfo;
-  private final String logName;
   private final Layout layout;
   private final Layout jsonLayout;
+
+  // Neutral path: routes a named logger to its own file through the backend seams.
+  private final DedicatedLogs dedicatedLogs;
+  private final GerritLayout neutralLayout;
+  private final GerritLayout neutralJsonLayout;
+
+  private final ServerInformation serverInfo;
+  private final String logName;
   private final boolean textLogging;
   private final boolean jsonLogging;
 
@@ -73,10 +81,46 @@ public abstract class PluginLogFile implements LifecycleListener {
     this.jsonLayout = jsonLayout;
     this.textLogging = textLogging;
     this.jsonLogging = jsonLogging && jsonLayout != null;
+    this.dedicatedLogs = null;
+    this.neutralLayout = null;
+    this.neutralJsonLayout = null;
+  }
+
+  /**
+   * Backend-neutral constructor for first-party plugins: routes {@code logName} to its own file(s)
+   * through the logging seams instead of {@code org.apache.log4j} appenders. The plugin keeps
+   * logging through the named logger (e.g. via Flogger); only the appender wiring changes.
+   */
+  public PluginLogFile(
+      DedicatedLogs dedicatedLogs,
+      ServerInformation serverInfo,
+      String logName,
+      GerritLayout layout,
+      @Nullable GerritLayout jsonLayout,
+      LogConfig config) {
+    this.dedicatedLogs = dedicatedLogs;
+    this.serverInfo = serverInfo;
+    this.logName = logName;
+    this.neutralLayout = layout;
+    this.neutralJsonLayout = jsonLayout;
+    this.textLogging = config.isTextLogging();
+    this.jsonLogging = config.isJsonLogging() && jsonLayout != null;
+    this.systemLog = null;
+    this.layout = null;
+    this.jsonLayout = null;
   }
 
   @Override
   public void start() {
+    if (dedicatedLogs != null) {
+      if (textLogging) {
+        dedicatedLogs.attachToLogger(logName, logName, neutralLayout);
+      }
+      if (jsonLogging) {
+        dedicatedLogs.attachToLogger(logName, logName + ".json", neutralJsonLayout);
+      }
+      return;
+    }
     if (textLogging) {
       initLogger(logName, layout);
     }
@@ -93,7 +137,11 @@ public abstract class PluginLogFile implements LifecycleListener {
     // unload the old one so because loggers are static, the unload of the old
     // plugin would remove the appenders just created by the new plugin.
     if (serverInfo.getState() == ServerInformation.State.SHUTDOWN) {
-      LogManager.getLogger(logName).removeAllAppenders();
+      if (dedicatedLogs != null) {
+        dedicatedLogs.detachLogger(logName);
+      } else {
+        LogManager.getLogger(logName).removeAllAppenders();
+      }
     }
   }
 

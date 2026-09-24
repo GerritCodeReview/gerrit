@@ -16,20 +16,12 @@ package com.google.gerrit.sshd.commands;
 
 import static com.google.gerrit.sshd.CommandMetaData.Mode.MASTER_OR_SLAVE;
 
-import com.google.common.base.Strings;
-import com.google.common.collect.ImmutableList;
-import com.google.common.collect.Iterators;
 import com.google.gerrit.common.data.GlobalCapability;
 import com.google.gerrit.extensions.annotations.RequiresCapability;
+import com.google.gerrit.logging.backend.api.LogLevelController;
 import com.google.gerrit.sshd.CommandMetaData;
 import com.google.gerrit.sshd.SshCommand;
-import java.net.MalformedURLException;
-import java.net.URI;
-import org.apache.log4j.Level;
-import org.apache.log4j.LogManager;
-import org.apache.log4j.Logger;
-import org.apache.log4j.PropertyConfigurator;
-import org.apache.log4j.helpers.Loader;
+import com.google.inject.Inject;
 import org.kohsuke.args4j.Argument;
 
 @RequiresCapability(GlobalCapability.ADMINISTRATE_SERVER)
@@ -38,9 +30,6 @@ import org.kohsuke.args4j.Argument;
     description = "Change the level of loggers",
     runsAt = MASTER_OR_SLAVE)
 public class SetLoggingLevelCommand extends SshCommand {
-  private static final String LOG_CONFIGURATION = "log4j.properties";
-  private static final String JAVA_OPTIONS_LOG_CONFIG = "log4j.configuration";
-
   private enum LevelOption {
     ALL,
     TRACE,
@@ -59,35 +48,15 @@ public class SetLoggingLevelCommand extends SshCommand {
   @Argument(index = 1, required = false, metaVar = "NAME", usage = "used to match loggers")
   private String name;
 
+  @Inject private LogLevelController logLevelController;
+
   @Override
-  protected void run() throws MalformedURLException {
+  protected void run() {
     enableGracefulStop();
     if (level == LevelOption.RESET) {
-      reset();
+      logLevelController.reset();
     } else {
-      for (Logger logger : getCurrentLoggers()) {
-        if (name == null || logger.getName().contains(name)) {
-          logger.setLevel(Level.toLevel(level.name()));
-        }
-      }
+      logLevelController.setLevel(name, level.name());
     }
-  }
-
-  private static void reset() throws MalformedURLException {
-    for (Logger logger : getCurrentLoggers()) {
-      logger.setLevel(null);
-    }
-
-    String path = System.getProperty(JAVA_OPTIONS_LOG_CONFIG);
-    if (Strings.isNullOrEmpty(path)) {
-      PropertyConfigurator.configure(Loader.getResource(LOG_CONFIGURATION));
-    } else {
-      PropertyConfigurator.configure(URI.create(path).toURL());
-    }
-  }
-
-  @SuppressWarnings({"unchecked", "JdkObsolete"})
-  private static ImmutableList<Logger> getCurrentLoggers() {
-    return ImmutableList.copyOf(Iterators.forEnumeration(LogManager.getCurrentLoggers()));
   }
 }

@@ -15,6 +15,7 @@
 package com.google.gerrit.logging.backend.log4j1;
 
 import com.google.gerrit.logging.backend.api.LogFileAppenderFactory;
+import com.google.gerrit.logging.backend.api.LogLevelController;
 import com.google.gerrit.logging.backend.api.LoggerAppenderBinder;
 import com.google.gerrit.logging.backend.api.StructuredLogEmitter;
 import com.google.inject.AbstractModule;
@@ -32,5 +33,6 @@ public class Log4j1LoggingModule extends AbstractModule {
     bind(LogFileAppenderFactory.class).to(Log4j1LogFileAppenderFactory.class);
     bind(LoggerAppenderBinder.class).to(Log4j1LoggerAppenderBinder.class);
     bind(StructuredLogEmitter.class).to(Log4j1StructuredLogEmitter.class);
+    bind(LogLevelController.class).to(Log4j1LogLevelController.class);
   }
 }

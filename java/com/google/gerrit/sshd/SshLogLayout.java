@@ -27,12 +27,12 @@ import static com.google.gerrit.sshd.SshLog.P_USER_CPU;
 import static com.google.gerrit.sshd.SshLog.P_USER_NAME;
 import static com.google.gerrit.sshd.SshLog.P_WAIT;
 
+import com.google.gerrit.logging.backend.api.GerritLayout;
+import com.google.gerrit.logging.backend.api.GerritLogRecord;
 import com.google.gerrit.util.logging.LogTimestampFormatter;
-import org.apache.log4j.Layout;
-import org.apache.log4j.spi.LoggingEvent;
 import org.eclipse.jgit.util.QuotedString;
 
-public final class SshLogLayout extends Layout {
+public final class SshLogLayout implements GerritLayout {
   private final LogTimestampFormatter timestampFormatter;
 
   public SshLogLayout() {
@@ -40,51 +40,50 @@ public final class SshLogLayout extends Layout {
   }
 
   @Override
-  public String format(LoggingEvent event) {
+  public String format(GerritLogRecord record) {
     final StringBuilder buf = new StringBuilder(128);
 
     buf.append('[');
-    buf.append(timestampFormatter.format(event.getTimeStamp()));
+    buf.append(timestampFormatter.format(record.getTimeMillis()));
     buf.append(']');
 
-    req(P_SESSION, buf, event);
+    req(P_SESSION, buf, record);
 
     buf.append(' ');
     buf.append('[');
-    buf.append(event.getThreadName());
+    buf.append(record.getThreadName());
     buf.append(']');
 
-    req(P_USER_NAME, buf, event);
-    req(P_ACCOUNT_ID, buf, event);
+    req(P_USER_NAME, buf, record);
+    req(P_ACCOUNT_ID, buf, record);
 
     buf.append(' ');
-    buf.append(event.getMessage());
+    buf.append(record.getMessage());
 
-    String msg = (String) event.getMessage();
+    String msg = record.getMessage();
     if (!(msg.startsWith("LOGIN") || msg.equals("LOGOUT"))) {
-      req(P_WAIT, buf, event);
-      req(P_EXEC, buf, event);
-      req(P_MESSAGE, buf, event);
-      req(P_STATUS, buf, event);
-      req(P_AGENT, buf, event);
-      req(P_TOTAL_CPU, buf, event);
-      req(P_USER_CPU, buf, event);
-      req(P_MEMORY, buf, event);
+      req(P_WAIT, buf, record);
+      req(P_EXEC, buf, record);
+      req(P_MESSAGE, buf, record);
+      req(P_STATUS, buf, record);
+      req(P_AGENT, buf, record);
+      req(P_TOTAL_CPU, buf, record);
+      req(P_USER_CPU, buf, record);
+      req(P_MEMORY, buf, record);
     }
 
-    req(P_TRACE_ID, buf, event);
+    req(P_TRACE_ID, buf, record);
 
     buf.append('\n');
     return buf.toString();
   }
 
-  private void req(String key, StringBuilder buf, LoggingEvent event) {
-    Object val = event.getMDC(key);
+  private void req(String key, StringBuilder buf, GerritLogRecord record) {
+    String val = record.getField(key);
     buf.append(' ');
     if (val != null) {
-      String s = val.toString();
-      if (0 <= s.indexOf(' ')) {
-        buf.append(QuotedString.BOURNE.quote(s));
+      if (0 <= val.indexOf(' ')) {
+        buf.append(QuotedString.BOURNE.quote(val));
       } else {
         buf.append(val);
       }
@@ -97,7 +96,4 @@ public final class SshLogLayout extends Layout {
   public boolean ignoresThrowable() {
     return true;
   }
-
-  @Override
-  public void activateOptions() {}
 }

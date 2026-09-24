@@ -29,6 +29,8 @@ public class Log4j1LoggingBootstrap implements LoggingBootstrap {
   private static final String LOG_NAME = "error_log";
   private static final String JSON_SUFFIX = ".json";
   private static final String LOG4J_CONFIGURATION = "log4j.configuration";
+  private static final String BACKEND_FACTORY =
+      "com.google.common.flogger.backend.log4j.Log4jBackendFactory#getInstance";
 
   @Override
   public boolean shouldConfigure() {
@@ -39,6 +41,11 @@ public class Log4j1LoggingBootstrap implements LoggingBootstrap {
   @Override
   public String externalConfigProperty() {
     return LOG4J_CONFIGURATION;
+  }
+
+  @Override
+  public String floggerBackendFactory() {
+    return BACKEND_FACTORY;
   }
 
   @Override

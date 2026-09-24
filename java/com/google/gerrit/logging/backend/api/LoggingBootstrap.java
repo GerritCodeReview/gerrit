@@ -35,6 +35,14 @@ public interface LoggingBootstrap {
   /** Returns the system property name that points to an external logging configuration file. */
   String externalConfigProperty();
 
+  /**
+   * Returns the Flogger backend factory to select for this backend, in the {@code
+   * fully.Qualified.Class#getInstance} form expected by {@code -Dflogger.backend_factory}. This is
+   * the single source of truth used to configure the backend (e.g. from {@code InitLogging}); the
+   * pre-classpath springboard {@code Main} keeps an inlined copy that a test pins to this value.
+   */
+  String floggerBackendFactory();
+
   /** Resets logging to error-only console output, used very early during startup. */
   void errorOnlyConsole();
 

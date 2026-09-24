@@ -16,6 +16,13 @@
 public final class Main {
   private static final String FLOGGER_BACKEND_PROPERTY = "flogger.backend_factory";
   private static final String FLOGGER_LOGGING_CONTEXT = "flogger.logging_context";
+  // Inlined copy of the backend selected by the logging bootstrap. Main is a pre-classpath
+  // springboard (default package, no imports, runs before GerritLauncher sets up WEB-INF/lib), so
+  // it
+  // cannot call the LoggingBootstrap seam; Log4j1LoggingBootstrapTest pins this to the seam's value
+  // so the two cannot drift at cutover.
+  private static final String LOG4J_BACKEND_FACTORY =
+      "com.google.common.flogger.backend.log4j.Log4jBackendFactory#getInstance";
   private static final Runtime.Version MIN_JAVA_VERSION = Runtime.Version.parse("25");
 
   // We don't do any real work here because we need to import
@@ -54,9 +61,7 @@ public final class Main {
     }
 
     // Configure log4j backend
-    System.setProperty(
-        FLOGGER_BACKEND_PROPERTY,
-        "com.google.common.flogger.backend.log4j.Log4jBackendFactory#getInstance");
+    System.setProperty(FLOGGER_BACKEND_PROPERTY, LOG4J_BACKEND_FACTORY);
   }
 
   private Main() {}

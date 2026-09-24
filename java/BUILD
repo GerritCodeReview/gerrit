@@ -10,5 +10,6 @@ java_binary(
 java_library(
     name = "gerrit-main-class-lib",
     srcs = ["Main.java"],
+    visibility = ["//visibility:public"],
     deps = ["//java/com/google/gerrit/launcher"],
 )

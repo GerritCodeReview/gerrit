@@ -105,10 +105,10 @@ class SshLog implements LifecycleListener, GerritConfigListener {
       if (handles == null) {
         List<LogAppenderHandle> opened = new ArrayList<>();
         if (text) {
-          opened.add(dedicatedLogs.open(LOG_NAME, new SshLogLayout(), false));
+          opened.add(dedicatedLogs.open(LOG_NAME, new SshLogLayout()));
         }
         if (json) {
-          opened.add(dedicatedLogs.open(LOG_NAME + JSON_SUFFIX, new SshLogJsonLayout(), false));
+          opened.add(dedicatedLogs.open(LOG_NAME + JSON_SUFFIX, new SshLogJsonLayout()));
         }
         handles = opened;
         return true;

@@ -19,10 +19,9 @@ import java.util.Map;
 /**
  * Backend-neutral, read-only view of a single log event.
  *
- * <p>This is the single abstraction that absorbs the difference between the Log4j 1.x {@code
- * org.apache.log4j.spi.LoggingEvent} and the Log4j2 {@code org.apache.logging.log4j.core.LogEvent}.
- * {@link GerritLayout} implementations read only through this interface, so the concrete backend
- * event type never leaks into Gerrit's formatting code.
+ * <p>A read-only view over the Log4j2 {@code org.apache.logging.log4j.core.LogEvent}. {@link
+ * GerritLayout} implementations read only through this interface, so the concrete backend event
+ * type never leaks into Gerrit's formatting code.
  */
 public interface GerritLogRecord {
   /** Returns the event time in milliseconds since the epoch. */
@@ -78,11 +77,9 @@ public interface GerritLogRecord {
    * Returns the flogger {@code LoggingContext} tags to append to a text message (e.g. {@code
    * "[TRACE_ID=..., request=...]"}), or {@code null} if none.
    *
-   * <p>Backend-specific. On Log4j 1.x flogger appends the context to the message itself, so this is
-   * {@code null} (the default) to avoid double-rendering. On Log4j2 flogger routes the context to
-   * the event's structured context data instead of the message, so the Log4j2 record re-exposes it
-   * here for text layouts to append, keeping plain-text parity with Log4j 1.x (JSON layouts already
-   * render the context data).
+   * <p>Flogger routes the context to the event's structured context data rather than the message,
+   * so the Log4j2 record re-exposes it here for text layouts to append (JSON layouts already render
+   * the context data). The default is {@code null}.
    */
   default String getContextTags() {
     return null;

@@ -18,12 +18,15 @@ import com.google.gerrit.common.Die;
 import com.google.gerrit.logging.backend.api.GerritLayout;
 import com.google.gerrit.logging.backend.api.LogAppenderConfig;
 import com.google.gerrit.logging.backend.api.LoggingBootstrap;
+import java.io.Serializable;
 import java.nio.file.Path;
 import java.util.Locale;
 import org.apache.logging.log4j.Level;
 import org.apache.logging.log4j.LogManager;
 import org.apache.logging.log4j.core.Appender;
+import org.apache.logging.log4j.core.Layout;
 import org.apache.logging.log4j.core.appender.ConsoleAppender;
+import org.apache.logging.log4j.core.config.Configuration;
 import org.apache.logging.log4j.core.config.LoggerConfig;
 import org.apache.logging.log4j.core.layout.PatternLayout;
 
@@ -32,8 +35,6 @@ public final class Log4j2LoggingBootstrap implements LoggingBootstrap {
   private static final String LOG_NAME = "error_log";
   private static final String JSON_SUFFIX = ".json";
   private static final String LOG4J_CONFIGURATION = "log4j2.configurationFile";
-  private static final String BACKEND_FACTORY =
-      "com.google.common.flogger.backend.log4j2.Log4j2BackendFactory#getInstance";
 
   @Override
   public boolean shouldConfigure() {
@@ -73,16 +74,6 @@ public final class Log4j2LoggingBootstrap implements LoggingBootstrap {
   }
 
   @Override
-  public String floggerBackendFactory() {
-    return BACKEND_FACTORY;
-  }
-
-  @Override
-  public String backendName() {
-    return "log4j2";
-  }
-
-  @Override
   public void errorOnlyConsole() {
     Log4j2ProgrammaticLogRegistry.get()
         .put(
@@ -92,15 +83,8 @@ public final class Log4j2LoggingBootstrap implements LoggingBootstrap {
               Log4j2Appenders.removeAllAppenders(root);
               root.setLevel(Level.ERROR);
               ConsoleAppender console =
-                  ConsoleAppender.newBuilder()
-                      .setName("stderr")
-                      .setTarget(ConsoleAppender.Target.SYSTEM_ERR)
-                      .setLayout(PatternLayout.newBuilder().setPattern("%-5p %c %x: %m%n").build())
-                      .setConfiguration(cfg)
-                      .build();
-              // registered on cfg so the config lifecycle starts it and stops it on the next
-              // reconfigure (like the file appenders), instead of leaking a started console.
-              cfg.addAppender(console);
+                  stderrConsole(
+                      cfg, PatternLayout.newBuilder().setPattern("%-5p %c %x: %m%n").build());
               root.addAppender(console, Level.ERROR, null);
             });
   }
@@ -125,16 +109,7 @@ public final class Log4j2LoggingBootstrap implements LoggingBootstrap {
               // log4j2's default root level is ERROR; set INFO so INFO events reach the appenders.
               root.setLevel(Level.INFO);
               if (consoleLog) {
-                ConsoleAppender console =
-                    ConsoleAppender.newBuilder()
-                        .setName("stderr")
-                        .setTarget(ConsoleAppender.Target.SYSTEM_ERR)
-                        .setLayout(new Log4j2LayoutAdapter(textLayout))
-                        .setConfiguration(cfg)
-                        .build();
-                // registered on cfg so the config lifecycle starts it and stops it on the next
-                // reconfigure (like the file appenders), instead of leaking a started console.
-                cfg.addAppender(console);
+                ConsoleAppender console = stderrConsole(cfg, new Log4j2LayoutAdapter(textLayout));
                 root.addAppender(console, Level.INFO, null);
               }
               if (textLogging || !consoleLog) {
@@ -151,6 +126,22 @@ public final class Log4j2LoggingBootstrap implements LoggingBootstrap {
                 root.addAppender(json, null, null);
               }
             });
+  }
+
+  // Builds the root "stderr" console and registers it on cfg so the config lifecycle starts it and
+  // stops it on the next reconfigure (like the file appenders), instead of leaking a started
+  // console. The caller attaches it to the root at the level it wants.
+  private static ConsoleAppender stderrConsole(
+      Configuration cfg, Layout<? extends Serializable> layout) {
+    ConsoleAppender console =
+        ConsoleAppender.newBuilder()
+            .setName("stderr")
+            .setTarget(ConsoleAppender.Target.SYSTEM_ERR)
+            .setLayout(layout)
+            .setConfiguration(cfg)
+            .build();
+    cfg.addAppender(console);
+    return console;
   }
 
   @Override

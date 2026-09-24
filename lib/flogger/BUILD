@@ -9,8 +9,8 @@ java_library(
         "@external_deps//:com_google_flogger_flogger_system_backend",
         "@external_deps//:com_google_flogger_google_extensions",
     ],
-    # the concrete backend is selected at runtime (-Dflogger.backend_factory); keep it off the
-    # compile classpath so log4j does not leak into every logging target.
+    # keep the Log4j2 Flogger backend off the compile classpath so log4j2 does not leak into every
+    # logging target; it is wired at runtime via -Dflogger.backend_factory.
     runtime_deps = [
         "@external_deps//:com_google_flogger_flogger_log4j2_backend",
     ],

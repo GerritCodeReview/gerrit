@@ -21,27 +21,28 @@ import java.util.List;
 import org.junit.Test;
 
 /**
- * Tests that {@code init} clears any Gerrit-managed Flogger backend from {@code
- * container.javaOptions}, leaving the single-WAR backend choice to {@code Main} (from {@code [log]
- * backend}) while preserving a custom backend.
+ * Tests that {@code init} clears the Gerrit-managed Flogger backend from {@code
+ * container.javaOptions} so {@code Main} applies its single Log4j2 default, while preserving a
+ * custom backend.
  */
 public class InitLoggingTest {
   private static final String KEY = "-Dflogger.backend_factory=";
-  private static final String LOG4J1 =
-      KEY + "com.google.common.flogger.backend.log4j.Log4jBackendFactory#getInstance";
   private static final String LOG4J2 =
       KEY + "com.google.common.flogger.backend.log4j2.Log4j2BackendFactory#getInstance";
+  private static final String LOG4J1 =
+      KEY + "com.google.common.flogger.backend.log4j.Log4jBackendFactory#getInstance";
 
   @Test
-  public void clearsManagedLog4j1Backend() {
-    List<String> opts = new ArrayList<>(List.of(LOG4J1, "-Xmx1g"));
+  public void clearsManagedLog4j2Backend() {
+    List<String> opts = new ArrayList<>(List.of(LOG4J2, "-Xmx1g"));
     InitLogging.clearManagedBackend(opts);
     assertThat(opts).containsExactly("-Xmx1g");
   }
 
   @Test
-  public void clearsManagedLog4j2Backend() {
-    List<String> opts = new ArrayList<>(List.of(LOG4J2, "-Xmx1g"));
+  public void clearsManagedLog4j1BackendOnSkippedUpgrade() {
+    // A site upgrading straight from a pre-Log4j2 release still carries the dead Log4j1 factory.
+    List<String> opts = new ArrayList<>(List.of(LOG4J1, "-Xmx1g"));
     InitLogging.clearManagedBackend(opts);
     assertThat(opts).containsExactly("-Xmx1g");
   }

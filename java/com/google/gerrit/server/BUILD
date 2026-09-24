@@ -16,11 +16,9 @@ TESTING_SRC = [
 
 PROLOG_SRC = ["rules/prolog/*.java"]
 
-# PluginLogFile is carved into its own target because it exposes org.apache.log4j
-# types in Gerrit's published plugin API. Keeping it in a narrow, allowlisted target
-# lets the dependency guard treat it as the single external-plugin backend consumer
-# while the rest of :server becomes backend-free. Its Java package (FQDN) is
-# unchanged; it is re-exported to plugins through //plugins:plugin-api.
+# PluginLogFile is carved into its own target because it is re-exported to plugins
+# through //plugins:plugin-api; keeping it separate keeps the giant :server target out
+# of the plugin API surface. Its Java package (FQDN) is unchanged.
 PLUGIN_LOG_SRC = ["util/PluginLogFile.java"]
 
 java_library(
@@ -38,8 +36,6 @@ java_library(
         "//java/com/google/gerrit/common:annotations",
         "//java/com/google/gerrit/extensions:api",
         "//java/com/google/gerrit/logging/backend/api",
-        "//lib/errorprone:annotations",
-        "//lib/log:log4j",
     ],
 )
 
@@ -129,7 +125,6 @@ java_library(
         "//lib/guice:guice-servlet",
         "//lib/httpcomponents:httpclient",
         "//lib/jsoup",
-        "//lib/log:log4j",
         "//lib/lucene:lucene-analyzers-common",
         "//lib/lucene:lucene-core",
         "//lib/lucene:lucene-queryparser",

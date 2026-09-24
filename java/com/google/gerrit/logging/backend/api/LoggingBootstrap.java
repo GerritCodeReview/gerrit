@@ -43,6 +43,9 @@ public interface LoggingBootstrap {
    */
   String floggerBackendFactory();
 
+  /** Returns the short backend name ({@code log4j1} / {@code log4j2}) for diagnostics. */
+  String backendName();
+
   /** Resets logging to error-only console output, used very early during startup. */
   void errorOnlyConsole();
 

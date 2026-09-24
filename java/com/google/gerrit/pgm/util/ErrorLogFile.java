@@ -14,6 +14,7 @@
 
 package com.google.gerrit.pgm.util;
 
+import com.google.common.flogger.FluentLogger;
 import com.google.gerrit.common.FileUtil;
 import com.google.gerrit.extensions.events.LifecycleListener;
 import com.google.gerrit.logging.backend.api.LoggingBootstrap;
@@ -24,6 +25,8 @@ import java.io.IOException;
 import java.nio.file.Path;
 
 public class ErrorLogFile {
+  private static final FluentLogger logger = FluentLogger.forEnclosingClass();
+
   // The concrete LoggingBootstrap is supplied by the pgm entry point (the boundary that may name
   // the
   // backend); this class and the rest of pgm/util stay free of any logging-backend dependency.
@@ -46,6 +49,10 @@ public class ErrorLogFile {
           new ErrorLogLayout(),
           new ErrorLogJsonLayout());
     }
+
+    logger.atInfo().log(
+        "Active logging backend: %s [flogger=%s]",
+        bootstrap.backendName(), bootstrap.floggerBackendFactory());
 
     return new LifecycleListener() {
       @Override

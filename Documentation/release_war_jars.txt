@@ -28,7 +28,6 @@ commons-validator
 failureaccess
 flexmark-all-0.64.0-lib
 flogger
-flogger-log4j-backend
 flogger-log4j2-backend
 flogger-system-backend
 google-extensions
@@ -84,11 +83,9 @@ prolog-compiler
 prolog-io
 prolog-runtime
 protobuf-java
-reload4j
 RoaringBitmap
 shims
 slf4j-api
-slf4j-reload4j
 soy-2024-02
 sshd-contrib
 sshd-mina

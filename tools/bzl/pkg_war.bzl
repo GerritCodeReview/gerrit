@@ -28,7 +28,6 @@ LIBS = [
     "//lib/bouncycastle:bcprov",
     "//lib/bouncycastle:bcpg",
     "//lib/log:slf4j-log4j2-bridge",
-    "//lib/log:slf4j-reload4j-bridge",
     "//prolog:gerrit-prolog-common",
     "//resources:log4j-config",
 ]

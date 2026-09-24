@@ -18,6 +18,7 @@ import com.google.common.collect.ListMultimap;
 import com.google.common.collect.Multimap;
 import com.google.common.collect.MultimapBuilder;
 import com.google.gerrit.extensions.events.LifecycleListener;
+import com.google.gerrit.logging.backend.log4j1.Log4j1LayoutAdapter;
 import com.google.gerrit.server.CurrentUser;
 import com.google.gerrit.server.IdentifiedUser;
 import com.google.gerrit.server.PeerDaemonUser;
@@ -102,12 +103,14 @@ class SshLog implements LifecycleListener, GerritConfigListener {
         async = new AsyncAppender();
 
         if (text) {
-          async.addAppender(systemLog.createAsyncAppender(LOG_NAME, new SshLogLayout()));
+          async.addAppender(
+              systemLog.createAsyncAppender(LOG_NAME, new Log4j1LayoutAdapter(new SshLogLayout())));
         }
 
         if (json) {
           async.addAppender(
-              systemLog.createAsyncAppender(LOG_NAME + JSON_SUFFIX, new SshLogJsonLayout()));
+              systemLog.createAsyncAppender(
+                  LOG_NAME + JSON_SUFFIX, new Log4j1LayoutAdapter(new SshLogJsonLayout())));
         }
         return true;
       }

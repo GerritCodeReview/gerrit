@@ -13,15 +13,24 @@ java_library(
     deps = ["//lib:guava"],
 )
 
+# Leaf target so low-level code can throw Die without depending on :server.
+java_library(
+    name = "die",
+    srcs = ["Die.java"],
+    visibility = ["//visibility:public"],
+)
+
 java_library(
     name = "server",
     srcs = glob(
         ["**/*.java"],
-        exclude = ANNOTATIONS,
+        exclude = ANNOTATIONS + ["Die.java"],
     ),
     visibility = ["//visibility:public"],
+    exports = [":die"],
     deps = [
         ":annotations",
+        ":die",
         "//java/com/google/gerrit/entities",
         "//java/com/google/gerrit/extensions:api",
         "//java/com/google/gerrit/launcher",

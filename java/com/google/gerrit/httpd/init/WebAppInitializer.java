@@ -44,7 +44,7 @@ import com.google.gerrit.httpd.raw.StaticModule;
 import com.google.gerrit.index.IndexType;
 import com.google.gerrit.lifecycle.LifecycleManager;
 import com.google.gerrit.lifecycle.LifecycleModule;
-import com.google.gerrit.logging.backend.select.LoggingBackend;
+import com.google.gerrit.logging.backend.log4j2.Log4j2LoggingModule;
 import com.google.gerrit.lucene.LuceneIndexModule;
 import com.google.gerrit.metrics.dropwizard.DropWizardMetricMaker;
 import com.google.gerrit.pgm.util.LogFileManager.LogFileManagerModule;
@@ -310,7 +310,7 @@ public class WebAppInitializer extends GuiceServletContextListener implements Fi
     final List<Module> modules = new ArrayList<>();
     modules.add(new DropWizardMetricMaker.RestModule());
     modules.add(new LogFileManagerModule());
-    modules.add(LoggingBackend.from(config).loggingModule());
+    modules.add(new Log4j2LoggingModule());
     modules.add(new EventBrokerModule());
     modules.add(new JdbcAccountPatchReviewStoreModule(config));
     modules.add(cfgInjector.getInstance(GitRepositoryManagerModule.class));

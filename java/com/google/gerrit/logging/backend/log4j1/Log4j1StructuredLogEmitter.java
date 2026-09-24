@@ -20,6 +20,7 @@ import com.google.gerrit.logging.backend.api.StructuredLogEntry;
 import com.google.inject.Singleton;
 import java.util.Map;
 import org.apache.log4j.Level;
+import org.apache.log4j.LogManager;
 import org.apache.log4j.Logger;
 import org.apache.log4j.spi.LoggingEvent;
 
@@ -35,7 +36,16 @@ import org.apache.log4j.spi.LoggingEvent;
 public class Log4j1StructuredLogEmitter implements StructuredLogEmitter {
   @Override
   public void emit(LogAppenderHandle target, StructuredLogEntry entry) {
-    Logger logger = Logger.getLogger(entry.loggerName());
+    ((Log4j1LogAppenderHandle) target).append(toEvent(entry, Logger.getLogger(entry.loggerName())));
+  }
+
+  @Override
+  public void emit(String loggerName, StructuredLogEntry entry) {
+    Logger logger = LogManager.getLogger(loggerName);
+    logger.callAppenders(toEvent(entry, logger));
+  }
+
+  private static LoggingEvent toEvent(StructuredLogEntry entry, Logger logger) {
     LoggingEvent event =
         new LoggingEvent(
             Logger.class.getName(),
@@ -51,6 +61,6 @@ public class Log4j1StructuredLogEmitter implements StructuredLogEmitter {
     for (Map.Entry<String, String> field : entry.fields().entrySet()) {
       event.setProperty(field.getKey(), field.getValue());
     }
-    ((Log4j1LogAppenderHandle) target).append(event);
+    return event;
   }
 }

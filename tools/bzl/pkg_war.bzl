@@ -21,6 +21,9 @@ jar_filetype = [".jar"]
 LIBS = [
     "//java/com/google/gerrit/common:version",
     "//java/com/google/gerrit/httpd/init",
+    # PluginLogFile is carved out of :server (see server/BUILD) and is not reachable
+    # transitively from pgm, but plugins that extend it need it on the runtime classpath.
+    "//java/com/google/gerrit/server:plugin-log",
     "//lib/bouncycastle:bcpkix",
     "//lib/bouncycastle:bcprov",
     "//lib/bouncycastle:bcpg",

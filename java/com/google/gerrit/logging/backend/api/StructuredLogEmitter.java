@@ -25,4 +25,12 @@ package com.google.gerrit.logging.backend.api;
 public interface StructuredLogEmitter {
   /** Converts {@code entry} to a backend event and appends it to {@code target}. */
   void emit(LogAppenderHandle target, StructuredLogEntry entry);
+
+  /**
+   * Converts {@code entry} to a backend event and dispatches it to the appenders of the logger
+   * named {@code loggerName}. Used by plugin logs whose appenders are attached to a named (static)
+   * logger via {@link LoggerAppenderBinder#addIfAbsent}, so emission works regardless of which
+   * injector holds the producer.
+   */
+  void emit(String loggerName, StructuredLogEntry entry);
 }

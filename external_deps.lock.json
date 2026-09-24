@@ -4,7 +4,6 @@
     "antlr:antlr": 922184171,
     "aopalliance:aopalliance": 297412442,
     "args4j:args4j": 1844957097,
-    "ch.qos.reload4j:reload4j": 468466190,
     "com.github.ben-manes.caffeine:caffeine": -60879720,
     "com.github.ben-manes.caffeine:guava": -926584503,
     "com.github.rholder:guava-retrying": -1158425612,
@@ -20,7 +19,6 @@
     "com.google.errorprone:error_prone_type_annotations": -1223112919,
     "com.google.escapevelocity:escapevelocity": -17168624,
     "com.google.flogger:flogger": -38159395,
-    "com.google.flogger:flogger-log4j-backend": -1031492015,
     "com.google.flogger:flogger-log4j2-backend": 1441214803,
     "com.google.flogger:flogger-system-backend": 1831570954,
     "com.google.flogger:google-extensions": 1156659279,
@@ -206,7 +204,6 @@
     "org.slf4j:slf4j-api": -1626237844,
     "org.slf4j:slf4j-ext": 1893088691,
     "org.slf4j:slf4j-log4j12": -630224096,
-    "org.slf4j:slf4j-reload4j": -1037943957,
     "org.slf4j:slf4j-simple": -917181919,
     "org.tukaani:xz": 521927096,
     "repositories": 2019057769,
@@ -219,8 +216,6 @@
     "aopalliance:aopalliance:jar:sources": -1259601821,
     "args4j:args4j": -209094749,
     "args4j:args4j:jar:sources": -1304112715,
-    "ch.qos.reload4j:reload4j": -523782034,
-    "ch.qos.reload4j:reload4j:jar:sources": -338991604,
     "ch.randelshofer:fastdoubleparser": -1282519171,
     "ch.randelshofer:fastdoubleparser:jar:sources": 2097810143,
     "com.dylibso.chicory:log": -316681168,
@@ -275,8 +270,6 @@
     "com.google.errorprone:error_prone_annotations": 804114225,
     "com.google.errorprone:error_prone_annotations:jar:sources": -2115535816,
     "com.google.flogger:flogger": -1346444653,
-    "com.google.flogger:flogger-log4j-backend": 661355127,
-    "com.google.flogger:flogger-log4j-backend:jar:sources": 1768481764,
     "com.google.flogger:flogger-log4j2-backend": 1558740295,
     "com.google.flogger:flogger-log4j2-backend:jar:sources": 292346284,
     "com.google.flogger:flogger-system-backend": 1919472289,
@@ -578,8 +571,6 @@
     "org.slf4j:slf4j-api:jar:sources": -72528589,
     "org.slf4j:slf4j-ext": 1208467804,
     "org.slf4j:slf4j-ext:jar:sources": 1632735534,
-    "org.slf4j:slf4j-reload4j": 1168851309,
-    "org.slf4j:slf4j-reload4j:jar:sources": 2075068386,
     "org.slf4j:slf4j-simple": -506243416,
     "org.slf4j:slf4j-simple:jar:sources": -58141894,
     "org.tukaani:xz": -321288404,
@@ -607,13 +598,6 @@
         "sources": "179ee53818ef244600238091c7c6333340e86bb83c605b2fb104a427571e0d1e"
       },
       "version": "2.37"
-    },
-    "ch.qos.reload4j:reload4j": {
-      "shasums": {
-        "jar": "a7e86ae144541d04d24d1b7123d7425415477d50f387bb868e5c955aeaedd96f",
-        "sources": "d49655933914425105028146ca042813fed55aa0c69efe438a605178b0a1399a"
-      },
-      "version": "1.2.26"
     },
     "ch.randelshofer:fastdoubleparser": {
       "shasums": {
@@ -802,13 +786,6 @@
       "shasums": {
         "jar": "bebe7cd82be6c8d5208d6e960cd4344ea10672132ef06f5d4c71a48ab442b963",
         "sources": "46ec404ace4db71b3657bae1219e58e2b4a65917afe2ba6de0b1eee0a8778e07"
-      },
-      "version": "0.8"
-    },
-    "com.google.flogger:flogger-log4j-backend": {
-      "shasums": {
-        "jar": "922835d7c0dabb6fbd54acdc0c04af2fbea1eacd870e96b799538aae9e3324a6",
-        "sources": "5ec4c2627f427013e72144ce8135d07f808cbd9a85e45bcbe1f3ce859781af85"
       },
       "version": "0.8"
     },
@@ -1872,13 +1849,6 @@
       },
       "version": "2.0.20"
     },
-    "org.slf4j:slf4j-reload4j": {
-      "shasums": {
-        "jar": "194277130731fe0ef2a7237759f31a71dc62c116aa4fce26effeb371576ee85b",
-        "sources": "77079cbb0c1dffd8be7e72263c490885054efa7b2958417ef9c1ad7c55014a78"
-      },
-      "version": "2.0.20"
-    },
     "org.slf4j:slf4j-simple": {
       "shasums": {
         "jar": "8e701404786a4f87219d39d4853c86dfe4e86ae99376a39749df6c08e75022e0",
@@ -1966,10 +1936,6 @@
     ],
     "com.google.flogger:flogger": [
       "org.checkerframework:checker-compat-qual"
-    ],
-    "com.google.flogger:flogger-log4j-backend": [
-      "com.google.flogger:flogger",
-      "com.google.flogger:flogger-system-backend"
     ],
     "com.google.flogger:flogger-log4j2-backend": [
       "com.google.errorprone:error_prone_annotations",
@@ -2372,10 +2338,6 @@
     "org.slf4j:slf4j-ext": [
       "org.slf4j:slf4j-api"
     ],
-    "org.slf4j:slf4j-reload4j": [
-      "ch.qos.reload4j:reload4j",
-      "org.slf4j:slf4j-api"
-    ],
     "org.slf4j:slf4j-simple": [
       "org.slf4j:slf4j-api"
     ]
@@ -2402,22 +2364,6 @@
     "args4j:args4j": [
       "org.kohsuke.args4j",
       "org.kohsuke.args4j.spi"
-    ],
-    "ch.qos.reload4j:reload4j": [
-      "org.apache.log4j",
-      "org.apache.log4j.chainsaw",
-      "org.apache.log4j.config",
-      "org.apache.log4j.helpers",
-      "org.apache.log4j.jdbc",
-      "org.apache.log4j.net",
-      "org.apache.log4j.or",
-      "org.apache.log4j.or.jms",
-      "org.apache.log4j.or.sax",
-      "org.apache.log4j.pattern",
-      "org.apache.log4j.rewrite",
-      "org.apache.log4j.spi",
-      "org.apache.log4j.varia",
-      "org.apache.log4j.xml"
     ],
     "ch.randelshofer:fastdoubleparser": [
       "ch.randelshofer.fastdoubleparser",
@@ -2628,9 +2574,6 @@
       "com.google.common.flogger.parameter",
       "com.google.common.flogger.parser",
       "com.google.common.flogger.util"
-    ],
-    "com.google.flogger:flogger-log4j-backend": [
-      "com.google.common.flogger.backend.log4j"
     ],
     "com.google.flogger:flogger-log4j2-backend": [
       "com.google.common.flogger.backend.log4j2"
@@ -4985,9 +4928,6 @@
       "org.slf4j.instrumentation",
       "org.slf4j.profiler"
     ],
-    "org.slf4j:slf4j-reload4j": [
-      "org.slf4j.reload4j"
-    ],
     "org.slf4j:slf4j-simple": [
       "org.slf4j.simple"
     ],
@@ -5052,8 +4992,6 @@
       "aopalliance:aopalliance:jar:sources",
       "args4j:args4j",
       "args4j:args4j:jar:sources",
-      "ch.qos.reload4j:reload4j",
-      "ch.qos.reload4j:reload4j:jar:sources",
       "ch.randelshofer:fastdoubleparser",
       "ch.randelshofer:fastdoubleparser:jar:sources",
       "com.dylibso.chicory:log",
@@ -5108,8 +5046,6 @@
       "com.google.errorprone:error_prone_annotations",
       "com.google.errorprone:error_prone_annotations:jar:sources",
       "com.google.flogger:flogger",
-      "com.google.flogger:flogger-log4j-backend",
-      "com.google.flogger:flogger-log4j-backend:jar:sources",
       "com.google.flogger:flogger-log4j2-backend",
       "com.google.flogger:flogger-log4j2-backend:jar:sources",
       "com.google.flogger:flogger-system-backend",
@@ -5411,8 +5347,6 @@
       "org.slf4j:slf4j-api:jar:sources",
       "org.slf4j:slf4j-ext",
       "org.slf4j:slf4j-ext:jar:sources",
-      "org.slf4j:slf4j-reload4j",
-      "org.slf4j:slf4j-reload4j:jar:sources",
       "org.slf4j:slf4j-simple",
       "org.slf4j:slf4j-simple:jar:sources",
       "org.tukaani:xz",
@@ -5426,8 +5360,6 @@
       "aopalliance:aopalliance:jar:sources",
       "args4j:args4j",
       "args4j:args4j:jar:sources",
-      "ch.qos.reload4j:reload4j",
-      "ch.qos.reload4j:reload4j:jar:sources",
       "ch.randelshofer:fastdoubleparser",
       "ch.randelshofer:fastdoubleparser:jar:sources",
       "com.dylibso.chicory:log",
@@ -5482,8 +5414,6 @@
       "com.google.errorprone:error_prone_annotations",
       "com.google.errorprone:error_prone_annotations:jar:sources",
       "com.google.flogger:flogger",
-      "com.google.flogger:flogger-log4j-backend",
-      "com.google.flogger:flogger-log4j-backend:jar:sources",
       "com.google.flogger:flogger-log4j2-backend",
       "com.google.flogger:flogger-log4j2-backend:jar:sources",
       "com.google.flogger:flogger-system-backend",
@@ -5785,8 +5715,6 @@
       "org.slf4j:slf4j-api:jar:sources",
       "org.slf4j:slf4j-ext",
       "org.slf4j:slf4j-ext:jar:sources",
-      "org.slf4j:slf4j-reload4j",
-      "org.slf4j:slf4j-reload4j:jar:sources",
       "org.slf4j:slf4j-simple",
       "org.slf4j:slf4j-simple:jar:sources",
       "org.tukaani:xz",
@@ -5820,11 +5748,6 @@
         "com.google.auto.value.processor.AutoOneOfProcessor",
         "com.google.auto.value.processor.AutoValueBuilderProcessor",
         "com.google.auto.value.processor.AutoValueProcessor"
-      ]
-    },
-    "com.google.flogger:flogger-log4j-backend": {
-      "com.google.common.flogger.backend.system.BackendFactory": [
-        "com.google.common.flogger.backend.log4j.Log4jBackendFactory"
       ]
     },
     "com.google.flogger:flogger-log4j2-backend": {
@@ -6242,16 +6165,6 @@
     "org.slf4j:jcl-over-slf4j:jar:sources": {
       "org.apache.commons.logging.LogFactory": [
         "org.apache.commons.logging.impl.SLF4JLogFactory"
-      ]
-    },
-    "org.slf4j:slf4j-reload4j": {
-      "org.slf4j.spi.SLF4JServiceProvider": [
-        "org.slf4j.reload4j.Reload4jServiceProvider"
-      ]
-    },
-    "org.slf4j:slf4j-reload4j:jar:sources": {
-      "org.slf4j.spi.SLF4JServiceProvider": [
-        "org.slf4j.reload4j.Reload4jServiceProvider"
       ]
     },
     "org.slf4j:slf4j-simple": {

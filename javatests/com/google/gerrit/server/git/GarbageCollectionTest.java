@@ -46,6 +46,7 @@ public class GarbageCollectionTest {
 
   @Mock private GcConfig gcConfig;
   @Mock private DelegateRepository wrapper;
+  @Mock private GcLog gcLog;
 
   private SitePaths site;
   private Config cfg;
@@ -79,7 +80,8 @@ public class GarbageCollectionTest {
         repoManager,
         new GarbageCollectionQueue(),
         gcConfig,
-        new PluginSetContext<>(new DynamicSet<>(), PluginMetrics.DISABLED_INSTANCE));
+        new PluginSetContext<>(new DynamicSet<>(), PluginMetrics.DISABLED_INSTANCE),
+        gcLog);
   }
 
   private static final class DelegatedRepositoryManager extends LocalDiskRepositoryManager {

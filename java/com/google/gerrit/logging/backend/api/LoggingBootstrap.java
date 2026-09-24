@@ -20,10 +20,9 @@ import java.nio.file.Path;
  * Early logging bootstrap operations that run before the Guice injector exists.
  *
  * <p>Because it runs before Guice, the concrete implementation is wired directly at the
- * launcher/packaging boundary (the {@code pgm} entry points), which may reference the selected
- * backend; application libraries continue to depend only on this interface. Owns the
- * external-config-file system property name, which differs per backend: Log4j 1.x reads {@code
- * log4j.configuration} while Log4j2 reads {@code log4j2.configurationFile}.
+ * launcher/packaging boundary (the {@code pgm} entry points); application libraries continue to
+ * depend only on this interface. Owns the external-config-file system property name ({@code
+ * log4j2.configurationFile}).
  */
 public interface LoggingBootstrap {
   /**
@@ -34,17 +33,6 @@ public interface LoggingBootstrap {
 
   /** Returns the system property name that points to an external logging configuration file. */
   String externalConfigProperty();
-
-  /**
-   * Returns the Flogger backend factory to select for this backend, in the {@code
-   * fully.Qualified.Class#getInstance} form expected by {@code -Dflogger.backend_factory}. This is
-   * the single source of truth used to configure the backend (e.g. from {@code InitLogging}); the
-   * pre-classpath springboard {@code Main} keeps an inlined copy that a test pins to this value.
-   */
-  String floggerBackendFactory();
-
-  /** Returns the short backend name ({@code log4j1} / {@code log4j2}) for diagnostics. */
-  String backendName();
 
   /** Resets logging to error-only console output, used very early during startup. */
   void errorOnlyConsole();

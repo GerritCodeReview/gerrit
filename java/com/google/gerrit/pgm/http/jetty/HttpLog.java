@@ -69,10 +69,10 @@ class HttpLog extends AbstractLifeCycle implements RequestLog {
     this.emitter = emitter;
     List<LogAppenderHandle> opened = new ArrayList<>();
     if (config.isTextLogging()) {
-      opened.add(dedicatedLogs.open(LOG_NAME, new HttpLogLayout(), false));
+      opened.add(dedicatedLogs.open(LOG_NAME, new HttpLogLayout()));
     }
     if (config.isJsonLogging()) {
-      opened.add(dedicatedLogs.open(LOG_NAME + JSON_SUFFIX, new HttpLogJsonLayout(), false));
+      opened.add(dedicatedLogs.open(LOG_NAME + JSON_SUFFIX, new HttpLogJsonLayout()));
     }
     this.handles = opened;
   }

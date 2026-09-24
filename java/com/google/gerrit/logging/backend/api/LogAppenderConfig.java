@@ -29,15 +29,9 @@ import java.util.Objects;
  * @param layout the layout that formats each event
  * @param rotate whether the file is rotated (daily) rather than a single growing file
  * @param asyncBufferSize the async delivery buffer size
- * @param blocking whether async delivery blocks (vs. drops) when the buffer is full
  */
 public record LogAppenderConfig(
-    String name,
-    Path dir,
-    GerritLayout layout,
-    boolean rotate,
-    int asyncBufferSize,
-    boolean blocking) {
+    String name, Path dir, GerritLayout layout, boolean rotate, int asyncBufferSize) {
   public LogAppenderConfig {
     Objects.requireNonNull(name, "name");
     Objects.requireNonNull(dir, "dir");
@@ -55,7 +49,6 @@ public record LogAppenderConfig(
     private GerritLayout layout;
     private boolean rotate;
     private int asyncBufferSize = 64;
-    private boolean blocking = true;
 
     private Builder() {}
 
@@ -84,13 +77,8 @@ public record LogAppenderConfig(
       return this;
     }
 
-    public Builder setBlocking(boolean blocking) {
-      this.blocking = blocking;
-      return this;
-    }
-
     public LogAppenderConfig build() {
-      return new LogAppenderConfig(name, dir, layout, rotate, asyncBufferSize, blocking);
+      return new LogAppenderConfig(name, dir, layout, rotate, asyncBufferSize);
     }
   }
 }

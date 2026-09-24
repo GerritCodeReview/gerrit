@@ -31,7 +31,7 @@ public final class Main {
 
   public static void main(String[] argv) throws Exception {
     if (onSupportedJavaVersion()) {
-      configureLoggingBackend();
+      configureFloggerForLog4j2();
       com.google.gerrit.launcher.GerritLauncher.main(argv);
 
     } else {
@@ -49,7 +49,7 @@ public final class Main {
     return false;
   }
 
-  private static void configureLoggingBackend() {
+  private static void configureFloggerForLog4j2() {
     System.setProperty(
         FLOGGER_LOGGING_CONTEXT, "com.google.gerrit.server.logging.LoggingContext#getInstance");
     // Honoured only if unset, so an explicit -D on the command line still wins.

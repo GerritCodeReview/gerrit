@@ -349,6 +349,11 @@ public class Daemon extends SiteProgram {
       return 0;
     } catch (RuntimeException err) {
       logger.atSevere().withCause(err).log("Unable to start daemon");
+      // A failure inside createSysInjector() happens before ErrorLogFile.start()
+      // attaches an appender (the error log is configured from injected state),
+      // so the line above is dropped -- most visibly when the logging graph
+      // itself is what failed. Fall back to stderr so it is never swallowed.
+      err.printStackTrace();
       return 1;
     }
   }

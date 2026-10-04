@@ -6,6 +6,9 @@ bazel_dep(name = "bazel_lib", version = "3.7.2")
 bazel_dep(name = "platforms", version = "1.1.0")
 bazel_dep(name = "rules_jvm_external", version = "7.2")
 
+# JDK 25 and 27 archive pins and toolchains.
+bazel_dep(name = "jdk_catalog", version = "0.1.2")
+
 # Language rules.
 bazel_dep(name = "aspect_rules_js", version = "3.5.1")
 bazel_dep(name = "aspect_rules_rollup", version = "2.0.1")
@@ -41,6 +44,9 @@ single_version_override(
 
 # Toolchain setup.
 register_toolchains("//tools:all")
+
+# Prefer catalog JDKs over the runtimes bundled with rules_java.
+register_toolchains("@jdk_catalog//toolchains:all")
 
 # Plugin packaging support: bazlets pin and generated Gerrit API version repo.
 include("//tools:bazlets.MODULE.bazel")

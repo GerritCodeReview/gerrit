@@ -29,6 +29,8 @@ public final class CoreLockKeys {
       LockKey.core("migrate-passwords-to-tokens");
   public static final LockKey REDUCE_MAX_AUTH_TOKEN_LIFETIME =
       LockKey.core("reduce-max-auth-token-lifetime");
+  public static final LockKey SSH_EXPIRY_NOTIFIED =
+      LockKey.core("ssh-expiry-notifier");
 
   public static LockKey createProject(Project.NameKey projectName) {
     return LockKey.core("create-project", projectName.get());

@@ -825,6 +825,25 @@ If not set or if a value <= 0 is used, SSH keys can have an unlimited lifetime.
 +
 Existing SSH keys will not be affected by changing this value.
 
+[[auth.ssh-key-expiry.notify]]auth.ssh-key-expiry.notify::
++
+Whether to send out email notifications when an SSH key is about to expire
+and after it expired. Notification intervals can be configured using
+link:#auth.ssh-key-expiry.notifyDaysBefore[`auth.ssh-key-expiry.notifyDaysBefore`].
++
+Defaults to `true`.
+
+[[auth.ssh-key-expiry.notifyDaysBefore]]auth.ssh-key-expiry.notifyDaysBefore::
++
+A number of days before SSH key expiration on which to send notification
+emails to users. Can be provided multiple times to send multiple
+notifications. Negative values will be ignored.
++
+The notification system runs daily at midnight (00:00) and sends at most one
+email per SSH key per day.
++
+Defaults to 0, 7, 14 and 21 days, if no value is set.
+
 [[auth.httpPasswordFallbackEnabled]]auth.httpPasswordFallbackEnabled::
 +
 To provide backward compatibility Gerrit will automatically fall back to

@@ -33,6 +33,7 @@ import java.io.IOException;
 import java.time.Duration;
 import java.time.Instant;
 import java.time.temporal.ChronoUnit;
+import java.util.List;
 import org.eclipse.jgit.errors.ConfigInvalidException;
 
 /**
@@ -56,7 +57,7 @@ import org.eclipse.jgit.errors.ConfigInvalidException;
 public class AuthTokenExpiryNotifier implements Runnable {
   private static final FluentLogger logger = FluentLogger.forEnclosingClass();
 
-  private static final Schedule DAILY_AT_MIDNIGHT =
+  static final Schedule DAILY_AT_MIDNIGHT =
       ScheduleConfig.Schedule.createOrFail(Duration.ofDays(1).toMillis(), "00:00");
 
   private final Accounts accounts;
@@ -182,13 +183,17 @@ public class AuthTokenExpiryNotifier implements Runnable {
    */
   @VisibleForTesting
   boolean shouldBeNotified(Instant checkInstant, Instant expirationInstant) {
-    // Check if token already expired
+    return shouldBeNotified(checkInstant, expirationInstant, config.getNotificationDays());
+  }
+
+  static boolean shouldBeNotified(
+      Instant checkInstant, Instant expirationInstant, List<Integer> notificationDays) {
     if (expirationInstant.isBefore(checkInstant)) {
       return false;
     }
 
     long daysUntilExpiration = ChronoUnit.DAYS.between(checkInstant, expirationInstant);
-    return config.getNotificationDays().contains((int) daysUntilExpiration);
+    return notificationDays.contains((int) daysUntilExpiration);
   }
 
   private void notifyExpired(Account account, AuthToken token, Instant expirationDate) {

@@ -35,6 +35,9 @@ public record AccountSshKey(
   /** Option flagging a key that cannot be used, e.g. because it is unparsable. */
   public static final String OPTION_INVALID = "invalid";
 
+  /** Option flagging a key that was deleted and is retained to prevent adding it again. */
+  public static final String DELETED_OPTION = "deleted";
+
   public AccountSshKey {
     sshPublicKey = stripOffNewLines(sshPublicKey);
   }
@@ -55,10 +58,20 @@ public record AccountSshKey(
     return seq > 0 && !options.containsKey(OPTION_INVALID);
   }
 
+  public boolean deleted() {
+    return options.containsKey(DELETED_OPTION);
+  }
+
   /** Returns a copy of this key that is flagged as invalid. */
   public AccountSshKey asInvalid() {
     return new AccountSshKey(
         accountId, seq, sshPublicKey, copyOnWritePutIfAbsent(options, OPTION_INVALID));
+  }
+
+  /** Returns a copy of this key that is flagged as deleted, retained to prevent adding it again. */
+  public AccountSshKey asDeleted() {
+    return new AccountSshKey(
+        accountId, seq, sshPublicKey, copyOnWritePutIfAbsent(options, DELETED_OPTION));
   }
 
   public boolean isExpired() {

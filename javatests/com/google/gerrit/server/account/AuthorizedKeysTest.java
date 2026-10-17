@@ -124,6 +124,45 @@ public class AuthorizedKeysTest {
   }
 
   @Test
+  public void deletedKeyIsPreserved() throws Exception {
+    List<Optional<AccountSshKey>> keys = new ArrayList<>();
+    StringBuilder expected = new StringBuilder();
+
+    expected.append(addKey(keys, KEY1));
+    keys.add(Optional.of(new AccountSshKey(accountId, 2, KEY2).asDeleted()));
+    expected.append("deleted " + KEY2 + "\n");
+
+    assertSerialization(keys, expected);
+    assertParse(expected, keys);
+    assertThat(AuthorizedKeys.parse(accountId, expected.toString()).get(1).get().deleted())
+        .isTrue();
+  }
+
+  @Test
+  public void deletedKeyInCommentFormatIsParsed() throws Exception {
+    List<Optional<AccountSshKey>> keys =
+        AuthorizedKeys.parse(accountId, AuthorizedKeys.DELETED_KEY_COMMENT + " " + KEY2 + "\n");
+    assertThat(keys)
+        .containsExactly(Optional.of(new AccountSshKey(accountId, 1, KEY2).asDeleted()));
+    assertThat(AuthorizedKeys.serialize(keys)).isEqualTo("deleted " + KEY2 + "\n");
+  }
+
+  @Test
+  public void invalidAndDeletedKeyKeepsBothFlags() throws Exception {
+    AccountSshKey key = new AccountSshKey(accountId, 1, KEY1).asInvalid().asDeleted();
+    String serialized = AuthorizedKeys.serialize(ImmutableList.of(Optional.of(key)));
+    AccountSshKey parsed = AuthorizedKeys.parse(accountId, serialized).get(0).get();
+    assertThat(parsed.valid()).isFalse();
+    assertThat(parsed.deleted()).isTrue();
+  }
+
+  @Test
+  public void deletedKeyWithoutKeyIsParsedAsDeleted() throws Exception {
+    assertThat(AuthorizedKeys.parse(accountId, AuthorizedKeys.DELETED_KEY_COMMENT + "\n"))
+        .containsExactly(Optional.empty());
+  }
+
+  @Test
   public void validity() throws Exception {
     AccountSshKey key = new AccountSshKey(accountId, -1, KEY1);
     assertThat(key.valid()).isFalse();

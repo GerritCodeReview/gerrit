@@ -72,7 +72,12 @@ public class AuthorizedKeys {
         AccountSshKey key = parseKey(accountId, seq++, pub).asInvalid();
         keys.add(Optional.of(key));
       } else if (line.startsWith(DELETED_KEY_COMMENT)) {
-        keys.add(Optional.empty());
+        String pub = line.substring(DELETED_KEY_COMMENT.length()).trim();
+        // Deleted keys without the key itself were written before the key was retained.
+        keys.add(
+            pub.isEmpty()
+                ? Optional.empty()
+                : Optional.of(parseKey(accountId, seq, pub).asDeleted()));
         seq++;
       } else if (line.startsWith("#")) {
         continue;

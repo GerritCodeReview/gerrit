@@ -776,8 +776,13 @@ export class ChangeModel extends Model<ChangeState> {
             patchNum === EDIT
         )
       )
-      .subscribe(([revisions]) => {
-        const editRev = findEdit(revisions);
+      .subscribe(() => {
+        // `patchNum$` can switch to a just added edit before `revisions$`
+        // contains it, see reloadAndShowEdit(). So check the current change
+        // instead.
+        const editRev = findEdit(
+          Object.values(this.getChange()?.revisions ?? {})
+        );
         if (!editRev) {
           const msg = 'Change edit not found. Please create a change edit.';
           fireAlert(document, msg);
@@ -1195,6 +1200,60 @@ export class ChangeModel extends Model<ChangeState> {
     const url = createChangeUrl({change: this.change, forceReload: true});
     if (!url) return;
     this.navigation.setUrl(url);
+  }
+
+  /**
+   * Re-fetches only the change edit and replaces the edit revision of the
+   * current change, instead of resetting and reloading the entire change.
+   * Callers that have modified the edit (save, rename, delete, restore,
+   * upload) should use this. Afterwards the edit is shown on the change page,
+   * so this navigates there, if another patchset or view (e.g. the editor) is
+   * shown.
+   * Falls back to a full reload, if the edit does not exist (anymore) or is
+   * based on a patchset that has not been loaded.
+   */
+  async reloadAndShowEdit() {
+    const change = this.change;
+    if (!change) return;
+    const edit = await this.restApiService.getChangeEdit(change._number);
+    const current = this.change;
+    if (current?._number !== change._number) return;
+    const revisions = Object.fromEntries(
+      Object.entries(current.revisions ?? {}).filter(
+        ([_, rev]) => rev._number !== EDIT
+      )
+    );
+    const hasBase = Object.values(revisions).some(
+      rev => rev._number === edit?.base_patch_set_number
+    );
+    if (!edit || !hasBase) {
+      this.navigateToChangeResetReload();
+      return;
+    }
+    const viewState = this.viewModel.getState();
+    // If the old edit was the current revision (see updateChangeWithEdit()),
+    // then the new edit has to replace it.
+    const editWasCurrent = !(current.current_revision in revisions);
+    this.updateStateChange(
+      updateChangeWithEdit(
+        {...current, revisions},
+        edit,
+        editWasCurrent ? undefined : viewState?.patchNum
+      )
+    );
+    // Switch to the edit on the change page, so that the modification becomes
+    // visible, e.g. if the edit was just created while a numbered patchset was
+    // selected, or when coming back from the editor. Without a patchset in the
+    // URL the edit is only shown, if it is based on the latest patchset, so
+    // check the resolved `patchNum`, which updateStateChange() has just set.
+    const showsEdit =
+      viewState?.childView === ChangeChildView.OVERVIEW &&
+      this.patchNum === EDIT;
+    if (viewState && !showsEdit) {
+      this.navigation.setUrl(
+        createChangeUrl({change: current, patchNum: EDIT})
+      );
+    }
   }
 
   navigateToEdit(editView: {path: string; lineNum?: number}) {

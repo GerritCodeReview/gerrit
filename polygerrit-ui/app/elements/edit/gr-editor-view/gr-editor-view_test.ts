@@ -32,6 +32,7 @@ import {Modifier} from '../../../utils/dom-util';
 import {testResolver} from '../../../test/common-test-setup';
 import {storageServiceToken} from '../../../services/storage/gr-storage_impl';
 import {StorageService} from '../../../services/storage/gr-storage';
+import {changeModelToken} from '../../../models/change/change-model';
 
 suite('gr-editor-view tests', () => {
   let element: GrEditorView;
@@ -558,18 +559,37 @@ suite('gr-editor-view tests', () => {
     await promise;
   });
 
-  test('viewEditInChangeView', () => {
-    element.change = createChangeViewChange();
-    navigateStub.restore();
-    const setUrlStub = sinon.stub(testResolver(navigationToken), 'setUrl');
+  suite('viewEditInChangeView', () => {
+    let setUrlStub: sinon.SinonStub;
+    let reloadAndShowEditStub: sinon.SinonStub;
 
-    element.viewEditInChangeView();
+    setup(() => {
+      element.change = createChangeViewChange();
+      navigateStub.restore();
+      setUrlStub = sinon.stub(testResolver(navigationToken), 'setUrl');
+      reloadAndShowEditStub = sinon.stub(
+        testResolver(changeModelToken),
+        'reloadAndShowEdit'
+      );
+    });
 
-    assert.isTrue(setUrlStub.called);
-    assert.equal(
-      setUrlStub.lastCall.firstArg,
-      '/c/test-project/+/42,edit?forceReload=true'
-    );
+    test('without save does not reload', async () => {
+      await element.viewEditInChangeView();
+
+      assert.isTrue(setUrlStub.called);
+      assert.equal(setUrlStub.lastCall.firstArg, '/c/test-project/+/42,edit');
+      assert.isFalse(reloadAndShowEditStub.called);
+    });
+
+    test('after save only reloads the edit', async () => {
+      element.successfulSave = true;
+
+      await element.viewEditInChangeView();
+
+      // reloadAndShowEdit() navigates to the edit on its own.
+      assert.isTrue(reloadAndShowEditStub.calledOnce);
+      assert.isFalse(setUrlStub.called);
+    });
   });
 
   suite('keyboard shortcuts', () => {

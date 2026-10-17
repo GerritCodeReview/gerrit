@@ -14,9 +14,17 @@ import {
   RevisionPatchSetNum,
 } from '../../types/common';
 import {combineLatest, forkJoin, from, Observable, of} from 'rxjs';
-import {map, switchMap} from 'rxjs/operators';
+import {
+  filter,
+  map,
+  pairwise,
+  startWith,
+  switchMap,
+  withLatestFrom,
+} from 'rxjs/operators';
 import {RestApiService} from '../../services/gr-rest-api/gr-rest-api';
 import {select} from '../../utils/observable-util';
+import {findEdit} from '../../utils/patch-set-util';
 import {FileInfoStatus, SpecialFilePath} from '../../constants/constants';
 import {specialFilePathCompare} from '../../utils/path-list-util';
 import {RevisionInfo as RevisionInfoClass} from '../../elements/shared/revision-info/revision-info';
@@ -186,6 +194,12 @@ export class FilesModel extends Model<FilesState> {
     state => state.cleanlyMergedOldPaths
   );
 
+  /**
+   * Emits when the commit of the shown change edit is replaced, e.g. after a
+   * file of the edit was modified. The patch range stays the same then.
+   */
+  private readonly editModified$: Observable<void>;
+
   constructor(
     readonly changeModel: ChangeModel,
     readonly commentsModel: CommentsModel,
@@ -206,6 +220,23 @@ export class FilesModel extends Model<FilesState> {
     );
     this.filesLeftBase$ = select(this.state$, state => state.filesLeftBase);
     this.filesRightBase$ = select(this.state$, state => state.filesRightBase);
+    this.editModified$ = this.changeModel.change$.pipe(
+      map(change => {
+        const edit = findEdit(Object.values(change?.revisions ?? {}));
+        return {changeNum: change?._number, edit: edit?.commit.commit};
+      }),
+      pairwise(),
+      filter(
+        ([prev, next]) =>
+          prev.changeNum === next.changeNum &&
+          !!prev.edit &&
+          !!next.edit &&
+          prev.edit !== next.edit
+      ),
+      withLatestFrom(this.changeModel.patchNum$),
+      filter(([_, patchNum]) => patchNum === EDIT),
+      map(() => undefined)
+    );
 
     this.subscriptions = [
       this.reportChangeDataStart(),
@@ -216,7 +247,8 @@ export class FilesModel extends Model<FilesState> {
         },
         files => {
           return {files: [...files]};
-        }
+        },
+        /* mayIncludeEdit= */ true
       ),
       this.subscribeToFiles(
         (psLeft, _) => {
@@ -236,7 +268,8 @@ export class FilesModel extends Model<FilesState> {
         },
         files => {
           return {filesRightBase: [...files]};
-        }
+        },
+        /* mayIncludeEdit= */ true
       ),
       this.subscribeToCleanlyMergedPaths(),
     ];
@@ -267,12 +300,16 @@ export class FilesModel extends Model<FilesState> {
       basePatchNum: BasePatchSetNum,
       patchNum: RevisionPatchSetNum
     ) => PatchRange | undefined,
-    filesToState: (files: NormalizedFileInfo[]) => Partial<FilesState>
+    filesToState: (files: NormalizedFileInfo[]) => Partial<FilesState>,
+    mayIncludeEdit = false
   ) {
     return combineLatest([
       this.changeModel.changeNum$,
       this.changeModel.basePatchNum$,
       this.changeModel.patchNum$,
+      mayIncludeEdit
+        ? this.editModified$.pipe(startWith(undefined))
+        : of(undefined),
     ])
       .pipe(
         switchMap(([changeNum, basePatchNum, patchNum]) => {

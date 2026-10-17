@@ -413,11 +413,19 @@ export class GrEditorView extends LitElement {
   }
 
   // private but used in test
-  viewEditInChangeView() {
+  async viewEditInChangeView() {
     if (!this.change) return;
-    this.getNavigation().setUrl(
-      createChangeUrl({change: this.change, edit: true, forceReload: true})
-    );
+    if (!this.successfulSave) {
+      this.getNavigation().setUrl(
+        createChangeUrl({change: this.change, edit: true})
+      );
+      return;
+    }
+    // Only the edit has changed, so there is no need to reload the entire
+    // change. reloadAndShowEdit() also leaves the editor: it loads the edit
+    // before navigating to it, otherwise the change view would reject a just
+    // created edit as not existing.
+    await this.getChangeModel().reloadAndShowEdit();
   }
 
   // private but used in test

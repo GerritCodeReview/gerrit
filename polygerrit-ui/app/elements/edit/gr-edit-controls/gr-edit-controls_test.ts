@@ -46,8 +46,8 @@ suite('gr-edit-controls tests', () => {
   let closeDialogSpy: sinon.SinonSpy;
   let hideDialogStub: sinon.SinonStub;
   let queryStub: sinon.SinonStub;
-  let navigateResetStub: SinonStubbedMember<
-    ChangeModel['navigateToChangeResetReload']
+  let reloadAndShowEditStub: SinonStubbedMember<
+    ChangeModel['reloadAndShowEdit']
   >;
 
   setup(async () => {
@@ -67,10 +67,9 @@ suite('gr-edit-controls tests', () => {
     closeDialogSpy = sinon.spy(element, 'closeDialog');
     hideDialogStub = sinon.stub(element, 'hideAllDialogs');
     queryStub = stubRestApi('queryChangeFiles').returns(Promise.resolve([]));
-    navigateResetStub = sinon.stub(
-      testResolver(changeModelToken),
-      'navigateToChangeResetReload'
-    );
+    reloadAndShowEditStub = sinon
+      .stub(testResolver(changeModelToken), 'reloadAndShowEdit')
+      .resolves();
     await element.updateComplete;
   });
 
@@ -313,7 +312,8 @@ suite('gr-edit-controls tests', () => {
       assert.isTrue(deleteStub.called);
       await deleteStub.lastCall.returnValue;
       assert.equal(element.path, '');
-      assert.equal(navigateResetStub.callCount, 1);
+      await waitUntil(() => reloadAndShowEditStub.called);
+      assert.equal(reloadAndShowEditStub.callCount, 1);
       assert.isTrue(closeDialogSpy.called);
     });
 
@@ -416,7 +416,8 @@ suite('gr-edit-controls tests', () => {
 
       await renameStub.lastCall.returnValue;
       assert.equal(element.path, '');
-      assert.equal(navigateResetStub.callCount, 1);
+      await waitUntil(() => reloadAndShowEditStub.called);
+      assert.equal(reloadAndShowEditStub.callCount, 1);
       assert.isTrue(closeDialogSpy.called);
     });
 
@@ -509,11 +510,11 @@ suite('gr-edit-controls tests', () => {
 
       assert.isTrue(restoreStub.called);
       assert.equal(restoreStub.lastCall.args[1], 'src/test.cpp');
-      return restoreStub.lastCall.returnValue.then(() => {
-        assert.equal(element.path, '');
-        assert.equal(navigateResetStub.callCount, 1);
-        assert.isTrue(closeDialogSpy.called);
-      });
+      await restoreStub.lastCall.returnValue;
+      assert.equal(element.path, '');
+      await waitUntil(() => reloadAndShowEditStub.called);
+      assert.equal(reloadAndShowEditStub.callCount, 1);
+      assert.isTrue(closeDialogSpy.called);
     });
 
     test('restore fails', async () => {
@@ -579,8 +580,8 @@ suite('gr-edit-controls tests', () => {
       assert.equal(fileStub.lastCall.args[0], 1);
       assert.equal(fileStub.lastCall.args[1], 'test.php');
       assert.equal(fileStub.lastCall.args[2], 'base64');
-      await waitUntil(() => navigateResetStub.called);
-      assert.equal(navigateResetStub.callCount, 1);
+      await waitUntil(() => reloadAndShowEditStub.called);
+      assert.equal(reloadAndShowEditStub.callCount, 1);
     });
   });
 

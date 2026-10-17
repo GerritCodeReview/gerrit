@@ -11,13 +11,20 @@ import {ChangeModel} from './change-model';
 import {createDefaultPreferences} from '../../constants/constants';
 import {
   createChangeViewState,
+  createEditRevision,
   createParsedChange,
   createRevision,
   TEST_NUMERIC_CHANGE_ID,
 } from '../../test/test-data-generators';
-import {stubRestApi, waitUntilObserved} from '../../test/test-utils';
 import {
+  stubRestApi,
+  waitEventLoop,
+  waitUntilObserved,
+} from '../../test/test-utils';
+import {
+  BasePatchSetNum,
   CommitId,
+  EDIT,
   FileNameToFileInfoMap,
   PARENT,
   RevisionPatchSetNum,
@@ -170,5 +177,106 @@ suite('files-model tests', () => {
       paths => paths.length === 0
     );
     assert.deepEqual(cleanlyMergedPaths, []);
+  });
+
+  suite('change edit is modified', () => {
+    let getChangeOrEditFilesStub: sinon.SinonStub;
+
+    function changeWithEdit(editCommit?: string) {
+      const edit = createEditRevision();
+      return {
+        ...createParsedChange(),
+        _number: TEST_NUMERIC_CHANGE_ID,
+        revisions: {
+          sha1: createRevision(1),
+          ...(editCommit && {
+            [editCommit]: {
+              ...edit,
+              commit: {...edit.commit, commit: editCommit as CommitId},
+            },
+          }),
+        },
+        current_revision: 'sha1' as CommitId,
+      };
+    }
+
+    async function loadFiles(
+      patchNum: RevisionPatchSetNum | undefined,
+      change = changeWithEdit('edit1'),
+      basePatchNum: BasePatchSetNum = PARENT
+    ) {
+      getChangeOrEditFilesStub = stubRestApi('getChangeOrEditFiles');
+      getChangeOrEditFilesStub.resolves({'file1.txt': {}});
+      changeViewModel.setState({
+        ...createChangeViewState(),
+        changeNum: TEST_NUMERIC_CHANGE_ID,
+        patchNum,
+        basePatchNum,
+      });
+      changeModel.updateStateChange(change);
+      await waitUntilObserved(filesModel.files$, f => f.length === 1);
+      getChangeOrEditFilesStub.resetHistory();
+      getChangeOrEditFilesStub.resolves({
+        'file1.txt': {},
+        'file2.txt': {},
+      });
+    }
+
+    test('re-fetches files if the edit is shown', async () => {
+      await loadFiles(EDIT);
+
+      changeModel.updateStateChange(changeWithEdit('edit2'));
+
+      const files = await waitUntilObserved(
+        filesModel.files$,
+        f => f.length === 2
+      );
+      assert.deepEqual(
+        files.map(f => f.__path),
+        ['file1.txt', 'file2.txt']
+      );
+      assert.equal(getChangeOrEditFilesStub.callCount, 1);
+    });
+
+    test('does not re-fetch files of the left base', async () => {
+      await loadFiles(EDIT, changeWithEdit('edit1'), 1 as BasePatchSetNum);
+
+      changeModel.updateStateChange(changeWithEdit('edit2'));
+      await waitUntilObserved(filesModel.files$, f => f.length === 2);
+      await waitUntilObserved(filesModel.filesRightBase$, f => f.length === 2);
+      await waitEventLoop();
+
+      assert.sameDeepMembers(
+        getChangeOrEditFilesStub.getCalls().map(call => call.args[1]),
+        [
+          {basePatchNum: 1, patchNum: EDIT},
+          {basePatchNum: PARENT, patchNum: EDIT},
+        ]
+      );
+    });
+
+    test('fetches files once if an edit is created on the latest patchset', async () => {
+      await loadFiles(undefined, changeWithEdit());
+
+      // The new edit becomes the shown patchset, see updateChangeWithEdit().
+      changeModel.updateStateChange({
+        ...changeWithEdit('edit1'),
+        current_revision: 'edit1' as CommitId,
+      });
+      await waitUntilObserved(filesModel.files$, f => f.length === 2);
+      await waitEventLoop();
+
+      assert.equal(getChangeOrEditFilesStub.callCount, 1);
+      assert.equal(getChangeOrEditFilesStub.lastCall.args[1].patchNum, EDIT);
+    });
+
+    test('does not re-fetch files if a patchset is shown', async () => {
+      await loadFiles(1 as RevisionPatchSetNum);
+
+      changeModel.updateStateChange(changeWithEdit('edit2'));
+      await waitEventLoop();
+
+      assert.isFalse(getChangeOrEditFilesStub.called);
+    });
   });
 });

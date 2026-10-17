@@ -538,7 +538,7 @@ export class GrEditControls extends LitElement {
         }
         this.resetUploadStatus();
         this.closeDialog(this.openDialog);
-        this.getChangeModel().navigateToChangeResetReload();
+        this.getChangeModel().reloadAndShowEdit();
       })
       .catch(() => {
         fireAlert(this, FILE_UPLOAD_FAILURE);
@@ -561,7 +561,7 @@ export class GrEditControls extends LitElement {
           return;
         }
         this.closeDialog(dialog);
-        this.getChangeModel().navigateToChangeResetReload();
+        this.getChangeModel().reloadAndShowEdit();
       });
   }
 
@@ -579,7 +579,7 @@ export class GrEditControls extends LitElement {
           return;
         }
         this.closeDialog(dialog);
-        this.getChangeModel().navigateToChangeResetReload();
+        this.getChangeModel().reloadAndShowEdit();
       });
   }
 
@@ -597,7 +597,7 @@ export class GrEditControls extends LitElement {
           return;
         }
         this.closeDialog(dialog);
-        this.getChangeModel().navigateToChangeResetReload();
+        this.getChangeModel().reloadAndShowEdit();
       });
   }
 

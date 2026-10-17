@@ -756,6 +756,148 @@ suite('change model tests', () => {
     assert.equal(spy.callCount, 2);
   });
 
+  suite('reloadAndShowEdit', () => {
+    let setUrlStub: SinonStub;
+    let patchNum: PatchSetNum | undefined;
+    const newEdit = {
+      ...createEditInfo(),
+      commit: {...createEditInfo().commit, commit: 'newEdit' as CommitId},
+    };
+
+    setup(() => {
+      setUrlStub = sinon.stub(testResolver(navigationToken), 'setUrl');
+      stubRestApi('getChangeDetail').callsFake(() => new Promise(() => {}));
+      changeModel.patchNum$.subscribe(p => (patchNum = p));
+      changeViewModel.setState({
+        ...createChangeViewState(),
+        changeNum: TEST_NUMERIC_CHANGE_ID,
+        patchNum: EDIT,
+      });
+      changeModel.updateStateChange({
+        ...knownChange,
+        _number: TEST_NUMERIC_CHANGE_ID,
+        revisions: {
+          ...knownChange.revisions,
+          oldEdit: {...createRevision(EDIT), commit: createEditInfo().commit},
+        },
+        current_revision: 'sha2' as CommitId,
+      });
+    });
+
+    test('replaces only the edit revision', async () => {
+      stubRestApi('getChangeEdit').resolves(newEdit);
+
+      await changeModel.reloadAndShowEdit();
+
+      const change = changeModel.getChange();
+      const revisions = change?.revisions ?? {};
+      assert.sameMembers(Object.keys(revisions), ['sha1', 'sha2', 'newEdit']);
+      assert.equal(revisions['newEdit']._number, EDIT);
+      assert.equal(change?.current_revision, 'sha2');
+      assert.isFalse(setUrlStub.called);
+    });
+
+    test('replaces the edit as the current revision', async () => {
+      changeModel.updateStateChange({
+        ...knownChange,
+        _number: TEST_NUMERIC_CHANGE_ID,
+        revisions: {
+          ...knownChange.revisions,
+          oldEdit: {...createRevision(EDIT), commit: createEditInfo().commit},
+        },
+        current_revision: 'oldEdit' as CommitId,
+      });
+      stubRestApi('getChangeEdit').resolves(newEdit);
+
+      await changeModel.reloadAndShowEdit();
+
+      assert.equal(changeModel.getChange()?.current_revision, 'newEdit');
+    });
+
+    test('switches to the edit if a patchset is selected', async () => {
+      changeViewModel.updateState({patchNum: 1 as PatchSetNumber});
+      stubRestApi('getChangeEdit').resolves(createEditInfo());
+
+      await changeModel.reloadAndShowEdit();
+
+      assert.isTrue(setUrlStub.calledOnce);
+      assert.equal(setUrlStub.lastCall.firstArg, '/c/test-project/+/42/edit');
+    });
+
+    test('switches from the editor to the edit on the change page', async () => {
+      changeViewModel.updateState({
+        childView: ChangeChildView.EDIT,
+        patchNum: 1 as PatchSetNumber,
+      });
+      stubRestApi('getChangeEdit').resolves(newEdit);
+
+      await changeModel.reloadAndShowEdit();
+
+      assert.isTrue(setUrlStub.calledOnce);
+      assert.equal(setUrlStub.lastCall.firstArg, '/c/test-project/+/42/edit');
+      assert.equal(patchNum, 1 as PatchSetNumber);
+      assert.equal(changeModel.getChange()?.current_revision, 'sha2');
+    });
+
+    test('new edit on latest patchset becomes shown patchset', async () => {
+      changeViewModel.updateState({patchNum: undefined});
+      changeModel.updateStateChange({
+        ...knownChange,
+        _number: TEST_NUMERIC_CHANGE_ID,
+        current_revision: 'sha2' as CommitId,
+      });
+      assert.equal(patchNum, 2 as PatchSetNumber);
+      stubRestApi('getChangeEdit').resolves({
+        ...newEdit,
+        base_patch_set_number: 2 as BasePatchSetNum,
+      });
+
+      await changeModel.reloadAndShowEdit();
+
+      assert.equal(patchNum, EDIT);
+      assert.equal(changeModel.getChange()?.current_revision, 'newEdit');
+      assert.isFalse(setUrlStub.called);
+    });
+
+    test('switches to an edit that is not on the latest patchset', async () => {
+      changeViewModel.updateState({patchNum: undefined});
+      assert.equal(patchNum, 2 as PatchSetNumber);
+      stubRestApi('getChangeEdit').resolves(newEdit);
+
+      await changeModel.reloadAndShowEdit();
+
+      assert.isTrue(setUrlStub.calledOnce);
+      assert.equal(setUrlStub.lastCall.firstArg, '/c/test-project/+/42/edit');
+    });
+
+    test('falls back to a full reload if the edit is gone', async () => {
+      stubRestApi('getChangeEdit').resolves(undefined);
+
+      await changeModel.reloadAndShowEdit();
+
+      assert.isTrue(setUrlStub.calledOnce);
+      assert.equal(
+        setUrlStub.lastCall.firstArg,
+        '/c/test-project/+/42?forceReload=true'
+      );
+    });
+
+    test('falls back to a full reload if the base is not loaded', async () => {
+      stubRestApi('getChangeEdit').resolves({
+        ...newEdit,
+        base_patch_set_number: 3 as BasePatchSetNum,
+      });
+
+      await changeModel.reloadAndShowEdit();
+
+      assert.isTrue(setUrlStub.calledOnce);
+      assert.equal(
+        setUrlStub.lastCall.firstArg,
+        '/c/test-project/+/42?forceReload=true'
+      );
+    });
+  });
+
   suite('auto merge base', () => {
     // `AUTO_MERGE` only exists for encoding an explicitly chosen auto-merge
     // base in the URL, it must not reach the rest of the app.

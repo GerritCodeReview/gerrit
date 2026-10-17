@@ -27,16 +27,19 @@ import com.google.gerrit.entities.RefNames;
 import com.google.gerrit.exceptions.InvalidSshKeyException;
 import com.google.gerrit.server.IdentifiedUser;
 import com.google.gerrit.server.config.AllUsersName;
+import com.google.gerrit.server.config.AuthConfig;
 import com.google.gerrit.server.config.GerritServerConfig;
 import com.google.gerrit.server.git.GitRepositoryManager;
 import com.google.gerrit.server.git.meta.MetaDataUpdate;
 import com.google.gerrit.server.git.meta.VersionedMetaData;
 import com.google.gerrit.server.ssh.SshKeyCreator;
+import com.google.gerrit.server.util.time.TimeUtil;
 import com.google.inject.Inject;
 import com.google.inject.Provider;
 import com.google.inject.Singleton;
 import com.google.inject.assistedinject.Assisted;
 import java.io.IOException;
+import java.time.Duration;
 import java.time.Instant;
 import java.util.ArrayList;
 import java.util.Collection;
@@ -164,15 +167,20 @@ public class VersionedAuthorizedKeys extends VersionedMetaData {
 
   private final SshKeyCreator sshKeyCreator;
   private final boolean rejectDeletedKeys;
+  private final Optional<Duration> maxSshKeyLifetime;
   private final Account.Id accountId;
   private final String ref;
   private List<Optional<AccountSshKey>> keys;
 
   @Inject
   public VersionedAuthorizedKeys(
-      SshKeyCreator sshKeyCreator, @GerritServerConfig Config cfg, @Assisted Account.Id accountId) {
+      SshKeyCreator sshKeyCreator,
+      @GerritServerConfig Config cfg,
+      AuthConfig authConfig,
+      @Assisted Account.Id accountId) {
     this.sshKeyCreator = sshKeyCreator;
     this.rejectDeletedKeys = cfg.getBoolean("auth", "rejectDeletedSshKeys", false);
+    this.maxSshKeyLifetime = authConfig.getMaxSshKeyLifetime();
     this.accountId = accountId;
     this.ref = RefNames.refsUsers(accountId);
   }
@@ -231,7 +239,8 @@ public class VersionedAuthorizedKeys extends VersionedMetaData {
     checkLoaded();
 
     int seq = keys.size() + 1;
-    AccountSshKey key = sshKeyCreator.create(accountId, seq, pub).withExpiryTime(expiryTime);
+    AccountSshKey key =
+        sshKeyCreator.create(accountId, seq, pub).withExpiryTime(applyMaxLifetime(expiryTime));
     for (Optional<AccountSshKey> existing : keys) {
       if (existing.isPresent()
           && key.encodedKey() != null
@@ -248,6 +257,26 @@ public class VersionedAuthorizedKeys extends VersionedMetaData {
 
     keys.add(Optional.of(key));
     return key;
+  }
+
+  /**
+   * Applies {@code auth.maxSshKeyLifetime}: keys without an expiry time expire after the maximum
+   * lifetime, a later expiry time is rejected.
+   */
+  private Optional<Instant> applyMaxLifetime(Optional<Instant> expiryTime)
+      throws InvalidSshKeyException {
+    if (maxSshKeyLifetime.isEmpty()) {
+      return expiryTime;
+    }
+    Duration max = maxSshKeyLifetime.get();
+    Instant latest = TimeUtil.now().plus(max);
+    if (expiryTime.isPresent() && expiryTime.get().isAfter(latest)) {
+      throw new InvalidSshKeyException(
+          String.format(
+              "lifetime exceeds the maximum allowed lifetime of %s days %s hours %s minutes",
+              max.toDays(), max.toHoursPart(), max.toMinutesPart()));
+    }
+    return Optional.of(expiryTime.orElse(latest));
   }
 
   /**

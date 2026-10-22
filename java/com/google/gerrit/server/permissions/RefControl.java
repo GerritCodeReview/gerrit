@@ -186,6 +186,11 @@ public class RefControl {
         || (isChangeOwner && canPerform(Permission.DELETE_OWN_CHANGES, isChangeOwner, false));
   }
 
+  /** Returns true if this user can write to changes on this ref. */
+  boolean canWriteChange(boolean isChangeOwner) {
+    return canPerform(Permission.WRITE_CHANGE, isChangeOwner, false);
+  }
+
   /** The range of permitted values associated with a label permission. */
   PermissionRange getRange(String permission) {
     return getRange(permission, false);

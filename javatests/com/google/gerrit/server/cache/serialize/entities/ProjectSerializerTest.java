@@ -43,6 +43,7 @@ public class ProjectSerializerTest {
           .setBooleanConfig(
               BooleanProjectConfig.SKIP_ADDING_AUTHOR_AND_COMMITTER_AS_REVIEWERS,
               InheritableBoolean.TRUE)
+          .setBooleanConfig(BooleanProjectConfig.REQUIRE_WRITE_CHANGE, InheritableBoolean.TRUE)
           .build();
 
   @Test

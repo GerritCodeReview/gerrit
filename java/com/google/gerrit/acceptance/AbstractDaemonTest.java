@@ -1049,6 +1049,18 @@ public abstract class AbstractDaemonTest {
     projectOperations.project(project).forUpdate().requireChangeId(value).update();
   }
 
+  protected void enableRequireWriteChange(Project.NameKey project) throws Exception {
+    try (MetaDataUpdate md = metaDataUpdateFactory.create(project)) {
+      ProjectConfig config = projectConfigFactory.read(md);
+      config.updateProject(
+          p ->
+              p.setBooleanConfig(
+                  BooleanProjectConfig.REQUIRE_WRITE_CHANGE, InheritableBoolean.TRUE));
+      config.commit(md);
+      projectCache.evictAndReindex(config.getProject());
+    }
+  }
+
   protected void setSkipAddingAuthorAndCommitterAsReviewers(InheritableBoolean value)
       throws Exception {
     try (MetaDataUpdate md = metaDataUpdateFactory.create(project)) {

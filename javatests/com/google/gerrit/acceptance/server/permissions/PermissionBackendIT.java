@@ -15,16 +15,23 @@
 package com.google.gerrit.acceptance.server.permissions;
 
 import static com.google.common.truth.Truth.assertThat;
+import static com.google.gerrit.acceptance.testsuite.project.TestProjectUpdate.allow;
 
 import com.google.common.collect.Iterables;
 import com.google.gerrit.acceptance.AbstractDaemonTest;
+import com.google.gerrit.acceptance.testsuite.account.AccountOperations;
+import com.google.gerrit.acceptance.testsuite.group.GroupOperations;
+import com.google.gerrit.acceptance.testsuite.project.ProjectOperations;
+import com.google.gerrit.entities.Account;
 import com.google.gerrit.entities.BranchNameKey;
 import com.google.gerrit.entities.Change;
+import com.google.gerrit.entities.Permission;
 import com.google.gerrit.server.notedb.ChangeNotes;
 import com.google.gerrit.server.permissions.ChangePermission;
 import com.google.gerrit.server.permissions.PermissionBackend;
 import com.google.gerrit.server.query.change.ChangeData;
 import com.google.inject.Inject;
+import org.eclipse.jgit.junit.TestRepository;
 import org.eclipse.jgit.lib.ObjectId;
 import org.junit.Test;
 
@@ -32,6 +39,9 @@ import org.junit.Test;
 public class PermissionBackendIT extends AbstractDaemonTest {
   @Inject PermissionBackend pb;
   @Inject ChangeNotes.Factory changeNotesFactory;
+  @Inject AccountOperations accountOperations;
+  @Inject ProjectOperations projectOperations;
+  @Inject GroupOperations groupOperations;
 
   @Test
   public void changeDataFromIndex_canCheckReviewerState() throws Exception {
@@ -84,5 +94,93 @@ public class PermissionBackendIT extends AbstractDaemonTest {
     ChangeNotes notes = changeNotesFactory.create(project, changeId);
     boolean reviewerCanSee = pb.absentUser(user.id()).change(notes).test(ChangePermission.READ);
     assertThat(reviewerCanSee).isTrue();
+  }
+
+  @Test
+  public void writeChangeNotGatedWhenOptionOff() throws Exception {
+    // With requireWriteChange off the gate imposes no restriction: any identity resolves Write
+    // Change without a grant.
+    ChangeNotes notes = userChangeOnMaster();
+    Account.Id stranger = accountOperations.newAccount().create();
+    assertThat(mayWrite(stranger, notes)).isTrue();
+  }
+
+  @Test
+  public void writeChangeDeniedForChangeOwnerWithoutGrantWhenEnabled() throws Exception {
+    // Under pure ACL the change owner is no longer exempt and needs an explicit grant.
+    ChangeNotes notes = userChangeOnMaster();
+    enableRequireWriteChange(project);
+    assertThat(mayWrite(user.id(), notes)).isFalse();
+  }
+
+  @Test
+  public void writeChangeDeniedForAdminWithoutGrantWhenEnabled() throws Exception {
+    // Under pure ACL a server administrator is no longer exempt and needs an explicit grant.
+    ChangeNotes notes = userChangeOnMaster();
+    enableRequireWriteChange(project);
+    assertThat(mayWrite(admin.id(), notes)).isFalse();
+  }
+
+  @Test
+  public void writeChangeDeniedForUserWithoutGrantWhenEnabled() throws Exception {
+    // A plain registered user with no grant and no ownership is denied.
+    ChangeNotes notes = userChangeOnMaster();
+    enableRequireWriteChange(project);
+    Account.Id stranger = accountOperations.newAccount().create();
+    assertThat(mayWrite(stranger, notes)).isFalse();
+  }
+
+  @Test
+  public void writeChangeDeniedForBranchOwnerWithoutGrantWhenEnabled() throws Exception {
+    // A branch owner (Owner on the change's destination ref) is no longer exempt under pure ACL.
+    ChangeNotes notes = userChangeOnMaster();
+    enableRequireWriteChange(project);
+    Account.Id branchOwner = grant(Permission.OWNER, "refs/heads/master");
+    assertThat(mayWrite(branchOwner, notes)).isFalse();
+  }
+
+  @Test
+  public void writeChangeDeniedForProjectOwnerWithoutGrantWhenEnabled() throws Exception {
+    // A project owner (Owner on refs/*) is no longer exempt under pure ACL.
+    ChangeNotes notes = userChangeOnMaster();
+    enableRequireWriteChange(project);
+    Account.Id projectOwner = grant(Permission.OWNER, "refs/*");
+    assertThat(mayWrite(projectOwner, notes)).isFalse();
+  }
+
+  @Test
+  public void writeChangeResolvesOnlyOnDestinationRef() throws Exception {
+    // The Write Change grant resolves against the change's own destination ref: a grant on a
+    // different branch does not apply, while a grant on refs/heads/master does. Each grantee is a
+    // distinct account, so the two assertions are independent (no shared or accumulated state).
+    ChangeNotes notes = userChangeOnMaster();
+    enableRequireWriteChange(project);
+    Account.Id otherBranchGrantee = grant(Permission.WRITE_CHANGE, "refs/heads/other");
+    Account.Id masterGrantee = grant(Permission.WRITE_CHANGE, "refs/heads/master");
+    assertThat(mayWrite(otherBranchGrantee, notes)).isFalse();
+    assertThat(mayWrite(masterGrantee, notes)).isTrue();
+  }
+
+  /** A change owned by a non-admin user, targeting {@code refs/heads/master}. */
+  private ChangeNotes userChangeOnMaster() throws Exception {
+    TestRepository<?> userRepo = cloneProject(project, user);
+    Change.Id changeId =
+        pushFactory.create(user.newIdent(), userRepo).to("refs/for/master").getChange().getId();
+    return changeNotesFactory.create(project, changeId);
+  }
+
+  private boolean mayWrite(Account.Id who, ChangeNotes notes) throws Exception {
+    return pb.absentUser(who).change(notes).test(ChangePermission.WRITE_CHANGE);
+  }
+
+  /** Creates a new account and grants it {@code permission} on {@code ref} via a fresh group. */
+  private Account.Id grant(String permission, String ref) throws Exception {
+    Account.Id who = accountOperations.newAccount().create();
+    projectOperations
+        .project(project)
+        .forUpdate()
+        .add(allow(permission).ref(ref).group(groupOperations.newGroup().addMember(who).create()))
+        .update();
+    return who;
   }
 }

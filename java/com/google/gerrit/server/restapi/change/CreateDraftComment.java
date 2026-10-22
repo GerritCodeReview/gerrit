@@ -189,6 +189,11 @@ public class CreateDraftComment implements RestModifyView<RevisionResource, Draf
   }
 
   private class Op implements BatchUpdateOp {
+    @Override
+    public boolean onlyUpdatesDrafts() {
+      return true;
+    }
+
     private final PatchSet.Id psId;
     private final DraftInput in;
 

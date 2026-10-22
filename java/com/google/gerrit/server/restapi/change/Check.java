@@ -17,6 +17,7 @@ package com.google.gerrit.server.restapi.change;
 import com.google.gerrit.extensions.api.changes.FixInput;
 import com.google.gerrit.extensions.client.ListChangesOption;
 import com.google.gerrit.extensions.common.ChangeInfo;
+import com.google.gerrit.extensions.restapi.AuthException;
 import com.google.gerrit.extensions.restapi.Response;
 import com.google.gerrit.extensions.restapi.RestApiException;
 import com.google.gerrit.extensions.restapi.RestModifyView;
@@ -27,6 +28,7 @@ import com.google.gerrit.server.permissions.GlobalPermission;
 import com.google.gerrit.server.permissions.PermissionBackend;
 import com.google.gerrit.server.permissions.PermissionBackendException;
 import com.google.gerrit.server.permissions.ProjectPermission;
+import com.google.gerrit.server.permissions.WriteChangePermission;
 import com.google.gerrit.server.project.NoSuchProjectException;
 import com.google.inject.Inject;
 import com.google.inject.Singleton;
@@ -56,6 +58,11 @@ public class Check
     if (!rsrc.isUserOwner()
         && !perm.project(rsrc.getProject()).test(ProjectPermission.READ_CONFIG)) {
       perm.check(GlobalPermission.MAINTAIN_SERVER);
+    }
+    // A repair (POST) mutates the change, so gate it on Write Change. Read-only checks are not
+    // gated.
+    if (!WriteChangePermission.isWriteAllowed(rsrc.getUser(), rsrc.getNotes(), permissionBackend)) {
+      throw new AuthException("repairing a change requires the Write Change permission");
     }
     return Response.withMustRevalidate(newChangeJson().fix(input).format(rsrc));
   }

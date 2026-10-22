@@ -29,12 +29,14 @@ import com.google.gerrit.extensions.restapi.BadRequestException;
 import com.google.gerrit.extensions.restapi.Response;
 import com.google.gerrit.extensions.restapi.RestApiException;
 import com.google.gerrit.extensions.restapi.RestModifyView;
+import com.google.gerrit.server.CurrentUser;
 import com.google.gerrit.server.change.ChangeFinder;
 import com.google.gerrit.server.change.DeleteChangeOp;
 import com.google.gerrit.server.notedb.ChangeNotes;
 import com.google.gerrit.server.permissions.ChangePermission;
 import com.google.gerrit.server.permissions.PermissionBackend;
 import com.google.gerrit.server.permissions.PermissionBackendException;
+import com.google.gerrit.server.permissions.WriteChangePermission;
 import com.google.gerrit.server.project.ProjectResource;
 import com.google.gerrit.server.update.BatchUpdate;
 import com.google.gerrit.server.update.UpdateException;
@@ -85,7 +87,7 @@ public class DeleteChanges implements RestModifyView<ProjectResource, DeleteChan
             responseBody.put(NOT_UNIQUE, change);
           } else {
             if (isChangeDeletable(cn.getFirst())) {
-              checkPermissions(cn);
+              checkPermissions(cn, resource.getUser());
               Change.Id changeId = cn.getFirst().getChange().getId();
               bu.addOp(changeId, opFactory.create(changeId));
               deletableChanges.add(change);
@@ -101,10 +103,16 @@ public class DeleteChanges implements RestModifyView<ProjectResource, DeleteChan
     return Response.ok(responseBody.asMap());
   }
 
-  public void checkPermissions(List<ChangeNotes> cn)
+  public void checkPermissions(List<ChangeNotes> cn, CurrentUser user)
       throws PermissionBackendException, AuthException {
-    if (cn.getFirst() != null) {
-      permissionBackend.currentUser().change(cn.getFirst()).check(ChangePermission.DELETE);
+    ChangeNotes notes = cn.getFirst();
+    if (notes != null) {
+      permissionBackend.currentUser().change(notes).check(ChangePermission.DELETE);
+      // Authorize every change up front so a mixed-branch bulk delete cannot run one change's side
+      // effects before a later change is refused.
+      if (!WriteChangePermission.isWriteAllowed(user, notes, permissionBackend)) {
+        throw new AuthException("deleting a change requires the Write Change permission");
+      }
     }
   }
 

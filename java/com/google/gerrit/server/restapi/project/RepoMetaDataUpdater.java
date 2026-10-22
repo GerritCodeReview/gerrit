@@ -21,6 +21,7 @@ import static com.google.gerrit.server.update.context.RefUpdateContext.RefUpdate
 import com.google.common.base.Strings;
 import com.google.common.collect.ImmutableMap;
 import com.google.errorprone.annotations.MustBeClosed;
+import com.google.gerrit.entities.BranchNameKey;
 import com.google.gerrit.entities.Change;
 import com.google.gerrit.entities.PatchSet;
 import com.google.gerrit.entities.Project;
@@ -32,6 +33,7 @@ import com.google.gerrit.extensions.restapi.MethodNotAllowedException;
 import com.google.gerrit.extensions.restapi.Response;
 import com.google.gerrit.extensions.restapi.RestApiException;
 import com.google.gerrit.server.CurrentUser;
+import com.google.gerrit.server.IdentifiedUser.ImpersonationPermissionMode;
 import com.google.gerrit.server.Sequences;
 import com.google.gerrit.server.approval.ApprovalsUtil;
 import com.google.gerrit.server.change.ChangeInserter;
@@ -43,6 +45,7 @@ import com.google.gerrit.server.permissions.PermissionBackend;
 import com.google.gerrit.server.permissions.PermissionBackendException;
 import com.google.gerrit.server.permissions.ProjectPermission;
 import com.google.gerrit.server.permissions.RefPermission;
+import com.google.gerrit.server.permissions.WriteChangePermission;
 import com.google.gerrit.server.project.ContributorAgreementsChecker;
 import com.google.gerrit.server.project.ProjectCache;
 import com.google.gerrit.server.project.ProjectConfig;
@@ -323,9 +326,25 @@ public class RepoMetaDataUpdater {
     }
 
     public Response<ChangeInfo> createChange()
-        throws IOException, UpdateException, RestApiException {
+        throws IOException, PermissionBackendException, UpdateException, RestApiException {
       checkState(!changeCreated, "Change has been already created");
       changeCreated = true;
+
+      // Reject before publishing the patch-set ref, so a requireWriteChange rejection at execute()
+      // leaves no orphan ref.
+      BranchNameKey configRef = BranchNameKey.create(projectName, RefNames.REFS_CONFIG);
+      if (!WriteChangePermission.isWriteAllowed(
+          user,
+          u ->
+              permissionBackend
+                  .user(u, ImpersonationPermissionMode.THIS_USER)
+                  .ref(configRef)
+                  .changeToBeCreated(
+                      u.isIdentifiedUser()
+                          && user.isIdentifiedUser()
+                          && u.getAccountId().equals(user.getAccountId())))) {
+        throw new AuthException("creating a change requires the Write Change permission");
+      }
 
       Change.Id changeId = Change.id(seq.nextChangeId());
       try (RefUpdateContext ctx = RefUpdateContext.open(CHANGE_MODIFICATION)) {

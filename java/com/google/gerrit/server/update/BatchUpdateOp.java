@@ -38,4 +38,13 @@ public interface BatchUpdateOp extends RepoOnlyOp {
   default boolean updateChange(ChangeContext ctx) throws Exception {
     return false;
   }
+
+  /**
+   * Whether this op writes only the user's own draft comments, never change metadata. Such ops are
+   * exempt from the {@code change.requireWriteChange} guard. Any op that also writes change
+   * metadata must return {@code false}.
+   */
+  default boolean onlyUpdatesDrafts() {
+    return false;
+  }
 }

@@ -464,6 +464,33 @@ the Git push.
 Default is `INHERIT`, which means that this property is inherited from
 the parent project.
 
+[[change.requireWriteChange]]change.requireWriteChange::
++
+Controls whether writes to changes in the project are restricted to users who
+hold the link:access-control.html#category_write_change[`Write Change`]
+permission on the change's destination ref. When `TRUE`, only users who hold
+that permission may write to changes. Everyone else, including server
+administrators, project and branch owners, and the change owner on their own
+changes, becomes read-only on changes, through any protocol (REST, SSH, or git
+push). A project that grants `Write Change` to no one is therefore read-only on
+changes for everyone. For an impersonated write, such as acting on behalf of
+another user, both the real and the effective user must hold the permission.
+This restricts review input (comments, votes, reviewers, attention-set), as well
+as uploads, owner actions, and submit. Reading changes is never affected.
+Internal server operations, automatic change closure after a direct push, and
+operations on your own private data such as draft comments remain exempt.
++
+When `FALSE` (the default behavior), the `Write Change` permission has no effect
+and change writes are unchanged. The permission can be granted before
+the option is enabled, and the option can be disabled again without
+removing it.
++
+Default is `INHERIT`, which means that this property is inherited from
+the parent project. Setting it on `All-Projects` provides a site-wide default.
+A non-overridable, site-wide value can be forced from `gerrit.config` using the
+link:config-gerrit.html#repository.name.defaultConfig[`repository.name.defaultConfig`]
+mechanism, for example `change.requireWriteChange=forced`.
+
 [[commentlink-section]]
 === Commentlink section
 

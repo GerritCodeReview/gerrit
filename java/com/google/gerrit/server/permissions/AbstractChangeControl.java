@@ -21,6 +21,7 @@ import com.google.common.collect.Maps;
 import com.google.common.collect.Sets;
 import com.google.gerrit.common.Nullable;
 import com.google.gerrit.common.UsedAt;
+import com.google.gerrit.entities.BooleanProjectConfig;
 import com.google.gerrit.entities.Change;
 import com.google.gerrit.entities.Permission;
 import com.google.gerrit.entities.PermissionRange;
@@ -98,6 +99,7 @@ abstract class AbstractChangeControl {
             permissionBackend.user(getUser()).test(GlobalPermission.RUN_AS)
                 || refControl.canPerform(changePermissionName(perm));
         case AI_REVIEW -> canAiReview();
+        case WRITE_CHANGE -> canWriteChange();
       };
     } catch (StorageException e) {
       throw new PermissionBackendException("unavailable", e);
@@ -222,6 +224,21 @@ abstract class AbstractChangeControl {
   /** Can this user delete published comments or change messages on this change? */
   private boolean canDeleteComment() {
     return refControl.canPerform(Permission.DELETE_COMMENT) || projectControl.isAdmin();
+  }
+
+  /**
+   * Whether the user may write to this change. Unconditionally true when {@code
+   * change.requireWriteChange} is off, otherwise the user must hold the Write Change permission on
+   * the change's destination ref. No owner or administrator is exempt: with the option on, only
+   * holders of the grant may write. Internal/server users and impersonation are handled at the
+   * change-write chokepoint, not here.
+   */
+  private boolean canWriteChange() {
+    // Pass change ownership so explicit Change Owner ACL rules (ALLOW and BLOCK) match, as Submit
+    // does. This adds no automatic owner exemption: without a matching grant the owner is still
+    // denied.
+    return !projectControl.getProjectState().is(BooleanProjectConfig.REQUIRE_WRITE_CHANGE)
+        || refControl.canWriteChange(isOwner());
   }
 
   private boolean can(AbstractLabelPermission perm) {

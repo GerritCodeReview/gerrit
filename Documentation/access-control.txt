@@ -996,6 +996,27 @@ right assigned).
 auth.skipFullRefEvaluationIfAllRefsAreVisible] is `true`, private changes and
 all change edit refs are also visible to users that have read access on `refs/*`.
 
+[[category_write_change]]
+=== Write Change
+
+This category controls who may write to changes on a ref while
+link:config-project-config.html#change.requireWriteChange[`change.requireWriteChange`] is
+enabled on the project. It has no effect unless that option is set: when the
+option is off (the default), change writes are not gated by this permission and
+behavior is unchanged.
+
+When `change.requireWriteChange` is enabled, any modification to the data or
+metadata of a change, including any of its patch-sets, is restricted to users
+who hold `Write Change` on the change's destination ref. This blocks
+creating, modifying, and deleting changes. Reading changes is never affected. No one
+else may write, including server administrators, project and branch owners, and
+the change owner on their own changes. A project that grants `Write Change` to no
+one is therefore read-only on changes for everyone. Internal server operations,
+automatic change closure after a direct push, and operations on your own private
+data such as draft comments remain exempt at the enforcement layer. For an
+impersonated write, such as acting on behalf of another user, both the real and
+the effective user must hold the permission.
+
 [[category_toggle_work_in_progress_state]]
 === Toggle Work In Progress state
 

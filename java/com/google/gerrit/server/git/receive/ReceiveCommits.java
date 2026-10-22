@@ -177,6 +177,7 @@ import com.google.gerrit.server.permissions.PermissionBackendException;
 import com.google.gerrit.server.permissions.PermissionDeniedException;
 import com.google.gerrit.server.permissions.ProjectPermission;
 import com.google.gerrit.server.permissions.RefPermission;
+import com.google.gerrit.server.permissions.WriteChangePermission;
 import com.google.gerrit.server.plugincontext.PluginSetContext;
 import com.google.gerrit.server.project.CreateRefControl;
 import com.google.gerrit.server.project.NoSuchChangeException;
@@ -1741,6 +1742,21 @@ class ReceiveCommits {
   private void parseDelete(ReceiveCommand cmd) throws PermissionBackendException {
     try (TraceTimer traceTimer = newTimer("parseDelete")) {
       logger.atFine().log("Deleting %s", cmd);
+      if (RefNames.isRefsEdit(cmd.getRefName())) {
+        // Match the REST DeleteChangeEdit gate so git and REST agree: deleting a change edit
+        // requires Write Change. An orphan edit ref whose change is gone stays deletable.
+        Change.Id editChangeId = Change.Id.fromEditRefPart(cmd.getRefName());
+        if (editChangeId != null) {
+          Optional<ChangeNotes> editNotes = getChangeNotes(editChangeId);
+          if (editNotes.isPresent()
+              && !WriteChangePermission.isWriteAllowed(user, editNotes.get(), permissionBackend)) {
+            rejectProhibited(
+                cmd,
+                new AuthException("deleting a change edit requires the Write Change permission"));
+            return;
+          }
+        }
+      }
       if (cmd.getRefName().startsWith(REFS_CHANGES)) {
         errors.put(CANNOT_DELETE_CHANGES, cmd.getRefName());
         reject(
@@ -3444,6 +3460,16 @@ class ReceiveCommits {
           }
 
           if (magicBranch.edit) {
+            // %edit adds a reindex op that the chokepoint already gates. Reject here too for an
+            // early git-protocol error with metrics.
+            if (!WriteChangePermission.isWriteAllowed(user, notes, permissionBackend)) {
+              reject(
+                  inputCommand,
+                  RejectionReason.create(
+                      MetricBucket.CANNOT_ADD_PATCH_SET,
+                      "edit not permitted; requires the Write Change permission"));
+              return false;
+            }
             return newEdit();
           }
         }

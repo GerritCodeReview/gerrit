@@ -183,6 +183,29 @@ public class ConsistencyCheckerIT extends AbstractDaemonTest {
   }
 
   @Test
+  public void patchSetRefRepairGatedByRequireWriteChange() throws Exception {
+    ChangeNotes notes = insertChange();
+    serverSideTestRepo.update("refs/other/foo", psUtil.current(notes).commitId());
+    String refName = notes.getChange().currentPatchSetId().toRefName();
+    deleteRef(refName);
+
+    // Repairing the patch-set ref writes it directly, outside BatchUpdate, so it is gated on Write
+    // Change when change.requireWriteChange is set. No one (not even the admin running the check)
+    // holds the grant, so the repair is refused and the ref stays missing. This is the path the
+    // project-wide check reaches without the per-change REST endpoint's up-front gate.
+    enableRequireWriteChange(project);
+
+    assertProblems(
+        notes,
+        new FixInput(),
+        problem(
+            "Ref missing: " + refName,
+            FIX_FAILED,
+            "Repairing the patch set ref requires the Write Change permission"));
+    assertThat(serverSideTestRepo.getRepository().exactRef(refName)).isNull();
+  }
+
+  @Test
   public void patchSetObjectAndRefMissingWithDeletingPatchSet() throws Exception {
     ChangeNotes notes = insertChange();
     PatchSet ps1 = psUtil.current(notes);

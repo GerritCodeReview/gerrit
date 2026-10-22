@@ -75,6 +75,11 @@ public class DeleteDraftComment implements RestModifyView<DraftCommentResource, 
   }
 
   private class Op implements BatchUpdateOp {
+    @Override
+    public boolean onlyUpdatesDrafts() {
+      return true;
+    }
+
     private final Comment.Key key;
 
     private Op(Comment.Key key) {

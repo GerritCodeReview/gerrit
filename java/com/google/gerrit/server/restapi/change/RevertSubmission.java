@@ -60,6 +60,7 @@ import com.google.gerrit.server.notedb.ChangeNotes;
 import com.google.gerrit.server.permissions.ChangePermission;
 import com.google.gerrit.server.permissions.PermissionBackend;
 import com.google.gerrit.server.permissions.PermissionBackendException;
+import com.google.gerrit.server.permissions.WriteChangePermission;
 import com.google.gerrit.server.project.ContributorAgreementsChecker;
 import com.google.gerrit.server.project.NoSuchProjectException;
 import com.google.gerrit.server.project.ProjectCache;
@@ -228,6 +229,12 @@ public class RevertSubmission
       permissionBackend.currentUser().ref(change.getDest()).check(CREATE_CHANGE);
       permissionBackend.currentUser().change(changeData).check(REVERT);
       permissionBackend.currentUser().change(changeData).check(ChangePermission.READ);
+      // Authorize every change up front, so a multi-branch revert cannot commit one branch's revert
+      // before a later branch is refused by the write guard.
+      if (!WriteChangePermission.isWriteAllowed(
+          changeResource.getUser(), changeData.notes(), permissionBackend)) {
+        throw new AuthException("reverting a change requires the Write Change permission");
+      }
       projectCache
           .get(change.getProject())
           .orElseThrow(illegalState(change.getProject()))

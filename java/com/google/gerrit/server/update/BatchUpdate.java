@@ -18,6 +18,7 @@ import static com.google.common.base.Preconditions.checkArgument;
 import static com.google.common.base.Preconditions.checkState;
 import static com.google.common.collect.ImmutableList.toImmutableList;
 import static com.google.gerrit.common.UsedAt.Project.GOOGLE;
+import static com.google.gerrit.server.project.ProjectCache.illegalState;
 import static java.util.Comparator.comparing;
 import static java.util.Objects.requireNonNull;
 import static java.util.stream.Collectors.toMap;
@@ -40,6 +41,7 @@ import com.google.errorprone.annotations.CanIgnoreReturnValue;
 import com.google.gerrit.common.Nullable;
 import com.google.gerrit.common.UsedAt;
 import com.google.gerrit.entities.AttentionSetUpdate;
+import com.google.gerrit.entities.BooleanProjectConfig;
 import com.google.gerrit.entities.BranchNameKey;
 import com.google.gerrit.entities.Change;
 import com.google.gerrit.entities.PatchSet;
@@ -48,6 +50,7 @@ import com.google.gerrit.entities.ProjectChangeKey;
 import com.google.gerrit.entities.RefNames;
 import com.google.gerrit.extensions.api.changes.NotifyHandling;
 import com.google.gerrit.extensions.config.FactoryModule;
+import com.google.gerrit.extensions.restapi.AuthException;
 import com.google.gerrit.extensions.restapi.RestApiException;
 import com.google.gerrit.server.AccessPath;
 import com.google.gerrit.server.CurrentUser;
@@ -70,7 +73,13 @@ import com.google.gerrit.server.logging.TraceContext;
 import com.google.gerrit.server.notedb.ChangeNotes;
 import com.google.gerrit.server.notedb.ChangeUpdate;
 import com.google.gerrit.server.notedb.NoteDbUpdateManager;
+import com.google.gerrit.server.permissions.PermissionBackend;
+import com.google.gerrit.server.permissions.PermissionBackendException;
+import com.google.gerrit.server.permissions.WriteChangePermission;
+import com.google.gerrit.server.project.ProjectCache;
 import com.google.gerrit.server.query.change.ChangeData;
+import com.google.gerrit.server.update.context.RefUpdateContext;
+import com.google.gerrit.server.update.context.RefUpdateContext.RefUpdateType;
 import com.google.inject.Inject;
 import com.google.inject.Module;
 import com.google.inject.assistedinject.Assisted;
@@ -296,6 +305,11 @@ public class BatchUpdate implements AutoCloseable {
   private final GitReferenceUpdated gitRefUpdated;
   private final RefLogIdentityProvider refLogIdentityProvider;
   private final ServiceUserClassifier serviceUserClassifier;
+  private final PermissionBackend permissionBackend;
+  private final ProjectCache projectCache;
+
+  // Lazily resolved once per batch: whether change.requireWriteChange is set on this project.
+  private Boolean requireWriteChange;
 
   private final Project.NameKey project;
   private final CurrentUser user;
@@ -336,6 +350,8 @@ public class BatchUpdate implements AutoCloseable {
       RefLogIdentityProvider refLogIdentityProvider,
       ServiceUserClassifier serviceUserClassifier,
       AttentionSetObserver attentionSetObserver,
+      PermissionBackend permissionBackend,
+      ProjectCache projectCache,
       @GerritServerConfig Config gerritConfig,
       @Assisted Project.NameKey project,
       @Assisted CurrentUser user,
@@ -353,6 +369,8 @@ public class BatchUpdate implements AutoCloseable {
     this.refLogIdentityProvider = refLogIdentityProvider;
     this.serviceUserClassifier = serviceUserClassifier;
     this.attentionSetObserver = attentionSetObserver;
+    this.permissionBackend = permissionBackend;
+    this.projectCache = projectCache;
     this.project = project;
     this.user = user;
     this.when = when;
@@ -689,6 +707,40 @@ public class BatchUpdate implements AutoCloseable {
     }
   }
 
+  private boolean writeChangeRequired() {
+    if (requireWriteChange == null) {
+      requireWriteChange =
+          projectCache
+              .get(project)
+              .orElseThrow(illegalState(project))
+              .is(BooleanProjectConfig.REQUIRE_WRITE_CHANGE);
+    }
+    return requireWriteChange;
+  }
+
+  /** Whether the user applying {@code ctx} may write the change. */
+  private boolean isWriteAllowed(ChangeContext ctx) throws PermissionBackendException {
+    return WriteChangePermission.isWriteAllowed(ctx.getUser(), ctx.getNotes(), permissionBackend);
+  }
+
+  /**
+   * Rejects {@code op} when {@code change.requireWriteChange} is set and the user lacks Write
+   * Change. Checked pre-op against current state, so a move sees its source branch and a delete is
+   * refused before its side effects fire. Exempt: draft-only ops, internal/server users, and
+   * auto-close after a direct push.
+   */
+  private void enforceWriteChange(ChangeContextImpl ctx, BatchUpdateOp op)
+      throws AuthException, PermissionBackendException {
+    if (op.onlyUpdatesDrafts()
+        || RefUpdateContext.hasOpen(RefUpdateType.AUTO_CLOSE_CHANGES)
+        || !writeChangeRequired()) {
+      return;
+    }
+    if (!isWriteAllowed(ctx)) {
+      throw new AuthException("writing to changes requires the Write Change permission");
+    }
+  }
+
   ChangesHandle executeChangeOps(
       ImmutableList<BatchUpdateListener> batchUpdateListeners, boolean dryrun) throws Exception {
     logDebug("Executing change ops");
@@ -730,6 +782,7 @@ public class BatchUpdate implements AutoCloseable {
           ctx.distinctUpdates.values().forEach(changeUpdates::add);
           ctx = newChangeContext(opData.user(), id);
         }
+        enforceWriteChange(ctx, opData.op());
         Class<? extends BatchUpdateOp> opClass = opData.op().getClass();
         try (TraceContext.TraceTimer _ =
             TraceContext.newTimer(

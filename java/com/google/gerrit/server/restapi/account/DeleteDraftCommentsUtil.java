@@ -150,6 +150,11 @@ public class DeleteDraftCommentsUtil {
   }
 
   private class Op implements BatchUpdateOp {
+    @Override
+    public boolean onlyUpdatesDrafts() {
+      return true;
+    }
+
     private final CommentJson.HumanCommentFormatter humanCommentFormatter;
     private final Account.Id accountId;
     private DeletedDraftCommentInfo result;

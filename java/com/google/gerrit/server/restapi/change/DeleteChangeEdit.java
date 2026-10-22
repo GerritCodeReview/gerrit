@@ -23,6 +23,9 @@ import com.google.gerrit.server.change.ChangeEditResource;
 import com.google.gerrit.server.change.ChangeResource;
 import com.google.gerrit.server.edit.ChangeEdit;
 import com.google.gerrit.server.edit.ChangeEditUtil;
+import com.google.gerrit.server.permissions.PermissionBackend;
+import com.google.gerrit.server.permissions.PermissionBackendException;
+import com.google.gerrit.server.permissions.WriteChangePermission;
 import com.google.inject.Inject;
 import com.google.inject.Singleton;
 import java.io.IOException;
@@ -32,17 +35,25 @@ import java.util.Optional;
 public class DeleteChangeEdit
     implements RestCollectionModifyView<ChangeResource, ChangeEditResource, Input> {
   private final ChangeEditUtil editUtil;
+  private final PermissionBackend permissionBackend;
 
   @Inject
-  DeleteChangeEdit(ChangeEditUtil editUtil) {
+  DeleteChangeEdit(ChangeEditUtil editUtil, PermissionBackend permissionBackend) {
     this.editUtil = editUtil;
+    this.permissionBackend = permissionBackend;
   }
 
   @Override
   public Response<?> apply(ChangeResource rsrc, Input input)
-      throws AuthException, ResourceNotFoundException, IOException {
+      throws AuthException, ResourceNotFoundException, PermissionBackendException, IOException {
     Optional<ChangeEdit> edit = editUtil.byChange(rsrc.getNotes(), rsrc.getUser());
     if (edit.isPresent()) {
+      // Edit deletion writes the edit ref outside BatchUpdate, so gate it here. Account-deletion
+      // cleanup calls ChangeEditUtil directly and is unaffected.
+      if (!WriteChangePermission.isWriteAllowed(
+          rsrc.getUser(), rsrc.getNotes(), permissionBackend)) {
+        throw new AuthException("deleting a change edit requires the Write Change permission");
+      }
       editUtil.delete(edit.get());
     } else {
       throw new ResourceNotFoundException();

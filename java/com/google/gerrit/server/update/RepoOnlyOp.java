@@ -25,6 +25,10 @@ public interface RepoOnlyOp {
   /**
    * Override this method to update the repo.
    *
+   * <p>This phase runs before change-op authorization. Stage ref updates here. Do not publish refs
+   * or perform irreversible external side effects. Ref publication happens later as a single atomic
+   * update, and external notifications generally belong in {@link #postUpdate}.
+   *
    * @param ctx context
    */
   default void updateRepo(RepoContext ctx) throws Exception {}

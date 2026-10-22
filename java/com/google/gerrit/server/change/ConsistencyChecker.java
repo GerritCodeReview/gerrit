@@ -50,6 +50,9 @@ import com.google.gerrit.server.notedb.ChangeNotes;
 import com.google.gerrit.server.notedb.PatchSetState;
 import com.google.gerrit.server.patch.PatchSetInfoFactory;
 import com.google.gerrit.server.patch.PatchSetInfoNotAvailableException;
+import com.google.gerrit.server.permissions.PermissionBackend;
+import com.google.gerrit.server.permissions.PermissionBackendException;
+import com.google.gerrit.server.permissions.WriteChangePermission;
 import com.google.gerrit.server.plugincontext.PluginItemContext;
 import com.google.gerrit.server.update.BatchUpdate;
 import com.google.gerrit.server.update.BatchUpdateOp;
@@ -118,6 +121,7 @@ public class ConsistencyChecker {
   private final Provider<PersonIdent> serverIdent;
   private final RetryHelper retryHelper;
   private final ChangeUtil changeUtil;
+  private final PermissionBackend permissionBackend;
 
   private BatchUpdate.Factory updateFactory;
   private FixInput fix;
@@ -145,7 +149,8 @@ public class ConsistencyChecker {
       PatchSetUtil psUtil,
       Provider<CurrentUser> user,
       RetryHelper retryHelper,
-      ChangeUtil changeUtil) {
+      ChangeUtil changeUtil,
+      PermissionBackend permissionBackend) {
     this.accounts = accounts;
     this.accountPatchReviewStore = accountPatchReviewStore;
     this.notesFactory = notesFactory;
@@ -157,6 +162,7 @@ public class ConsistencyChecker {
     this.serverIdent = serverIdent;
     this.user = user;
     this.changeUtil = changeUtil;
+    this.permissionBackend = permissionBackend;
     reset();
   }
 
@@ -627,7 +633,24 @@ public class ConsistencyChecker {
     return updateFactory.create(change().getProject(), user.get(), TimeUtil.now());
   }
 
+  private boolean writeChangeAllowed() {
+    try {
+      return WriteChangePermission.isWriteAllowed(user.get(), notes, permissionBackend);
+    } catch (PermissionBackendException e) {
+      logger.atWarning().withCause(e).log(
+          "Failed to check Write Change permission for %s", notes.getChangeId());
+      return false;
+    }
+  }
+
   private void fixPatchSetRef(ProblemInfo p, PatchSet ps) {
+    // Repairs the ref directly, outside BatchUpdate, so gate it on Write Change like other change
+    // writes. The per-change REST check gates this up front. The project-wide check does not.
+    if (!writeChangeAllowed()) {
+      p.status = Status.FIX_FAILED;
+      p.outcome = "Repairing the patch set ref requires the Write Change permission";
+      return;
+    }
     try {
       RefUpdate ru = repo.updateRef(ps.id().toRefName());
       ru.setForceUpdate(true);
@@ -665,6 +688,11 @@ public class ConsistencyChecker {
   }
 
   private void deletePatchSets(List<DeletePatchSetFromDbOp> ops) {
+    if (ops.isEmpty()) {
+      // Skip: an empty batch still runs a change op, which the write guard would reject and break
+      // a read-only check.
+      return;
+    }
     try (BatchUpdate bu = newBatchUpdate()) {
       bu.setRepository(repo, rw, oi);
       for (DeletePatchSetFromDbOp op : ops) {

@@ -43,6 +43,7 @@ import com.google.gerrit.extensions.webui.UiAction;
 import com.google.gerrit.server.ChangeMessagesUtil;
 import com.google.gerrit.server.ChangeUtil;
 import com.google.gerrit.server.IdentifiedUser;
+import com.google.gerrit.server.IdentifiedUser.ImpersonationPermissionMode;
 import com.google.gerrit.server.PatchSetUtil;
 import com.google.gerrit.server.approval.ApprovalsUtil;
 import com.google.gerrit.server.change.ChangeJson;
@@ -53,6 +54,7 @@ import com.google.gerrit.server.notedb.ChangeUpdate;
 import com.google.gerrit.server.permissions.GlobalPermission;
 import com.google.gerrit.server.permissions.PermissionBackend;
 import com.google.gerrit.server.permissions.PermissionBackendException;
+import com.google.gerrit.server.permissions.WriteChangePermission;
 import com.google.gerrit.server.project.ProjectCache;
 import com.google.gerrit.server.project.ProjectState;
 import com.google.gerrit.server.query.change.InternalChangeQuery;
@@ -155,7 +157,24 @@ public class Move implements RestModifyView<ChangeResource, MoveInput>, UiAction
     } catch (AuthException denied) {
       throw new AuthException("move not permitted", denied);
     }
-    projectCache.get(project).orElseThrow(illegalState(project)).checkStatePermitsWrite();
+    ProjectState projectState = projectCache.get(project).orElseThrow(illegalState(project));
+    projectState.checkStatePermitsWrite();
+
+    // A move writes the change onto the destination branch. The BatchUpdate guard only authorizes
+    // the source branch, so also require Write Change on the destination. WRITE_CHANGE folds in
+    // change.requireWriteChange, so this is a no-op unless the option is on. For impersonated
+    // requests the real requester must satisfy it too.
+    if (!WriteChangePermission.isWriteAllowed(
+        rsrc.getUser(),
+        user ->
+            permissionBackend
+                .user(user, ImpersonationPermissionMode.THIS_USER)
+                .ref(newDest)
+                .changeToBeCreated(
+                    user.isIdentifiedUser() && change.getOwner().equals(user.getAccountId())))) {
+      throw new AuthException(
+          "move not permitted; requires the Write Change permission on " + newDest.branch());
+    }
 
     Op op = new Op(input);
     try (RefUpdateContext ctx = RefUpdateContext.open(CHANGE_MODIFICATION)) {

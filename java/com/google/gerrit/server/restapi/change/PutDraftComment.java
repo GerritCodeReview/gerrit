@@ -141,6 +141,11 @@ public class PutDraftComment implements RestModifyView<DraftCommentResource, Dra
   }
 
   private class Op implements BatchUpdateOp {
+    @Override
+    public boolean onlyUpdatesDrafts() {
+      return true;
+    }
+
     private final Comment.Key key;
     private final DraftInput in;
 

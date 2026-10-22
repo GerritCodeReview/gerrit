@@ -464,6 +464,41 @@ the Git push.
 Default is `INHERIT`, which means that this property is inherited from
 the parent project.
 
+[[change.requireWriteChange]]change.requireWriteChange::
++
+Controls whether writes to changes in the project are restricted to users who
+hold the link:access-control.html#category_write_change[`Write Change`]
+permission on the change's destination ref. When `TRUE`, only users who hold
+that permission can write to changes. Everyone else, including server
+administrators, project and branch owners, and the change owner on their own
+changes, becomes read-only on changes, through any protocol (REST, SSH, or git
+push). A project that grants `Write Change` to no one is therefore read-only on
+changes for everyone. For an impersonated write, such as acting on behalf of
+another user, both the real and the effective user must hold the permission.
+This covers every write to an existing change, including review input (comments,
+votes, reviewers, attention-set), uploads, owner actions, submit, revert, and
+cherry-pick. Each change is authorized against its own destination ref. Reading
+changes is never affected. Enforcement stays per change. The topic is not
+locked, split, or renamed, and the user can still modify changes in projects
+that do not require `Write Change`. When whole-topic submission is enabled, a
+submit is rejected if the user lacks `Write Change` on any included change. The
+check runs before any ref is published, so no member is submitted. This does
+not add cross-repository atomicity. A storage failure during publication can
+still leave a partial submit, as today.
+Internal server operations, automatic change closure after a direct push, and
+operations on your own private data such as draft comments remain exempt.
++
+When `FALSE` (the default behavior), the `Write Change` permission has no effect
+and change writes are unchanged. The permission can be granted before
+the option is enabled, and the option can be disabled again without
+removing it.
++
+Default is `INHERIT`, which means that this property is inherited from
+the parent project. Setting it on `All-Projects` provides a site-wide default.
+A non-overridable, site-wide value can be forced from `gerrit.config` using the
+link:config-gerrit.html#repository.name.defaultConfig[`repository.name.defaultConfig`]
+mechanism, for example `change.requireWriteChange=forced`.
+
 [[commentlink-section]]
 === Commentlink section
 

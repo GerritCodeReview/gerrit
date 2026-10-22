@@ -22,6 +22,7 @@ import static com.google.gerrit.acceptance.testsuite.project.TestProjectUpdate.d
 import static com.google.gerrit.acceptance.testsuite.project.TestProjectUpdate.permissionKey;
 import static com.google.gerrit.entities.Permission.ABANDON;
 import static com.google.gerrit.entities.Permission.AI_REVIEW;
+import static com.google.gerrit.entities.Permission.WRITE_CHANGE;
 import static com.google.gerrit.server.group.SystemGroupBackend.REGISTERED_USERS;
 import static com.google.gerrit.testing.GerritJUnit.assertThrows;
 
@@ -346,6 +347,47 @@ public class GetChangePermissionsIT extends AbstractDaemonTest {
     assertThat(
             gApi.changes().id(changeId).permissionsRequest().withAllPermissions().get().permissions)
         .containsAtLeast(ABANDON, AI_REVIEW);
+  }
+
+  @Test
+  public void writeChangePresentInOptionAllWhenRequireWriteChangeOff() throws Exception {
+    String changeId = createChange().getChangeId();
+    requestScopeOperations.setApiUser(user.id());
+
+    // With requireWriteChange off (the default), the gate imposes no restriction, so o=ALL reports
+    // writeChange for a plain registered user.
+    assertThat(
+            gApi.changes().id(changeId).permissionsRequest().withAllPermissions().get().permissions)
+        .contains(WRITE_CHANGE);
+  }
+
+  @Test
+  public void writeChangeAbsentInOptionAllWhenRequiredWithoutGrant() throws Exception {
+    String changeId = createChange().getChangeId();
+    enableRequireWriteChange(project);
+    requestScopeOperations.setApiUser(user.id());
+
+    // With the gate on and no grant, a plain registered user is denied, so o=ALL omits writeChange.
+    assertThat(
+            gApi.changes().id(changeId).permissionsRequest().withAllPermissions().get().permissions)
+        .doesNotContain(WRITE_CHANGE);
+  }
+
+  @Test
+  public void writeChangePresentInOptionAllWhenRequiredWithGrant() throws Exception {
+    String changeId = createChange().getChangeId();
+    enableRequireWriteChange(project);
+    projectOperations
+        .project(project)
+        .forUpdate()
+        .add(allow(WRITE_CHANGE).ref("refs/heads/*").group(REGISTERED_USERS))
+        .update();
+    requestScopeOperations.setApiUser(user.id());
+
+    // With the gate on, an explicit Write Change grant lets a plain registered user resolve it.
+    assertThat(
+            gApi.changes().id(changeId).permissionsRequest().withAllPermissions().get().permissions)
+        .contains(WRITE_CHANGE);
   }
 
   @Test

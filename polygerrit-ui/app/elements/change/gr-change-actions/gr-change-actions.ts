@@ -1134,7 +1134,7 @@ export class GrChangeActions
     if (this.change?.status === ChangeStatus.MERGED) {
       return null;
     }
-    let result;
+    let result: string | null | undefined;
     for (const [label, labelInfo] of Object.entries(this.change.labels)) {
       if (!(label in this.change.permitted_labels)) {
         continue;
@@ -1143,7 +1143,30 @@ export class GrChangeActions
         continue;
       }
       const status = this.getLabelStatus(labelInfo);
+<<<<<<< HEAD   (1c67a5828537b831bd2e6acbc3ef2522ee2cfe85 Merge branch 'stable-3.12' into stable-3.13)
+||||||| BASE   (f92ee9bc4fa0e70e5e3dc72b5f691def4db08288 Merge "Merge branch 'stable-3.15'")
+      if (status === LabelStatus.REJECT || status === LabelStatus.IMPOSSIBLE) {
+        return null;
+      }
+      if (
+        label === StandardLabels.PRESUBMIT_VERIFIED ||
+        label.toLowerCase().startsWith('presubmit')
+      ) {
+        continue;
+      }
+=======
+      if (status === LabelStatus.REJECT || status === LabelStatus.IMPOSSIBLE) {
+        return null;
+      }
+      if (
+        label === StandardLabels.PRESUBMIT_VERIFIED ||
+        label.toLowerCase().includes('presubmit')
+      ) {
+        continue;
+      }
+>>>>>>> CHANGE (5a6360f5d70accadf5cc9befec9923d3b595d88b gr-change-actions: Prioritize Code-Review in quick approve)
       if (status === LabelStatus.NEED) {
+<<<<<<< HEAD   (1c67a5828537b831bd2e6acbc3ef2522ee2cfe85 Merge branch 'stable-3.12' into stable-3.13)
         if (result) {
           // More than one label is missing, so check if Code Review can be
           // given
@@ -1156,21 +1179,37 @@ export class GrChangeActions
         status === LabelStatus.IMPOSSIBLE
       ) {
         return null;
+||||||| BASE   (f92ee9bc4fa0e70e5e3dc72b5f691def4db08288 Merge "Merge branch 'stable-3.15'")
+        if (result) {
+          // More than one label is missing, so check if Code Review can be
+          // given
+          result = null;
+          break;
+        }
+        result = label;
+=======
+        // More than one label is missing, so clear result and check if Code
+        // Review can be given.
+        result = result === undefined ? label : null;
+>>>>>>> CHANGE (5a6360f5d70accadf5cc9befec9923d3b595d88b gr-change-actions: Prioritize Code-Review in quick approve)
       }
     }
-    // Allow the user to use quick approve to vote the max score on code review
-    // even if it is already granted by someone else. Does not apply if the
-    // user owns the change or has already granted the max score themselves.
+    // Prioritize Code-Review if the user can grant the max score and has not
+    // already done so, even if Code-Review is already approved by someone else,
+    // marked optional (e.g. via Submit Requirements), or another label is
+    // needed. Does not apply if the user owns the change.
     const codeReviewLabel = this.change.labels[StandardLabels.CODE_REVIEW];
     const codeReviewPermittedValues =
       this.change.permitted_labels[StandardLabels.CODE_REVIEW];
     if (
-      !result &&
       codeReviewLabel &&
-      codeReviewPermittedValues &&
+      codeReviewPermittedValues?.length &&
       this.account?._account_id &&
       isDetailedLabelInfo(codeReviewLabel) &&
       !isOwner(this.change, this.account) &&
+      Number(
+        codeReviewPermittedValues[codeReviewPermittedValues.length - 1]
+      ) === getVotingRange(codeReviewLabel)?.max &&
       getApprovalInfo(codeReviewLabel, this.account)?.value !==
         getVotingRange(codeReviewLabel)?.max
     ) {

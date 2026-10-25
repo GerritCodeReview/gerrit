@@ -1062,8 +1062,9 @@ export class GrDiffView extends LitElement {
       this.initCursor();
     }
     if (
-      (changedProperties.has('showRichMarkdown') && !this.showRichMarkdown) ||
-      (changedProperties.has('showRichLean') && !this.showRichLean)
+      (changedProperties.get('showRichMarkdown') === true &&
+        !this.showRichMarkdown) ||
+      (changedProperties.get('showRichLean') === true && !this.showRichLean)
     ) {
       this.reInitCursor();
     }

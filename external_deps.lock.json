@@ -265,9 +265,9 @@
 
     ["com.vladsch.flexmark:flexmark-all:0.64.0:lib","5e5ae8457f1589e16ea90b1106b2ee165193ae9b3bbc158f126bd5fdd198c5f0",-1382975252,{"requests":[{"classifier":"lib","force_version":true}]}],
 
-    ["commons-codec:commons-codec:1.20.0","6af66595f9f6a7bb58ce66518d6888d40b547c366d2262f06676eee19528ff66",-710285449,{"requests":[{"force_version":true}],"variants":["commons-codec:commons-codec:jar:sources"]}],
+    ["commons-codec:commons-codec:1.23.0","47504a3ce71d73a1b0af07675546b8d8c5af87f82ef12b6381f9eb3c17dd5a5b",145506179,{"requests":[{"force_version":true}],"variants":["commons-codec:commons-codec:jar:sources"]}],
 
-    ["commons-codec:commons-codec:1.20.0:sources","ad76b2fe9ac7e07e75dfc605055e7235b9a831d1a138e42cb5e198e515f461f4",-1162074248],
+    ["commons-codec:commons-codec:1.23.0:sources","7d54a06a0b7b24cf5e91eff068f0b5fd16fcbdeee1e8db49475468d842a54704",582334237],
 
     ["commons-dbcp:commons-dbcp:1.4","a6e2d83551d0e5b59aa942359f3010d35e79365e6552ad3dbaa6776e4851e4f6",868448534,{"requests":[{"force_version":true}],"variants":["commons-dbcp:commons-dbcp:jar:sources"]}],
 

@@ -4044,6 +4044,21 @@ The max idle time is applied:
 +
 By default, 30 seconds.
 
+[[httpd.abortOnClientDisconnect]]httpd.abortOnClientDisconnect::
++
+Whether REST API `GET` and `HEAD` requests over HTTP/1.x are aborted when the
+client closes the connection while the request is being handled. The client
+gets the response '499 Client Closed Request'. See
+link:user-request-cancellation-and-deadlines.html#request-cancellation[Request Cancellation].
++
+A client that only shuts down its sending side after it has sent the
+request (a TCP half-close) can't be told apart from a client that has
+closed the connection, so its request is aborted too. Set this to
+`false` if clients or proxies in front of Gerrit do that and still
+expect the response.
++
+By default, true.
+
 [[httpd.robotsFile]]httpd.robotsFile::
 +
 Location of an external robots.txt file to be used instead of the one

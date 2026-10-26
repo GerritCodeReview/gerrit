@@ -301,6 +301,9 @@ public class JettyServer {
                 SECONDS));
 
     Handler app = makeContext(env, cfg, sessionHandler);
+    if (cfg.getBoolean("httpd", "abortOnClientDisconnect", true)) {
+      app = new ClientDisconnectHandler(app);
+    }
     if (cfg.getBoolean("httpd", "requestLog", !reverseProxy)) {
       httpd.setRequestLog(httpLogFactory.get());
     }

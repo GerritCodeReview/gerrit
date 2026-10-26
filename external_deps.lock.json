@@ -355,13 +355,13 @@
 
     ["me.qmx.jitescript:jitescript:0.4.1:sources","87b8d0f256452a61a78dd4870d088e346400702c2602c089e2aafb6f9a078da5",-1833491545],
 
-    ["net.bytebuddy:byte-buddy-agent:1.18.14","6f9159206c4c7950c7ce571b534dcc6457cc27b960146724fbe70c552dd55b97",-648621501,{"requests":[{"force_version":true}],"variants":["net.bytebuddy:byte-buddy-agent:jar:sources"]}],
+    ["net.bytebuddy:byte-buddy-agent:1.18.15","9744e23dfbed9ca95f576fdd699409b76dc975a93a332022aeda6de0daf0c5b5",1222027205,{"requests":[{"force_version":true}],"variants":["net.bytebuddy:byte-buddy-agent:jar:sources"]}],
 
-    ["net.bytebuddy:byte-buddy-agent:1.18.14:sources","9f52d0860ad2a867af1183f9fc7a4bd41a84a1a8f4b7e69fd4f09aa61968fe95",-674016902],
+    ["net.bytebuddy:byte-buddy-agent:1.18.15:sources","0dd649c75a5b5c8467298e948f7fd2bf0dfdf97b5cead14c13a6a44bcb562a25",-440255609],
 
-    ["net.bytebuddy:byte-buddy:1.18.14","b7f2b2f111c6ddc09d3d9718ca5895dde16217bb4e5f2d2a6eb571f274909a82",524526255,{"requests":[{"force_version":true}],"variants":["net.bytebuddy:byte-buddy:jar:sources"]}],
+    ["net.bytebuddy:byte-buddy:1.18.15","e64ed8697df67cbce8158a6e926cbe841f97d01719d719b7b84784826a9b2b27",-1982452051,{"requests":[{"force_version":true}],"variants":["net.bytebuddy:byte-buddy:jar:sources"]}],
 
-    ["net.bytebuddy:byte-buddy:1.18.14:sources","00560ac03d67ad6278741a87fc9046c39972daea9ab5ff3378e1b6df3fce7d40",-1477407950],
+    ["net.bytebuddy:byte-buddy:1.18.15:sources","40a13c8039b9b7dc0d41432acf1c16c4946409e4310c9a36a44e3f47453d6cb9",-959372374],
 
     ["net.java.dev.jna:jna-platform:5.19.1","3b3864f5b449e9c3c24b16861524b622b086563f44e0cd8384c8efc5a6052f82",-1388321098,{"requests":[{}],"variants":["net.java.dev.jna:jna-platform:jar:sources"]}],
 

@@ -4886,6 +4886,48 @@ public abstract class AbstractQueryChangesTest extends GerritServerTests {
     assertQuery("destination:destination4,group=" + group);
   }
 
+  @Test
+  public void namedDestinationWithMoreBranchesThanMaxTerms() throws Exception {
+    Project.NameKey project1 = Project.nameKey("repo1");
+    createProject(project1);
+    Change change1 = insert(project1, newChange(project1));
+    Project.NameKey project2 = Project.nameKey("repo2");
+    createProject(project2);
+    Change change2 = insert(project2, newChange(project2));
+    createDestinationWithMoreBranchesThanMaxTerms("large", project1);
+
+    assertQuery("destination:large", change1);
+    assertQuery("status:open destination:large", change1);
+    assertQuery("-destination:large", change2);
+    assertQuery("status:open -destination:large", change2);
+    assertTooManyTerms("destination:large OR project:repo2");
+    assertTooManyTerms("status:open -(destination:large OR project:repo2)");
+  }
+
+  /**
+   * Creates named destination {@code name} with the master branch of {@code project} and enough
+   * other branches to need about 2 * index.maxTerms index terms (a project and a ref per branch).
+   */
+  protected void createDestinationWithMoreBranchesThanMaxTerms(String name, Project.NameKey project)
+      throws Exception {
+    StringBuilder destinations = new StringBuilder("refs/heads/master\t" + project + "\n");
+    for (int i = 0; i < indexConfig.maxTerms(); i++) {
+      destinations.append("refs/heads/master\tmissing-repo-").append(i).append('\n');
+    }
+    try (TestRepository<Repository> allUsers =
+        new TestRepository<>(repoManager.openRepository(allUsersName))) {
+      allUsers
+          .branch(RefNames.refsUsers(userId))
+          .commit()
+          .add("destinations/" + name, destinations.toString())
+          .create();
+    }
+  }
+
+  protected void assertTooManyTerms(String query) throws Exception {
+    assertThatQueryException(query).hasMessageThat().contains("too many terms in query");
+  }
+
   @GerritConfig(name = "accounts.visibility", value = "NONE")
   @Test
   public void namedQuery() throws Exception {

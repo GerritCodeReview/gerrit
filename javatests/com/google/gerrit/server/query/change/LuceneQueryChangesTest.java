@@ -62,6 +62,20 @@ public abstract class LuceneQueryChangesTest extends AbstractQueryChangesTest {
   }
 
   @Test
+  public void fullTextWithPostFilteredDestination() throws Exception {
+    Project.NameKey project = Project.nameKey("repo");
+    repo = createAndOpenProject(project);
+    RevCommit commit = repo.parseBody(repo.commit().message("foo;bar").create());
+    Change change = insert(project, newChangeForCommit(repo, commit));
+    createDestinationWithMoreBranchesThanMaxTerms("large", project);
+
+    // The index splits "foo;bar" into two terms; match() would not.
+    assertQuery("message:foo", change);
+    assertQuery("message:foo destination:large", change);
+    assertTooManyTerms("message:foo OR destination:large");
+  }
+
+  @Test
   public void byChangeId() throws Exception {
     Project.NameKey project = Project.nameKey("repo");
     repo = createAndOpenProject(project);

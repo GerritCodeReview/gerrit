@@ -65,6 +65,9 @@ public final class ChangeMessage {
   /** Real user that added this message on behalf of the user recorded in {@link #author}. */
   @Nullable private Account.Id realAuthor;
 
+  /** Whether the message was deleted by rewriting the change meta ref. */
+  private boolean deleted;
+
   private ChangeMessage() {}
 
   public static ChangeMessage create(
@@ -124,6 +127,14 @@ public final class ChangeMessage {
     return patchset;
   }
 
+  public boolean isDeleted() {
+    return deleted;
+  }
+
+  public void setDeleted(boolean deleted) {
+    this.deleted = deleted;
+  }
+
   @Override
   public boolean equals(Object o) {
     if (!(o instanceof ChangeMessage m)) {
@@ -135,12 +146,13 @@ public final class ChangeMessage {
         && Objects.equals(message, m.message)
         && Objects.equals(patchset, m.patchset)
         && Objects.equals(tag, m.tag)
-        && Objects.equals(realAuthor, m.realAuthor);
+        && Objects.equals(realAuthor, m.realAuthor)
+        && deleted == m.deleted;
   }
 
   @Override
   public int hashCode() {
-    return Objects.hash(key, author, writtenOn, message, patchset, tag, realAuthor);
+    return Objects.hash(key, author, writtenOn, message, patchset, tag, realAuthor, deleted);
   }
 
   @Override
@@ -158,6 +170,8 @@ public final class ChangeMessage {
         + patchset
         + ", tag="
         + tag
+        + ", deleted="
+        + deleted
         + ", message=["
         + message
         + "]}";

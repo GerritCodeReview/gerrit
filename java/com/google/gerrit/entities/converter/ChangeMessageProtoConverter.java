@@ -69,6 +69,9 @@ public enum ChangeMessageProtoConverter
     if (realAuthor != null && !Objects.equals(realAuthor, author)) {
       builder.setRealAuthor(accountIdConverter.toProto(realAuthor));
     }
+    if (changeMessage.isDeleted()) {
+      builder.setIsDeleted(true);
+    }
     return builder.build();
   }
 
@@ -89,6 +92,7 @@ public enum ChangeMessageProtoConverter
         proto.hasRealAuthor() ? accountIdConverter.fromProto(proto.getRealAuthor()) : null;
     ChangeMessage changeMessage =
         ChangeMessage.create(key, author, writtenOn, patchSetId, messageTemplate, realAuthor, tag);
+    changeMessage.setDeleted(proto.getIsDeleted());
 
     return changeMessage;
   }

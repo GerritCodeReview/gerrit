@@ -163,6 +163,7 @@ public class DeleteCommentRewriter implements NoteDbRewriter {
         if (key.equals(uuid)) {
           comment.message = newMessage;
           comment.unresolved = false;
+          comment.isDeleted = true;
         }
         comments.add(comment);
       }

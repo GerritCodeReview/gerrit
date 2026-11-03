@@ -21,6 +21,7 @@ import static com.google.gerrit.acceptance.testsuite.project.TestProjectUpdate.a
 import static com.google.gerrit.extensions.client.ListChangesOption.DETAILED_ACCOUNTS;
 import static com.google.gerrit.extensions.client.ListChangesOption.MESSAGES;
 import static com.google.gerrit.server.group.SystemGroupBackend.REGISTERED_USERS;
+import static com.google.gerrit.server.notedb.ChangeNoteFooters.FOOTER_CHANGE_MESSAGE_DELETED;
 import static com.google.gerrit.server.notedb.ChangeNoteUtil.parseCommitMessageRange;
 import static com.google.gerrit.testing.GerritJUnit.assertThrows;
 import static java.util.stream.Collectors.toSet;
@@ -423,7 +424,10 @@ public class ChangeMessagesIT extends AbstractDaemonTest {
         String footersAfter =
             decode(
                 encodingAfter, rawAfter, rangeAfter.get().changeMessageEnd() + 1, rawAfter.length);
-        assertThat(footersBefore).isEqualTo(footersAfter);
+        if (commitBefore.getFooterLines(FOOTER_CHANGE_MESSAGE_DELETED).isEmpty()) {
+          footersBefore += FOOTER_CHANGE_MESSAGE_DELETED.getName() + ": true\n";
+        }
+        assertThat(footersAfter).isEqualTo(footersBefore);
 
         String message =
             decode(

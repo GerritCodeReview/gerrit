@@ -22,6 +22,8 @@ public class ChangeNoteFooters {
   public static final FooterKey FOOTER_BASE = new FooterKey("Base");
   public static final FooterKey FOOTER_BRANCH = new FooterKey("Branch");
   public static final FooterKey FOOTER_CHANGE_ID = new FooterKey("Change-id");
+  public static final FooterKey FOOTER_CHANGE_MESSAGE_DELETED =
+      new FooterKey("Change-message-deleted");
   public static final FooterKey FOOTER_COMMIT = new FooterKey("Commit");
   public static final FooterKey FOOTER_CONTAINS_CONFLICTS = new FooterKey("Contains-Conflicts");
   public static final FooterKey FOOTER_CURRENT = new FooterKey("Current");

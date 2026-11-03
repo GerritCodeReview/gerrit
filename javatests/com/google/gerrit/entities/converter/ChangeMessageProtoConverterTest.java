@@ -45,6 +45,7 @@ public class ChangeMessageProtoConverterTest {
             "This is a change message.",
             Account.id(10003),
             "An arbitrary tag.");
+    changeMessage.setDeleted(true);
 
     Entities.ChangeMessage proto = changeMessageProtoConverter.toProto(changeMessage);
 
@@ -63,6 +64,7 @@ public class ChangeMessageProtoConverterTest {
                     .setId(13))
             .setTag("An arbitrary tag.")
             .setRealAuthor(Entities.Account_Id.newBuilder().setId(10003))
+            .setIsDeleted(true)
             .build();
     assertThat(proto).isEqualTo(expectedProto);
   }
@@ -145,6 +147,7 @@ public class ChangeMessageProtoConverterTest {
             "This is a change message.",
             Account.id(10003),
             "An arbitrary tag.");
+    changeMessage.setDeleted(true);
 
     ChangeMessage convertedChangeMessage =
         changeMessageProtoConverter.fromProto(changeMessageProtoConverter.toProto(changeMessage));
@@ -210,6 +213,7 @@ public class ChangeMessageProtoConverterTest {
                 .put("patchset", PatchSet.Id.class)
                 .put("tag", String.class)
                 .put("realAuthor", Account.Id.class)
+                .put("deleted", boolean.class)
                 .build());
   }
 }

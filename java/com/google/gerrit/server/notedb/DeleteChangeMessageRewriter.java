@@ -16,6 +16,7 @@ package com.google.gerrit.server.notedb;
 
 import static com.google.common.base.Preconditions.checkArgument;
 import static com.google.common.base.Preconditions.checkState;
+import static com.google.gerrit.server.notedb.ChangeNoteFooters.FOOTER_CHANGE_MESSAGE_DELETED;
 import static com.google.gerrit.server.notedb.ChangeNoteUtil.parseCommitMessageRange;
 import static java.util.Objects.requireNonNull;
 import static org.eclipse.jgit.util.RawParseUtils.decode;
@@ -92,11 +93,14 @@ public class DeleteChangeMessageRewriter implements NoteDbRewriter {
         range.isPresent() && range.get().hasChangeMessage(), "failed to parse commit message");
 
     // Only replace the commit message body, which is the user-provided message. The subject and
-    // footers are NoteDb metadata.
+    // footers are NoteDb metadata. Record deletion in a footer, not in user-controlled text.
     Charset encoding = RawParseUtils.parseEncoding(raw);
     String prefix =
         decode(encoding, raw, range.get().subjectStart(), range.get().changeMessageStart());
     String postfix = decode(encoding, raw, range.get().changeMessageEnd() + 1, raw.length);
+    if (commit.getFooterLines(FOOTER_CHANGE_MESSAGE_DELETED).isEmpty()) {
+      postfix += FOOTER_CHANGE_MESSAGE_DELETED.getName() + ": true\n";
+    }
     return prefix + newChangeMessage + postfix;
   }
 

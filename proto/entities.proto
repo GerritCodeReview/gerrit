@@ -96,7 +96,7 @@ message ChangeMessage_Key {
 }
 
 // Serialized form of com.google.gerrit.entities.ChangeMessage.
-// Next ID: 8
+// Next ID: 9
 message ChangeMessage {
   required ChangeMessage_Key key = 1;
   optional Account_Id author_id = 2;
@@ -105,6 +105,7 @@ message ChangeMessage {
   optional PatchSet_Id patchset = 5;
   optional string tag = 6;
   optional Account_Id real_author = 7;
+  optional bool is_deleted = 8;
 }
 
 // Serialized form of com.google.gerrit.extensions.client.ChangeStatus.
@@ -474,7 +475,7 @@ message UserPreferences {
   optional EditPreferencesInfo edit_preferences_info = 3;
 }
 
-// Next Id: 14
+// Next Id: 16
 message HumanComment {
   // Required. Note that the equivalent Java struct does not contain the change
   // ID, so we keep the same format here.
@@ -555,4 +556,5 @@ message HumanComment {
   }
   repeated FixSuggestion fix_suggestions = 13;
   optional bool is_ai = 14;
+  optional bool is_deleted = 15;
 }

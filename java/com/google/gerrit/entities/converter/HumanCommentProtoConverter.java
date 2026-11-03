@@ -64,6 +64,9 @@ public enum HumanCommentProtoConverter
     if (val.isAi != null) {
       res.setIsAi(val.isAi);
     }
+    if (val.isDeleted != null) {
+      res.setIsDeleted(val.isDeleted);
+    }
     if (!val.key.filename.equals(PATCHSET_LEVEL)) {
       InFilePosition.Builder inFilePos =
           InFilePosition.newBuilder()
@@ -156,6 +159,9 @@ public enum HumanCommentProtoConverter
     }
     if (proto.hasIsAi()) {
       res.isAi = proto.getIsAi();
+    }
+    if (proto.hasIsDeleted()) {
+      res.isDeleted = proto.getIsDeleted();
     }
 
     optInFilePosition.ifPresent(

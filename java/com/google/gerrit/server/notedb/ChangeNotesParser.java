@@ -20,6 +20,7 @@ import static com.google.gerrit.server.notedb.ChangeNoteFooters.FOOTER_ATTENTION
 import static com.google.gerrit.server.notedb.ChangeNoteFooters.FOOTER_BASE;
 import static com.google.gerrit.server.notedb.ChangeNoteFooters.FOOTER_BRANCH;
 import static com.google.gerrit.server.notedb.ChangeNoteFooters.FOOTER_CHANGE_ID;
+import static com.google.gerrit.server.notedb.ChangeNoteFooters.FOOTER_CHANGE_MESSAGE_DELETED;
 import static com.google.gerrit.server.notedb.ChangeNoteFooters.FOOTER_CHERRY_PICK_OF;
 import static com.google.gerrit.server.notedb.ChangeNoteFooters.FOOTER_COMMIT;
 import static com.google.gerrit.server.notedb.ChangeNoteFooters.FOOTER_CONTAINS_CONFLICTS;
@@ -1076,6 +1077,8 @@ class ChangeNotesParser {
             changeMsgString.get(),
             realAccountId,
             tag);
+    changeMessage.setDeleted(
+        commit.getFooterLineValues(FOOTER_CHANGE_MESSAGE_DELETED).contains("true"));
     return allChangeMessages.add(changeMessage);
   }
 

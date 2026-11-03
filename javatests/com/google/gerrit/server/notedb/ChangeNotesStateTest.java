@@ -1227,6 +1227,7 @@ public class ChangeNotesStateTest {
                 .put("patchset", PatchSet.Id.class)
                 .put("tag", String.class)
                 .put("realAuthor", Account.Id.class)
+                .put("deleted", boolean.class)
                 .build());
   }
 
@@ -1261,6 +1262,7 @@ public class ChangeNotesStateTest {
                 .put("revId", String.class)
                 .put("serverId", String.class)
                 .put("unresolved", boolean.class)
+                .put("isDeleted", Boolean.class)
                 .put("fixSuggestions", new TypeLiteral<List<FixSuggestion>>() {}.getType())
                 .build());
   }

@@ -51,6 +51,7 @@ import com.google.gerrit.entities.LabelType;
 import com.google.gerrit.entities.PatchSet;
 import com.google.gerrit.entities.RefNames;
 import com.google.gerrit.extensions.annotations.Exports;
+import com.google.gerrit.extensions.api.changes.DeleteCommentInput;
 import com.google.gerrit.extensions.api.changes.DraftInput;
 import com.google.gerrit.extensions.api.changes.RevertInput;
 import com.google.gerrit.extensions.api.changes.ReviewInput;
@@ -464,6 +465,38 @@ public class PostReviewIT extends AbstractDaemonTest {
         .contains("Exceeding maximum comments per user: 1 (existing) + 4 (new) > 2");
 
     assertThat(testCommentHelper.getPublishedComments(r.getChangeId())).hasSize(0);
+  }
+
+  @Test
+  @GerritConfig(name = "change.maxCommentsPerUser", value = "5")
+  public void deletedCommentsDoNotCountTowardsNumberOfCommentsPerUser() throws Exception {
+    when(mockCommentValidator.validateComments(any(), any())).thenReturn(ImmutableList.of());
+
+    PushOneCommit.Result r = createChange();
+    String filePath = r.getChange().currentFilePaths().get(0);
+
+    // Uploading the change added one change message, each review below adds one comment and one
+    // change message, which exhausts the limit of 5.
+    postComment(r, filePath, /* line= */ 1, "first comment");
+    postComment(r, filePath, /* line= */ 2, "second comment");
+
+    BadRequestException exception =
+        assertThrows(
+            BadRequestException.class, () -> postComment(r, filePath, /* line= */ 3, "spam"));
+    assertThat(exception)
+        .hasMessageThat()
+        .contains("Exceeding maximum comments per user: 5 (existing) + 2 (new) > 5");
+
+    for (CommentInfo comment : testCommentHelper.getPublishedComments(r.getChangeId())) {
+      gApi.changes()
+          .id(r.getChangeId())
+          .current()
+          .comment(comment.id)
+          .delete(new DeleteCommentInput("spam"));
+    }
+
+    postComment(r, filePath, /* line= */ 3, "third comment");
+    assertThat(testCommentHelper.getPublishedComments(r.getChangeId())).hasSize(3);
   }
 
   @Test
@@ -1260,6 +1293,17 @@ public class PostReviewIT extends AbstractDaemonTest {
 
   private static CommentInput newComment(String path) {
     return TestCommentHelper.populate(new CommentInput(), path, PostReviewIT.COMMENT_TEXT);
+  }
+
+  private void postComment(PushOneCommit.Result r, String filePath, int line, String message)
+      throws Exception {
+    CommentInput comment = new CommentInput();
+    comment.line = line;
+    comment.message = message;
+    comment.path = filePath;
+    ReviewInput reviewInput = new ReviewInput();
+    reviewInput.comments = ImmutableMap.of(filePath, ImmutableList.of(comment));
+    gApi.changes().id(r.getChangeId()).current().review(reviewInput);
   }
 
   private static CommentValidationContext contextFor(PushOneCommit.Result result) {

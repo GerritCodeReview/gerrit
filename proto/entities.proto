@@ -474,7 +474,7 @@ message UserPreferences {
   optional EditPreferencesInfo edit_preferences_info = 3;
 }
 
-// Next Id: 14
+// Next Id: 16
 message HumanComment {
   // Required. Note that the equivalent Java struct does not contain the change
   // ID, so we keep the same format here.
@@ -555,4 +555,5 @@ message HumanComment {
   }
   repeated FixSuggestion fix_suggestions = 13;
   optional bool is_ai = 14;
+  optional bool is_deleted = 15;
 }

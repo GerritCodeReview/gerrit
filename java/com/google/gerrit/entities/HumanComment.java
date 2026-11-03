@@ -34,6 +34,9 @@ public class HumanComment extends Comment {
 
   public boolean unresolved;
 
+  /** Whether the comment was deleted by rewriting the change meta ref. */
+  public Boolean isDeleted;
+
   public HumanComment(
       Key key,
       Account.Id author,
@@ -88,11 +91,15 @@ public class HumanComment extends Comment {
   public HumanComment(HumanComment comment) {
     super(comment);
     this.unresolved = comment.unresolved;
+    this.isDeleted = comment.isDeleted;
   }
 
   @Override
   public String toString() {
-    return toStringHelper().add("unresolved", unresolved).toString();
+    return toStringHelper()
+        .add("unresolved", unresolved)
+        .add("isDeleted", Objects.toString(isDeleted, ""))
+        .toString();
   }
 
   @Override
@@ -103,11 +110,12 @@ public class HumanComment extends Comment {
     if (!super.equals(otherObject)) {
       return false;
     }
-    return unresolved == otherComment.unresolved;
+    return unresolved == otherComment.unresolved
+        && Objects.equals(isDeleted, otherComment.isDeleted);
   }
 
   @Override
   public int hashCode() {
-    return Objects.hash(super.hashCode(), unresolved);
+    return Objects.hash(super.hashCode(), unresolved, isDeleted);
   }
 }

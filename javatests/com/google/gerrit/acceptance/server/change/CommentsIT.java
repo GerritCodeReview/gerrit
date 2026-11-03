@@ -2586,7 +2586,10 @@ public class CommentsIT extends AbstractDaemonTest {
           assertThat(commentMapAfter).containsKey(targetCommentUuid);
           HumanComment comment = commentMapAfter.get(targetCommentUuid);
           assertThat(comment.message).isEqualTo(expectedMessage);
-          comment.message = commentMapBefore.get(targetCommentUuid).message;
+          assertThat(comment.isDeleted).isTrue();
+          HumanComment commentBefore = commentMapBefore.get(targetCommentUuid);
+          comment.message = commentBefore.message;
+          comment.isDeleted = commentBefore.isDeleted;
           commentMapAfter.put(targetCommentUuid, comment);
           assertThat(commentMapAfter).isEqualTo(commentMapBefore);
         } else {

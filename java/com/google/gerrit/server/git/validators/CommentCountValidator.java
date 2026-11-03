@@ -85,10 +85,12 @@ public class CommentCountValidator implements CommentValidator {
 
     Account.Id userId = user.asIdentifiedUser().getAccountId();
 
-    // Count existing comments per user only if needed
+    // Count existing comments per user only if needed. Deleted comments are still present in
+    // NoteDb, but don't count, as otherwise deleting them wouldn't let the user comment again.
     long existing =
         notes.getHumanComments().values().stream()
             .filter(c -> c.author != null && c.author.getId().equals(userId))
+            .filter(c -> !Boolean.TRUE.equals(c.isDeleted))
             .count();
     existing +=
         notes.getChangeMessages().stream()

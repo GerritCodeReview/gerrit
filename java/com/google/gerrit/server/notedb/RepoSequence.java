@@ -24,6 +24,7 @@ import com.github.rholder.retry.RetryException;
 import com.github.rholder.retry.Retryer;
 import com.github.rholder.retry.RetryerBuilder;
 import com.github.rholder.retry.StopStrategies;
+import com.github.rholder.retry.StopStrategy;
 import com.github.rholder.retry.WaitStrategies;
 import com.google.common.annotations.VisibleForTesting;
 import com.google.common.base.Throwables;
@@ -167,7 +168,10 @@ public class RepoSequence implements Sequence {
   }
 
   @VisibleForTesting
-  static RetryerBuilder<ImmutableList<Integer>> retryerBuilder() {
+  static final StopStrategy PRODUCTION_STOP = StopStrategies.stopAfterDelay(30, TimeUnit.SECONDS);
+
+  @VisibleForTesting
+  static RetryerBuilder<ImmutableList<Integer>> retryerBuilder(StopStrategy stopStrategy) {
     return RetryerBuilder.<ImmutableList<Integer>>newBuilder()
         .retryIfException(
             t ->
@@ -178,10 +182,11 @@ public class RepoSequence implements Sequence {
             WaitStrategies.join(
                 WaitStrategies.exponentialWait(5, TimeUnit.SECONDS),
                 WaitStrategies.randomWait(50, TimeUnit.MILLISECONDS)))
-        .withStopStrategy(StopStrategies.stopAfterDelay(30, TimeUnit.SECONDS));
+        .withStopStrategy(stopStrategy);
   }
 
-  private static final Retryer<ImmutableList<Integer>> RETRYER = retryerBuilder().build();
+  private static final Retryer<ImmutableList<Integer>> RETRYER =
+      retryerBuilder(PRODUCTION_STOP).build();
 
   private final GitRepositoryManager repoManager;
   private final GitReferenceUpdated gitRefUpdated;

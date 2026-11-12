@@ -16,12 +16,16 @@ package com.google.gerrit.sshd.commands;
 
 import com.google.gerrit.entities.CoreDownloadSchemes;
 import com.google.gerrit.server.config.DownloadConfig;
+import com.google.gerrit.server.git.WorkQueue;
 import com.google.gerrit.sshd.CommandModule;
 import com.google.gerrit.sshd.CommandName;
 import com.google.gerrit.sshd.Commands;
 import com.google.gerrit.sshd.DispatchCommandProvider;
 import com.google.gerrit.sshd.SuExec;
 import com.google.gerrit.sshd.plugin.LfsPluginAuthCommand.LfsPluginAuthCommandModule;
+import com.google.inject.Provides;
+import com.google.inject.Singleton;
+import java.util.concurrent.ScheduledExecutorService;
 
 /** Register the commands a Gerrit server supports. */
 public class DefaultCommandModule extends CommandModule {
@@ -130,6 +134,13 @@ public class DefaultCommandModule extends CommandModule {
     alias(logging, "set", SetLoggingLevelCommand.class);
 
     install(lfsPluginAuthModule);
+  }
+
+  @Provides
+  @Singleton
+  @LogLevelResetExecutor
+  ScheduledExecutorService provideLogLevelResetExecutor(WorkQueue workQueue) {
+    return workQueue.createQueue(1, "LogLevelReset");
   }
 
   private boolean sshEnabled() {

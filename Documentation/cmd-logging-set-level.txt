@@ -10,7 +10,8 @@ gerrit logging set - set the logging level.
 --
 _ssh_ -p <port> <host> _gerrit logging set-level_ | _set_
   <LEVEL>
-  <NAME>
+  [<NAME>]
+  [--reset-after <DURATION>]
 --
 
 == DESCRIPTION
@@ -34,6 +35,32 @@ and cannot be matched.  If such a class is loaded later, its logger is created
 with its configured or inherited level; a previously issued `set-level` command
 does not apply to it retroactively.
 
+--reset-after <DURATION>::
+  Automatically reset the matched loggers back to the level they had before this
+  command after the specified duration.  This is useful when temporarily enabling
+  verbose logging for troubleshooting so that loggers are guaranteed to revert
+  even if the operator forgets to reset them manually.
++
+The duration is expressed as an integer followed by a unit suffix:
+`ms` (milliseconds), `s` / `sec` / `seconds`, `m` / `min` / `minutes`,
+`h` / `hr` / `hours`, `d` / `day` / `days`, `w` / `week` / `weeks`.
++
+If `set-level` is called again for the same loggers before the timer fires, the
+later command supersedes the earlier pending reset for the loggers it matches:
+the earlier reset no longer fires for those loggers.  An explicit
+`set-level reset` likewise cancels pending resets.  Overlapping temporary changes
+all revert to the level that was in effect before the first temporary change, not
+to an intervening temporary value.  For example, in a sequence
+`WARN -> DEBUG -> TRACE` (each with `--reset-after`), once the surviving timer
+fires the logger returns to `WARN`; two overlapping temporary changes to the same
+level likewise revert rather than becoming permanent.
++
+If the Gerrit server is restarted before the timer fires, the scheduled reset
+is lost; however, the logging configuration is also reset on restart, so the
+logger levels return to their configured defaults regardless.
++
+This option has no effect when LEVEL is 'reset'.
+
 == ACCESS
 Caller must have the ADMINISTRATE_SERVER capability.
 
@@ -47,6 +74,16 @@ $ssh -p 29418 review.example.com gerrit logging set-level debug com.google.
 Reset the logging level of every logger to what they were at deployment time.
 ----
 $ssh -p 29418 review.example.com gerrit logging set-level reset
+----
+
+Enable DEBUG logging for a package for 2 hours, then revert automatically.
+----
+$ssh -p 29418 review.example.com gerrit logging set-level debug com.google.gerrit.server --reset-after 2h
+----
+
+Enable TRACE logging for 30 minutes using the short alias.
+----
+$ssh -p 29418 review.example.com gerrit logging set trace com.google.gerrit --reset-after 30min
 ----
 
 GERRIT

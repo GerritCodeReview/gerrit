@@ -10,7 +10,9 @@ junit_tests(
         "//java/com/google/gerrit/sshd",
         "//java/com/google/gerrit/testing:gerrit-test-util",
         "//lib:jgit",
+        "//lib/log:log4j",
         "//lib/mina:sshd",
+        "//lib/mockito",
         "//lib/truth",
     ],
 )

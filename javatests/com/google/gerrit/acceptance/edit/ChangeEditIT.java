@@ -16,6 +16,8 @@ package com.google.gerrit.acceptance.edit;
 
 import static com.google.common.collect.Iterables.getOnlyElement;
 import static com.google.common.truth.Truth.assertThat;
+import static com.google.gerrit.acceptance.TestExtensions.TestCommitValidationListener;
+import static com.google.gerrit.acceptance.TestExtensions.TestValidationOptionsListener;
 import static com.google.gerrit.acceptance.testsuite.project.TestProjectUpdate.block;
 import static com.google.gerrit.entities.Patch.COMMIT_MSG;
 import static com.google.gerrit.extensions.client.ListChangesOption.CURRENT_COMMIT;
@@ -33,6 +35,8 @@ import com.google.common.collect.ImmutableList;
 import com.google.common.collect.ImmutableMap;
 import com.google.common.collect.Iterables;
 import com.google.gerrit.acceptance.AbstractDaemonTest;
+import com.google.gerrit.acceptance.ExtensionRegistry;
+import com.google.gerrit.acceptance.ExtensionRegistry.Registration;
 import com.google.gerrit.acceptance.PushOneCommit;
 import com.google.gerrit.acceptance.RestResponse;
 import com.google.gerrit.acceptance.TestProjectInput;
@@ -131,6 +135,7 @@ public class ChangeEditIT extends AbstractDaemonTest {
   @Inject private RequestScopeOperations requestScopeOperations;
   @Inject private AccountOperations accountOperations;
   @Inject private ChangeOperations changeOperations;
+  @Inject private ExtensionRegistry extensionRegistry;
 
   private String changeId;
   private String changeId2;
@@ -256,6 +261,50 @@ public class ChangeEditIT extends AbstractDaemonTest {
     sender.clear();
     gApi.changes().id(changeId).edit().publish();
     assertThat(sender.getMessages()).isNotEmpty();
+  }
+
+  @Test
+  public void publishEditWithValidationOptions() throws Exception {
+    createArbitraryEditFor(changeId);
+    PublishChangeEditInput publishInput = new PublishChangeEditInput();
+    publishInput.validationOptions = ImmutableMap.of("key", "value");
+    TestCommitValidationListener testCommitValidationListener = new TestCommitValidationListener();
+    TestValidationOptionsListener testValidationOptionsListener =
+        new TestValidationOptionsListener();
+
+    try (Registration registration =
+        extensionRegistry
+            .newRegistration()
+            .add(testCommitValidationListener)
+            .add(testValidationOptionsListener)) {
+      gApi.changes().id(changeId).edit().publish(publishInput);
+
+      assertThat(testCommitValidationListener.receiveEvent.pushOptions)
+          .containsExactly("key", "value");
+      assertThat(testValidationOptionsListener.validationOptions).containsExactly("key", "value");
+    }
+  }
+
+  @Test
+  public void publishEditWithValidationOptionsRest() throws Exception {
+    createArbitraryEditFor(changeId);
+    PublishChangeEditInput publishInput = new PublishChangeEditInput();
+    publishInput.validationOptions = ImmutableMap.of("key", "value");
+    TestCommitValidationListener testCommitValidationListener = new TestCommitValidationListener();
+    TestValidationOptionsListener testValidationOptionsListener =
+        new TestValidationOptionsListener();
+
+    try (Registration registration =
+        extensionRegistry
+            .newRegistration()
+            .add(testCommitValidationListener)
+            .add(testValidationOptionsListener)) {
+      adminRestSession.post(urlPublish(changeId), publishInput).assertNoContent();
+
+      assertThat(testCommitValidationListener.receiveEvent.pushOptions)
+          .containsExactly("key", "value");
+      assertThat(testValidationOptionsListener.validationOptions).containsExactly("key", "value");
+    }
   }
 
   @Test

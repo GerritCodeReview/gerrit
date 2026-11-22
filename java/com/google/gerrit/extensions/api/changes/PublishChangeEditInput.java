@@ -22,4 +22,6 @@ public class PublishChangeEditInput {
   public NotifyHandling notify = NotifyHandling.ALL;
 
   public Map<RecipientType, NotifyInfo> notifyDetails;
+
+  public Map<String, String> validationOptions;
 }

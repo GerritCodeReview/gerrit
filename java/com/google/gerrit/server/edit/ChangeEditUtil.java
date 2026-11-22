@@ -17,6 +17,7 @@ package com.google.gerrit.server.edit;
 import static com.google.common.base.Preconditions.checkArgument;
 import static com.google.gerrit.server.update.context.RefUpdateContext.RefUpdateType.CHANGE_MODIFICATION;
 
+import com.google.common.collect.ImmutableListMultimap;
 import com.google.gerrit.entities.Change;
 import com.google.gerrit.entities.PatchSet;
 import com.google.gerrit.entities.RefNames;
@@ -160,6 +161,29 @@ public class ChangeEditUtil {
       ChangeEdit edit,
       NotifyResolver.Result notify)
       throws IOException, RestApiException, UpdateException {
+    publish(updateFactory, notes, user, edit, notify, ImmutableListMultimap.of());
+  }
+
+  /**
+   * Promote change edit to patch set, by squashing the edit into its parent.
+   *
+   * @param updateFactory factory for creating updates.
+   * @param notes the {@code ChangeNotes} of the change to which the change edit belongs
+   * @param user the current user
+   * @param edit change edit to publish
+   * @param notify Notify handling that defines to whom email notifications should be sent after the
+   *     change edit is published.
+   * @param validationOptions validation options to forward to commit validation and validation
+   *     options listeners.
+   */
+  public void publish(
+      BatchUpdate.Factory updateFactory,
+      ChangeNotes notes,
+      CurrentUser user,
+      ChangeEdit edit,
+      NotifyResolver.Result notify,
+      ImmutableListMultimap<String, String> validationOptions)
+      throws IOException, RestApiException, UpdateException {
     Change change = edit.getChange();
     try (Repository repo = gitManager.openRepository(change.getProject());
         ObjectInserter oi = repo.newObjectInserter();
@@ -175,7 +199,8 @@ public class ChangeEditUtil {
       PatchSetInserter inserter =
           patchSetInserterFactory
               .create(notes, psId, squashed)
-              .setSendEmail(!change.isWorkInProgress());
+              .setSendEmail(!change.isWorkInProgress())
+              .setValidationOptions(validationOptions);
 
       StringBuilder message =
           new StringBuilder("Patch Set ").append(inserter.getPatchSetId().get()).append(": ");

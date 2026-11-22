@@ -495,21 +495,21 @@
 
     ["org.assertj:assertj-core:3.27.7:sources","5ba6de05730cf76021001f8437f35db4cb5b513465d4ace8c3a6fcd68d9a19ee",1168911636],
 
-    ["org.bouncycastle:bcpg-jdk18on:1.86","8a52ea45b2063f6d41b8ca94409f255a1f4604922f7451c18a7cfd3a3c5b85ab",445557240,{"requests":[{"force_version":true}],"variants":["org.bouncycastle:bcpg-jdk18on:jar:sources"]}],
+    ["org.bouncycastle:bcpg-jdk18on:1.87","e947b0a18f4f5fc62c925b65f0eaf5987ed3605c6f8b42147d8ac72f11351234",957625885,{"requests":[{"force_version":true}],"variants":["org.bouncycastle:bcpg-jdk18on:jar:sources"]}],
 
-    ["org.bouncycastle:bcpg-jdk18on:1.86:sources","02c36d0c102abbae4ce5c81449cf66338f6befcec2844fc07d685c412e20f1d6",1993303228],
+    ["org.bouncycastle:bcpg-jdk18on:1.87:sources","3179bf1b193dbb530aac90d2c04ef65369d1034ba2e3e961ba148f4cdf24c42d",462911085],
 
-    ["org.bouncycastle:bcpkix-jdk18on:1.86","8d8b41a4b149bdae8d331f059a578870954d1e3ff29f8269a9eb3ee19a7e4ef7",-99937908,{"requests":[{"force_version":true}],"variants":["org.bouncycastle:bcpkix-jdk18on:jar:sources"]}],
+    ["org.bouncycastle:bcpkix-jdk18on:1.87","a44be2660d72ed88673372b8cc2d53a25a5aaf27122fb803ed93f07147536aa1",-1029981166,{"requests":[{"force_version":true}],"variants":["org.bouncycastle:bcpkix-jdk18on:jar:sources"]}],
 
-    ["org.bouncycastle:bcpkix-jdk18on:1.86:sources","0bb00b50a80404e40c6465cb8012d3835d2a9100d94d16eaa9efed4587d7e34d",-1186044978],
+    ["org.bouncycastle:bcpkix-jdk18on:1.87:sources","7fc110673a24b6b43565d723bc42f5b03a31049555493158e8a308b632a69477",-1826164383],
 
     ["org.bouncycastle:bcprov-jdk18on:1.86","2af190b300cbb0b35e248ccf5f4a06b6072030aeb3da7a98ec73abe5b4cb371f",-798332,{"requests":[{"force_version":true}],"variants":["org.bouncycastle:bcprov-jdk18on:jar:sources"]}],
 
     ["org.bouncycastle:bcprov-jdk18on:1.86:sources","34a8b7dcb030a08ddd5356d3d5be962f9299ca5275e1460273186f8fdbe44c34",-1579293792],
 
-    ["org.bouncycastle:bcutil-jdk18on:1.86","1c268e15f785aafb1e4670d8d6e5f856f69475e96c162dadcd1ff9b350e9139f",-726925109,{"requests":[{"force_version":true}],"variants":["org.bouncycastle:bcutil-jdk18on:jar:sources"]}],
+    ["org.bouncycastle:bcutil-jdk18on:1.87","af46dd381553fdc466cd0c18f8bf2144c7dbcb7337eee3e16cab15e96613ddf0",-2146082169,{"requests":[{"force_version":true}],"variants":["org.bouncycastle:bcutil-jdk18on:jar:sources"]}],
 
-    ["org.bouncycastle:bcutil-jdk18on:1.86:sources","a79e8cdbc04a24aecf64503eda9a4aa61019132484c64f7ce32a68ac30ef6df7",75455658],
+    ["org.bouncycastle:bcutil-jdk18on:1.87:sources","764043f9d808b5504abef712b252cd0edb27439a84a1372ffbca5cea6adfb563",-879537794],
 
     ["org.checkerframework:checker-compat-qual:2.5.3","d76b9afea61c7c082908023f0cbc1427fab9abd2df915c8b8a3e7a509bccbc6d",-963696355,{"variants":["org.checkerframework:checker-compat-qual:jar:sources"]}],
 

@@ -58,7 +58,10 @@ by project name.
 
 Branch(b)::
 Limit the results to the projects having the specified branch and
-include the sha1 of the branch in the results.
+include the sha1 of the branch in the results. A name starting with
+`refs/` must match a ref exactly, and `HEAD` is the project's HEAD.
+Other names are branch names, e.g. `master` stands for
+`refs/heads/master`.
 +
 Get projects that have a 'master' branch:
 +

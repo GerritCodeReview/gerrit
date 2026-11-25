@@ -15,10 +15,23 @@ import {customElement, property, state} from 'lit/decorators.js';
 import {resolve} from '../../../models/dependency';
 import {configModelToken} from '../../../models/config/config-model';
 import {subscribe} from '../../lit/subscription-controller';
-import '@material/web/icon/icon';
 import {materialStyles} from '../../../styles/gr-material-styles';
 
 const INTERPOLATE_URL_PATTERN = /\${([\w]+)}/g;
+
+const AVATAR_COLORS = [
+  '#283593', // Indigo 800
+  '#00695c', // Teal 800
+  '#c62828', // Red 800
+  '#6a1b9a', // Purple 800
+  '#1565c0', // Blue 800
+  '#2e7d32', // Green 800
+  '#d84315', // Deep Orange 800
+  '#37474f', // Blue Grey 800
+  '#00838f', // Cyan 800
+  '#4e342e', // Brown 800
+  '#4527a0', // Deep Purple 800
+];
 
 declare global {
   interface HTMLElementTagNameMap {
@@ -73,7 +86,8 @@ export class GrAccountDropdown extends LitElement {
         } else {
           this.switchAccountUrl = '';
         }
-        this.hasAvatars = !!(cfg && cfg.plugin && cfg.plugin.has_avatars);
+
+        this.hasAvatars = !!cfg?.plugin?.has_avatars;
       }
     );
   }
@@ -96,16 +110,26 @@ export class GrAccountDropdown extends LitElement {
       css`
         gr-dropdown {
           padding: 0 var(--spacing-m);
-          --gr-button-text-color: var(--header-text-color);
+          --md-sys-color-on-surface-variant: var(--header-text-color);
           --gr-dropdown-item-color: var(--primary-text-color);
         }
-        gr-avatar {
-          height: 2em;
-          width: 2em;
+        gr-avatar,
+        .generated-avatar {
+          height: 28px;
+          width: 28px;
           vertical-align: middle;
+          flex-shrink: 0;
         }
-        md-icon[filled] {
-          font-variation-settings: 'FILL' 1;
+        .generated-avatar {
+          display: inline-flex;
+          align-items: center;
+          justify-content: center;
+          border-radius: 50%;
+          color: #fff;
+          font-size: 14px;
+          font-weight: 500;
+          line-height: 1;
+          user-select: none;
         }
       `,
     ];
@@ -113,24 +137,29 @@ export class GrAccountDropdown extends LitElement {
 
   override render() {
     return html`<gr-dropdown
-      link=""
       .items=${this.links}
       .topContent=${this.topContent}
       @tap-item-shortcuts=${this.handleShortcutsTap}
       .horizontalAlign=${'right'}
       .verticalOffset=${40}
+      useIconButton
     >
-      ${this.showMobile && !this.hasAvatars
-        ? html`<md-icon filled>account_circle</md-icon>`
-        : html`<span ?hidden=${this.hasAvatars}
-            >${this.accountName(this.account)}</span
+      ${this.hasAvatars && this.account?.avatars?.length
+        ? html`<gr-avatar
+            .account=${this.account}
+            .imageSize=${56}
+            role="img"
+            aria-label=${this.accountName(this.account)}
+            title=${this.accountName(this.account)}
+          ></gr-avatar>`
+        : html`<span
+            class="generated-avatar"
+            style="background-color: ${this.getAvatarColor()}"
+            role="img"
+            aria-label=${this.accountName(this.account)}
+            title=${this.accountName(this.account)}
+            >${this.getAvatarInitial()}</span
           >`}
-      <gr-avatar
-        .account=${this.account}
-        ?hidden=${!this.hasAvatars}
-        .imageSize=${56}
-        aria-label="Account avatar"
-      ></gr-avatar>
     </gr-dropdown>`;
   }
 
@@ -192,6 +221,23 @@ export class GrAccountDropdown extends LitElement {
       INTERPOLATE_URL_PATTERN,
       (_, p1) => replacements[p1] || ''
     );
+  }
+
+  private getAvatarInitial() {
+    const name = this.accountName(this.account).trim();
+    return Array.from(name)[0]?.toLocaleUpperCase() || '?';
+  }
+
+  private getAvatarColor() {
+    const name = this.accountName(this.account).trim().toLowerCase();
+
+    let hash = 0;
+
+    for (let i = 0; i < name.length; i++) {
+      hash = (hash * 31 + name.charCodeAt(i)) | 0;
+    }
+
+    return AVATAR_COLORS[(hash >>> 0) % AVATAR_COLORS.length];
   }
 
   private accountName(account?: AccountInfo) {

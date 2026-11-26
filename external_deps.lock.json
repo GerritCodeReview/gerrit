@@ -26,8 +26,8 @@
     "com.google.gitiles:blame-cache": -1424275928,
     "com.google.gitiles:gitiles-servlet": 1993647825,
     "com.google.guava:failureaccess": -2032498474,
-    "com.google.guava:guava": -1756621521,
-    "com.google.guava:guava-testlib": -203887467,
+    "com.google.guava:guava": -1528933390,
+    "com.google.guava:guava-testlib": 23800664,
     "com.google.inject.extensions:guice-assistedinject": -1667539622,
     "com.google.inject.extensions:guice-servlet": 569202692,
     "com.google.inject:guice": -1660789120,
@@ -221,11 +221,11 @@
     "com.beust:jcommander:jar:sources": -377940076,
     "com.github.ben-manes.caffeine:caffeine": 386266583,
     "com.github.ben-manes.caffeine:caffeine:jar:sources": 824791053,
-    "com.github.ben-manes.caffeine:guava": -586447867,
+    "com.github.ben-manes.caffeine:guava": -627237700,
     "com.github.ben-manes.caffeine:guava:jar:sources": -2102940169,
-    "com.github.rholder:guava-retrying": -193656863,
+    "com.github.rholder:guava-retrying": 2017832288,
     "com.github.rholder:guava-retrying:jar:sources": 402259526,
-    "com.google.auto.factory:auto-factory": 117391549,
+    "com.google.auto.factory:auto-factory": -1430494422,
     "com.google.auto.factory:auto-factory:jar:sources": 1626334411,
     "com.google.auto.service:auto-service-annotations": -2030804522,
     "com.google.auto.service:auto-service-annotations:jar:sources": 1880995980,
@@ -233,13 +233,13 @@
     "com.google.auto.value:auto-value-annotations": 818774630,
     "com.google.auto.value:auto-value-annotations:jar:sources": -1313058273,
     "com.google.auto.value:auto-value:jar:sources": -1087092342,
-    "com.google.auto:auto-common": 1232278285,
+    "com.google.auto:auto-common": 2063830196,
     "com.google.auto:auto-common:jar:sources": 1238804620,
     "com.google.code.findbugs:jsr305": 1028218835,
     "com.google.code.findbugs:jsr305:jar:sources": 1130389911,
     "com.google.code.gson:gson": 1676184452,
     "com.google.code.gson:gson:jar:sources": -1194250318,
-    "com.google.common.html.types:types": -560413073,
+    "com.google.common.html.types:types": -2088423028,
     "com.google.common.html.types:types:jar:sources": 1541167117,
     "com.google.errorprone:error_prone_annotations": -2118374750,
     "com.google.errorprone:error_prone_annotations:jar:sources": -88858373,
@@ -257,34 +257,34 @@
     "com.google.gitiles:gitiles-servlet:jar:sources": 192620509,
     "com.google.guava:failureaccess": -121989663,
     "com.google.guava:failureaccess:jar:sources": 2092951686,
-    "com.google.guava:guava": -1983533712,
-    "com.google.guava:guava-testlib": 869030181,
-    "com.google.guava:guava-testlib:jar:sources": -1116521441,
-    "com.google.guava:guava:jar:sources": 1163674882,
+    "com.google.guava:guava": -789298037,
+    "com.google.guava:guava-testlib": -1321675400,
+    "com.google.guava:guava-testlib:jar:sources": 939753546,
+    "com.google.guava:guava:jar:sources": 1782109476,
     "com.google.guava:listenablefuture": -181371066,
-    "com.google.inject.extensions:guice-assistedinject": -191835468,
+    "com.google.inject.extensions:guice-assistedinject": 1387397394,
     "com.google.inject.extensions:guice-assistedinject:jar:sources": 1682505664,
-    "com.google.inject.extensions:guice-servlet": -1455734849,
+    "com.google.inject.extensions:guice-servlet": -526764835,
     "com.google.inject.extensions:guice-servlet:jar:sources": 1055060429,
-    "com.google.inject:guice": -1714385564,
+    "com.google.inject:guice": 255457759,
     "com.google.inject:guice:jar:sources": 1581524423,
     "com.google.j2objc:j2objc-annotations": -1833492981,
     "com.google.j2objc:j2objc-annotations:jar:sources": 1596689722,
-    "com.google.jimfs:jimfs": -542987600,
+    "com.google.jimfs:jimfs": 343995569,
     "com.google.jimfs:jimfs:jar:sources": 1692501412,
     "com.google.jsinterop:jsinterop-annotations": 1916195800,
     "com.google.jsinterop:jsinterop-annotations:jar:sources": -1738684177,
     "com.google.protobuf:protobuf-java": -1428941287,
     "com.google.protobuf:protobuf-java:jar:sources": -121171885,
-    "com.google.template:soy": 296053403,
+    "com.google.template:soy": 526600308,
     "com.google.template:soy:jar:sources": 934091432,
-    "com.google.truth.extensions:truth-java8-extension": 2072975728,
+    "com.google.truth.extensions:truth-java8-extension": -1718122074,
     "com.google.truth.extensions:truth-java8-extension:jar:sources": -404559504,
-    "com.google.truth.extensions:truth-liteproto-extension": -47385409,
+    "com.google.truth.extensions:truth-liteproto-extension": -523061563,
     "com.google.truth.extensions:truth-liteproto-extension:jar:sources": -96134878,
-    "com.google.truth.extensions:truth-proto-extension": 92287925,
+    "com.google.truth.extensions:truth-proto-extension": -1584173100,
     "com.google.truth.extensions:truth-proto-extension:jar:sources": -1961892523,
-    "com.google.truth:truth": 1710077790,
+    "com.google.truth:truth": 432009504,
     "com.google.truth:truth:jar:sources": -1194452779,
     "com.googlecode.javaewah:JavaEWAH": 157530325,
     "com.googlecode.javaewah:JavaEWAH:jar:sources": 728434282,
@@ -466,15 +466,15 @@
     "org.jruby:jruby-complete:jar:sources": 554963637,
     "org.jsoup:jsoup": 789840847,
     "org.jsoup:jsoup:jar:sources": 1377510617,
-    "org.jspecify:jspecify": -797399878,
-    "org.jspecify:jspecify:jar:sources": 1011232509,
+    "org.jspecify:jspecify": 981154265,
+    "org.jspecify:jspecify:jar:sources": -1304428768,
     "org.mockito:mockito-core": -1882151935,
     "org.mockito:mockito-core:jar:sources": 41691546,
     "org.nibor.autolink:autolink": 1237374319,
     "org.nibor.autolink:autolink:jar:sources": 1695391615,
     "org.objenesis:objenesis": -1055367721,
     "org.objenesis:objenesis:jar:sources": 707329220,
-    "org.openid4java:openid4java": 1656473252,
+    "org.openid4java:openid4java": 155475270,
     "org.openid4java:openid4java:jar:sources": 789962531,
     "org.openjdk.jmh:jmh-core": -381500549,
     "org.openjdk.jmh:jmh-core:jar:sources": -1014071512,
@@ -679,17 +679,17 @@
     },
     "com.google.guava:guava": {
       "shasums": {
-        "jar": "1e301f0c52ac248b0b14fdc3d12283c77252d4d6f48521d572e7d8c4c2cc4ac7",
-        "sources": "79423ae87a2203950e0e3ce2a00682b3b8d8557e631bbf662dba5494fe3b55cb"
+        "jar": "97b79ec3f2c0a6313a0c2df51ce1abdf8907e6531803467b81efcaaf99b35161",
+        "sources": "4f183ff540044f5ce4f9c1084888510632dfac2953ced0da45760bc74d99f4ca"
       },
-      "version": "33.5.0-jre"
+      "version": "33.8.0-jre"
     },
     "com.google.guava:guava-testlib": {
       "shasums": {
-        "jar": "d98a26c3c32803007ca4a1126f36d66cc0ba4b4471eb650ed2e329a2b49b285b",
-        "sources": "b535fa90b57f7b44167383e5c60d73f4086c6cbab474fb6cadb29df9d241b321"
+        "jar": "000e5ed77a98960f3a4d09d46ee81eae97a910f5d1ee581de7c75ac693c4f488",
+        "sources": "ac33201d640297c9ca59930254ad219130231591a1c325ea0aa0dab6729c6122"
       },
-      "version": "33.5.0-jre"
+      "version": "33.8.0-jre"
     },
     "com.google.guava:listenablefuture": {
       "shasums": {
@@ -1418,10 +1418,10 @@
     },
     "org.jspecify:jspecify": {
       "shasums": {
-        "jar": "1fad6e6be7557781e4d33729d49ae1cdc8fdda6fe477bb0cc68ce351eafdfbab",
-        "sources": "adf0898191d55937fb3192ba971826f4f294292c4a960740f3c27310e7b70296"
+        "jar": "070d75f261fe4c5b8202508366715f7f2d4660f88c8ef7e6d3575e48c9683b66",
+        "sources": "230c491aac6d2a2b7e66b68d4331b1d2626f1bf3a372c33bbe2b077297e46c45"
       },
-      "version": "1.0.0"
+      "version": "1.0.1"
     },
     "org.mockito:mockito-core": {
       "shasums": {

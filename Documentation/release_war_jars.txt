@@ -33,7 +33,7 @@ flogger-log4j-backend
 flogger-system-backend
 google-extensions
 gson
-guava-33.5.0-jre
+guava-33.8.0-jre
 guava-retrying
 guice
 guice-assistedinject

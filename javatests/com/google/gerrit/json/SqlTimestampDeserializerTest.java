@@ -35,6 +35,20 @@ public class SqlTimestampDeserializerTest {
   }
 
   @Test
+  public void serializesInRestApiTimestampFormat() {
+    // Documentation/rest-api.txt, section "Timestamp": UTC, 'yyyy-mm-dd hh:mm:ss.fffffffff'.
+    // Only milliseconds are written, the other fractional digits are zeros.
+    assertThat(serialize("1970-01-01T00:00:00Z")).isEqualTo("1970-01-01 00:00:00.000000000");
+    assertThat(serialize("2026-11-26T14:34:35.160Z")).isEqualTo("2026-11-26 14:34:35.160000000");
+    assertThat(serialize("2000-02-29T08:15:30.007Z")).isEqualTo("2000-02-29 08:15:30.007000000");
+    assertThat(serialize("9999-12-31T23:59:59.999Z")).isEqualTo("9999-12-31 23:59:59.999000000");
+
+    Timestamp withNanos = Timestamp.from(Instant.parse("2026-11-26T14:34:35Z"));
+    withNanos.setNanos(123_456_789);
+    assertThat(serialize(withNanos)).isEqualTo("2026-11-26 14:34:35.123000000");
+  }
+
+  @Test
   public void serializesLikeUsLocaleInAnyJvmLocale() {
     // Match the documented REST API timestamp format (Gregorian years and ASCII digits), even if
     // the default locale of the JVM uses another calendar or other digits.
@@ -71,5 +85,13 @@ public class SqlTimestampDeserializerTest {
     } finally {
       Locale.setDefault(saved);
     }
+  }
+
+  private String serialize(String instant) {
+    return serialize(Timestamp.from(Instant.parse(instant)));
+  }
+
+  private String serialize(Timestamp timestamp) {
+    return deserializer.serialize(timestamp, Timestamp.class, null).getAsString();
   }
 }

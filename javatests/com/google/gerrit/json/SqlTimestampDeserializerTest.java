@@ -19,9 +19,12 @@ import static com.google.common.truth.Truth.assertWithMessage;
 
 import com.google.gson.JsonPrimitive;
 import java.sql.Timestamp;
+import java.text.SimpleDateFormat;
 import java.time.Instant;
+import java.util.ArrayList;
 import java.util.List;
 import java.util.Locale;
+import java.util.TimeZone;
 import org.junit.Test;
 
 public class SqlTimestampDeserializerTest {
@@ -35,30 +38,69 @@ public class SqlTimestampDeserializerTest {
   }
 
   @Test
-  public void serializesTheSameInEveryDefaultLocale() {
-    List<Timestamp> timestamps =
+  public void serializesLikeSimpleDateFormat() {
+    List<Timestamp> timestamps = new ArrayList<>();
+    // SimpleDateFormat uses the Julian calendar before 1582-10-15, so it is only a reference from
+    // then on. Earlier dates are covered by serializesDatesBefore1582InGregorianCalendar.
+    for (String t :
         List.of(
-            Timestamp.from(Instant.parse("2026-11-26T14:34:35.160Z")),
-            Timestamp.from(Instant.parse("1000-01-01T00:00:00Z")),
-            Timestamp.from(Instant.parse("+10000-01-01T00:00:00Z")));
+            "1970-01-01T00:00:00Z",
+            "2026-11-26T14:34:35.160Z",
+            "1582-10-15T00:00:00Z",
+            "1582-10-15T00:00:00.001Z",
+            "1600-02-29T08:15:30.007Z",
+            "1900-02-28T23:59:59.999Z",
+            "1999-12-31T23:59:59.999Z",
+            "2000-02-29T12:00:00Z",
+            "2024-02-29T23:59:59.050Z",
+            "9999-12-31T23:59:59.999Z")) {
+      timestamps.add(Timestamp.from(Instant.parse(t)));
+    }
+    Timestamp withNanos = Timestamp.from(Instant.parse("2026-11-26T14:34:35Z"));
+    withNanos.setNanos(123_456_789);
+    timestamps.add(withNanos);
+
+    SimpleDateFormat reference = new SimpleDateFormat("yyyy-MM-dd HH:mm:ss.SSS", Locale.US);
+    reference.setTimeZone(TimeZone.getTimeZone("UTC"));
+    reference.setLenient(true);
+    for (Timestamp t : timestamps) {
+      assertWithMessage("%s", t.toInstant())
+          .that(serialize(t))
+          .isEqualTo(reference.format(t) + "000000");
+    }
+  }
+
+  @Test
+  public void serializesTheSameInEveryDefaultLocale() {
+    Timestamp timestamp = Timestamp.from(Instant.parse("2026-11-26T14:34:35.160Z"));
     Locale saved = Locale.getDefault();
     try {
-      Locale.setDefault(Locale.US);
-      List<String> expected =
-          timestamps.stream()
-              .map(t -> deserializer.serialize(t, Timestamp.class, null).getAsString())
-              .toList();
       for (Locale l : List.of(Locale.forLanguageTag("th-TH"), Locale.forLanguageTag("ar-EG"))) {
         Locale.setDefault(l);
         assertWithMessage("%s", l)
-            .that(
-                timestamps.stream()
-                    .map(t -> deserializer.serialize(t, Timestamp.class, null).getAsString())
-                    .toList())
-            .isEqualTo(expected);
+            .that(serialize(timestamp))
+            .isEqualTo("2026-11-26 14:34:35.160000000");
       }
     } finally {
       Locale.setDefault(saved);
     }
+  }
+
+  @Test
+  public void serializesDatesBefore1582InGregorianCalendar() {
+    assertThat(serialize("1000-01-01T00:00:00Z")).isEqualTo("1000-01-01 00:00:00.000000000");
+  }
+
+  @Test
+  public void serializesYearsFrom10000WithPlus() {
+    assertThat(serialize("+10000-01-01T00:00:00Z")).isEqualTo("+10000-01-01 00:00:00.000000000");
+  }
+
+  private String serialize(String instant) {
+    return serialize(Timestamp.from(Instant.parse(instant)));
+  }
+
+  private String serialize(Timestamp timestamp) {
+    return deserializer.serialize(timestamp, Timestamp.class, null).getAsString();
   }
 }

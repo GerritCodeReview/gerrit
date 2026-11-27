@@ -25,12 +25,18 @@ import com.google.gson.JsonSerializationContext;
 import com.google.gson.JsonSerializer;
 import java.lang.reflect.Type;
 import java.sql.Timestamp;
-import java.text.SimpleDateFormat;
+import java.time.ZoneOffset;
+import java.time.format.DateTimeFormatter;
 import java.util.Locale;
-import java.util.TimeZone;
 
 class SqlTimestampDeserializer implements JsonDeserializer<Timestamp>, JsonSerializer<Timestamp> {
-  private static final TimeZone UTC = TimeZone.getTimeZone("UTC");
+  /**
+   * The REST API documents timestamps with 9 fractional digits (Documentation/rest-api.txt, section
+   * "Timestamp"), but only milliseconds are written, so they are padded with zeros.
+   */
+  private static final DateTimeFormatter FORMAT =
+      DateTimeFormatter.ofPattern("uuuu-MM-dd HH:mm:ss.SSS'000000'", Locale.US)
+          .withZone(ZoneOffset.UTC);
 
   @Nullable
   @Override
@@ -63,13 +69,6 @@ class SqlTimestampDeserializer implements JsonDeserializer<Timestamp>, JsonSeria
     if (src == null) {
       return JsonNull.INSTANCE;
     }
-    return new JsonPrimitive(newFormat().format(src) + "000000");
-  }
-
-  private static SimpleDateFormat newFormat() {
-    SimpleDateFormat f = new SimpleDateFormat("yyyy-MM-dd HH:mm:ss.SSS", Locale.US);
-    f.setTimeZone(UTC);
-    f.setLenient(true);
-    return f;
+    return new JsonPrimitive(FORMAT.format(src.toInstant()));
   }
 }

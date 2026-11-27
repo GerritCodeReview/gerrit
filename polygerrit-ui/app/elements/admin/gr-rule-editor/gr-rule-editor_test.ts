@@ -10,19 +10,52 @@ import {GrRuleEditor} from './gr-rule-editor';
 import {AccessPermissionId} from '../../../utils/access-util';
 import {query, queryAll, queryAndAssert} from '../../../test/test-utils';
 import {GrButton} from '../../shared/gr-button/gr-button';
-import {assert, fixture, html} from '@open-wc/testing';
+import {assert, fixture, html, oneEvent} from '@open-wc/testing';
 import {EditablePermissionRuleInfo} from '../gr-repo-access/gr-repo-access-interfaces';
 import {PermissionAction} from '../../../constants/constants';
 import {MdOutlinedSelect} from '@material/web/select/outlined-select';
+import type {MdMenu} from '@material/web/menu/menu';
+import type {MdOutlinedTextField} from '@material/web/textfield/outlined-text-field';
 
 suite('gr-rule-editor tests', () => {
   let element: GrRuleEditor;
+
+  async function updateControls() {
+    await element.updateComplete;
+    await Promise.all(
+      Array.from(
+        queryAll<MdOutlinedSelect>(element, 'md-outlined-select'),
+        select => select.updateComplete
+      )
+    );
+    await Promise.all(
+      Array.from(
+        queryAll<GrButton>(element, 'gr-button'),
+        button => button.updateComplete
+      )
+    );
+  }
+
+  async function changeSelect(id: string, value: string) {
+    const select = queryAndAssert<MdOutlinedSelect>(element, id);
+    await select.updateComplete;
+    select.value = value;
+    select.dispatchEvent(new Event('change', {bubbles: true, composed: true}));
+    await updateControls();
+  }
+
+  async function clickButton(id: string) {
+    const button = queryAndAssert<GrButton>(element, id);
+    await button.updateComplete;
+    button.click();
+    await updateControls();
+  }
 
   setup(async () => {
     element = await fixture<GrRuleEditor>(html`
       <gr-rule-editor></gr-rule-editor>
     `);
-    await element.updateComplete;
+    await updateControls();
   });
 
   suite('dom tests', () => {
@@ -32,7 +65,15 @@ suite('gr-rule-editor tests', () => {
         /* HTML */ `
           <div class="gr-form-styles" id="mainContainer">
             <div id="options">
-              <md-outlined-select disabled="" id="action" value="">
+              <span class="ruleSummary">
+                <span class="ruleAction" data-action="">Not set</span>
+              </span>
+              <md-outlined-select
+                data-aria-label="Permission action"
+                disabled=""
+                id="action"
+                value=""
+              >
                 <md-select-option md-menu-item="" tabindex="0" value="ALLOW">
                   <div slot="headline">ALLOW</div>
                 </md-select-option>
@@ -43,8 +84,18 @@ suite('gr-rule-editor tests', () => {
                   <div slot="headline">BLOCK</div>
                 </md-select-option>
               </md-outlined-select>
-              <a class="groupPath"> </a>
-              <md-outlined-select disabled="" id="force" value="">
+              <div class="groupLinkContainer">
+                <a class="groupPath">
+                  <gr-icon aria-hidden="true" icon="group"></gr-icon>
+                  <span></span>
+                </a>
+              </div>
+              <md-outlined-select
+                data-aria-label="Force option"
+                disabled=""
+                id="force"
+                value=""
+              >
               </md-outlined-select>
             </div>
             <gr-button
@@ -54,7 +105,10 @@ suite('gr-rule-editor tests', () => {
               role="button"
               tabindex="0"
             >
-              Remove
+              <span class="buttonContent">
+                <gr-icon aria-hidden="true" icon="delete"></gr-icon>
+                <span>Remove</span>
+              </span>
             </gr-button>
           </div>
           <div class="gr-form-styles" id="deletedContainer">
@@ -66,7 +120,10 @@ suite('gr-rule-editor tests', () => {
               role="button"
               tabindex="0"
             >
-              Undo
+              <span class="buttonContent">
+                <gr-icon aria-hidden="true" icon="undo"></gr-icon>
+                <span>Undo</span>
+              </span>
             </gr-button>
           </div>
         `
@@ -86,11 +143,16 @@ suite('gr-rule-editor tests', () => {
           .permission=${AccessPermissionId.PUSH}
         ></gr-rule-editor>
       `);
+      await updateControls();
       assert.dom.equal(
         queryAndAssert(element, '#options'),
         /* HTML */ `
           <div id="options">
-            <md-outlined-select id="action" value="ALLOW">
+            <md-outlined-select
+              data-aria-label="Permission action"
+              id="action"
+              value="ALLOW"
+            >
               <md-select-option
                 data-aria-selected="true"
                 md-menu-item=""
@@ -106,8 +168,18 @@ suite('gr-rule-editor tests', () => {
                 <div slot="headline">BLOCK</div>
               </md-select-option>
             </md-outlined-select>
-            <a class="groupPath"> </a>
-            <md-outlined-select class="force" id="force" value="">
+            <div class="groupLinkContainer">
+              <a class="groupPath">
+                <gr-icon aria-hidden="true" icon="group"></gr-icon>
+                <span></span>
+              </a>
+            </div>
+            <md-outlined-select
+              class="force"
+              data-aria-label="Force option"
+              id="force"
+              value=""
+            >
               <md-select-option md-menu-item="" tabindex="0" value="false">
                 <div slot="headline">Allow pushing (but not force pushing)</div>
               </md-select-option>
@@ -118,6 +190,72 @@ suite('gr-rule-editor tests', () => {
           </div>
         `
       );
+    });
+  });
+
+  suite('menu outlines', () => {
+    async function assertMenuOutline(id: string) {
+      const select = queryAndAssert<MdOutlinedSelect>(element, id);
+      assert.isFalse(select.disabled);
+      await select.updateComplete;
+      const menu = queryAndAssert<MdMenu>(select, 'md-menu[part="menu"]');
+      const field = queryAndAssert<HTMLElement>(select, '#field');
+      const opened = oneEvent(select, 'opened');
+      field.click();
+      await opened;
+      try {
+        const surface = queryAndAssert<HTMLElement>(menu, '.menu');
+        const style = getComputedStyle(surface);
+        assert.equal(style.outlineStyle, 'solid');
+        assert.equal(style.outlineWidth, '2px');
+        assert.notEqual(style.outlineColor, 'rgba(0, 0, 0, 0)');
+        select.style.setProperty('--access-menu-outline-color', '#406080');
+        select.style.setProperty('--access-menu-outline-width', '3px');
+        assert.equal(getComputedStyle(surface).outlineWidth, '3px');
+        assert.equal(getComputedStyle(surface).outlineStyle, 'solid');
+        if (!matchMedia('(forced-colors: active)').matches) {
+          assert.equal(
+            getComputedStyle(surface).outlineColor,
+            'rgb(64, 96, 128)'
+          );
+        }
+        select.style.removeProperty('--access-menu-outline-width');
+        select.style.removeProperty('--access-menu-outline-color');
+        assert.equal(getComputedStyle(surface).outlineWidth, '2px');
+        assert.equal(getComputedStyle(surface).outlineStyle, 'solid');
+      } finally {
+        const closed = oneEvent(select, 'closed');
+        menu.close();
+        await closed;
+      }
+    }
+
+    test('outlines action and force menu surfaces', async () => {
+      element.permission = AccessPermissionId.PUSH;
+      element.rule = {value: {action: PermissionAction.ALLOW, force: false}};
+      element.editing = true;
+      await updateControls();
+      await assertMenuOutline('#action');
+      await assertMenuOutline('#force');
+    });
+
+    test('outlines newly rendered minimum and maximum vote menu surfaces', async () => {
+      element.permission = 'label-Code-Review' as AccessPermissionId;
+      element.rule = {
+        value: {action: PermissionAction.ALLOW, min: -2, max: 2},
+      };
+      element.editing = true;
+      await updateControls();
+      element.label = {
+        values: [
+          {value: -2, text: 'Reject'},
+          {value: 0, text: 'No score'},
+          {value: 2, text: 'Approve'},
+        ],
+      };
+      await updateControls();
+      await assertMenuOutline('#labelMin');
+      await assertMenuOutline('#labelMax');
     });
   });
 
@@ -250,10 +388,17 @@ suite('gr-rule-editor tests', () => {
       element.addEventListener('access-modified', modifiedHandler);
       element.handleValueChange();
       assert.isNotOk(element.rule.value!.modified);
+      assert.isFalse(modifiedHandler.called);
       element.originalRuleValues = {action: PermissionAction.ALLOW};
       element.handleValueChange();
+      assert.isFalse(element.rule.value!.modified);
+      element.rule.value!.action = PermissionAction.DENY;
+      element.handleValueChange();
       assert.isTrue(element.rule.value!.modified);
-      assert.isTrue(modifiedHandler.called);
+      element.rule.value!.action = PermissionAction.ALLOW;
+      element.handleValueChange();
+      assert.isFalse(element.rule.value!.modified);
+      assert.equal(modifiedHandler.callCount, 3);
     });
 
     test('handleAccessSaved', () => {
@@ -291,7 +436,7 @@ suite('gr-rule-editor tests', () => {
       element.section = 'refs/*';
       element.setupValues();
       element.setOriginalRuleValues();
-      await element.updateComplete;
+      await updateControls();
     });
 
     test('_ruleValues and originalRuleValues are set correctly', () => {
@@ -353,6 +498,8 @@ suite('gr-rule-editor tests', () => {
     });
 
     test('modify value', async () => {
+      element.editing = true;
+      await updateControls();
       assert.isNotOk(element.rule!.value!.modified);
       const actionBindValue = queryAndAssert<MdOutlinedSelect>(
         element,
@@ -373,18 +520,23 @@ suite('gr-rule-editor tests', () => {
     });
 
     test('all selects are disabled when not in edit mode', async () => {
-      const selects = queryAll<HTMLSelectElement>(element, 'select');
+      const selects = queryAll<MdOutlinedSelect>(element, 'md-outlined-select');
+      assert.lengthOf(selects, 2);
       for (const select of selects) {
         assert.isTrue(select.disabled);
       }
       element.editing = true;
-      await element.updateComplete;
+      await updateControls();
       for (const select of selects) {
         assert.isFalse(select.disabled);
       }
     });
 
     test('remove rule and undo remove', async () => {
+      const modifiedHandler = sinon.stub();
+      const ruleChangedHandler = sinon.stub();
+      element.addEventListener('access-modified', modifiedHandler);
+      element.addEventListener('rule-changed', ruleChangedHandler);
       element.editing = true;
       element.rule = {value: {action: PermissionAction.ALLOW}};
       await element.updateComplete;
@@ -394,8 +546,7 @@ suite('gr-rule-editor tests', () => {
           '#deletedContainer'
         ).classList.contains('deleted')
       );
-      queryAndAssert<GrButton>(element, '#removeBtn').click();
-      await element.updateComplete;
+      await clickButton('#removeBtn');
       assert.isTrue(
         queryAndAssert<HTMLDivElement>(
           element,
@@ -405,10 +556,11 @@ suite('gr-rule-editor tests', () => {
       assert.isTrue(element.deleted);
       assert.isTrue(element.rule.value!.deleted);
 
-      queryAndAssert<GrButton>(element, '#undoRemoveBtn').click();
-      await element.updateComplete;
+      await clickButton('#undoRemoveBtn');
       assert.isFalse(element.deleted);
       assert.isNotOk(element.rule.value!.deleted);
+      assert.equal(modifiedHandler.callCount, 2);
+      assert.equal(ruleChangedHandler.callCount, 2);
     });
 
     test('remove rule and cancel', async () => {
@@ -428,11 +580,9 @@ suite('gr-rule-editor tests', () => {
 
       element.rule = {value: {action: PermissionAction.ALLOW}};
       await element.updateComplete;
-      queryAndAssert<GrButton>(element, '#removeBtn').click();
-      await element.updateComplete;
-      assert.notEqual(
-        getComputedStyle(queryAndAssert<GrButton>(element, '#removeBtn'))
-          .display,
+      await clickButton('#removeBtn');
+      assert.equal(
+        getComputedStyle(queryAndAssert(element, '#mainContainer')).display,
         'none'
       );
       assert.notEqual(
@@ -481,7 +631,8 @@ suite('gr-rule-editor tests', () => {
       await element.updateComplete;
       element.rule.value!.added = true;
       await element.updateComplete;
-      element.connectedCallback();
+      element.setOriginalRuleValues();
+      await updateControls();
     });
 
     test('_ruleValues and originalRuleValues are set correctly', () => {
@@ -507,6 +658,8 @@ suite('gr-rule-editor tests', () => {
     });
 
     test('modify value', async () => {
+      element.editing = true;
+      await updateControls();
       assert.isNotOk(element.rule!.value!.modified);
       const forceBindValue = queryAndAssert<MdOutlinedSelect>(
         element,
@@ -530,9 +683,10 @@ suite('gr-rule-editor tests', () => {
       element.editing = true;
       const removeStub = sinon.stub();
       element.addEventListener('added-rule-removed', removeStub);
-      queryAndAssert<GrButton>(element, '#removeBtn').click();
-      await element.updateComplete;
-      assert.isTrue(removeStub.called);
+      await clickButton('#removeBtn');
+      assert.isTrue(removeStub.calledOnce);
+      assert.isFalse(element.deleted);
+      assert.notProperty(element.rule!.value!, 'deleted');
     });
   });
 
@@ -561,7 +715,8 @@ suite('gr-rule-editor tests', () => {
       element.section = 'refs/*';
       element.setupValues();
       await element.updateComplete;
-      element.connectedCallback();
+      element.setOriginalRuleValues();
+      await updateControls();
     });
 
     test('_ruleValues and originalRuleValues are set correctly', () => {
@@ -589,6 +744,8 @@ suite('gr-rule-editor tests', () => {
     });
 
     test('modify value', async () => {
+      element.editing = true;
+      await updateControls();
       const removeStub = sinon.stub();
       element.addEventListener('added-rule-removed', removeStub);
       assert.isNotOk(element.rule!.value!.modified);
@@ -635,7 +792,8 @@ suite('gr-rule-editor tests', () => {
       await element.updateComplete;
       element.rule.value!.added = true;
       await element.updateComplete;
-      element.connectedCallback();
+      element.setOriginalRuleValues();
+      await updateControls();
     });
 
     test('_ruleValues and originalRuleValues are set correctly', () => {
@@ -668,6 +826,8 @@ suite('gr-rule-editor tests', () => {
     });
 
     test('modify value', async () => {
+      element.editing = true;
+      await updateControls();
       assert.isNotOk(element.rule!.value!.modified);
       const labelMinBindValue = queryAndAssert<MdOutlinedSelect>(
         element,
@@ -701,7 +861,8 @@ suite('gr-rule-editor tests', () => {
       element.section = 'refs/*';
       element.setupValues();
       await element.updateComplete;
-      element.connectedCallback();
+      element.setOriginalRuleValues();
+      await updateControls();
     });
 
     test('_ruleValues and originalRuleValues are set correctly', () => {
@@ -727,6 +888,8 @@ suite('gr-rule-editor tests', () => {
     });
 
     test('modify value', async () => {
+      element.editing = true;
+      await updateControls();
       assert.isNotOk(element.rule!.value!.modified);
       const actionBindValue = queryAndAssert<MdOutlinedSelect>(
         element,
@@ -758,7 +921,8 @@ suite('gr-rule-editor tests', () => {
       await element.updateComplete;
       element.rule.value!.added = true;
       await element.updateComplete;
-      element.connectedCallback();
+      element.setOriginalRuleValues();
+      await updateControls();
     });
 
     test('_ruleValues and originalRuleValues are set correctly', () => {
@@ -783,6 +947,8 @@ suite('gr-rule-editor tests', () => {
     });
 
     test('modify value', async () => {
+      element.editing = true;
+      await updateControls();
       assert.isNotOk(element.rule!.value!.modified);
       const forceBindValue = queryAndAssert<MdOutlinedSelect>(
         element,
@@ -816,7 +982,8 @@ suite('gr-rule-editor tests', () => {
       element.section = 'refs/*';
       element.setupValues();
       await element.updateComplete;
-      element.connectedCallback();
+      element.setOriginalRuleValues();
+      await updateControls();
     });
 
     test('_ruleValues and originalRuleValues are set correctly', () => {
@@ -842,6 +1009,8 @@ suite('gr-rule-editor tests', () => {
     });
 
     test('modify value', async () => {
+      element.editing = true;
+      await updateControls();
       assert.isNotOk(element.rule!.value!.modified);
       const actionBindValue = queryAndAssert<MdOutlinedSelect>(
         element,
@@ -859,6 +1028,147 @@ suite('gr-rule-editor tests', () => {
 
       // The original value should now differ from the rule values.
       assert.notDeepEqual(element.originalRuleValues, element.rule!.value);
+    });
+  });
+
+  suite('read-only summaries and change tracking', () => {
+    setup(async () => {
+      element.groupId = '123';
+      element.groupName = 'Reviewers';
+      element.permission = AccessPermissionId.PUSH;
+      element.rule = {value: {action: PermissionAction.ALLOW, force: false}};
+      element.setOriginalRuleValues();
+      await updateControls();
+    });
+
+    test('read-only actions and force descriptions', async () => {
+      const action = () => queryAndAssert(element, '.ruleAction');
+      const detail = () => queryAndAssert(element, '.ruleDetail');
+      assert.equal(action().getAttribute('data-action'), 'ALLOW');
+      assert.equal(action().textContent.trim(), 'Allow');
+      assert.equal(
+        detail().textContent.trim(),
+        'Allow pushing (but not force pushing)'
+      );
+      element.rule = {value: {action: PermissionAction.DENY}};
+      await updateControls();
+      assert.equal(action().getAttribute('data-action'), 'DENY');
+      assert.equal(action().textContent.trim(), 'Deny');
+      assert.notOk(query(element, '.ruleDetail'));
+      element.rule = {value: {action: PermissionAction.BLOCK, force: true}};
+      await updateControls();
+      assert.equal(action().getAttribute('data-action'), 'BLOCK');
+      assert.equal(action().textContent.trim(), 'Block');
+      assert.equal(detail().textContent.trim(), 'Block force pushing');
+    });
+
+    test('read-only group link and editing controls', async () => {
+      const link = queryAndAssert<HTMLAnchorElement>(element, '.groupPath');
+      assert.equal(link.getAttribute('href'), '/admin/groups/123');
+      assert.equal(queryAndAssert(link, 'span').textContent, 'Reviewers');
+      const action = queryAndAssert<MdOutlinedSelect>(element, '#action');
+      assert.equal(getComputedStyle(action).display, 'none');
+      assert.isTrue(action.disabled);
+      element.editing = true;
+      await updateControls();
+      assert.notOk(query(element, '.ruleSummary'));
+      assert.notEqual(getComputedStyle(action).display, 'none');
+      assert.isFalse(action.disabled);
+      element.editing = false;
+      await updateControls();
+      assert.ok(query(element, '.ruleSummary'));
+    });
+
+    test('reverting action and force clears modified only after both are restored', async () => {
+      element.editing = true;
+      await updateControls();
+      await changeSelect('#force', 'true');
+      assert.isTrue(element.rule!.value!.modified);
+      await changeSelect('#action', 'BLOCK');
+      assert.isTrue(element.rule!.value!.modified);
+      await changeSelect('#action', 'ALLOW');
+      assert.isTrue(element.rule!.value!.modified);
+      await changeSelect('#force', 'false');
+      assert.isFalse(element.rule!.value!.modified);
+    });
+
+    test('undefined force and false force are equivalent', () => {
+      element.originalRuleValues = {action: PermissionAction.ALLOW};
+      element.handleValueChange();
+      assert.isFalse(element.rule!.value!.modified);
+    });
+
+    test('label range summary and reverting votes', async () => {
+      element.permission = 'label-Code-Review' as AccessPermissionId;
+      element.label = {
+        values: [
+          {value: -2, text: 'Reject'},
+          {value: 0, text: 'No score'},
+          {value: 2, text: 'Approve'},
+        ],
+      };
+      element.rule = {
+        value: {action: PermissionAction.ALLOW, min: -2, max: 2},
+      };
+      element.setOriginalRuleValues();
+      await updateControls();
+      assert.equal(
+        queryAndAssert(element, '.ruleDetail')
+          .textContent.replace(/\s+/g, ' ')
+          .trim(),
+        'Range: -2 to 2'
+      );
+      element.editing = true;
+      await updateControls();
+      await changeSelect('#labelMin', '0');
+      await changeSelect('#labelMax', '0');
+      assert.isTrue(element.rule.value!.modified);
+      await changeSelect('#labelMin', '-2');
+      assert.isTrue(element.rule.value!.modified);
+      await changeSelect('#labelMax', '2');
+      assert.isFalse(element.rule.value!.modified);
+    });
+
+    test('numeric range inputs update and restore the original range', async () => {
+      element.permission = 'queryLimit' as AccessPermissionId;
+      element.hasRange = true;
+      element.rule = {
+        value: {action: PermissionAction.ALLOW, min: 0, max: 100},
+      };
+      element.setOriginalRuleValues();
+      await updateControls();
+      assert.equal(
+        queryAndAssert(element, '.ruleDetail')
+          .textContent.replace(/\s+/g, ' ')
+          .trim(),
+        'Range: 0 to 100'
+      );
+      element.editing = true;
+      await updateControls();
+      const min = queryAndAssert<MdOutlinedTextField>(element, '#minInput');
+      const max = queryAndAssert<MdOutlinedTextField>(element, '#maxInput');
+      await Promise.all([min.updateComplete, max.updateComplete]);
+      assert.equal(min.type, 'number');
+      assert.equal(max.type, 'number');
+      assert.isFalse(min.disabled);
+      assert.isFalse(max.disabled);
+      min.value = '10';
+      min.dispatchEvent(new Event('input', {bubbles: true, composed: true}));
+      max.value = '200';
+      max.dispatchEvent(new Event('input', {bubbles: true, composed: true}));
+      await updateControls();
+      assert.equal(element.rule.value!.min, 10);
+      assert.equal(element.rule.value!.max, 200);
+      assert.isTrue(element.rule.value!.modified);
+      element.editing = false;
+      await updateControls();
+      assert.deepEqual(element.rule.value, element.originalRuleValues);
+      assert.equal(
+        queryAndAssert(element, '.ruleDetail')
+          .textContent.replace(/\s+/g, ' ')
+          .trim(),
+        'Range: 0 to 100'
+      );
     });
   });
 });

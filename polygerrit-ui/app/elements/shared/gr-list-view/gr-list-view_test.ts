@@ -3,216 +3,278 @@
  * Copyright 2017 Google LLC
  * SPDX-License-Identifier: Apache-2.0
  */
-import * as sinon from 'sinon';
 import '../../../test/common-test-setup';
-import './gr-list-view';
-import {GrListView} from './gr-list-view';
-import {queryAndAssert, stubBaseUrl} from '../../../test/test-utils';
-import {GrButton} from '../gr-button/gr-button';
 import {assert, fixture, html} from '@open-wc/testing';
-import {testResolver} from '../../../test/common-test-setup';
-import {navigationToken} from '../../core/gr-navigation/gr-navigation';
+import './gr-server-info';
+import {GrServerInfo} from './gr-server-info';
+import type {GrListView} from '../../shared/gr-list-view/gr-list-view';
+import type {MdAssistChip} from '@material/web/chips/assist-chip';
+import type {MdOutlinedTextField} from '@material/web/textfield/outlined-text-field';
+import {createServerInfo} from '../../../test/test-data-generators';
+import {query, queryAll, queryAndAssert} from '../../../test/test-utils';
 
-suite('gr-list-view tests', () => {
-  let element: GrListView;
+suite('gr-server-info tests', () => {
+  let element: GrServerInfo;
+
+  function getListView() {
+    return queryAndAssert<GrListView>(element, 'gr-list-view');
+  }
+
+  function getSettingNames() {
+    return Array.from(queryAll(element, '.settingName'), setting =>
+      setting.textContent?.trim()
+    );
+  }
+
+  async function setFilter(filter: string) {
+    const listView = getListView();
+    await listView.updateComplete;
+    const input = queryAndAssert<MdOutlinedTextField>(
+      listView,
+      'md-outlined-text-field'
+    );
+    input.value = filter;
+    input.dispatchEvent(new Event('input', {bubbles: true, composed: true}));
+    await element.updateComplete;
+    await listView.updateComplete;
+  }
 
   setup(async () => {
-    element = await fixture(html`<gr-list-view></gr-list-view>`);
+    element = await fixture<GrServerInfo>(html`
+      <gr-server-info></gr-server-info>
+    `);
+    element.serverInfo = {
+      ...createServerInfo(),
+      metadata: [
+        {
+          name: 'test.name',
+          value: 'test.value',
+          description: 'test description',
+        },
+      ],
+    };
+    await element.updateComplete;
+    await getListView().updateComplete;
   });
 
-  test('render', () => {
+  test('renders', () => {
     assert.shadowDom.equal(
       element,
-      /* HTML */ `
-        <div id="topContainer">
-          <div class="filterContainer">
-            <label> Filter: </label>
-            <md-outlined-text-field autocomplete="" inputmode="" type="text">
-            </md-outlined-text-field>
+      `
+        <gr-list-view local-filter modern-layout>
+          <div class="pageHeading" slot="heading">
+            <gr-icon aria-hidden="true" icon="info"></gr-icon>
+            <h1>Server Info</h1>
+            <p>View server configuration and information.</p>
           </div>
-          <div id="createNewContainer">
-            <slot name="createNewContainerTop"> </slot>
-            <gr-button
-              aria-disabled="false"
-              hidden=""
-              id="createNew"
-              link=""
-              primary=""
-              role="button"
-              tabindex="0"
-            >
-              Create New
-            </gr-button>
-            <slot name="createNewContainerBottom"> </slot>
-          </div>
-        </div>
-        <slot> </slot>
-        <nav>
-          Page 1
-          <a hidden="" href="" id="prevArrow">
-            <gr-icon icon="chevron_left"> </gr-icon>
-          </a>
-          <a hidden="" href=",25" id="nextArrow">
-            <gr-icon icon="chevron_right"> </gr-icon>
-          </a>
-        </nav>
-      `
+          <slot name="admin-tabs" slot="after-heading"></slot>
+          <table
+            aria-busy="false"
+            aria-label="Server information"
+            class="genericList"
+            id="list"
+            role="table"
+          >
+            <thead role="rowgroup">
+              <tr class="headerRow" role="row">
+                <th class="metadataName topHeader" role="columnheader" scope="col">
+                  Name
+                </th>
+                <th class="metadataValue topHeader" role="columnheader" scope="col">
+                  Value
+                </th>
+                <th class="metadataWebLinks topHeader" role="columnheader" scope="col">
+                  Links
+                </th>
+                <th class="metadataDescription topHeader" role="columnheader" scope="col">
+                  Description
+                </th>
+              </tr>
+            </thead>
+            <tbody role="rowgroup">
+              <tr class="table" role="row">
+                <td class="metadataName" role="cell">
+                  <span class="settingName">accounts.visibility</span>
+                </td>
+                <td class="metadataValue" role="cell">
+                  <span class="fieldLabel">Value</span>
+                  <code class="settingValue">ALL</code>
+                </td>
+                <td class="metadataWebLinks" data-empty role="cell">
+                  <span class="placeholder">—</span>
+                </td>
+                <td class="metadataDescription" role="cell">
+                  <div class="descriptionText">
+                    Controls visibility of other users' dashboard pages and completion suggestions to web users.
+                  </div>
+                </td>
+              </tr>
+              <tr class="table" role="row">
+                <td class="metadataName" role="cell">
+                  <span class="settingName">test.name</span>
+                </td>
+                <td class="metadataValue" role="cell">
+                  <span class="fieldLabel">Value</span>
+                  <code class="settingValue">test.value</code>
+                </td>
+                <td class="metadataWebLinks" data-empty role="cell">
+                  <span class="placeholder">—</span>
+                </td>
+                <td class="metadataDescription" role="cell">
+                  <div class="descriptionText">test description</div>
+                </td>
+              </tr>
+            </tbody>
+          </table>
+        </gr-list-view>
+      `,
+      {
+        // These attributes depend on the test runner's viewport.
+        ignoreAttributes: [
+          'desktop-layout',
+          'compact-desktop-layout',
+          'narrow-layout',
+          'very-narrow-layout',
+        ],
+      }
     );
+    const listView = getListView();
+    assert.isTrue(listView.localFilter);
+    assert.isFalse(listView.localPagination);
+    assert.isFalse(listView.loading);
+    assert.equal(listView.filterPlaceholder, 'Filter server settings');
+    assert.lengthOf(listView.items!, 2);
   });
 
-  test('computeNavLink', () => {
-    element.offset = 25;
-    element.itemsPerPage = 25;
-    element.filter = 'test';
-    element.path = '/base/admin/projects';
+  test('filters settings by name, value and description', async () => {
+    for (const filter of ['TEST.NAME', 'test.value', 'test description']) {
+      await setFilter(filter);
+      assert.deepEqual(getSettingNames(), ['test.name']);
+      assert.lengthOf(getListView().items!, 1);
+    }
+  });
 
-    stubBaseUrl('/base');
+  test('matches all search terms regardless of case or order', async () => {
+    await setFilter('  DESCRIPTION  TEST.VALUE  ');
+    assert.deepEqual(getSettingNames(), ['test.name']);
+
+    await setFilter('accounts test.value');
+    assert.isEmpty(getSettingNames());
+  });
+
+  test('shows an empty state when no settings match', async () => {
+    await setFilter('no-matching-setting');
+    assert.isEmpty(getSettingNames());
+    assert.equal(
+      queryAndAssert(element, '.emptyState p').textContent?.trim(),
+      'No matching server settings found.'
+    );
+    assert.lengthOf(getListView().items!, 0);
+  });
+
+  test('clearing the filter restores all settings', async () => {
+    await setFilter('test.name');
+    assert.deepEqual(getSettingNames(), ['test.name']);
+
+    const listView = getListView();
+    queryAndAssert<HTMLElement>(listView, '.clearFilterButton').click();
+    await element.updateComplete;
+    await listView.updateComplete;
+
+    assert.equal(listView.filter, '');
+    assert.deepEqual(getSettingNames(), ['accounts.visibility', 'test.name']);
+  });
+
+  test('shows a loading state until server information is available', async () => {
+    const serverInfo = element.serverInfo;
+    element.serverInfo = undefined;
+    await element.updateComplete;
 
     assert.equal(
-      element.computeNavLink(1),
-      '/base/admin/projects/q/filter:test,50'
+      queryAndAssert(element, '#loading').textContent?.trim(),
+      'Loading...'
     );
-
     assert.equal(
-      element.computeNavLink(-1),
-      '/base/admin/projects/q/filter:test'
+      queryAndAssert(element, '#list').getAttribute('aria-busy'),
+      'true'
     );
+    assert.isTrue(getListView().loading);
+    assert.isEmpty(getSettingNames());
 
-    element.filter = undefined;
-    assert.equal(element.computeNavLink(1), '/base/admin/projects,50');
-
-    assert.equal(element.computeNavLink(-1), '/base/admin/projects');
-
-    element.filter = 'plugins/';
+    element.serverInfo = serverInfo;
+    await element.updateComplete;
+    assert.isNotOk(query(element, '#loading'));
     assert.equal(
-      element.computeNavLink(1),
-      '/base/admin/projects/q/filter:plugins/,50'
+      queryAndAssert(element, '#list').getAttribute('aria-busy'),
+      'false'
+    );
+    assert.isFalse(getListView().loading);
+    assert.deepEqual(getSettingNames(), ['accounts.visibility', 'test.name']);
+  });
+
+  test('renders placeholders for missing metadata', async () => {
+    element.serverInfo = {
+      ...createServerInfo(),
+      metadata: [{name: 'empty.setting', value: ''}],
+    };
+    await setFilter('empty.setting');
+    const row = queryAndAssert<HTMLTableRowElement>(element, 'tr.table');
+    assert.lengthOf(row.querySelectorAll('.placeholder'), 3);
+    assert.equal(
+      row.querySelector('.metadataValue .placeholder')?.textContent,
+      '—'
+    );
+    assert.equal(
+      row.querySelector('.metadataWebLinks')?.hasAttribute('data-empty'),
+      true
+    );
+    assert.equal(
+      row.querySelector('.metadataDescription')?.hasAttribute('data-empty'),
+      true
     );
   });
 
-  test('_onValueChange', async () => {
-    let resolve: (url: string) => void;
-    const promise = new Promise(r => (resolve = r));
-    element.path = '/admin/projects';
-    sinon
-      .stub(testResolver(navigationToken), 'setUrl')
-      .callsFake(r => resolve(r));
-
-    element.filter = 'test';
-    await element.updateComplete;
-
-    const url = await promise;
-    assert.equal(url, '/admin/projects/q/filter:test');
-  });
-
-  test('_filterChanged not reload when swap between falsy values', () => {
-    const debounceReloadStub = sinon.stub(element, 'debounceReload');
-    element.filter = undefined;
-    element.filter = '';
-    assert.isFalse(debounceReloadStub.called);
-  });
-
-  test('next button', async () => {
-    element.itemsPerPage = 25;
-    element.items = Array.from({length: 26});
-    element.loading = false;
-    await element.updateComplete;
-
-    assert.isFalse(element.hideNextArrow());
-    element.loading = true;
-    assert.isTrue(element.hideNextArrow());
-    element.loading = false;
-    assert.isFalse(element.hideNextArrow());
-    element.items = [];
-    assert.isTrue(element.hideNextArrow());
-    element.items = Array.from({length: 4});
-    assert.isTrue(element.hideNextArrow());
-  });
-
-  test('prev button', async () => {
-    element.loading = true;
-    element.offset = 0;
-    await element.updateComplete;
-    assert.isTrue(
-      queryAndAssert<HTMLAnchorElement>(element, '#prevArrow').hasAttribute(
-        'hidden'
-      )
+  test('renders valid metadata links and ignores invalid links', async () => {
+    element.serverInfo = {
+      ...createServerInfo(),
+      metadata: [
+        {
+          name: 'test.links',
+          value: 'enabled',
+          web_links: [
+            {
+              name: 'Documentation',
+              url: 'https://example.com/docs',
+              tooltip: 'Setting guide',
+            },
+            {name: 'Invalid', url: 'javascript:void(0)'},
+            {name: 'Missing URL', url: ''},
+            {name: '', url: 'https://example.com/unnamed'},
+          ],
+        },
+      ],
+    };
+    await setFilter('test.links');
+    const chips = queryAll<MdAssistChip>(element, 'md-assist-chip');
+    assert.lengthOf(chips, 1);
+    const chip = chips[0];
+    assert.equal(chip.label, 'Documentation');
+    assert.equal(chip.href, 'https://example.com/docs');
+    assert.equal(chip.getAttribute('target'), '_blank');
+    assert.equal(chip.getAttribute('rel'), 'noopener noreferrer');
+    assert.equal(chip.title, 'Setting guide');
+    assert.equal(
+      chip.querySelector('gr-icon')?.getAttribute('icon'),
+      'open_in_new'
     );
 
-    element.loading = false;
-    element.offset = 0;
-    await element.updateComplete;
-    assert.isTrue(
-      queryAndAssert<HTMLAnchorElement>(element, '#prevArrow').hasAttribute(
-        'hidden'
-      )
-    );
-
-    element.loading = false;
-    element.offset = 5;
-    await element.updateComplete;
-    assert.isFalse(
-      queryAndAssert<HTMLAnchorElement>(element, '#prevArrow').hasAttribute(
-        'hidden'
-      )
-    );
-  });
-
-  test('createNew link appears correctly', async () => {
-    assert.isTrue(queryAndAssert<HTMLDivElement>(element, '#createNew').hidden);
-    element.createNew = true;
-    await element.updateComplete;
-    assert.isFalse(
-      queryAndAssert<HTMLDivElement>(element, '#createNew').hidden
-    );
-  });
-
-  test('fires create clicked event when button tapped', async () => {
-    const clickHandler = sinon.stub();
-    element.addEventListener('create-clicked', clickHandler);
-    element.createNew = true;
-    await element.updateComplete;
-    queryAndAssert<GrButton>(element, '#createNew').click();
-    assert.isTrue(clickHandler.called);
-  });
-
-  test('next/prev links change when path changes', async () => {
-    const BRANCHES_PATH = '/path/to/branches';
-    const TAGS_PATH = '/path/to/tags';
-    element.offset = 0;
-    element.itemsPerPage = 25;
-    element.filter = '';
-    element.path = BRANCHES_PATH;
-    await element.updateComplete;
-
-    assert.dom.equal(
-      queryAndAssert(element, 'nav a'),
-      /* HTML */ `
-        <a hidden="" href="${BRANCHES_PATH}" id="prevArrow">
-          <gr-icon icon="chevron_left"> </gr-icon>
-        </a>
-      `
-    );
-
-    element.path = TAGS_PATH;
-    await element.updateComplete;
-
-    assert.dom.equal(
-      queryAndAssert(element, 'nav a'),
-      /* HTML */ `
-        <a hidden="" href="${TAGS_PATH}" id="prevArrow">
-          <gr-icon icon="chevron_left"> </gr-icon>
-        </a>
-      `
-    );
-  });
-
-  test('computePage', () => {
-    element.offset = 0;
-    element.itemsPerPage = 25;
-    assert.equal(element.computePage(), 1);
-    element.offset = 50;
-    element.itemsPerPage = 25;
-    assert.equal(element.computePage(), 3);
+    for (const filter of [
+      'DOCUMENTATION',
+      'example.com/docs',
+      'setting guide',
+    ]) {
+      await setFilter(filter);
+      assert.deepEqual(getSettingNames(), ['test.links']);
+    }
   });
 });

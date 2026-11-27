@@ -12,9 +12,13 @@ import {
 } from '../../../utils/access-util';
 import {GrAccessSection} from './gr-access-section';
 import {GitRef} from '../../../types/common';
+import {PermissionAction} from '../../../constants/constants';
+import {MdOutlinedSelect} from '@material/web/select/outlined-select';
+import type {MdMenu} from '@material/web/menu/menu';
+import {GrPermission} from '../gr-permission/gr-permission';
 import {queryAndAssert} from '../../../utils/common-util';
 import {GrButton} from '../../shared/gr-button/gr-button';
-import {assert, fixture, html} from '@open-wc/testing';
+import {assert, fixture, html, oneEvent} from '@open-wc/testing';
 
 suite('gr-access-section tests', () => {
   let element: GrAccessSection;
@@ -23,6 +27,14 @@ suite('gr-access-section tests', () => {
     element = await fixture<GrAccessSection>(html`
       <gr-access-section></gr-access-section>
     `);
+  });
+
+  test('handles an unset section', () => {
+    element.updateSection();
+    element.handleAccessSaved();
+    element.handleValueChange();
+    assert.deepEqual(element.computePermissions(), []);
+    assert.shadowDom.equal(element, '');
   });
 
   suite('unit tests', () => {
@@ -72,16 +84,29 @@ suite('gr-access-section tests', () => {
     });
 
     test('render', () => {
+      // prettier-ignore
       assert.shadowDom.equal(
         element,
         /* HTML */ `
-          <fieldset class="gr-form-styles" id="section">
+          <fieldset class="compact gr-form-styles" id="section">
             <div id="mainContainer">
               <div class="header">
                 <div class="name">
-                  <h3 class="heading-3">Reference: refs/*</h3>
+                  <button
+                    aria-controls="sectionContent"
+                    aria-expanded="true"
+                    class="referenceToggle"
+                    type="button"
+                  >
+                    <gr-icon aria-hidden="true" icon="expand_more"></gr-icon>
+                    <span class="referenceTitle">
+                      <span class="referenceName"><gr-icon aria-hidden="true" icon="alt_route"></gr-icon><span>Reference: refs/*</span></span>
+                      <span class="referenceSummary">1 permission · 0 rules</span>
+                    </span>
+                  </button>
                   <gr-button
                     aria-disabled="false"
+                    aria-label="Edit reference"
                     id="editBtn"
                     link=""
                     role="button"
@@ -94,6 +119,7 @@ suite('gr-access-section tests', () => {
                 <md-outlined-text-field
                   autocomplete=""
                   class="editRefInput showBlueFocusBorder"
+                  data-aria-label="Reference"
                   inputmode=""
                   type="text"
                 >
@@ -105,15 +131,19 @@ suite('gr-access-section tests', () => {
                   role="button"
                   tabindex="0"
                 >
-                  Remove
+                  <span class="buttonContent"><gr-icon aria-hidden="true" icon="delete"></gr-icon><span>Remove</span></span>
                 </gr-button>
               </div>
-              <div class="sectionContent">
-                <gr-permission> </gr-permission>
+              <div class="sectionContent" id="sectionContent">
+                <gr-permission compact=""></gr-permission>
                 <div id="addPermission">
-                  Add permission:
+                  <span class="addPermissionLabel">Add permission</span>
                   <md-outlined-select
+                    clamp-menu-width=""
+                    data-aria-label="Permission to add"
                     id="permissionSelect"
+                    menu-positioning="popover"
+                    quick=""
                     value="label-Code-Review"
                   >
                     <md-select-option md-menu-item="" value="label-Code-Review">
@@ -219,7 +249,7 @@ suite('gr-access-section tests', () => {
                     role="button"
                     tabindex="0"
                   >
-                    Add
+                    <span class="buttonContent"><gr-icon aria-hidden="true" icon="add"></gr-icon><span>Add</span></span>
                   </gr-button>
                 </div>
               </div>
@@ -233,12 +263,294 @@ suite('gr-access-section tests', () => {
                 role="button"
                 tabindex="0"
               >
-                Undo
+                <span class="buttonContent"><gr-icon aria-hidden="true" icon="undo"></gr-icon><span>Undo</span></span>
               </gr-button>
             </div>
           </fieldset>
         `
       );
+    });
+
+    test('reference toggle asks the parent to collapse and expand', async () => {
+      const toggle = queryAndAssert<HTMLButtonElement>(
+        element,
+        '.referenceToggle'
+      );
+      const content = queryAndAssert<HTMLElement>(element, '#sectionContent');
+      const permission = queryAndAssert<GrPermission>(element, 'gr-permission');
+      const onToggle = sinon.spy(() => {
+        element.collapsed = !element.collapsed;
+      });
+      element.addEventListener('reference-toggle', onToggle);
+
+      assert.equal(toggle.getAttribute('aria-expanded'), 'true');
+      assert.isFalse(content.hidden);
+      toggle.click();
+      await element.updateComplete;
+      assert.isTrue(onToggle.calledOnce);
+      assert.isTrue(element.collapsed);
+      assert.equal(toggle.getAttribute('aria-expanded'), 'false');
+      assert.isTrue(content.hidden);
+      assert.isTrue(
+        queryAndAssert(element, '#section').classList.contains('collapsed')
+      );
+      assert.strictEqual(
+        queryAndAssert<GrPermission>(element, 'gr-permission'),
+        permission
+      );
+
+      toggle.click();
+      await element.updateComplete;
+      assert.isTrue(onToggle.calledTwice);
+      assert.isFalse(content.hidden);
+      assert.equal(toggle.getAttribute('aria-expanded'), 'true');
+    });
+
+    test('editing a collapsed reference requests expansion', async () => {
+      element.canUpload = true;
+      element.editing = true;
+      element.collapsed = true;
+      await element.updateComplete;
+      const onToggle = sinon.spy(() => {
+        element.collapsed = false;
+      });
+      element.addEventListener('reference-toggle', onToggle);
+      element.editReference();
+      await element.updateComplete;
+      assert.isTrue(onToggle.calledOnce);
+      assert.isTrue(element.editingRef);
+      assert.isFalse(element.collapsed);
+      assert.isFalse(
+        queryAndAssert<HTMLElement>(element, '#sectionContent').hidden
+      );
+    });
+
+    test('uses compact permission cards only outside edit mode', async () => {
+      const section = queryAndAssert(element, '#section');
+      const permission = queryAndAssert<GrPermission>(element, 'gr-permission');
+      assert.isTrue(section.classList.contains('compact'));
+      assert.isTrue(permission.hasAttribute('compact'));
+      element.canUpload = true;
+      element.editing = true;
+      await element.updateComplete;
+      assert.isFalse(section.classList.contains('compact'));
+      assert.isFalse(permission.hasAttribute('compact'));
+      element.editing = false;
+      await element.updateComplete;
+      assert.isTrue(section.classList.contains('compact'));
+      assert.isTrue(permission.hasAttribute('compact'));
+    });
+
+    test('reference summary excludes deleted permissions and rules', async () => {
+      element.section = {
+        id: 'refs/*' as GitRef,
+        value: {
+          permissions: {
+            read: {
+              rules: {
+                group1: {action: PermissionAction.ALLOW},
+                group2: {action: PermissionAction.DENY, deleted: true},
+              },
+            },
+            owner: {
+              deleted: true,
+              rules: {group1: {action: PermissionAction.ALLOW}},
+            },
+          },
+        },
+      };
+      await element.updateComplete;
+      const summary = queryAndAssert(element, '.referenceSummary');
+      assert.equal(summary.textContent?.trim(), '1 permission · 1 rule');
+      const permissions = element.section.value.permissions;
+      delete permissions.read.rules.group2.deleted;
+      delete permissions.owner.deleted;
+      element.dispatchEvent(new CustomEvent('access-modified'));
+      await element.updateComplete;
+      assert.equal(summary.textContent?.trim(), '2 permissions · 3 rules');
+      permissions.read.deleted = true;
+      permissions.owner.deleted = true;
+      element.dispatchEvent(new CustomEvent('access-modified'));
+      await element.updateComplete;
+      assert.equal(summary.textContent?.trim(), '0 permissions · 0 rules');
+    });
+
+    test('dismisses the permission menu on viewport scroll', async () => {
+      element.editing = true;
+      await element.updateComplete;
+      const select = queryAndAssert<MdOutlinedSelect>(
+        element,
+        '#permissionSelect'
+      );
+      await select.updateComplete;
+      const menu = queryAndAssert<MdMenu>(select, 'md-menu[part="menu"]');
+      const close = sinon.stub(menu, 'close');
+      try {
+        select.dispatchEvent(new Event('opened'));
+        window.dispatchEvent(new Event('scroll'));
+        assert.isTrue(close.calledOnce);
+        assert.isTrue(menu.skipRestoreFocus);
+        select.dispatchEvent(new Event('closed'));
+        assert.isFalse(menu.skipRestoreFocus);
+        window.dispatchEvent(new Event('scroll'));
+        assert.isTrue(close.calledOnce);
+      } finally {
+        select.dispatchEvent(new Event('closed'));
+        close.restore();
+      }
+    });
+
+    test('reveals the whole selected permission when the menu opens', async () => {
+      element.canUpload = true;
+      element.editing = true;
+      await element.updateComplete;
+      const select = queryAndAssert<MdOutlinedSelect>(
+        element,
+        '#permissionSelect'
+      );
+      await select.updateComplete;
+      assert.isAbove(
+        select.getBoundingClientRect().height,
+        0,
+        'The permission dropdown must be visible in edit mode'
+      );
+      select.value = 'label-Code-Review';
+      await select.updateComplete;
+      const menu = queryAndAssert<MdMenu>(select, 'md-menu[part="menu"]');
+      const field = queryAndAssert<HTMLElement>(select, '#field');
+      const opened = oneEvent(select, 'opened');
+      field.click();
+      await opened;
+      try {
+        const items = queryAndAssert<HTMLElement>(menu, '.items');
+        const option = select.selectedOptions[0];
+        assert.isDefined(option);
+        const pageScroll = window.scrollY;
+        // Ensure the menu overflows independently of the test viewport size.
+        items.style.maxHeight = '120px';
+        items.style.overflowY = 'auto';
+        assert.isAbove(items.scrollHeight, items.clientHeight);
+
+        // Clip the selected option by 12px, accounting for the menu padding.
+        items.scrollTop +=
+          option.getBoundingClientRect().top -
+          items.getBoundingClientRect().top +
+          12;
+        assert.isAbove(items.scrollTop, 0);
+        assert.isBelow(
+          option.getBoundingClientRect().top,
+          items.getBoundingClientRect().top
+        );
+        select.dispatchEvent(new Event('opened'));
+        const bounds = option.getBoundingClientRect();
+        const viewport = items.getBoundingClientRect();
+        assert.isAtLeast(bounds.top, viewport.top - 0.5);
+        assert.isAtMost(bounds.bottom, viewport.bottom + 0.5);
+        assert.equal(window.scrollY, pageScroll);
+      } finally {
+        const closed = oneEvent(select, 'closed');
+        menu.close();
+        await closed;
+      }
+    });
+
+    test('keeps the permission menu open for internal scrolling', async () => {
+      element.editing = true;
+      await element.updateComplete;
+      const select = queryAndAssert<MdOutlinedSelect>(
+        element,
+        '#permissionSelect'
+      );
+      await select.updateComplete;
+      const menu = queryAndAssert<MdMenu>(select, 'md-menu[part="menu"]');
+      const close = sinon.stub(menu, 'close');
+      try {
+        select.dispatchEvent(new Event('opened'));
+        select.dispatchEvent(
+          new WheelEvent('wheel', {bubbles: true, composed: true})
+        );
+        assert.isFalse(close.called);
+        window.dispatchEvent(new WheelEvent('wheel'));
+        assert.isTrue(close.calledOnce);
+        assert.isTrue(menu.skipRestoreFocus);
+      } finally {
+        select.dispatchEvent(new Event('closed'));
+        close.restore();
+      }
+    });
+
+    test('dismisses the permission menu on an outside click', async () => {
+      element.editing = true;
+      await element.updateComplete;
+      const select = queryAndAssert<MdOutlinedSelect>(
+        element,
+        '#permissionSelect'
+      );
+      await select.updateComplete;
+      const menu = queryAndAssert<MdMenu>(select, 'md-menu[part="menu"]');
+      const close = sinon.stub(menu, 'close');
+      try {
+        select.dispatchEvent(new Event('opened'));
+        select.dispatchEvent(
+          new PointerEvent('pointerdown', {bubbles: true, composed: true})
+        );
+        assert.isFalse(close.called);
+        window.dispatchEvent(new PointerEvent('pointerdown'));
+        assert.isTrue(close.calledOnce);
+      } finally {
+        select.dispatchEvent(new Event('closed'));
+        close.restore();
+      }
+    });
+
+    test('does not add a duplicate permission', async () => {
+      element.canUpload = true;
+      element.editing = true;
+      await element.updateComplete;
+      const select = queryAndAssert<MdOutlinedSelect>(
+        element,
+        '#permissionSelect'
+      );
+      await select.updateComplete;
+      select.value = 'label-Code-Review';
+      const modifiedHandler = sinon.stub();
+      element.addEventListener('access-modified', modifiedHandler);
+      // Call twice before the select has rendered the remaining options.
+      element.handleAddPermission();
+      element.handleAddPermission();
+      await element.updateComplete;
+      assert.lengthOf(element.permissions!, 2);
+      assert.lengthOf(Object.keys(element.section!.value.permissions), 2);
+      assert.isTrue(modifiedHandler.calledOnce);
+    });
+
+    test('disables adding when no permissions remain', async () => {
+      element.section = {
+        id: 'GLOBAL_CAPABILITIES' as GitRef,
+        value: {permissions: {accessDatabase: {rules: {}}}},
+      };
+      element.capabilities = {
+        accessDatabase: {id: 'accessDatabase', name: 'Access Database'},
+      };
+      element.canUpload = true;
+      element.editing = true;
+      await element.updateComplete;
+      const select = queryAndAssert<MdOutlinedSelect>(
+        element,
+        '#permissionSelect'
+      );
+      const add = queryAndAssert<GrButton>(element, '#addBtn');
+      await select.updateComplete;
+      await add.updateComplete;
+      assert.isTrue(select.disabled);
+      assert.isTrue(add.disabled);
+      assert.lengthOf(element.computePermissions(), 0);
+      const modifiedHandler = sinon.stub();
+      element.addEventListener('access-modified', modifiedHandler);
+      add.click();
+      await element.updateComplete;
+      assert.lengthOf(element.permissions!, 1);
+      assert.isFalse(modifiedHandler.called);
     });
 
     test('updateSection', () => {
@@ -476,8 +788,9 @@ suite('gr-access-section tests', () => {
       assert.isFalse(element.editingRef);
     });
 
-    test('editReference', () => {
+    test('editReference', async () => {
       element.editReference();
+      await element.updateComplete;
       assert.isTrue(element.editingRef);
     });
 
@@ -559,7 +872,7 @@ suite('gr-access-section tests', () => {
         await element.updateComplete;
       });
 
-      test('classes are assigned correctly', () => {
+      test('classes are assigned correctly', async () => {
         assert.isFalse(
           queryAndAssert<HTMLFieldSetElement>(
             element,
@@ -580,6 +893,7 @@ suite('gr-access-section tests', () => {
         element.editing = true;
         element.canUpload = true;
         element.ownerOf = [];
+        await element.updateComplete;
         assert.equal(
           getComputedStyle(queryAndAssert<GrButton>(element, '#editBtn'))
             .display,
@@ -635,11 +949,16 @@ suite('gr-access-section tests', () => {
       });
 
       test('add permission', async () => {
+        element.canUpload = true;
         element.editing = true;
-        let permissionSelect = queryAndAssert<HTMLSelectElement>(
+        await element.updateComplete;
+        const modifiedHandler = sinon.stub();
+        element.addEventListener('access-modified', modifiedHandler);
+        let permissionSelect = queryAndAssert<MdOutlinedSelect>(
           element,
           '#permissionSelect'
         );
+        await permissionSelect.updateComplete;
         permissionSelect.value = 'label-Code-Review';
         permissionSelect.dispatchEvent(
           new CustomEvent('change', {
@@ -674,10 +993,11 @@ suite('gr-access-section tests', () => {
           permission.value
         );
 
-        permissionSelect = queryAndAssert<HTMLSelectElement>(
+        permissionSelect = queryAndAssert<MdOutlinedSelect>(
           element,
           '#permissionSelect'
         );
+        await permissionSelect.updateComplete;
         permissionSelect.value = 'abandon';
         permissionSelect.dispatchEvent(
           new CustomEvent('change', {
@@ -704,6 +1024,8 @@ suite('gr-access-section tests', () => {
           element.section!.value.permissions['abandon'],
           permission.value
         );
+
+        assert.equal(modifiedHandler.callCount, 2);
 
         // Unsaved changes are discarded when editing is cancelled.
         element.editing = false;
@@ -736,6 +1058,8 @@ suite('gr-access-section tests', () => {
         );
         assert.isFalse(element.editingRef);
         queryAndAssert<GrButton>(element, '#editBtn').click();
+        await element.updateComplete;
+        await element.editRefInput().updateComplete;
         element.editRefInput().value = 'new/ref';
         element
           .editRefInput()
@@ -778,20 +1102,25 @@ suite('gr-access-section tests', () => {
         assert.isFalse(element.section.value.modified);
         assert.equal(modifiedHandler.callCount, 2);
 
-        // For a new section.
+        // A newly added reference also notifies the parent when renamed.
         element.section.value.added = true;
+        element.section.id = 'refs/for/new' as GitRef;
         await element.updateComplete;
         element.handleValueChange();
         assert.isFalse(element.section.value.modified);
-        assert.equal(modifiedHandler.callCount, 2);
+        assert.equal(element.section.value.updatedId, 'refs/for/new');
+        assert.equal(modifiedHandler.callCount, 3);
         element.section.id = 'refs/for/bar' as GitRef;
         await element.updateComplete;
         element.handleValueChange();
         assert.isFalse(element.section.value.modified);
-        assert.equal(modifiedHandler.callCount, 2);
+        assert.equal(element.section.value.updatedId, 'refs/for/bar');
+        assert.equal(modifiedHandler.callCount, 4);
       });
 
       test('remove section', async () => {
+        const modifiedHandler = sinon.stub();
+        element.addEventListener('access-modified', modifiedHandler);
         element.editing = true;
         element.canUpload = true;
         element.ownerOf = [];
@@ -814,6 +1143,7 @@ suite('gr-access-section tests', () => {
         await element.updateComplete;
         assert.isFalse(element.deleted);
         assert.isNotOk(element.section!.value.deleted);
+        assert.equal(modifiedHandler.callCount, 2);
 
         queryAndAssert<GrButton>(element, '#deleteBtn').click();
         await element.updateComplete;
@@ -826,7 +1156,11 @@ suite('gr-access-section tests', () => {
       });
 
       test('removing an added permission', async () => {
+        element.canUpload = true;
         element.editing = true;
+        element.section!.value.permissions.read.added = true;
+        const modifiedHandler = sinon.stub();
+        element.addEventListener('access-modified', modifiedHandler);
         await element.updateComplete;
         assert.equal(element.permissions!.length, 1);
         element.shadowRoot!.querySelector('gr-permission')!.dispatchEvent(
@@ -837,17 +1171,25 @@ suite('gr-access-section tests', () => {
         );
         await element.updateComplete;
         assert.equal(element.permissions!.length, 0);
+        assert.notProperty(element.section!.value.permissions, 'read');
+        assert.isTrue(modifiedHandler.calledOnce);
       });
 
       test('remove an added section', async () => {
         const removeStub = sinon.stub();
+        const modifiedHandler = sinon.stub();
         element.addEventListener('added-section-removed', removeStub);
+        element.addEventListener('access-modified', modifiedHandler);
+        element.canUpload = true;
         element.editing = true;
         element.section!.value.added = true;
         await element.updateComplete;
         queryAndAssert<GrButton>(element, '#deleteBtn').click();
         await element.updateComplete;
-        assert.isTrue(removeStub.called);
+        assert.isTrue(removeStub.calledOnce);
+        assert.isFalse(element.deleted);
+        assert.isNotOk(element.section!.value.deleted);
+        assert.isFalse(modifiedHandler.called);
       });
     });
   });

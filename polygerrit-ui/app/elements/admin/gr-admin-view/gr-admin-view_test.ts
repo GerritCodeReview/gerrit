@@ -7,14 +7,21 @@ import * as sinon from 'sinon';
 import '../../../test/common-test-setup';
 import './gr-admin-view';
 import {AdminSubsectionLink, GrAdminView} from './gr-admin-view';
-import {stubElement, stubRestApi} from '../../../test/test-utils';
 import {GerritView} from '../../../services/router/router-model';
-import {query, queryAll, queryAndAssert} from '../../../test/test-utils';
+import {
+  query,
+  queryAll,
+  queryAndAssert,
+  stubElement,
+  stubRestApi,
+} from '../../../test/test-utils';
 import {GrRepoList} from '../gr-repo-list/gr-repo-list';
 import {GroupId, GroupName, RepoName, Timestamp} from '../../../types/common';
-import {GrDropdownList} from '../../shared/gr-dropdown-list/gr-dropdown-list';
+import {MdTabs} from '@material/web/tabs/tabs';
+import {MdOutlinedTextField} from '@material/web/textfield/outlined-text-field';
+import {GrRepoAccess} from '../gr-repo-access/gr-repo-access';
 import {GrGroup} from '../gr-group/gr-group';
-import {assert, fixture, html} from '@open-wc/testing';
+import {assert, fixture, html, waitUntil} from '@open-wc/testing';
 import {AdminChildView} from '../../../models/views/admin';
 import {GroupDetailView} from '../../../models/views/group';
 import {RepoDetailView} from '../../../models/views/repo';
@@ -38,12 +45,14 @@ suite('gr-admin-view tests', () => {
   let pluginLoader: PluginLoader;
 
   setup(async () => {
-    element = await fixture(html`<gr-admin-view></gr-admin-view>`);
     stubRestApi('getProjectConfig').returns(Promise.resolve(undefined));
-    const pluginsLoaded = Promise.resolve();
+    stubElement('gr-repo-access', '_repoChanged').callsFake(() =>
+      Promise.resolve()
+    );
     pluginLoader = testResolver(pluginLoaderToken);
-    sinon.stub(pluginLoader, 'awaitPluginsLoaded').returns(pluginsLoaded);
-    await pluginsLoaded;
+    sinon.stub(pluginLoader, 'awaitPluginsLoaded').resolves();
+    element = await fixture(html`<gr-admin-view></gr-admin-view>`);
+    await waitUntil(() => element.filteredLinks !== undefined);
     await element.updateComplete;
   });
 
@@ -58,7 +67,7 @@ suite('gr-admin-view tests', () => {
       {
         name: 'Repositories',
         url: '/admin/repos',
-        view: 'gr-repo-list' as GerritView,
+        view: AdminChildView.REPOS,
       },
     ];
 
@@ -106,7 +115,7 @@ suite('gr-admin-view tests', () => {
     assert.isNotOk(element.filteredLinks![1].subsection);
   });
 
-  test('filteredLinks non admin unathenticated', async () => {
+  test('filteredLinks non admin unauthenticated', async () => {
     stubRestApi('getAccount').returns(Promise.resolve(undefined));
     await element.reload();
     assert.equal(element.filteredLinks!.length, 1);
@@ -152,6 +161,10 @@ suite('gr-admin-view tests', () => {
   test('Repo shows up in nav', async () => {
     element.view = GerritView.REPO;
     element.repoName = 'Test Repo' as RepoName;
+    element.repoViewState = {
+      view: GerritView.REPO,
+      repo: element.repoName!,
+    };
     stubRestApi('getAccount').returns(
       Promise.resolve({
         name: 'test-user',
@@ -165,17 +178,30 @@ suite('gr-admin-view tests', () => {
     await element.updateComplete;
     assert.equal(queryAll<HTMLLIElement>(element, '.sectionTitle').length, 4);
     assert.equal(
-      queryAndAssert<HTMLSpanElement>(element, '.breadcrumbText').innerText,
+      queryAndAssert(element, '.breadcrumbName').textContent.trim(),
       'Test Repo'
     );
+    assert.equal(element.subsectionLinks!.length, 9);
+    const tabs = queryAndAssert<MdTabs>(element, 'md-tabs.mobileTabs');
+    await tabs.updateComplete;
+    assert.lengthOf(tabs.querySelectorAll('md-primary-tab'), 8);
+    assert.equal(tabs.activeTabIndex, 0);
     assert.equal(
-      queryAndAssert<GrDropdownList>(element, '#pageSelect').items!.length,
-      9
+      tabs.querySelector('.currentTab')!.textContent!.trim(),
+      'General'
     );
+    assert.isOk(query(element, 'gr-repo[admin-heading]'));
+    assert.isNotOk(query(element, 'gr-page-nav .sectionTitle.selected'));
   });
 
   test('Group shows up in nav', async () => {
+    sinon.stub(element, 'computeGroupName').resolves();
+    element.view = GerritView.GROUP;
     element.groupId = 'a15262' as GroupId;
+    element.groupViewState = {
+      view: GerritView.GROUP,
+      groupId: element.groupId,
+    };
     element.groupName = 'my-group' as GroupName;
     element.groupIsInternal = true;
     stubRestApi('getIsAdmin').returns(Promise.resolve(true));
@@ -198,6 +224,23 @@ suite('gr-admin-view tests', () => {
     assert.equal(element.filteredLinks![1].subsection!.name, 'my-group');
     // Plugins
     assert.isNotOk(element.filteredLinks![2].subsection);
+    assert.equal(
+      queryAndAssert(element, '.breadcrumbName').textContent.trim(),
+      'my-group'
+    );
+    const tabs = queryAndAssert<MdTabs>(element, 'md-tabs.mobileTabs');
+    await tabs.updateComplete;
+    assert.lengthOf(tabs.querySelectorAll('md-primary-tab'), 3);
+    assert.equal(
+      tabs.querySelector('.currentTab')!.textContent!.trim(),
+      'General'
+    );
+    assert.deepEqual(
+      element.subsectionLinks!.map(link => link.detailType),
+      [undefined, GroupDetailView.MEMBERS, GroupDetailView.LOG]
+    );
+    assert.equal(tabs.activeTabIndex, 0);
+    assert.isNotOk(query(element, 'gr-page-nav .sectionTitle.selected'));
   });
 
   test('Needs reload when repo changes', async () => {
@@ -234,8 +277,14 @@ suite('gr-admin-view tests', () => {
       })
     );
     element.view = GerritView.GROUP;
+    element.groupId = 'old-group' as GroupId;
+    element.groupName = 'old name' as GroupName;
+    element.groupIsInternal = true;
     element.groupViewState = {groupId: '1' as GroupId, view: GerritView.GROUP};
     assert.isTrue(element.needsReload());
+    assert.isUndefined(element.groupName);
+    assert.isUndefined(element.groupIsInternal);
+    await element.updateComplete;
   });
 
   test('Needs reload when changing from repo to group', async () => {
@@ -260,10 +309,11 @@ suite('gr-admin-view tests', () => {
     // Check for reload before update. This would normally be done as part of
     // subscribe method that updates the view/viewState.
     assert.isTrue(element.needsReload());
-    element.reload();
+    await element.reload();
     await element.updateComplete;
 
     assert.equal(element.groupId, groupId);
+    assert.isUndefined(element.repoName);
   });
 
   test('Needs reload when group name changes', async () => {
@@ -271,11 +321,12 @@ suite('gr-admin-view tests', () => {
     sinon.stub(element, 'computeGroupName');
     element.view = GerritView.GROUP;
     element.groupViewState = {groupId: '1' as GroupId, view: GerritView.GROUP};
-    element.groupName = 'oldName' as GroupName;
     assert.isTrue(element.needsReload());
+    element.groupName = 'oldName' as GroupName;
     await element.reload();
     await element.updateComplete;
 
+    const reloadSpy = sinon.spy(element, 'reload');
     queryAndAssert<GrGroup>(element, 'gr-group').dispatchEvent(
       new CustomEvent('name-changed', {
         detail: {name: newName},
@@ -284,28 +335,35 @@ suite('gr-admin-view tests', () => {
       })
     );
     assert.equal(element.groupName, newName);
+    assert.isTrue(reloadSpy.calledOnce);
+    await reloadSpy.firstCall.returnValue;
+    await element.updateComplete;
   });
 
-  test('dropdown displays if there is a subsection', async () => {
+  test('breadcrumb and tabs require a subsection', async () => {
     element.view = GerritView.REPO;
-    assert.isNotOk(query(element, '.mainHeader'));
-    element.subsectionLinks = [
-      {
-        text: 'Home',
-        value: 'repo',
-        view: GerritView.REPO,
-        parent: 'my-repo' as RepoName,
-        detailType: undefined,
-      },
-    ];
-    await element.updateComplete;
-    assert.isOk(query(element, '.mainHeader'));
+    element.repoName = 'my-repo' as RepoName;
+    element.repoViewState = {
+      view: GerritView.REPO,
+      repo: element.repoName!,
+    };
     element.subsectionLinks = undefined;
     await element.updateComplete;
     assert.isNotOk(query(element, '.mainHeader'));
+    assert.isNotOk(query(element, 'md-tabs.mobileTabs'));
+
+    await element.reload();
+    await element.updateComplete;
+    assert.isOk(query(element, '.mainHeader'));
+    assert.isOk(query(element, 'md-tabs.mobileTabs'));
+
+    element.subsectionLinks = undefined;
+    await element.updateComplete;
+    assert.isNotOk(query(element, '.mainHeader'));
+    assert.isNotOk(query(element, 'md-tabs.mobileTabs'));
   });
 
-  test('Dropdown only triggers navigation on explicit select', async () => {
+  test('tabs only trigger navigation on explicit selection', async () => {
     element.repoName = 'my-repo' as RepoName;
     element.view = GerritView.REPO;
     element.repoViewState = {
@@ -328,7 +386,7 @@ suite('gr-admin-view tests', () => {
       {
         name: 'Repositories',
         url: '/admin/repos',
-        view: 'gr-repo-list' as GerritView,
+        view: AdminChildView.REPOS,
         viewableToAll: true,
         subsection: {
           name: 'my-repo',
@@ -389,20 +447,20 @@ suite('gr-admin-view tests', () => {
         name: 'Groups',
         section: 'Groups',
         url: '/admin/groups',
-        view: 'gr-admin-group-list' as GerritView,
+        view: AdminChildView.GROUPS,
       },
       {
         name: 'Plugins',
         capability: 'viewPlugins',
         section: 'Plugins',
         url: '/admin/plugins',
-        view: 'gr-plugin-list' as GerritView,
+        view: AdminChildView.PLUGINS,
       },
       {
         name: 'Server Info',
         section: 'Server Info',
         url: '/admin/server-info',
-        view: 'gr-server-info' as GerritView,
+        view: AdminChildView.SERVER_INFO,
       },
     ];
     const expectedSubsectionLinks = [
@@ -480,29 +538,223 @@ suite('gr-admin-view tests', () => {
       },
     ];
     const setUrlStub = sinon.stub(testResolver(navigationToken), 'setUrl');
-    const selectedIsCurrentPageSpy = sinon.spy(
-      element,
-      'selectedIsCurrentPage'
-    );
-    sinon.spy(element, 'handleSubsectionChange');
     await element.reload();
     await element.updateComplete;
     assert.deepEqual(element.filteredLinks, expectedFilteredLinks);
     assert.deepEqual(element.subsectionLinks, expectedSubsectionLinks);
-    assert.equal(
-      queryAndAssert<GrDropdownList>(element, '#pageSelect').value,
-      'repoaccess'
+
+    const tabs = queryAndAssert<MdTabs>(
+      element,
+      'gr-repo-access [slot="admin-tabs"] md-tabs'
     );
-    assert.equal(selectedIsCurrentPageSpy.callCount, 1);
-    // Doesn't trigger navigation from the page select menu.
+    await tabs.updateComplete;
+    assert.equal(tabs.activeTabIndex, 1);
+    assert.equal(
+      tabs.querySelector('.currentTab')!.textContent!.trim(),
+      'Access'
+    );
     assert.isFalse(setUrlStub.called);
 
-    // When explicitly changed, navigation is called
-    queryAndAssert<GrDropdownList>(element, '#pageSelect').value =
-      'repogeneral';
-    await queryAndAssert<GrDropdownList>(element, '#pageSelect').updateComplete;
-    assert.equal(selectedIsCurrentPageSpy.callCount, 2);
+    // Selecting the current tab does not navigate.
+    tabs.dispatchEvent(new Event('change'));
+    assert.isFalse(setUrlStub.called);
+
+    // Home has no URL and unknown values must be ignored.
+    element.handleSubsectionChange('repo');
+    element.handleSubsectionChange('unknown');
+    assert.isFalse(setUrlStub.called);
+
+    // The Material tabs report a user selection through a change event.
+    tabs.activeTabIndex = 0;
+    tabs.dispatchEvent(new Event('change'));
+    assert.isTrue(
+      setUrlStub.calledOnceWithExactly('/admin/repos/my-repo,general')
+    );
+
+    // A route update changes the active tab without navigating again.
+    element.repoViewState = {
+      view: GerritView.REPO,
+      repo: element.repoName!,
+      detail: RepoDetailView.GENERAL,
+    };
+    await element.updateComplete;
+    const generalTabs = queryAndAssert<MdTabs>(element, 'md-tabs.mobileTabs');
+    await generalTabs.updateComplete;
+    assert.notStrictEqual(generalTabs, tabs);
+    assert.equal(generalTabs.activeTabIndex, 0);
+    assert.lengthOf(queryAll(element, 'md-tabs.mobileTabs'), 1);
     assert.isTrue(setUrlStub.calledOnce);
+    assert.isOk(query(element, 'gr-repo[admin-heading]'));
+    assert.isNotOk(query(element, 'gr-repo-access'));
+  });
+
+  test('breadcrumb menu uses the available administration links', async () => {
+    element.view = GerritView.REPO;
+    element.repoName = 'my-repo' as RepoName;
+    element.repoViewState = {
+      view: GerritView.REPO,
+      repo: element.repoName!,
+    };
+    stubRestApi('getAccount').resolves({
+      name: 'test-user',
+      registered_on: '2015-03-12 18:32:08.000000000' as Timestamp,
+    });
+    stubRestApi('getAccountCapabilities').resolves(createAdminCapabilities());
+    sinon.stub(pluginLoader.jsApiService, 'getAdminMenuLinks').returns([
+      {
+        capability: null,
+        text: 'External plugin',
+        url: 'https://example.com/plugin',
+      },
+    ]);
+
+    await element.reload();
+    await element.updateComplete;
+    const trigger = queryAndAssert(element, '#adminMenuTrigger');
+    const menu = queryAndAssert(element, '#adminMenu');
+
+    assert.equal(trigger.querySelector('span')!.textContent, 'Repositories');
+    assert.equal(trigger.getAttribute('aria-expanded'), 'false');
+    assert.equal(
+      menu.querySelector('[selected] [slot="headline"]')!.textContent,
+      'Repositories'
+    );
+    assert.deepEqual(
+      Array.from(menu.querySelectorAll('md-menu-item'), item =>
+        item.getAttribute('href')
+      ),
+      element.filteredLinks!.map(link => link.url).filter(Boolean)
+    );
+    const external = menu.querySelector(
+      'md-menu-item[href="https://example.com/plugin"]'
+    )!;
+    assert.equal(external.getAttribute('target'), '_blank');
+    assert.isOk(external.querySelector('gr-icon.externalLink[slot="end"]'));
+  });
+
+  test('access reference index filters and navigates to references', async () => {
+    const repo = 'my-repo' as RepoName;
+    element.view = GerritView.REPO;
+    element.repoName = repo;
+    element.repoViewState = {
+      view: GerritView.REPO,
+      repo,
+      detail: RepoDetailView.ACCESS,
+    };
+    await element.reload();
+    await element.updateComplete;
+
+    const access = queryAndAssert<GrRepoAccess>(element, 'gr-repo-access');
+    const jumpStub = sinon.stub(access, 'jumpFromReferenceIndex').resolves();
+    const focusStub = sinon.stub(access, 'focusReferenceIndexToggle');
+    const entries = [
+      {id: 'GLOBAL_CAPABILITIES', permissions: 1},
+      {id: 'refs/heads/main', permissions: 2},
+      {id: 'refs/tags/*', permissions: 3},
+    ];
+    const publishIndex = (indexRepo: RepoName) => {
+      access.dispatchEvent(
+        new CustomEvent('access-reference-index-changed', {
+          detail: {repo: indexRepo, entries, loading: false},
+        })
+      );
+    };
+
+    const pane = queryAndAssert(element, '.referenceIndexPane');
+    assert.isTrue(pane.hidden);
+    assert.isTrue(access.sidebarReferenceIndex);
+
+    // Events from a previous repository must not populate the current index.
+    publishIndex('old-repo' as RepoName);
+    await element.updateComplete;
+    assert.lengthOf(queryAll(element, '.referenceIndexButton'), 0);
+
+    publishIndex(repo);
+    access.dispatchEvent(new CustomEvent('access-reference-index-toggle'));
+    await element.updateComplete;
+    assert.isFalse(pane.hidden);
+    assert.isTrue(access.referenceIndexOpen);
+    assert.isTrue(
+      queryAndAssert(element, '#adminDetailPanel').hasAttribute(
+        'data-reference-index-open'
+      )
+    );
+    assert.lengthOf(queryAll(element, '.referenceIndexButton'), 3);
+
+    const filter = queryAndAssert<MdOutlinedTextField>(
+      element,
+      '#referenceIndexFilter'
+    );
+    filter.value = 'HEADS MAIN';
+    filter.dispatchEvent(new Event('input'));
+    await element.updateComplete;
+    assert.lengthOf(queryAll(element, '.referenceIndexButton'), 1);
+    assert.equal(
+      queryAndAssert(element, '.referenceIndexTotal').textContent.trim(),
+      '1 / 3'
+    );
+    queryAndAssert(element, '.referenceIndexButton').click();
+    assert.isTrue(jumpStub.calledOnce);
+    assert.strictEqual(jumpStub.firstCall.args[0], entries[1]);
+
+    queryAndAssert(element, '[aria-label="Clear reference filter"]').click();
+    await element.updateComplete;
+    assert.lengthOf(queryAll(element, '.referenceIndexButton'), 3);
+
+    pane.dispatchEvent(new KeyboardEvent('keydown', {key: 'Escape'}));
+    await element.updateComplete;
+    assert.isTrue(pane.hidden);
+    assert.isFalse(access.referenceIndexOpen);
+    assert.isTrue(focusStub.calledOnce);
+  });
+
+  test('access reference index resets on repository change', async () => {
+    element.view = GerritView.REPO;
+    element.repoName = 'first-repo' as RepoName;
+    element.repoViewState = {
+      view: GerritView.REPO,
+      repo: element.repoName!,
+      detail: RepoDetailView.ACCESS,
+    };
+    await element.reload();
+    await element.updateComplete;
+
+    const access = queryAndAssert<GrRepoAccess>(element, 'gr-repo-access');
+    access.dispatchEvent(
+      new CustomEvent('access-reference-index-changed', {
+        detail: {
+          repo: element.repoName!,
+          entries: [{id: 'refs/heads/main', permissions: 1}],
+          loading: false,
+        },
+      })
+    );
+    access.dispatchEvent(new CustomEvent('access-reference-index-toggle'));
+    await element.updateComplete;
+    const filter = queryAndAssert<MdOutlinedTextField>(
+      element,
+      '#referenceIndexFilter'
+    );
+    filter.value = 'main';
+    filter.dispatchEvent(new Event('input'));
+    await element.updateComplete;
+    assert.lengthOf(queryAll(element, '.referenceIndexButton'), 1);
+
+    element.repoViewState = {
+      view: GerritView.REPO,
+      repo: 'second-repo' as RepoName,
+      detail: RepoDetailView.ACCESS,
+    };
+    assert.isTrue(element.needsReload());
+    await element.reload();
+    await element.updateComplete;
+    assert.isTrue(queryAndAssert(element, '.referenceIndexPane').hidden);
+    assert.equal(
+      queryAndAssert<MdOutlinedTextField>(element, '#referenceIndexFilter')
+        .value,
+      ''
+    );
+    assert.lengthOf(queryAll(element, '.referenceIndexButton'), 0);
   });
 
   test('selectedIsCurrentPage', () => {
@@ -510,19 +762,45 @@ suite('gr-admin-view tests', () => {
     element.view = GerritView.REPO;
     element.repoViewState = {
       view: GerritView.REPO,
-      repo: 'my-repo' as RepoName,
+      repo: element.repoName!,
     };
-    const selected = {
+    const selected: AdminSubsectionLink = {
       view: GerritView.REPO,
-      parent: 'my-repo' as RepoName,
-      value: '',
-      text: '',
-    } as AdminSubsectionLink;
+      parent: element.repoName,
+      value: 'repogeneral',
+      text: 'General',
+      detailType: RepoDetailView.GENERAL,
+    };
     assert.isTrue(element.selectedIsCurrentPage(selected));
-    selected.parent = 'my-second-repo' as RepoName;
-    assert.isFalse(element.selectedIsCurrentPage(selected));
-    selected.detailType = RepoDetailView.GENERAL;
-    assert.isFalse(element.selectedIsCurrentPage(selected));
+    assert.isFalse(
+      element.selectedIsCurrentPage({
+        ...selected,
+        parent: 'my-second-repo' as RepoName,
+      })
+    );
+    assert.isFalse(
+      element.selectedIsCurrentPage({
+        ...selected,
+        detailType: undefined,
+      })
+    );
+    assert.isFalse(
+      element.selectedIsCurrentPage({
+        ...selected,
+        detailType: RepoDetailView.ACCESS,
+      })
+    );
+    element.repoViewState = {
+      view: GerritView.REPO,
+      repo: element.repoName!,
+      detail: RepoDetailView.ACCESS,
+    };
+    assert.isTrue(
+      element.selectedIsCurrentPage({
+        ...selected,
+        detailType: RepoDetailView.ACCESS,
+      })
+    );
   });
 
   suite('computeSelectedClass', () => {
@@ -547,47 +825,35 @@ suite('gr-admin-view tests', () => {
         openCreateModal: false,
       };
       await element.updateComplete;
-      assert.shadowDom.equal(
+      const links = queryAll<HTMLAnchorElement>(
         element,
-        /* HTML */ `
-          <gr-page-nav class="navStyles">
-            <ul class="sectionContent">
-              <li class="sectionTitle selected">
-                <a class="title" href="/admin/repos" rel="noopener">
-                  Repositories
-                </a>
-              </li>
-              <li class="sectionTitle">
-                <a class="title" href="/admin/groups" rel="noopener">
-                  Groups
-                </a>
-              </li>
-              <li class="sectionTitle">
-                <a class="title" href="/admin/plugins" rel="noopener">
-                  Plugins
-                </a>
-              </li>
-              <li class="sectionTitle">
-                <a class="title" href="/admin/server-info" rel="noopener">
-                  Server Info
-                </a>
-              </li>
-            </ul>
-          </gr-page-nav>
-          <div class="main table">
-            <gr-repo-list class="table"></gr-repo-list>
-          </div>
-        `
+        'gr-page-nav .sectionTitle a'
       );
+      assert.deepEqual(
+        Array.from(links, link => link.textContent!.trim()),
+        ['Repositories', 'Groups', 'Plugins', 'Server Info']
+      );
+      assert.deepEqual(
+        Array.from(links, link => link.getAttribute('href')),
+        ['/admin/repos', '/admin/groups', '/admin/plugins', '/admin/server-info']
+      );
+      assert.equal(links[0].getAttribute('aria-current'), 'page');
+      assert.lengthOf(queryAll(element, 'gr-page-nav .selected'), 1);
+      assert.equal(
+        queryAndAssert(element, '.adminTabs .active').textContent.trim(),
+        'Repositories'
+      );
+      assert.equal(
+        queryAndAssert(element, '.adminTabs .active').getAttribute(
+          'aria-current'
+        ),
+        'page'
+      );
+      assert.isOk(query(element, '.main.table[data-admin-list] gr-repo-list'));
+      assert.isNotOk(query(element, '.mainHeader'));
     });
 
     suite('repos', () => {
-      setup(() => {
-        stubElement('gr-repo-access', '_repoChanged').callsFake(() =>
-          Promise.resolve()
-        );
-      });
-
       test('repo list', async () => {
         element.view = GerritView.ADMIN;
         element.adminViewState = {
@@ -612,7 +878,12 @@ suite('gr-admin-view tests', () => {
         await element.updateComplete;
         const selected = queryAndAssert(element, 'gr-page-nav .selected');
         assert.isOk(selected);
-        assert.equal(selected.textContent.trim(), 'foo');
+        assert.equal(selected.textContent.trim(), 'General');
+        assert.isNotOk(query(element, 'gr-page-nav .sectionTitle.selected'));
+        assert.equal(
+          queryAndAssert(element, '.subsectionTitle').textContent.trim(),
+          'foo'
+        );
       });
 
       test('repo access', async () => {
@@ -685,8 +956,11 @@ suite('gr-admin-view tests', () => {
           view: GerritView.GROUP,
           groupId: '1234' as GroupId,
         };
-        element.groupName = 'foo' as GroupName;
-        if (element.needsReload()) await element.reload();
+        assert.isTrue(element.needsReload());
+        await element.updateComplete;
+        await waitUntil(
+          () => element.subsectionLinks?.[0]?.parent === element.groupId
+        );
         await element.updateComplete;
         const subsectionItems = queryAll<HTMLLIElement>(
           element,
@@ -711,8 +985,11 @@ suite('gr-admin-view tests', () => {
           view: GerritView.GROUP,
           groupId: '1234' as GroupId,
         };
-        element.groupName = 'foo' as GroupName;
-        if (element.needsReload()) await element.reload();
+        assert.isTrue(element.needsReload());
+        await element.updateComplete;
+        await waitUntil(
+          () => element.subsectionLinks?.[0]?.parent === element.groupId
+        );
         await element.updateComplete;
         const subsectionItems = queryAll<HTMLLIElement>(
           element,
@@ -732,8 +1009,11 @@ suite('gr-admin-view tests', () => {
           detail: GroupDetailView.MEMBERS,
           groupId: '1234' as GroupId,
         };
-        element.groupName = 'foo' as GroupName;
-        if (element.needsReload()) await element.reload();
+        assert.isTrue(element.needsReload());
+        await element.updateComplete;
+        await waitUntil(
+          () => element.subsectionLinks?.[0]?.parent === element.groupId
+        );
         await element.updateComplete;
         const selected = queryAndAssert(element, 'gr-page-nav .selected');
         assert.isOk(selected);

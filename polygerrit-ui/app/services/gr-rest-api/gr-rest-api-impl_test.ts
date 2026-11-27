@@ -28,10 +28,12 @@ import {
 } from '../../test/test-data-generators';
 import {CURRENT} from '../../utils/patch-set-util';
 import {GrRestApiServiceImpl} from './gr-rest-api-impl';
+import {RepoListStatus} from './gr-rest-api';
 import {
   CommentSide,
   createDefaultEditPrefs,
   HttpMethod,
+  RepoState,
 } from '../../constants/constants';
 import {FlowInput, RefStorage} from '../../api/rest-api';
 import {
@@ -43,6 +45,8 @@ import {
   CommentInput,
   DashboardId,
   EDIT,
+  GroupId,
+  GroupName,
   Hashtag,
   ListChangesOption,
   NumericChangeId,
@@ -53,6 +57,7 @@ import {
   RevisionPatchSetNum,
   Timestamp,
   UrlEncodedCommentId,
+  UrlEncodedRepoName,
 } from '../../types/common';
 import {assert} from '@open-wc/testing';
 import {AuthService} from '../gr-auth/gr-auth';
@@ -1281,37 +1286,175 @@ suite('gr-rest-api-service-impl tests', () => {
   test('normal use', () => {
     const defaultQuery = '';
 
-    assert.equal(
-      element._getReposUrl('test', 25).toString(),
-      [false, '/projects/?n=26&S=0&d=&m=test'].toString()
-    );
+    assert.deepEqual(element._getReposUrl('test', 25), [
+      false,
+      '/projects/?n=26&S=0&d=&m=test',
+    ]);
 
-    assert.equal(
-      element._getReposUrl(undefined, 25).toString(),
-      [false, `/projects/?n=26&S=0&d=&m=${defaultQuery}`].toString()
-    );
+    assert.deepEqual(element._getReposUrl(undefined, 25), [
+      false,
+      `/projects/?n=26&S=0&d=&m=${defaultQuery}`,
+    ]);
 
-    assert.equal(
-      element._getReposUrl('test', 25, 25).toString(),
-      [false, '/projects/?n=26&S=25&d=&m=test'].toString()
-    );
+    assert.deepEqual(element._getReposUrl('test', 25, 25), [
+      false,
+      '/projects/?n=26&S=25&d=&m=test',
+    ]);
 
-    assert.equal(
-      element._getReposUrl('inname:test', 25, 25).toString(),
-      [true, '/projects/?n=26&S=25&query=inname%3Atest'].toString()
-    );
+    assert.deepEqual(element._getReposUrl('inname:test', 25, 25), [
+      true,
+      '/projects/?n=26&S=25&query=inname%3Atest',
+    ]);
+  });
+
+  suite('_getReposUrl status and search operators', () => {
+    test('defaults to non-hidden repositories without a state or all parameter', () => {
+      assert.deepEqual(element._getReposUrl('', 25), [
+        false,
+        '/projects/?n=26&S=0&d=&m=',
+      ]);
+      assert.deepEqual(element._getReposUrl('test', 10, 20, 'all'), [
+        false,
+        '/projects/?n=11&S=20&d=&m=test',
+      ]);
+      assert.deepEqual(element._getReposUrl('test', 10, 20, RepoState.ACTIVE), [
+        false,
+        '/projects/?n=11&S=20&d=&m=test&state=ACTIVE',
+      ]);
+    });
+
+    test('filters plain repository names by each selected state', () => {
+      for (const status of [
+        RepoState.ACTIVE,
+        RepoState.READ_ONLY,
+        RepoState.HIDDEN,
+      ]) {
+        assert.deepEqual(element._getReposUrl('test', 25, 25, status), [
+          false,
+          `/projects/?n=26&S=25&d=&m=test&state=${status}`,
+        ]);
+      }
+    });
+
+    test('standalone state searches override the status dropdown', () => {
+      const cases: Array<[string, RepoListStatus, RepoState]> = [
+        ['state:active', 'all', RepoState.ACTIVE],
+        ['state:active', RepoState.HIDDEN, RepoState.ACTIVE],
+        ['state:read-only', RepoState.ACTIVE, RepoState.READ_ONLY],
+        ['  STATE:HIDDEN  ', RepoState.READ_ONLY, RepoState.HIDDEN],
+        ['state:hidden', RepoState.ACTIVE, RepoState.HIDDEN],
+      ];
+      for (const [filter, status, expected] of cases) {
+        assert.deepEqual(element._getReposUrl(filter, 25, 25, status), [
+          false,
+          `/projects/?n=26&S=25&d=&m=&state=${expected}`,
+        ]);
+      }
+    });
+
+    test('translates single name operators for all repository states', () => {
+      const cases = [
+        ['prefix:foo/bar', 'p=foo%2Fbar'],
+        ['substring:"foo bar"', 'm=foo%20bar'],
+        ['name:{foo/bar}', 'r=foo%2Fbar'],
+      ];
+      const statuses: RepoListStatus[] = [
+        'all',
+        RepoState.ACTIVE,
+        RepoState.READ_ONLY,
+        RepoState.HIDDEN,
+      ];
+      for (const status of statuses) {
+        for (const [filter, param] of cases) {
+          const state = status === 'all' ? '' : `&state=${status}`;
+          assert.deepEqual(element._getReposUrl(filter, 25, 0, status), [
+            false,
+            `/projects/?n=26&S=0&d=&${param}${state}`,
+          ]);
+        }
+      }
+    });
+
+    test('escapes regex metacharacters in exact repository names', () => {
+      assert.deepEqual(
+        element._getReposUrl('name:"foo.bar+[x]"', 25, 0, RepoState.HIDDEN),
+        [
+          false,
+          '/projects/?n=26&S=0&d=&r=foo%5C.bar%5C%2B%5C%5Bx%5C%5D&state=HIDDEN',
+        ]
+      );
+    });
+
+    test('keeps compound expressions as indexed queries', () => {
+      const filter = 'prefix:foo OR name:bar';
+      assert.deepEqual(element._getReposUrl(filter, 25, 25), [
+        true,
+        '/projects/?n=26&S=25&query=prefix%3Afoo%20OR%20name%3Abar',
+      ]);
+      assert.deepEqual(element._getReposUrl(filter, 25, 25, RepoState.ACTIVE), [
+        true,
+        '/projects/?n=26&S=25&query=(prefix%3Afoo%20OR%20name%3Abar)%20state%3Aactive',
+      ]);
+    });
+
+    test('applies active and read-only states to indexed queries', () => {
+      assert.deepEqual(
+        element._getReposUrl('description:project', 25, 0, RepoState.ACTIVE),
+        [
+          true,
+          '/projects/?n=26&S=0&query=(description%3Aproject)%20state%3Aactive',
+        ]
+      );
+      assert.deepEqual(
+        element._getReposUrl('parent:All-Projects', 25, 0, RepoState.READ_ONLY),
+        [
+          true,
+          '/projects/?n=26&S=0&query=(parent%3AAll-Projects)%20state%3Aread-only',
+        ]
+      );
+    });
+
+    test('preserves an indexed query starting with a state operator', () => {
+      assert.deepEqual(
+        element._getReposUrl(
+          'state:active prefix:foo',
+          25,
+          0,
+          RepoState.READ_ONLY
+        ),
+        [true, '/projects/?n=26&S=0&query=state%3Aactive%20prefix%3Afoo']
+      );
+    });
+
+    test('rejects unsupported indexed searches for hidden repositories', () => {
+      for (const filter of ['description:project', 'prefix:foo name:bar']) {
+        assert.throws(
+          () => element._getReposUrl(filter, 25, 0, RepoState.HIDDEN),
+          'Hidden repositories support name:, prefix: and substring: searches only.'
+        );
+      }
+    });
   });
 
   test('invalidateReposCache', () => {
-    const url = '/projects/?n=26&S=0&query=test';
-
-    element._cache.set(url, {} as unknown as ParsedJSON);
+    const urls = [
+      '/projects/?n=26&S=0&d=&m=test',
+      '/projects/?n=26&S=0&d=&m=test&state=ACTIVE',
+      '/projects/?n=26&S=0&d=&m=test&state=HIDDEN',
+      '/projects/?n=26&S=0&query=(description%3Atest)%20state%3Aactive',
+    ];
+    const unrelated = '/groups/?n=26&S=0';
+    for (const url of [...urls, unrelated]) {
+      element._cache.set(url, {} as unknown as ParsedJSON);
+    }
 
     element.invalidateReposCache();
 
-    assert.isUndefined(element._sharedFetchPromises.get(url));
-
-    assert.isFalse(element._cache.has(url));
+    for (const url of urls) {
+      assert.isUndefined(element._sharedFetchPromises.get(url));
+      assert.isFalse(element._cache.has(url));
+    }
+    assert.isTrue(element._cache.has(unrelated));
   });
 
   test('invalidateAccountsCache', () => {
@@ -1332,91 +1475,195 @@ suite('gr-rest-api-service-impl tests', () => {
     setup(() => {
       fetchCacheJSONStub = sinon
         .stub(element._restApiHelper, 'fetchCacheJSON')
-        .resolves([] as unknown as ParsedJSON);
+        .resolves({} as unknown as ParsedJSON);
     });
 
-    test('normal use', () => {
-      element.getRepos('test', 25);
+    test('normal use', async () => {
+      await element.getRepos('test', 25);
       assert.equal(
         fetchCacheJSONStub.lastCall.args[0].url,
         '/projects/?n=26&S=0&d=&m=test'
       );
 
-      element.getRepos(undefined, 25);
+      await element.getRepos(undefined, 25);
       assert.equal(
         fetchCacheJSONStub.lastCall.args[0].url,
         `/projects/?n=26&S=0&d=&m=${defaultQuery}`
       );
 
-      element.getRepos('test', 25, 25);
+      await element.getRepos('test', 25, 25);
       assert.equal(
         fetchCacheJSONStub.lastCall.args[0].url,
         '/projects/?n=26&S=25&d=&m=test'
       );
     });
 
-    test('with blank', () => {
-      element.getRepos('test/test', 25);
+    test('with blank', async () => {
+      await element.getRepos('test/test', 25);
       assert.equal(
         fetchCacheJSONStub.lastCall.args[0].url,
         '/projects/?n=26&S=0&d=&m=test%2Ftest'
       );
     });
 
-    test('with hyphen', () => {
-      element.getRepos('foo-bar', 25);
+    test('with hyphen', async () => {
+      await element.getRepos('foo-bar', 25);
       assert.equal(
         fetchCacheJSONStub.lastCall.args[0].url,
         '/projects/?n=26&S=0&d=&m=foo-bar'
       );
     });
 
-    test('with leading hyphen', () => {
-      element.getRepos('-bar', 25);
+    test('with leading hyphen', async () => {
+      await element.getRepos('-bar', 25);
       assert.equal(
         fetchCacheJSONStub.lastCall.args[0].url,
         '/projects/?n=26&S=0&d=&m=-bar'
       );
     });
 
-    test('with trailing hyphen', () => {
-      element.getRepos('foo-bar-', 25);
+    test('with trailing hyphen', async () => {
+      await element.getRepos('foo-bar-', 25);
       assert.equal(
         fetchCacheJSONStub.lastCall.args[0].url,
         '/projects/?n=26&S=0&d=&m=foo-bar-'
       );
     });
 
-    test('with underscore', () => {
-      element.getRepos('foo_bar', 25);
+    test('with underscore', async () => {
+      await element.getRepos('foo_bar', 25);
       assert.equal(
         fetchCacheJSONStub.lastCall.args[0].url,
         '/projects/?n=26&S=0&d=&m=foo_bar'
       );
     });
 
-    test('with underscore', () => {
-      element.getRepos('foo_bar', 25);
+    test('with spaces and ampersands', async () => {
+      await element.getRepos('foo bar&baz', 25);
       assert.equal(
         fetchCacheJSONStub.lastCall.args[0].url,
-        '/projects/?n=26&S=0&d=&m=foo_bar'
+        '/projects/?n=26&S=0&d=&m=foo%20bar%26baz'
       );
     });
 
-    test('hyphen only', () => {
-      element.getRepos('-', 25);
+    test('hyphen only', async () => {
+      await element.getRepos('-', 25);
       assert.equal(
         fetchCacheJSONStub.lastCall.args[0].url,
         '/projects/?n=26&S=0&d=&m=-'
       );
     });
 
-    test('using query', () => {
-      element.getRepos('description:project', 25);
+    test('using query', async () => {
+      fetchCacheJSONStub.resolves([] as unknown);
+      await element.getRepos('description:project', 25);
       assert.equal(
         fetchCacheJSONStub.lastCall.args[0].url,
         '/projects/?n=26&S=0&query=description%3Aproject'
       );
+    });
+
+    test('converts list-projects maps to named repositories', async () => {
+      const projects = {
+        'foo/bar': {
+          id: 'foo%2Fbar' as UrlEncodedRepoName,
+          state: RepoState.HIDDEN,
+        },
+        'foo/baz': {
+          id: 'foo%2Fbaz' as UrlEncodedRepoName,
+          state: RepoState.HIDDEN,
+        },
+      };
+      fetchCacheJSONStub.resolves(projects);
+      const result = await element.getRepos(
+        'prefix:foo',
+        25,
+        0,
+        undefined,
+        undefined,
+        RepoState.HIDDEN
+      );
+      assert.deepEqual(result, [
+        {...projects['foo/bar'], name: 'foo/bar' as RepoName},
+        {...projects['foo/baz'], name: 'foo/baz' as RepoName},
+      ]);
+      assert.equal(
+        fetchCacheJSONStub.lastCall.args[0].url,
+        '/projects/?n=26&S=0&d=&p=foo&state=HIDDEN'
+      );
+    });
+
+    test('returns indexed project arrays without transforming them', async () => {
+      const projects = [
+        {
+          id: 'foo' as UrlEncodedRepoName,
+          name: 'foo' as RepoName,
+          state: RepoState.READ_ONLY,
+          _more_projects: true,
+        },
+      ];
+      fetchCacheJSONStub.resolves(projects);
+      const result = await element.getRepos(
+        'description:project',
+        25,
+        25,
+        undefined,
+        undefined,
+        RepoState.READ_ONLY
+      );
+      assert.strictEqual(result, projects);
+      assert.equal(
+        fetchCacheJSONStub.lastCall.args[0].url,
+        '/projects/?n=26&S=25&query=(description%3Aproject)%20state%3Aread-only'
+      );
+    });
+
+    test('preserves the existing undefined-response behaviour', async () => {
+      fetchCacheJSONStub.resolves(undefined);
+      assert.deepEqual(await element.getRepos('test', 25), []);
+      assert.isUndefined(await element.getRepos('description:test', 25));
+    });
+
+    test('forwards error callbacks for both repository endpoints', async () => {
+      const errFn = sinon.stub();
+      const response = new Response(undefined, {status: 400});
+      fetchCacheJSONStub.callsFake(
+        async (request: {errFn?: (response: Response) => void}) => {
+          request.errFn?.(response);
+          return undefined;
+        }
+      );
+      await element.getRepos('test', 25, 0, errFn, undefined, RepoState.ACTIVE);
+      await element.getRepos('description:test', 25, 0, errFn);
+      assert.equal(errFn.callCount, 2);
+      assert.strictEqual(errFn.firstCall.args[0], response);
+      assert.strictEqual(errFn.secondCall.args[0], response);
+      assert.equal(
+        fetchCacheJSONStub.firstCall.args[0].anonymizedUrl,
+        '/projects/?*'
+      );
+      assert.equal(
+        fetchCacheJSONStub.secondCall.args[0].anonymizedUrl,
+        '/projects/?*'
+      );
+    });
+
+    test('rejects hidden indexed queries before calling the REST API', async () => {
+      const error: Error = await assertFails(
+        element.getRepos(
+          'description:test',
+          25,
+          0,
+          undefined,
+          undefined,
+          RepoState.HIDDEN
+        )
+      );
+      assert.equal(
+        error.message,
+        'Hidden repositories support name:, prefix: and substring: searches only.'
+      );
+      assert.isFalse(fetchCacheJSONStub.called);
     });
   });
 
@@ -1431,56 +1678,157 @@ suite('gr-rest-api-service-impl tests', () => {
     );
   });
 
-  test('invalidateGroupsCache', () => {
-    const url = '/groups/?n=26&S=0&m=test';
+  test('_getGroupsUrl indexed queries and whitespace', () => {
+    assert.equal(
+      element._getGroupsUrl('  name:Developers  ', 25),
+      '/groups/?limit=26&start=0&query=name%3ADevelopers'
+    );
+    assert.equal(
+      element._getGroupsUrl('name:"Test Group" OR is:visible', 10, 20),
+      '/groups/?limit=11&start=20&query=name%3A%22Test%20Group%22%20OR%20is%3Avisible'
+    );
+    assert.equal(element._getGroupsUrl('   ', 25), '/groups/?n=26&S=0');
+    assert.equal(
+      element._getGroupsUrl('  Test Group  ', 25),
+      '/groups/?n=26&S=0&m=Test%20Group'
+    );
+    assert.equal(
+      element._getGroupsUrl(' ^ldap:.* ', 25, 25),
+      '/groups/?n=26&S=25&r=%5Eldap%3A.*'
+    );
+  });
 
-    element._cache.set(url, {} as unknown as ParsedJSON);
+  test('invalidateGroupsCache', () => {
+    const urls = [
+      '/groups/?n=26&S=0&m=test',
+      '/groups/?limit=26&start=0&query=name%3Atest',
+    ];
+    const unrelated = '/projects/?n=26&S=0&d=&m=';
+    for (const url of [...urls, unrelated]) {
+      element._cache.set(url, {} as unknown as ParsedJSON);
+    }
 
     element.invalidateGroupsCache();
 
-    assert.isUndefined(element._sharedFetchPromises.get(url));
-
-    assert.isFalse(element._cache.has(url));
+    for (const url of urls) {
+      assert.isUndefined(element._sharedFetchPromises.get(url));
+      assert.isFalse(element._cache.has(url));
+    }
+    assert.isTrue(element._cache.has(unrelated));
   });
 
   suite('getGroups', () => {
     let fetchCacheJSONStub: sinon.SinonStub;
     setup(() => {
-      fetchCacheJSONStub = sinon.stub(element._restApiHelper, 'fetchCacheJSON');
+      fetchCacheJSONStub = sinon
+        .stub(element._restApiHelper, 'fetchCacheJSON')
+        .resolves();
     });
 
-    test('normal use', () => {
-      element.getGroups('test', 25);
+    test('normal use', async () => {
+      await element.getGroups('test', 25);
       assert.equal(
         fetchCacheJSONStub.lastCall.args[0].url,
         '/groups/?n=26&S=0&m=test'
       );
 
-      element.getGroups('', 25);
+      await element.getGroups('', 25);
       assert.equal(
         fetchCacheJSONStub.lastCall.args[0].url,
         '/groups/?n=26&S=0'
       );
 
-      element.getGroups('test', 25, 25);
+      await element.getGroups('test', 25, 25);
       assert.equal(
         fetchCacheJSONStub.lastCall.args[0].url,
         '/groups/?n=26&S=25&m=test'
       );
     });
 
-    test('regex', () => {
-      element.getGroups('^test.*', 25);
+    test('regex', async () => {
+      await element.getGroups('^test.*', 25);
       assert.equal(
         fetchCacheJSONStub.lastCall.args[0].url,
         '/groups/?n=26&S=0&r=%5Etest.*'
       );
 
-      element.getGroups('^test.*', 25, 25);
+      await element.getGroups('^test.*', 25, 25);
       assert.equal(
         fetchCacheJSONStub.lastCall.args[0].url,
         '/groups/?n=26&S=25&r=%5Etest.*'
       );
+    });
+
+    test('returns a list-groups map unchanged', async () => {
+      const groups = {
+        Developers: {
+          id: 'developers' as GroupId,
+          name: 'Developers' as GroupName,
+        },
+      };
+      fetchCacheJSONStub.resolves(groups);
+      const result = await element.getGroups('Dev', 25);
+      assert.strictEqual(result, groups);
+    });
+
+    test('converts indexed group arrays to maps and preserves metadata', async () => {
+      const developers = {
+        id: 'dev' as GroupId,
+        name: 'Developers' as GroupName,
+        description: 'Team',
+      };
+      const reviewers = {
+        id: 'review' as GroupId,
+        name: 'Reviewers' as GroupName,
+        _more_groups: true,
+      };
+      fetchCacheJSONStub.resolves([developers, reviewers] as unknown);
+      const result = await element.getGroups('name:team', 25, 25);
+      assert.deepEqual(result, {
+        Developers: developers,
+        Reviewers: reviewers,
+      });
+      assert.equal(
+        fetchCacheJSONStub.lastCall.args[0].url,
+        '/groups/?limit=26&start=25&query=name%3Ateam'
+      );
+      assert.equal(
+        fetchCacheJSONStub.lastCall.args[0].anonymizedUrl,
+        '/groups/?*'
+      );
+    });
+
+    test('uses a fallback key for indexed groups without a name', async () => {
+      const group = {id: 'unnamed' as GroupId};
+      fetchCacheJSONStub.resolves([group] as unknown);
+      const result = await element.getGroups('uuid:unnamed', 25);
+      assert.deepEqual(result, {
+        'Group unnamed': group,
+      });
+    });
+
+    test('handles empty and undefined group responses', async () => {
+      fetchCacheJSONStub.resolves([] as unknown);
+      assert.deepEqual(await element.getGroups('name:missing', 25), {});
+      fetchCacheJSONStub.resolves(undefined);
+      assert.isUndefined(await element.getGroups('name:missing', 25));
+      assert.isUndefined(await element.getGroups('missing', 25));
+    });
+
+    test('forwards the error callback for both group endpoints', async () => {
+      const errFn = sinon.stub();
+      const response = new Response(undefined, {status: 400});
+      fetchCacheJSONStub.callsFake(
+        async (request: {errFn?: (response: Response) => void}) => {
+          request.errFn?.(response);
+          return undefined;
+        }
+      );
+      assert.isUndefined(await element.getGroups('test', 25, 0, errFn));
+      assert.isUndefined(await element.getGroups('name:test', 25, 25, errFn));
+      assert.equal(errFn.callCount, 2);
+      assert.strictEqual(errFn.firstCall.args[0], response);
+      assert.strictEqual(errFn.secondCall.args[0], response);
     });
   });
 

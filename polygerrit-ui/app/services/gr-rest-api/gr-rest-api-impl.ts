@@ -114,6 +114,7 @@ import {
 } from '../../types/diff';
 import {
   GetDiffCommentsOutput,
+  RepoListStatus,
   RestApiService,
   SubmittabilityInfo,
 } from './gr-rest-api';
@@ -123,6 +124,7 @@ import {
   createDefaultEditPrefs,
   createDefaultPreferences,
   HttpMethod,
+  RepoState,
   ReviewerState,
 } from '../../constants/constants';
 import {firePageError, fireServerError} from '../../utils/event-util';
@@ -1672,37 +1674,105 @@ export class GrRestApiServiceImpl implements RestApiService, Finalizable {
   }
 
   _getGroupsUrl(filter: string, groupsPerPage: number, offset?: number) {
-    offset = offset || 0;
+    offset ??= 0;
+    const query = filter.trim();
 
+    // Preserve regular expression and substring searches, which also
+    // support external and system groups.
+    if (query.startsWith('^') || !query.includes(':')) {
+      return (
+        `/groups/?n=${groupsPerPage + 1}&S=${offset}` +
+        this._computeFilter(query)
+      );
+    }
+
+    // Indexed group queries use a different response format and support
+    // compound expressions. Let the server parse the query.
     return (
-      `/groups/?n=${groupsPerPage + 1}&S=${offset}` +
-      this._computeFilter(filter)
+      `/groups/?limit=${groupsPerPage + 1}&start=${offset}` +
+      `&query=${encodeURIComponent(query)}`
     );
   }
 
   _getReposUrl(
     filter: string | undefined,
     reposPerPage: number,
-    offset?: number
+    offset?: number,
+    status?: RepoListStatus
   ): [boolean, string] {
-    const defaultFilter = '';
-    offset = offset || 0;
-    filter ??= defaultFilter;
-    const encodedFilter = encodeURIComponent(filter);
+    offset ??= 0;
+    filter ??= '';
+    status ??= 'all';
+
+    // Explicit standalone state searches override the status dropdown.
+    switch (filter.trim().toLowerCase()) {
+      case 'state:active':
+        status = RepoState.ACTIVE;
+        filter = '';
+        break;
+      case 'state:read-only':
+        status = RepoState.READ_ONLY;
+        filter = '';
+        break;
+      case 'state:hidden':
+        status = RepoState.HIDDEN;
+        filter = '';
+        break;
+    }
+
+    const baseUrl = `/projects/?n=${reposPerPage + 1}&S=${offset}`;
+    // Without a state filter, List Projects includes Active and Read-only
+    // repositories but excludes Hidden repositories. Do not send &all.
+    const stateFilter =
+      status === 'all' ? '' : `&state=${encodeURIComponent(status)}`;
+
+    // List Projects supports these name filters with every repository state.
+    // Only translate a single operator, not a compound indexed query.
+    const nameFilter =
+      /^(name|prefix|substring):(?:"([^"]+)"|\{([^{}]+)\}|([^\s"{}():]+))$/.exec(
+        filter.trim()
+      );
+    if (nameFilter) {
+      const [, operator, quoted, braced, bare] = nameFilter;
+      const value = quoted ?? braced ?? bare;
+      let param = 'm';
+      let match = value;
+      if (operator === 'prefix') {
+        param = 'p';
+      } else if (operator === 'name') {
+        param = 'r';
+        // List Projects regex matches the complete repository name.
+        match = value.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+      }
+      return [
+        false,
+        `${baseUrl}&d=&${param}=${encodeURIComponent(match)}${stateFilter}`,
+      ];
+    }
 
     if (filter.includes(':')) {
-      // If the filter includes a semicolon, the user is using a more complex
-      // query so we trust them and don't do any magic under the hood.
-      return [
-        true,
-        `/projects/?n=${reposPerPage + 1}&S=${offset}` +
-          `&query=${encodedFilter}`,
-      ];
+      // Remaining indexed queries only support Active and Read-only states.
+      let query = filter;
+      if (!filter.trim().startsWith('state:')) {
+        switch (status) {
+          case RepoState.ACTIVE:
+            query = `(${filter}) state:active`;
+            break;
+          case RepoState.READ_ONLY:
+            query = `(${filter}) state:read-only`;
+            break;
+          case RepoState.HIDDEN:
+            throw new Error(
+              'Hidden repositories support name:, prefix: and substring: searches only.'
+            );
+        }
+      }
+      return [true, `${baseUrl}&query=${encodeURIComponent(query)}`];
     }
 
     return [
       false,
-      `/projects/?n=${reposPerPage + 1}&S=${offset}` + `&d=&m=${encodedFilter}`,
+      `${baseUrl}&d=&m=${encodeURIComponent(filter)}${stateFilter}`,
     ];
   }
 
@@ -1726,13 +1796,26 @@ export class GrRestApiServiceImpl implements RestApiService, Finalizable {
     this._restApiHelper.invalidateFetchPromisesPrefix('/accounts/self/emails');
   }
 
-  getGroups(filter: string, groupsPerPage: number, offset?: number) {
+  async getGroups(
+    filter: string,
+    groupsPerPage: number,
+    offset?: number,
+    errFn?: ErrorCallback
+  ): Promise<GroupNameToGroupInfoMap | undefined> {
     const url = this._getGroupsUrl(filter, groupsPerPage, offset);
-
-    return this._restApiHelper.fetchCacheJSON({
+    const result = await (this._restApiHelper.fetchCacheJSON({
       url,
+      errFn,
       anonymizedUrl: '/groups/?*',
-    }) as Promise<GroupNameToGroupInfoMap | undefined>;
+    }) as Promise<GroupNameToGroupInfoMap | GroupInfo[] | undefined>);
+
+    if (!Array.isArray(result)) return result;
+
+    // Query Groups returns an array, whereas List Groups returns a map.
+    // Keep the existing response type for callers of getGroups().
+    return Object.fromEntries(
+      result.map(group => [group.name ?? `Group ${group.id}`, group])
+    );
   }
 
   async getRepos(
@@ -1740,9 +1823,15 @@ export class GrRestApiServiceImpl implements RestApiService, Finalizable {
     reposPerPage: number,
     offset?: number,
     errFn?: ErrorCallback,
-    requestOrigin?: string
+    requestOrigin?: string,
+    status?: RepoListStatus
   ): Promise<ProjectInfoWithName[] | undefined> {
-    const [isQuery, url] = this._getReposUrl(filter, reposPerPage, offset);
+    const [isQuery, url] = this._getReposUrl(
+      filter,
+      reposPerPage,
+      offset,
+      status
+    );
     // If the request is a query then return the response directly as the result
     // will already be the expected array. If it is not a query, transform the
     // map to an array.

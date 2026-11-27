@@ -8,8 +8,11 @@ import '../../../test/common-test-setup';
 import './gr-list-view';
 import {GrListView} from './gr-list-view';
 import {queryAndAssert, stubBaseUrl} from '../../../test/test-utils';
-import {GrButton} from '../gr-button/gr-button';
-import {assert, fixture, html} from '@open-wc/testing';
+import {MdFilledButton} from '@material/web/button/filled-button';
+import {MdOutlinedButton} from '@material/web/button/outlined-button';
+import {MdIconButton} from '@material/web/iconbutton/icon-button';
+import {MdOutlinedTextField} from '@material/web/textfield/outlined-text-field';
+import {assert, fixture, html, waitUntil} from '@open-wc/testing';
 import {testResolver} from '../../../test/common-test-setup';
 import {navigationToken} from '../../core/gr-navigation/gr-navigation';
 
@@ -18,44 +21,96 @@ suite('gr-list-view tests', () => {
 
   setup(async () => {
     element = await fixture(html`<gr-list-view></gr-list-view>`);
+    await element.updateComplete;
+    await Promise.all([
+      queryAndAssert<MdFilledButton>(element, '#createNew').updateComplete,
+      queryAndAssert<MdOutlinedTextField>(element, '#filterInput')
+        .updateComplete,
+      queryAndAssert<MdOutlinedButton>(element, '#prevArrow').updateComplete,
+      queryAndAssert<MdOutlinedButton>(element, '#nextArrow').updateComplete,
+    ]);
   });
 
-  test('render', () => {
+  function pageButton(id: '#prevArrow' | '#nextArrow') {
+    return queryAndAssert<MdOutlinedButton>(element, id);
+  }
+
+  test('render', async () => {
+    // Wait for Material Web to reflect the slotted icons onto the buttons.
+    await waitUntil(() =>
+      ['#createNew', '#prevArrow', '#nextArrow'].every(id =>
+        queryAndAssert(element, id).hasAttribute('has-icon')
+      )
+    );
+
+    // prettier-ignore
     assert.shadowDom.equal(
       element,
       /* HTML */ `
         <div id="topContainer">
-          <div class="filterContainer">
-            <label> Filter: </label>
-            <md-outlined-text-field autocomplete="" inputmode="" type="text">
-            </md-outlined-text-field>
+          <div class="listHeading">
+            <slot name="heading"></slot>
+          </div>
+          <div class="sharedListHeading">
+            <slot name="mobile-heading"></slot>
           </div>
           <div id="createNewContainer">
-            <slot name="createNewContainerTop"> </slot>
-            <gr-button
-              aria-disabled="false"
-              hidden=""
-              id="createNew"
-              link=""
-              primary=""
-              role="button"
-              tabindex="0"
-            >
+            <slot name="createNewContainerTop"></slot>
+            <md-filled-button has-icon="" hidden="" id="createNew" value="">
+              <gr-icon aria-hidden="true" icon="add" slot="icon"></gr-icon>
               Create New
-            </gr-button>
-            <slot name="createNewContainerBottom"> </slot>
+            </md-filled-button>
+            <slot name="createNewContainerBottom"></slot>
           </div>
         </div>
-        <slot> </slot>
-        <nav>
-          Page 1
-          <a hidden="" href="" id="prevArrow">
-            <gr-icon icon="chevron_left"> </gr-icon>
-          </a>
-          <a hidden="" href=",25" id="nextArrow">
-            <gr-icon icon="chevron_right"> </gr-icon>
-          </a>
-        </nav>
+        <div class="afterHeading">
+          <slot name="after-heading"></slot>
+        </div>
+        <div class="filterContainer">
+          <md-outlined-text-field
+            autocomplete=""
+            data-aria-label="Filter"
+            has-leading-icon=""
+            id="filterInput"
+            inputmode=""
+            placeholder="Filter"
+            type="text"
+          >
+            <gr-icon aria-hidden="true" icon="search" slot="leading-icon"></gr-icon>
+          </md-outlined-text-field>
+          <slot name="filter-controls"></slot>
+        </div>
+        <div class="listSurface">
+          <div class="listContent">
+            <slot></slot>
+          </div>
+          <nav aria-label="Pagination" class="pagination">
+            <md-outlined-button
+              class="paginationButton"
+              data-aria-label="Previous page"
+              disabled=""
+              has-icon=""
+              id="prevArrow"
+              value=""
+            >
+              <gr-icon aria-hidden="true" icon="chevron_left" slot="icon"></gr-icon>
+              Previous
+            </md-outlined-button>
+            <span aria-current="page" aria-label="Page 1" class="currentPage">1</span>
+            <md-outlined-button
+              class="paginationButton"
+              data-aria-label="Next page"
+              disabled=""
+              has-icon=""
+              id="nextArrow"
+              trailing-icon=""
+              value=""
+            >
+              Next
+              <gr-icon aria-hidden="true" icon="chevron_right" slot="icon"></gr-icon>
+            </md-outlined-button>
+          </nav>
+        </div>
       `
     );
   });
@@ -90,26 +145,144 @@ suite('gr-list-view tests', () => {
     );
   });
 
-  test('_onValueChange', async () => {
-    let resolve: (url: string) => void;
-    const promise = new Promise(r => (resolve = r));
+  test('user input triggers debounced navigation', async () => {
+    const setUrl = sinon.stub(testResolver(navigationToken), 'setUrl');
     element.path = '/admin/projects';
-    sinon
-      .stub(testResolver(navigationToken), 'setUrl')
-      .callsFake(r => resolve(r));
+    await element.updateComplete;
+
+    const input = queryAndAssert<MdOutlinedTextField>(element, '#filterInput');
+    input.value = 'test';
+    input.dispatchEvent(new Event('input', {bubbles: true, composed: true}));
+
+    assert.equal(element.filter, 'test');
+    assert.isFalse(setUrl.called);
+    await waitUntil(() => setUrl.called);
+    assert.deepEqual(setUrl.args, [['/admin/projects/q/filter:test']]);
+  });
+
+  test('programmatic filter changes do not trigger navigation', async () => {
+    const debounceReloadSpy = sinon.spy(element, 'debounceReload');
+    const setUrl = sinon.stub(testResolver(navigationToken), 'setUrl');
+    element.path = '/admin/projects';
+    const input = queryAndAssert<MdOutlinedTextField>(element, '#filterInput');
 
     element.filter = 'test';
     await element.updateComplete;
+    await input.updateComplete;
+    assert.equal(input.value, 'test');
 
-    const url = await promise;
-    assert.equal(url, '/admin/projects/q/filter:test');
+    element.filter = undefined;
+    await element.updateComplete;
+    await input.updateComplete;
+    assert.equal(input.value, '');
+
+    element.filter = '';
+    await element.updateComplete;
+    await input.updateComplete;
+    assert.equal(input.value, '');
+    assert.isFalse(debounceReloadSpy.called);
+    assert.isFalse(setUrl.called);
   });
 
-  test('_filterChanged not reload when swap between falsy values', () => {
-    const debounceReloadStub = sinon.stub(element, 'debounceReload');
-    element.filter = undefined;
-    element.filter = '';
-    assert.isFalse(debounceReloadStub.called);
+  test('filter codec preserves extra URL filter information', async () => {
+    const setUrl = sinon.stub(testResolver(navigationToken), 'setUrl');
+    element.path = '/example/items';
+    element.filterCodec = {
+      decode: filter => filter.slice(filter.indexOf(':') + 1),
+      encode: (text, filter) => `${filter.split(':')[0]}:${text}`,
+    };
+    element.filter = 'category:old';
+    await element.updateComplete;
+    const input = queryAndAssert<MdOutlinedTextField>(element, '#filterInput');
+    await input.updateComplete;
+    assert.equal(input.value, 'old');
+    input.value = 'new';
+    input.dispatchEvent(new Event('input', {bubbles: true, composed: true}));
+    assert.equal(element.filter, 'category:new');
+    assert.isFalse(setUrl.called);
+    element.applyFilter('other:new');
+    await element.updateComplete;
+    await input.updateComplete;
+    assert.equal(input.value, 'new');
+    assert.equal(element.filter, 'other:new');
+    assert.isTrue(setUrl.calledOnce);
+    const appliedUrl = setUrl.lastCall.args[0];
+    assert.equal(element.computeNavLink(0), appliedUrl);
+    queryAndAssert(element, '.clearFilterButton').dispatchEvent(
+      new MouseEvent('click', {bubbles: true, composed: true})
+    );
+    await element.updateComplete;
+    assert.equal(element.filter, 'other:');
+    assert.equal(setUrl.callCount, 2);
+    assert.equal(element.computeNavLink(0), setUrl.lastCall.args[0]);
+  });
+
+  test('shows search help only when the decoded filter is empty', async () => {
+    const setUrl = sinon.stub(testResolver(navigationToken), 'setUrl');
+    const url = '/r/Documentation/user-search-projects.html#search-operators';
+    const input = queryAndAssert<MdOutlinedTextField>(element, '#filterInput');
+    assert.isNull(input.querySelector('.filterHelpLink'));
+    element.path = '/admin/repos';
+    element.filterHelpUrl = url;
+    element.filterCodec = {
+      decode: filter => filter.slice(filter.indexOf(':') + 1),
+      encode: (text, filter) => `${filter.split(':')[0]}:${text}`,
+    };
+    element.filter = 'active:';
+    await element.updateComplete;
+    await input.updateComplete;
+    const help = queryAndAssert<MdIconButton>(
+      element,
+      'md-icon-button.filterHelpLink'
+    );
+    await help.updateComplete;
+    assert.equal(help.href, url);
+    assert.equal(help.target, '_blank');
+    const link = queryAndAssert<HTMLAnchorElement>(help, 'a');
+    assert.equal(link.getAttribute('href'), url);
+    assert.equal(link.target, '_blank');
+    assert.equal(help.slot, 'trailing-icon');
+    assert.isTrue(input.hasAttribute('has-trailing-icon'));
+    assert.isNull(input.querySelector('.clearFilterButton'));
+
+    // Enter on the link must not be intercepted as a search submission.
+    const enter = new KeyboardEvent('keydown', {
+      key: 'Enter',
+      bubbles: true,
+      composed: true,
+      cancelable: true,
+    });
+    link.dispatchEvent(enter);
+    assert.isFalse(enter.defaultPrevented);
+    assert.isFalse(setUrl.called);
+
+    input.value = 'test';
+    input.dispatchEvent(new Event('input', {bubbles: true, composed: true}));
+    await element.updateComplete;
+    assert.isNull(input.querySelector('.filterHelpLink'));
+    queryAndAssert(element, '.clearFilterButton').dispatchEvent(
+      new MouseEvent('click', {bubbles: true, composed: true})
+    );
+    await element.updateComplete;
+    assert.equal(element.filter, 'active:');
+    assert.isNull(input.querySelector('.clearFilterButton'));
+    assert.equal(
+      queryAndAssert<MdIconButton>(element, '.filterHelpLink').href,
+      url
+    );
+    assert.isTrue(setUrl.calledOnce);
+  });
+
+  test('supports slotted filter controls', async () => {
+    const control = document.createElement('button');
+    control.slot = 'filter-controls';
+    element.appendChild(control);
+    await element.updateComplete;
+    const slot = queryAndAssert<HTMLSlotElement>(
+      element,
+      'slot[name="filter-controls"]'
+    );
+    assert.deepEqual(slot.assignedElements(), [control]);
   });
 
   test('next button', async () => {
@@ -117,54 +290,57 @@ suite('gr-list-view tests', () => {
     element.items = Array.from({length: 26});
     element.loading = false;
     await element.updateComplete;
+    assert.isFalse(element.hideNextArrow());
+    assert.isFalse(pageButton('#nextArrow').disabled);
 
-    assert.isFalse(element.hideNextArrow());
     element.loading = true;
+    await element.updateComplete;
     assert.isTrue(element.hideNextArrow());
+    assert.isTrue(pageButton('#nextArrow').disabled);
+
     element.loading = false;
+    await element.updateComplete;
     assert.isFalse(element.hideNextArrow());
+    assert.isFalse(pageButton('#nextArrow').disabled);
+
     element.items = [];
+    await element.updateComplete;
     assert.isTrue(element.hideNextArrow());
+    assert.isTrue(pageButton('#nextArrow').disabled);
+
     element.items = Array.from({length: 4});
+    await element.updateComplete;
     assert.isTrue(element.hideNextArrow());
+    assert.isTrue(pageButton('#nextArrow').disabled);
+
+    element.items = Array.from({length: 25});
+    await element.updateComplete;
+    assert.isTrue(element.hideNextArrow());
+    assert.isTrue(pageButton('#nextArrow').disabled);
   });
 
   test('prev button', async () => {
     element.loading = true;
-    element.offset = 0;
+    element.offset = 25;
     await element.updateComplete;
-    assert.isTrue(
-      queryAndAssert<HTMLAnchorElement>(element, '#prevArrow').hasAttribute(
-        'hidden'
-      )
-    );
+    assert.isTrue(pageButton('#prevArrow').disabled);
 
     element.loading = false;
     element.offset = 0;
     await element.updateComplete;
-    assert.isTrue(
-      queryAndAssert<HTMLAnchorElement>(element, '#prevArrow').hasAttribute(
-        'hidden'
-      )
-    );
+    assert.isTrue(pageButton('#prevArrow').disabled);
 
-    element.loading = false;
-    element.offset = 5;
+    element.offset = 25;
     await element.updateComplete;
-    assert.isFalse(
-      queryAndAssert<HTMLAnchorElement>(element, '#prevArrow').hasAttribute(
-        'hidden'
-      )
-    );
+    assert.isFalse(pageButton('#prevArrow').disabled);
   });
 
-  test('createNew link appears correctly', async () => {
-    assert.isTrue(queryAndAssert<HTMLDivElement>(element, '#createNew').hidden);
+  test('createNew button appears correctly', async () => {
+    const button = queryAndAssert<MdFilledButton>(element, '#createNew');
+    assert.isTrue(button.hidden);
     element.createNew = true;
     await element.updateComplete;
-    assert.isFalse(
-      queryAndAssert<HTMLDivElement>(element, '#createNew').hidden
-    );
+    assert.isFalse(button.hidden);
   });
 
   test('fires create clicked event when button tapped', async () => {
@@ -172,39 +348,44 @@ suite('gr-list-view tests', () => {
     element.addEventListener('create-clicked', clickHandler);
     element.createNew = true;
     await element.updateComplete;
-    queryAndAssert<GrButton>(element, '#createNew').click();
-    assert.isTrue(clickHandler.called);
+    const button = queryAndAssert<MdFilledButton>(element, '#createNew');
+    await button.updateComplete;
+    button.click();
+    assert.isTrue(clickHandler.calledOnce);
   });
 
   test('next/prev links change when path changes', async () => {
     const BRANCHES_PATH = '/path/to/branches';
     const TAGS_PATH = '/path/to/tags';
-    element.offset = 0;
+    element.offset = 25;
     element.itemsPerPage = 25;
+    element.items = Array.from({length: 26});
     element.filter = '';
+    element.loading = false;
     element.path = BRANCHES_PATH;
     await element.updateComplete;
 
-    assert.dom.equal(
-      queryAndAssert(element, 'nav a'),
-      /* HTML */ `
-        <a hidden="" href="${BRANCHES_PATH}" id="prevArrow">
-          <gr-icon icon="chevron_left"> </gr-icon>
-        </a>
-      `
-    );
+    const previous = pageButton('#prevArrow');
+    const next = pageButton('#nextArrow');
+    await Promise.all([previous.updateComplete, next.updateComplete]);
+    assert.isFalse(previous.disabled);
+    assert.isFalse(next.disabled);
+    assert.equal(previous.href, BRANCHES_PATH);
+    assert.equal(next.href, `${BRANCHES_PATH},50`);
 
     element.path = TAGS_PATH;
     await element.updateComplete;
+    await Promise.all([previous.updateComplete, next.updateComplete]);
+    assert.equal(previous.href, TAGS_PATH);
+    assert.equal(next.href, `${TAGS_PATH},50`);
 
-    assert.dom.equal(
-      queryAndAssert(element, 'nav a'),
-      /* HTML */ `
-        <a hidden="" href="${TAGS_PATH}" id="prevArrow">
-          <gr-icon icon="chevron_left"> </gr-icon>
-        </a>
-      `
-    );
+    element.offset = 0;
+    await element.updateComplete;
+    await Promise.all([previous.updateComplete, next.updateComplete]);
+    assert.isTrue(previous.disabled);
+    assert.equal(previous.href, '');
+    assert.isFalse(next.disabled);
+    assert.equal(next.href, `${TAGS_PATH},25`);
   });
 
   test('computePage', () => {

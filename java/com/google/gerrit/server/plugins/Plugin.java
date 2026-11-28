@@ -123,6 +123,21 @@ public abstract class Plugin {
     return null;
   }
 
+  /**
+   * Returns a short string that changes whenever the plugin file is replaced, or {@code null} if we
+   * don't know the file. It's based on the file's modification time and size, so it stays the same
+   * across server restarts. Handy for telling whether a cached plugin resource is stale.
+   */
+  @Nullable
+  public String getVersionToken() {
+    if (snapshot == null) {
+      return null;
+    }
+    return Long.toString(snapshot.lastModifiedInstant().toEpochMilli(), 36)
+        + "-"
+        + Long.toString(snapshot.size(), 36);
+  }
+
   public Plugin.CacheKey getCacheKey() {
     return cacheKey;
   }

@@ -69,6 +69,8 @@ import java.nio.charset.Charset;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.ArrayList;
+import java.util.Collections;
+import java.util.Enumeration;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Locale;
@@ -85,6 +87,7 @@ import javax.servlet.ServletContext;
 import javax.servlet.ServletException;
 import javax.servlet.http.HttpServlet;
 import javax.servlet.http.HttpServletRequest;
+import javax.servlet.http.HttpServletRequestWrapper;
 import javax.servlet.http.HttpServletResponse;
 import org.apache.commons.lang3.StringUtils;
 import org.eclipse.jgit.lib.Config;
@@ -258,6 +261,26 @@ class HttpPluginServlet extends HttpServlet implements StartPluginListener, Relo
 
     checkCors(req, res);
 
+    // Browsers may keep plugin resources, but must check with us before using them, so they
+    // pick up a new version of the plugin right away. Last-Modified isn't good enough for that
+    // check: it comes from the jar entry, and many builds stamp every entry with the same fixed
+    // date. The ETag is tied to the plugin file instead.
+    res.setHeader(HttpHeaders.CACHE_CONTROL, "no-cache");
+    String etag = etag(holder.plugin);
+    if (etag != null) {
+      res.setHeader(HttpHeaders.ETAG, etag);
+      String ifNoneMatch = req.getHeader(HttpHeaders.IF_NONE_MATCH);
+      if (ifNoneMatch != null) {
+        if (matchesETag(ifNoneMatch, etag)) {
+          res.setStatus(HttpServletResponse.SC_NOT_MODIFIED);
+          return;
+        }
+        // The plugin changed, so don't let If-Modified-Since turn this into a 304. RFC 9110
+        // (section 13.1.3) says to ignore it when If-None-Match is present anyway.
+        req = withoutIfModifiedSince(req);
+      }
+    }
+
     String file = pathInfo.substring(1);
     PluginResourceKey key = PluginResourceKey.create(holder.plugin, file);
     Resource rsc = resourceCache.getIfPresent(key);
@@ -354,6 +377,47 @@ class HttpPluginServlet extends HttpServlet implements StartPluginListener, Relo
 
   private boolean isOriginAllowed(String origin) {
     return allowOrigin != null && allowOrigin.matcher(origin).matches();
+  }
+
+  @Nullable
+  private static String etag(Plugin plugin) {
+    String version = plugin.getVersionToken();
+    // Weak, because the response may get gzipped on the way out.
+    return version != null ? "W/\"" + version + "\"" : null;
+  }
+
+  private static boolean matchesETag(String ifNoneMatch, String etag) {
+    String opaqueTag = etag.substring("W/".length());
+    for (String tag : Splitter.on(',').trimResults().omitEmptyStrings().split(ifNoneMatch)) {
+      if (tag.equals("*") || tag.equals(opaqueTag) || tag.equals("W/" + opaqueTag)) {
+        return true;
+      }
+    }
+    return false;
+  }
+
+  private static HttpServletRequest withoutIfModifiedSince(HttpServletRequest req) {
+    return new HttpServletRequestWrapper(req) {
+      @Nullable
+      @Override
+      public String getHeader(String name) {
+        return isIfModifiedSince(name) ? null : super.getHeader(name);
+      }
+
+      @Override
+      public Enumeration<String> getHeaders(String name) {
+        return isIfModifiedSince(name) ? Collections.emptyEnumeration() : super.getHeaders(name);
+      }
+
+      @Override
+      public long getDateHeader(String name) {
+        return isIfModifiedSince(name) ? -1 : super.getDateHeader(name);
+      }
+
+      private boolean isIfModifiedSince(String name) {
+        return HttpHeaders.IF_MODIFIED_SINCE.equalsIgnoreCase(name);
+      }
+    };
   }
 
   private boolean hasUpToDateCachedResource(Resource cachedResource, long lastUpdateTime) {

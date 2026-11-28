@@ -16,6 +16,24 @@
       "message": "Do you have an image of before and after?\n\n`class A extends B {}` highlights for me.",
       "revId": "4079810c221ae513050addc6ef773e81de8980f8",
       "serverId": "173816e5-2b9a-37c3-8a2e-48639d4f1153"
+    },
+    {
+      "unresolved": false,
+      "key": {
+        "uuid": "923c7fce_e91d1fb9",
+        "filename": "/PATCHSET_LEVEL",
+        "patchSetId": 2
+      },
+      "lineNbr": 0,
+      "author": {
+        "id": 5359295
+      },
+      "writtenOn": "2026-11-28T16:58:42Z",
+      "side": 1,
+      "message": "Yes, `class` and `extends` already highlight for me too. \nThis patch colors the class names A and B: https://imgdb.io/i/KKHiz6k.png",
+      "parentUuid": "023ca6ed_01bbfa63",
+      "revId": "4079810c221ae513050addc6ef773e81de8980f8",
+      "serverId": "173816e5-2b9a-37c3-8a2e-48639d4f1153"
     }
   ]
 }

@@ -15,6 +15,9 @@
 package com.google.gerrit.server.plugins;
 
 import com.google.common.base.Strings;
+import com.google.common.flogger.FluentLogger;
+import com.google.common.hash.Hashing;
+import com.google.common.io.MoreFiles;
 import com.google.gerrit.common.Nullable;
 import com.google.gerrit.extensions.registration.RegistrationHandle;
 import com.google.gerrit.extensions.registration.ReloadableRegistrationHandle;
@@ -22,6 +25,7 @@ import com.google.gerrit.lifecycle.LifecycleManager;
 import com.google.gerrit.server.PluginUser;
 import com.google.inject.Injector;
 import com.google.inject.Module;
+import java.io.IOException;
 import java.nio.file.Path;
 import java.util.ArrayList;
 import java.util.Collections;
@@ -32,6 +36,8 @@ import java.util.jar.Manifest;
 import org.eclipse.jgit.internal.storage.file.FileSnapshot;
 
 public abstract class Plugin {
+  private static final FluentLogger logger = FluentLogger.forEnclosingClass();
+
   public enum ApiType {
     EXTENSION,
     PLUGIN,
@@ -74,6 +80,7 @@ public abstract class Plugin {
   private final CacheKey cacheKey;
   private final PluginUser pluginUser;
   private final FileSnapshot snapshot;
+  @Nullable private final String versionToken;
   private CleanupHandle cleanupHandle;
 
   protected LifecycleManager manager;
@@ -86,6 +93,7 @@ public abstract class Plugin {
     this.srcFile = srcPath;
     this.apiType = apiType;
     this.snapshot = snapshot;
+    this.versionToken = computeVersionToken(srcPath);
     this.pluginUser = pluginUser;
     this.cacheKey = new Plugin.CacheKey(name);
     this.disabled = srcPath != null && srcPath.getFileName().toString().endsWith(".disabled");
@@ -121,6 +129,30 @@ public abstract class Plugin {
   @Nullable
   public String getApiVersion() {
     return null;
+  }
+
+  /**
+   * Returns a hash of the plugin file's contents, or {@code null} if we don't know the file. It
+   * only changes when the bytes do, so reinstalling an identical plugin doesn't make browsers
+   * download its resources again. Handy for telling whether a cached plugin resource is stale.
+   */
+  @Nullable
+  public String getVersionToken() {
+    return versionToken;
+  }
+
+  @Nullable
+  private static String computeVersionToken(@Nullable Path srcFile) {
+    if (srcFile == null) {
+      return null;
+    }
+    try {
+      // Hashed once here; reloading a plugin creates a new Plugin.
+      return MoreFiles.asByteSource(srcFile).hash(Hashing.murmur3_128()).toString();
+    } catch (IOException e) {
+      logger.atWarning().withCause(e).log("Cannot hash plugin file %s", srcFile);
+      return null;
+    }
   }
 
   public Plugin.CacheKey getCacheKey() {

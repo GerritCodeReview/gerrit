@@ -16,6 +16,24 @@
       "message": "Google uses an old version of hljs, thus we can\u0027t do this at the moment. See https://gerrit-review.googlesource.com/c/gerrit/+/333419",
       "revId": "cc4986fb825fba110d1241be425095a21aff7dc8",
       "serverId": "173816e5-2b9a-37c3-8a2e-48639d4f1153"
+    },
+    {
+      "unresolved": false,
+      "key": {
+        "uuid": "27bfdbb6_77707043",
+        "filename": "/PATCHSET_LEVEL",
+        "patchSetId": 2
+      },
+      "lineNbr": 0,
+      "author": {
+        "id": 5359295
+      },
+      "writtenOn": "2026-11-28T21:58:42Z",
+      "side": 1,
+      "message": "Wow, thanks a lot! CL is painly old..\nDo you know the reason?",
+      "parentUuid": "bca6c0b9_7bb98884",
+      "revId": "cc4986fb825fba110d1241be425095a21aff7dc8",
+      "serverId": "173816e5-2b9a-37c3-8a2e-48639d4f1153"
     }
   ]
 }

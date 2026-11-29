@@ -32,6 +32,7 @@ const LANGUAGE_MAP = new Map<string, string>([
   ['text/jsx', 'jsx'],
   ['text/tsx', 'jsx'],
   ['text/x-ada', 'ada'],
+  ['text/x-android-blueprint', 'js'],
   ['text/x-c', 'cpp'],
   ['text/x-c++src', 'cpp'],
   ['text/x-clojure', 'clojure'],

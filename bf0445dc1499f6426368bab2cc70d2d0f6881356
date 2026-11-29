@@ -1,0 +1,61 @@
+{
+  "comments": [
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "7568d0ed_6eae673d",
+        "filename": "javatests/com/google/gerrit/acceptance/api/plugin/PluginResourceCachingIT.java",
+        "patchSetId": 2
+      },
+      "lineNbr": 36,
+      "author": {
+        "id": 1011323
+      },
+      "writtenOn": "2026-11-29T23:01:19Z",
+      "side": 1,
+      "message": "Shouldn\u0027t be needed.",
+      "range": {
+        "startLine": 36,
+        "startChar": 0,
+        "endLine": 36,
+        "endChar": 45
+      },
+      "revId": "bf0445dc1499f6426368bab2cc70d2d0f6881356",
+      "serverId": "173816e5-2b9a-37c3-8a2e-48639d4f1153"
+    },
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "e32a6de1_f0aa50c1",
+        "filename": "javatests/com/google/gerrit/acceptance/api/plugin/PluginResourceCachingIT.java",
+        "patchSetId": 2
+      },
+      "lineNbr": 57,
+      "author": {
+        "id": 1011323
+      },
+      "writtenOn": "2026-11-29T23:01:19Z",
+      "side": 1,
+      "message": "Optional: assert the 304 carries no body (e.g. `getEntityContent()` empty) to guard the `setStatus(304); return;` path against accidentally writing content.",
+      "revId": "bf0445dc1499f6426368bab2cc70d2d0f6881356",
+      "serverId": "173816e5-2b9a-37c3-8a2e-48639d4f1153"
+    },
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "f140af7b_279e03a3",
+        "filename": "javatests/com/google/gerrit/acceptance/api/plugin/PluginResourceCachingIT.java",
+        "patchSetId": 2
+      },
+      "lineNbr": 123,
+      "author": {
+        "id": 1011323
+      },
+      "writtenOn": "2026-11-29T23:01:19Z",
+      "side": 1,
+      "message": "This helper isn\u0027t needed — `anonymousRestSession.getWithHeaders(url, new BasicHeader(IF_NONE_MATCH, etag))` reaches the public `/plugins/…` path (anonymous session → no `/a/` prefix) and uses the built-in header API.\n\nThe call sites become `anonymousRestSession.get(JS_PLUGIN_URL)` / `anonymousRestSession.getWithHeaders(JS_PLUGIN_URL, new BasicHeader(IF_NONE_MATCH, etag))`, and this helper plus the raw `Request` import drop out.",
+      "revId": "bf0445dc1499f6426368bab2cc70d2d0f6881356",
+      "serverId": "173816e5-2b9a-37c3-8a2e-48639d4f1153"
+    }
+  ]
+}

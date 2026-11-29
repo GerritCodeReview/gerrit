@@ -24,6 +24,30 @@
       "serverId": "173816e5-2b9a-37c3-8a2e-48639d4f1153"
     },
     {
+      "unresolved": false,
+      "key": {
+        "uuid": "85b1211b_0af466fd",
+        "filename": "/COMMIT_MSG",
+        "patchSetId": 1
+      },
+      "lineNbr": 17,
+      "author": {
+        "id": 1010516
+      },
+      "writtenOn": "2026-11-29T20:24:17Z",
+      "side": 1,
+      "message": "Done.",
+      "parentUuid": "d0a57e87_25e6a26d",
+      "range": {
+        "startLine": 16,
+        "startChar": 0,
+        "endLine": 17,
+        "endChar": 71
+      },
+      "revId": "17a11305d63fd6eaef253380f1dc380b6abff1fb",
+      "serverId": "173816e5-2b9a-37c3-8a2e-48639d4f1153"
+    },
+    {
       "unresolved": true,
       "key": {
         "uuid": "e1263fe8_daf50591",
@@ -37,6 +61,30 @@
       "writtenOn": "2026-11-29T15:39:08Z",
       "side": 1,
       "message": "With the strip hoisted (see the HttpPluginServlet.java suggestion), If-Modified-Since is ignored whenever we send an ETag, not only on a mismatch:\n\n```suggestion\nignored whenever we send an ETag, which is also what RFC 9110 asks\n```",
+      "range": {
+        "startLine": 23,
+        "startChar": 0,
+        "endLine": 23,
+        "endChar": 69
+      },
+      "revId": "17a11305d63fd6eaef253380f1dc380b6abff1fb",
+      "serverId": "173816e5-2b9a-37c3-8a2e-48639d4f1153"
+    },
+    {
+      "unresolved": false,
+      "key": {
+        "uuid": "ecdeb99c_696d1a12",
+        "filename": "/COMMIT_MSG",
+        "patchSetId": 1
+      },
+      "lineNbr": 23,
+      "author": {
+        "id": 1010516
+      },
+      "writtenOn": "2026-11-29T20:24:17Z",
+      "side": 1,
+      "message": "Done, worded a bit differently.",
+      "parentUuid": "e1263fe8_daf50591",
       "range": {
         "startLine": 23,
         "startChar": 0,
@@ -87,6 +135,30 @@
       "serverId": "173816e5-2b9a-37c3-8a2e-48639d4f1153"
     },
     {
+      "unresolved": false,
+      "key": {
+        "uuid": "c66cf56f_29641d9e",
+        "filename": "java/com/google/gerrit/httpd/plugins/HttpPluginServlet.java",
+        "patchSetId": 1
+      },
+      "lineNbr": 281,
+      "author": {
+        "id": 1010516
+      },
+      "writtenOn": "2026-11-29T20:24:17Z",
+      "side": 1,
+      "message": "Good catch, done. It was even a bit worse than one stale 304: the 304 carries the new ETag, so the browser stores it, and from then on If-None-Match matches and it never gets the update. That\u0027s exactly what would happen to browsers that cached a resource before this change. Added a test for it, and it fails on PS1.",
+      "parentUuid": "8308cc45_d19b2f15",
+      "range": {
+        "startLine": 273,
+        "startChar": 0,
+        "endLine": 281,
+        "endChar": 7
+      },
+      "revId": "17a11305d63fd6eaef253380f1dc380b6abff1fb",
+      "serverId": "173816e5-2b9a-37c3-8a2e-48639d4f1153"
+    },
+    {
       "unresolved": true,
       "key": {
         "uuid": "726dbb0a_1246134f",
@@ -100,6 +172,30 @@
       "writtenOn": "2026-11-29T15:39:08Z",
       "side": 1,
       "message": "`mtime`+`size` changes on every reinstall even when the jar is byte-identical (reproducible builds → needless refetch of every resource), and collides if two builds share size and mtime. A content hash of the file avoids both:\n\n```suggestion\n  /** A content hash of the plugin file (or {@code null} if unknown); changes only when the bytes change. */\n  @Nullable\n  public String getVersionToken() {\n    return versionToken;\n  }\n\n  @Nullable\n  private static String computeVersionToken(@Nullable Path srcFile) {\n    if (srcFile \u003d\u003d null) {\n      return null;\n    }\n    try {\n      return MoreFiles.asByteSource(srcFile).hash(Hashing.murmur3_128()).toString();\n    } catch (IOException e) {\n      return null;\n    }\n  }\n```\nPlus `private final String versionToken \u003d computeVersionToken(srcFile);` in the ctor (hashed once at load; a reload builds a new `Plugin`), and imports for `Hashing`/`MoreFiles`.",
+      "range": {
+        "startLine": 126,
+        "startChar": 0,
+        "endLine": 139,
+        "endChar": 3
+      },
+      "revId": "17a11305d63fd6eaef253380f1dc380b6abff1fb",
+      "serverId": "173816e5-2b9a-37c3-8a2e-48639d4f1153"
+    },
+    {
+      "unresolved": false,
+      "key": {
+        "uuid": "6f0ee841_1b534f0a",
+        "filename": "java/com/google/gerrit/server/plugins/Plugin.java",
+        "patchSetId": 1
+      },
+      "lineNbr": 139,
+      "author": {
+        "id": 1010516
+      },
+      "writtenOn": "2026-11-29T20:24:17Z",
+      "side": 1,
+      "message": "Done, thanks. It\u0027s a murmur3 hash now, the same one core\u0027s ResourceServlet uses for its ETags, and it\u0027s computed once when the plugin loads. I also added a test that reinstalling the same plugin keeps the ETag.",
+      "parentUuid": "726dbb0a_1246134f",
       "range": {
         "startLine": 126,
         "startChar": 0,

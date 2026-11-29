@@ -33,6 +33,109 @@
       "message": "Sorry I don\u0027t have capacity for review for next 3 weeks.",
       "revId": "3064ef6690eca668bdc7213d29b3204a28799dcb",
       "serverId": "173816e5-2b9a-37c3-8a2e-48639d4f1153"
+    },
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "32aaabf7_01029f01",
+        "filename": "/PATCHSET_LEVEL",
+        "patchSetId": 3
+      },
+      "lineNbr": 0,
+      "author": {
+        "id": 1011323
+      },
+      "writtenOn": "2026-11-29T22:08:27Z",
+      "side": 1,
+      "message": "FYI — follow-up on master that adds RefNames.isHead and routes the existing hand-rolled HEAD checks through it: change 660583.\n\nBackend idiom cleanup lives there, keeping this stable fix minimal. Once this merges up, its five .equals(RefNames.HEAD) checks fold into isHead too.",
+      "revId": "3064ef6690eca668bdc7213d29b3204a28799dcb",
+      "serverId": "173816e5-2b9a-37c3-8a2e-48639d4f1153"
+    },
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "5b7c740a_a6e73e00",
+        "filename": "java/com/google/gerrit/server/restapi/change/CherryPickCommit.java",
+        "patchSetId": 3
+      },
+      "lineNbr": 82,
+      "author": {
+        "id": 1011323
+      },
+      "writtenOn": "2026-11-29T22:08:27Z",
+      "side": 1,
+      "message": "This guard has no test — `RevisionIT.cherryPickToHead` only covers `CherryPick`, not this endpoint. Worth a `cherryPickCommitToHead` in `CommitIT`.",
+      "revId": "3064ef6690eca668bdc7213d29b3204a28799dcb",
+      "serverId": "173816e5-2b9a-37c3-8a2e-48639d4f1153"
+    },
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "5cf2f8a8_1a794e69",
+        "filename": "polygerrit-ui/app/elements/admin/gr-create-change-dialog/gr-create-change-dialog.ts",
+        "patchSetId": 3
+      },
+      "lineNbr": 290,
+      "author": {
+        "id": 1011323
+      },
+      "writtenOn": "2026-11-29T22:08:27Z",
+      "side": 1,
+      "message": "nit: `gr-repo-branch-picker` already drops HEAD with `.filter().map()` rather than an imperative loop — matching it keeps this idiomatic:\n\n```suggestion\n        return response\n          .filter(branchInfo \u003d\u003e branchInfo.ref !\u003d\u003d \u0027HEAD\u0027)\n          .map(branchInfo \u003d\u003e ({name: branchName(branchInfo.ref)}));\n```",
+      "range": {
+        "startLine": 285,
+        "startChar": 0,
+        "endLine": 290,
+        "endChar": 24
+      },
+      "revId": "3064ef6690eca668bdc7213d29b3204a28799dcb",
+      "serverId": "173816e5-2b9a-37c3-8a2e-48639d4f1153"
+    },
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "d38c74df_99dc3aae",
+        "filename": "polygerrit-ui/app/elements/change/gr-confirm-cherrypick-dialog/gr-confirm-cherrypick-dialog.ts",
+        "patchSetId": 3
+      },
+      "lineNbr": 727,
+      "author": {
+        "id": 1011323
+      },
+      "writtenOn": "2026-11-29T22:08:27Z",
+      "side": 1,
+      "message": "nit: `gr-repo-branch-picker` already drops HEAD with `.filter().map()` rather than an imperative loop — matching it keeps this idiomatic:\n\n```suggestion\n        return response\n          .filter(branchInfo \u003d\u003e branchInfo.ref !\u003d\u003d \u0027HEAD\u0027)\n          .map(branchInfo \u003d\u003e ({name: branchName(branchInfo.ref)}));\n```",
+      "range": {
+        "startLine": 722,
+        "startChar": 0,
+        "endLine": 727,
+        "endChar": 24
+      },
+      "revId": "3064ef6690eca668bdc7213d29b3204a28799dcb",
+      "serverId": "173816e5-2b9a-37c3-8a2e-48639d4f1153"
+    },
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "06824fc4_6a1b6c01",
+        "filename": "polygerrit-ui/app/elements/change/gr-confirm-move-dialog/gr-confirm-move-dialog.ts",
+        "patchSetId": 3
+      },
+      "lineNbr": 188,
+      "author": {
+        "id": 1011323
+      },
+      "writtenOn": "2026-11-29T22:08:27Z",
+      "side": 1,
+      "message": "nit: `gr-repo-branch-picker` already drops HEAD with `.filter().map()` rather than an imperative loop — matching it keeps this idiomatic:\n\n```suggestion\n        return response\n          .filter(branchInfo \u003d\u003e branchInfo.ref !\u003d\u003d \u0027HEAD\u0027)\n          .map(branchInfo \u003d\u003e ({name: branchName(branchInfo.ref)}));\n```",
+      "range": {
+        "startLine": 183,
+        "startChar": 0,
+        "endLine": 188,
+        "endChar": 24
+      },
+      "revId": "3064ef6690eca668bdc7213d29b3204a28799dcb",
+      "serverId": "173816e5-2b9a-37c3-8a2e-48639d4f1153"
     }
   ]
 }

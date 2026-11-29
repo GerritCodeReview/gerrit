@@ -17,6 +17,7 @@ rollup(
     name = "highlight.min",
     srcs = [
         ":gn.js",
+        ":textproto.js",
         "//polygerrit-ui/app:node_modules/highlight.js",
         "//polygerrit-ui/app:node_modules/highlightjs-closure-templates",
         "//polygerrit-ui/app:node_modules/highlightjs-epp",

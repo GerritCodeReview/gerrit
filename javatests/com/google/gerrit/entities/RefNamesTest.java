@@ -165,6 +165,15 @@ public class RefNamesTest {
   }
 
   @Test
+  public void isHead() throws Exception {
+    assertThat(RefNames.isHead("HEAD")).isTrue();
+
+    assertThat(RefNames.isHead("refs/heads/HEAD")).isFalse();
+    assertThat(RefNames.isHead("refs/heads/master")).isFalse();
+    assertThat(RefNames.isHead("head")).isFalse();
+  }
+
+  @Test
   public void parseShardedRefsPart() throws Exception {
     assertThat(parseShardedRefPart("01/1")).isEqualTo(1);
     assertThat(parseShardedRefPart("01/1-drafts")).isEqualTo(1);

@@ -346,7 +346,7 @@ class BranchCommitBuilder {
    */
   private void checkWritableBranch(BranchResource rsrc, BranchNameKey branch)
       throws MethodNotAllowedException, ResourceConflictException, AuthException {
-    if (RefNames.HEAD.equals(branch.branch())) {
+    if (RefNames.isHead(branch.branch())) {
       throw new MethodNotAllowedException("not allowed to write to HEAD");
     }
     if (!rsrc.getProjectState().statePermitsWrite()) {

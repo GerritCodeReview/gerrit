@@ -348,7 +348,7 @@ public class ListBranches implements RestReadView<ProjectResource> {
       BranchInfo info = new BranchInfo();
       info.ref = ref.getName();
       info.revision = target;
-      if (!Constants.HEAD.equals(ref.getName())) {
+      if (!RefNames.isHead(ref.getName())) {
         if (isConfigRef(ref.getName())) {
           // Never allow to delete the meta config branch.
           info.canDelete = null;
@@ -388,14 +388,10 @@ public class ListBranches implements RestReadView<ProjectResource> {
     @Override
     public int compare(String a, String b) {
       return ComparisonChain.start()
-          .compareTrueFirst(isHead(a), isHead(b))
+          .compareTrueFirst(RefNames.isHead(a), RefNames.isHead(b))
           .compareTrueFirst(isConfig(a), isConfig(b))
           .compare(a, b)
           .result();
-    }
-
-    private static boolean isHead(String r) {
-      return Constants.HEAD.equals(r);
     }
 
     private static boolean isConfig(String r) {

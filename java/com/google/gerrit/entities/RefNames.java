@@ -132,7 +132,7 @@ public class RefNames {
   private static final Splitter SPLITTER = Splitter.on("/");
 
   public static String fullName(String ref) {
-    return (ref.startsWith(REFS) || ref.equals(HEAD)) ? ref : REFS_HEADS + ref;
+    return (ref.startsWith(REFS) || isHead(ref)) ? ref : REFS_HEADS + ref;
   }
 
   public static final String shortName(String ref) {
@@ -338,6 +338,11 @@ public class RefNames {
   /** Whether the ref is the configuration branch, i.e. {@code refs/meta/config}, for a project. */
   public static boolean isConfigRef(String ref) {
     return REFS_CONFIG.equals(ref);
+  }
+
+  /** Whether the ref is the symbolic {@code HEAD} ref. */
+  public static boolean isHead(String ref) {
+    return HEAD.equals(ref);
   }
 
   /** Whether the ref is the version branch, i.e. {@code refs/meta/version}. */

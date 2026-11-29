@@ -1,6 +1,52 @@
 {
   "comments": [
     {
+      "unresolved": true,
+      "key": {
+        "uuid": "d0a57e87_25e6a26d",
+        "filename": "/COMMIT_MSG",
+        "patchSetId": 1
+      },
+      "lineNbr": 17,
+      "author": {
+        "id": 1011323
+      },
+      "writtenOn": "2026-11-29T15:39:08Z",
+      "side": 1,
+      "message": "If the ETag becomes a content hash (see the Plugin.java suggestion), this line should say so:\n\n```suggestion\nbefore using its copy, and an ETag that is a content hash of the plugin\nfile. If the plugin hasn\u0027t changed, the browser gets\n```",
+      "range": {
+        "startLine": 16,
+        "startChar": 0,
+        "endLine": 17,
+        "endChar": 71
+      },
+      "revId": "17a11305d63fd6eaef253380f1dc380b6abff1fb",
+      "serverId": "173816e5-2b9a-37c3-8a2e-48639d4f1153"
+    },
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "e1263fe8_daf50591",
+        "filename": "/COMMIT_MSG",
+        "patchSetId": 1
+      },
+      "lineNbr": 23,
+      "author": {
+        "id": 1011323
+      },
+      "writtenOn": "2026-11-29T15:39:08Z",
+      "side": 1,
+      "message": "With the strip hoisted (see the HttpPluginServlet.java suggestion), If-Modified-Since is ignored whenever we send an ETag, not only on a mismatch:\n\n```suggestion\nignored whenever we send an ETag, which is also what RFC 9110 asks\n```",
+      "range": {
+        "startLine": 23,
+        "startChar": 0,
+        "endLine": 23,
+        "endChar": 69
+      },
+      "revId": "17a11305d63fd6eaef253380f1dc380b6abff1fb",
+      "serverId": "173816e5-2b9a-37c3-8a2e-48639d4f1153"
+    },
+    {
       "unresolved": false,
       "key": {
         "uuid": "c889c13d_c6b56c5b",
@@ -14,6 +60,52 @@
       "writtenOn": "2026-11-28T21:30:03Z",
       "side": 1,
       "message": "I don\u0027t think i\u0027m able to review this.",
+      "revId": "17a11305d63fd6eaef253380f1dc380b6abff1fb",
+      "serverId": "173816e5-2b9a-37c3-8a2e-48639d4f1153"
+    },
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "8308cc45_d19b2f15",
+        "filename": "java/com/google/gerrit/httpd/plugins/HttpPluginServlet.java",
+        "patchSetId": 1
+      },
+      "lineNbr": 281,
+      "author": {
+        "id": 1011323
+      },
+      "writtenOn": "2026-11-29T15:39:08Z",
+      "side": 1,
+      "message": "An `If-Modified-Since`-only request (no `If-None-Match`) skips this strip, so a browser can still get a stale 304 off the fixed jar `Last-Modified`. Hoist it out so the ETag is always the sole validator:\n\n```suggestion\n      if (ifNoneMatch !\u003d null \u0026\u0026 matchesETag(ifNoneMatch, etag)) {\n        res.setStatus(HttpServletResponse.SC_NOT_MODIFIED);\n        return;\n      }\n      // Ignore If-Modified-Since so the fixed Last-Modified can\u0027t force a 304 (RFC 9110 13.1.3).\n      req \u003d withoutIfModifiedSince(req);\n```",
+      "range": {
+        "startLine": 273,
+        "startChar": 0,
+        "endLine": 281,
+        "endChar": 7
+      },
+      "revId": "17a11305d63fd6eaef253380f1dc380b6abff1fb",
+      "serverId": "173816e5-2b9a-37c3-8a2e-48639d4f1153"
+    },
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "726dbb0a_1246134f",
+        "filename": "java/com/google/gerrit/server/plugins/Plugin.java",
+        "patchSetId": 1
+      },
+      "lineNbr": 139,
+      "author": {
+        "id": 1011323
+      },
+      "writtenOn": "2026-11-29T15:39:08Z",
+      "side": 1,
+      "message": "`mtime`+`size` changes on every reinstall even when the jar is byte-identical (reproducible builds → needless refetch of every resource), and collides if two builds share size and mtime. A content hash of the file avoids both:\n\n```suggestion\n  /** A content hash of the plugin file (or {@code null} if unknown); changes only when the bytes change. */\n  @Nullable\n  public String getVersionToken() {\n    return versionToken;\n  }\n\n  @Nullable\n  private static String computeVersionToken(@Nullable Path srcFile) {\n    if (srcFile \u003d\u003d null) {\n      return null;\n    }\n    try {\n      return MoreFiles.asByteSource(srcFile).hash(Hashing.murmur3_128()).toString();\n    } catch (IOException e) {\n      return null;\n    }\n  }\n```\nPlus `private final String versionToken \u003d computeVersionToken(srcFile);` in the ctor (hashed once at load; a reload builds a new `Plugin`), and imports for `Hashing`/`MoreFiles`.",
+      "range": {
+        "startLine": 126,
+        "startChar": 0,
+        "endLine": 139,
+        "endChar": 3
+      },
       "revId": "17a11305d63fd6eaef253380f1dc380b6abff1fb",
       "serverId": "173816e5-2b9a-37c3-8a2e-48639d4f1153"
     }

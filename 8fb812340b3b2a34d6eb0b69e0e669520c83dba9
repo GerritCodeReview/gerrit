@@ -38,6 +38,24 @@
     {
       "unresolved": true,
       "key": {
+        "uuid": "bfc9d262_aaabc2ce",
+        "filename": "java/com/google/gerrit/entities/BooleanProjectConfig.java",
+        "patchSetId": 8
+      },
+      "lineNbr": 47,
+      "author": {
+        "id": 1006192
+      },
+      "writtenOn": "2026-11-30T20:45:34Z",
+      "side": 1,
+      "message": "Point taken. Are you then going to add the associated serialiser/deserialiser tests to cover the additional boolean, as in I6d0fff4c6a?\n\nWe need to ensure that existing serialised data and the old deserialiser for the new data aren\u0027t breaking.",
+      "parentUuid": "e3403336_d8d79bd8",
+      "revId": "8fb812340b3b2a34d6eb0b69e0e669520c83dba9",
+      "serverId": "173816e5-2b9a-37c3-8a2e-48639d4f1153"
+    },
+    {
+      "unresolved": true,
+      "key": {
         "uuid": "f3fbc71d_53541ac4",
         "filename": "javatests/com/google/gerrit/acceptance/api/project/ProjectConfigIT.java",
         "patchSetId": 8

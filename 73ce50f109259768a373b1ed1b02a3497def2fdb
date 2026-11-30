@@ -34,6 +34,29 @@
       "parentUuid": "c99113c0_2543ecd7",
       "revId": "73ce50f109259768a373b1ed1b02a3497def2fdb",
       "serverId": "173816e5-2b9a-37c3-8a2e-48639d4f1153"
+    },
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "17e0f57a_e4a25198",
+        "filename": "polygerrit-ui/app/elements/change/gr-change-actions/gr-change-actions.ts",
+        "patchSetId": 9
+      },
+      "lineNbr": 958,
+      "author": {
+        "id": 1162625
+      },
+      "writtenOn": "2026-11-30T23:06:38Z",
+      "side": 1,
+      "message": "Because this runs after actionsChanged() and computeAllActions(), this.revisionActions has already been mutated in place with internal UI fields (__key, __type, __primary, __url) and modified labels (via getActionLabel()). Previously, plugins received the raw server response from reload().\n\nCould we pass the unmutated revisionActions from the change model instead (e.g., this.getChangeModel().getState().revisionActions)? That keeps the plugin payload clean and avoids needing delete revisionActions.download as well.",
+      "range": {
+        "startLine": 958,
+        "startChar": 6,
+        "endLine": 958,
+        "endChar": 57
+      },
+      "revId": "73ce50f109259768a373b1ed1b02a3497def2fdb",
+      "serverId": "173816e5-2b9a-37c3-8a2e-48639d4f1153"
     }
   ]
 }

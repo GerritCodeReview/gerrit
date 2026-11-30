@@ -41,6 +41,7 @@ import com.google.gerrit.extensions.restapi.RestApiException;
 import com.google.gerrit.server.config.RegexAllowedGroupsProvider;
 import com.google.gerrit.server.permissions.RegexPermissionPolicy;
 import com.google.inject.Inject;
+import java.util.HashMap;
 import org.eclipse.jgit.revwalk.RevCommit;
 import org.junit.Test;
 
@@ -377,15 +378,51 @@ public class SetLabelIT extends AbstractDaemonTest {
   }
 
   @Test
-  public void cannotSetValueWithEmptyDescription() throws Exception {
+  public void setValueWithEmptyDescription() throws Exception {
     LabelDefinitionInput input = new LabelDefinitionInput();
     input.values = ImmutableMap.of("+1", "");
 
-    BadRequestException thrown =
-        assertThrows(
-            BadRequestException.class,
-            () -> gApi.projects().name(allProjects.get()).label(LabelId.CODE_REVIEW).update(input));
-    assertThat(thrown).hasMessageThat().contains("description for value '+1' cannot be empty");
+    LabelDefinitionInfo label =
+        gApi.projects().name(allProjects.get()).label(LabelId.CODE_REVIEW).update(input);
+    assertThat(label.values).containsExactly("+1", "");
+    assertThat(gApi.projects().name(allProjects.get()).label(LabelId.CODE_REVIEW).get().values)
+        .containsExactlyEntriesIn(input.values);
+  }
+
+  @Test
+  public void updateLabelWithGapsInValues() throws Exception {
+    LabelDefinitionInput input = new LabelDefinitionInput();
+    input.values =
+        ImmutableMap.of(
+            "-2", "Reject",
+            "-1", "Needs work",
+            "0", "No score",
+            "+1", "Looks good",
+            "+2", "Approved",
+            "+5", "Approved");
+
+    LabelDefinitionInfo label =
+        gApi.projects().name(project.get()).label("Foo").create(input).get();
+    assertThat(label.values)
+        .containsExactly(
+            "-2", "Reject",
+            "-1", "Needs work",
+            " 0", "No score",
+            "+1", "Looks good",
+            "+2", "Approved",
+            "+3", "",
+            "+4", "",
+            "+5", "Approved");
+
+    LabelDefinitionInput update = new LabelDefinitionInput();
+    update.values = new HashMap<>(label.values);
+    update.values.put("+2", "Ready to submit");
+
+    LabelDefinitionInfo updatedLabel =
+        gApi.projects().name(project.get()).label("Foo").update(update);
+    assertThat(updatedLabel.values).containsExactlyEntriesIn(update.values);
+    assertThat(gApi.projects().name(project.get()).label("Foo").get().values)
+        .containsExactlyEntriesIn(update.values);
   }
 
   @Test

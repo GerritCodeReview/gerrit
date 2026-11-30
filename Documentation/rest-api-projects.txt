@@ -5297,7 +5297,8 @@ The link:config-labels.html#label_function[function] of the label (can be
 |`values`        ||
 The link:config-labels.html#label_value[values] of the label as a map of label
 value to value description. The label values are formatted strings, e.g. "+1"
-instead of "1", " 0" instead of "0".
+instead of "1", " 0" instead of "0". Missing values between the lowest and
+highest scores are included with empty descriptions.
 |`default_value` ||
 The link:config-labels.html#label_defaultValue[default value] of the label (as
 integer).
@@ -5345,7 +5346,7 @@ labels.
 |`values`        |optional|
 The new link:config-labels.html#label_value[values] of the label as a map of
 label value to value description. The label values are formatted strings, e.g.
-"+1" instead of "1", " 0" instead of "0".
+"+1" instead of "1", " 0" instead of "0". Value descriptions may be empty.
 |`default_value` |optional|
 The new link:config-labels.html#label_defaultValue[default value] of the label
 (as integer).

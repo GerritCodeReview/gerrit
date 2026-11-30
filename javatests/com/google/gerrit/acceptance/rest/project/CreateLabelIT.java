@@ -182,15 +182,13 @@ public class CreateLabelIT extends AbstractDaemonTest {
   }
 
   @Test
-  public void cannotCreateLabelWithValuesThatHaveEmptyDescription() throws Exception {
+  public void createLabelWithValuesThatHaveEmptyDescription() throws Exception {
     LabelDefinitionInput input = new LabelDefinitionInput();
     input.values = ImmutableMap.of("+1", "");
 
-    BadRequestException thrown =
-        assertThrows(
-            BadRequestException.class,
-            () -> gApi.projects().name(project.get()).label("Foo").create(input));
-    assertThat(thrown).hasMessageThat().contains("description for value '+1' cannot be empty");
+    LabelDefinitionInfo label =
+        gApi.projects().name(project.get()).label("Foo").create(input).get();
+    assertThat(label.values).containsExactly("+1", "");
   }
 
   @Test

@@ -53,9 +53,6 @@ public class LabelDefinitionInputParser {
         throw new BadRequestException("duplicate value: " + value);
       }
       String valueDescription = e.getValue().trim();
-      if (valueDescription.isEmpty()) {
-        throw new BadRequestException("description for value '" + e.getKey() + "' cannot be empty");
-      }
       valueList.add(LabelValue.create(value, valueDescription));
     }
     return valueList;

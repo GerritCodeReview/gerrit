@@ -16,6 +16,24 @@
       "message": "Does this prevent users from pushing directly to their meta ref with a longer expiry?",
       "revId": "6774edaf2aa87044e25851fb0d4b970e5f1c41b9",
       "serverId": "173816e5-2b9a-37c3-8a2e-48639d4f1153"
+    },
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "90d17d64_5e6ee214",
+        "filename": "/PATCHSET_LEVEL",
+        "patchSetId": 7
+      },
+      "lineNbr": 0,
+      "author": {
+        "id": 4069542
+      },
+      "writtenOn": "2026-11-30T21:32:14Z",
+      "side": 1,
+      "message": "It does not. By default we give access to push to those refs for users ?",
+      "parentUuid": "44076c4c_e849f23b",
+      "revId": "6774edaf2aa87044e25851fb0d4b970e5f1c41b9",
+      "serverId": "173816e5-2b9a-37c3-8a2e-48639d4f1153"
     }
   ]
 }

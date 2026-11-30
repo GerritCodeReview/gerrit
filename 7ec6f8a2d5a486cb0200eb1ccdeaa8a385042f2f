@@ -24,6 +24,30 @@
       "serverId": "173816e5-2b9a-37c3-8a2e-48639d4f1153"
     },
     {
+      "unresolved": false,
+      "key": {
+        "uuid": "74a3446f_c45c85f8",
+        "filename": "java/com/google/gerrit/server/account/SshKeyExpiryNotifier.java",
+        "patchSetId": 5
+      },
+      "lineNbr": 81,
+      "author": {
+        "id": 4069542
+      },
+      "writtenOn": "2026-11-30T04:38:24Z",
+      "side": 1,
+      "message": "Done",
+      "parentUuid": "b8b35ed4_09fa828b",
+      "range": {
+        "startLine": 76,
+        "startChar": 0,
+        "endLine": 81,
+        "endChar": 5
+      },
+      "revId": "7ec6f8a2d5a486cb0200eb1ccdeaa8a385042f2f",
+      "serverId": "173816e5-2b9a-37c3-8a2e-48639d4f1153"
+    },
+    {
       "unresolved": true,
       "key": {
         "uuid": "335f9257_14433388",
@@ -43,6 +67,24 @@
     {
       "unresolved": true,
       "key": {
+        "uuid": "c3b7d168_ee39dea0",
+        "filename": "java/com/google/gerrit/server/account/SshKeyExpiryNotifier.java",
+        "patchSetId": 5
+      },
+      "lineNbr": 101,
+      "author": {
+        "id": 4069542
+      },
+      "writtenOn": "2026-11-30T04:38:24Z",
+      "side": 1,
+      "message": "duplicates or not possible. we have same mechanism as to notifying the tokens. we can specify multiple days to be notified.",
+      "parentUuid": "335f9257_14433388",
+      "revId": "7ec6f8a2d5a486cb0200eb1ccdeaa8a385042f2f",
+      "serverId": "173816e5-2b9a-37c3-8a2e-48639d4f1153"
+    },
+    {
+      "unresolved": true,
+      "key": {
         "uuid": "7425d847_081583f4",
         "filename": "java/com/google/gerrit/server/account/SshKeyExpiryNotifier.java",
         "patchSetId": 5
@@ -54,6 +96,30 @@
       "writtenOn": "2026-11-26T08:07:34Z",
       "side": 1,
       "message": "This is the same \"expired in the last 24h\" check as AuthTokenExpiryNotifier.shouldNotifyExpired, but here both ends are exclusive, so a key that expires exactly at a run time is never notified. Could you reuse one shared helper for both notifiers so they don\u0027t drift apart?",
+      "range": {
+        "startLine": 110,
+        "startChar": 0,
+        "endLine": 140,
+        "endChar": 3
+      },
+      "revId": "7ec6f8a2d5a486cb0200eb1ccdeaa8a385042f2f",
+      "serverId": "173816e5-2b9a-37c3-8a2e-48639d4f1153"
+    },
+    {
+      "unresolved": false,
+      "key": {
+        "uuid": "f3b73840_1068a2c5",
+        "filename": "java/com/google/gerrit/server/account/SshKeyExpiryNotifier.java",
+        "patchSetId": 5
+      },
+      "lineNbr": 140,
+      "author": {
+        "id": 4069542
+      },
+      "writtenOn": "2026-11-30T04:38:24Z",
+      "side": 1,
+      "message": "Done",
+      "parentUuid": "7425d847_081583f4",
       "range": {
         "startLine": 110,
         "startChar": 0,

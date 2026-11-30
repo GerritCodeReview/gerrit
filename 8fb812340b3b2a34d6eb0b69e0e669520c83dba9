@@ -18,6 +18,24 @@
       "serverId": "173816e5-2b9a-37c3-8a2e-48639d4f1153"
     },
     {
+      "unresolved": false,
+      "key": {
+        "uuid": "e3403336_d8d79bd8",
+        "filename": "java/com/google/gerrit/entities/BooleanProjectConfig.java",
+        "patchSetId": 8
+      },
+      "lineNbr": 47,
+      "author": {
+        "id": 1011323
+      },
+      "writtenOn": "2026-11-30T19:13:48Z",
+      "side": 1,
+      "message": "Precedent: I6d0fff4c6a added `WORK_IN_PROGRESS_BY_DEFAULT` and `SKIP_ADDING_AUTHOR_AND_COMMITTER_AS_REVIEWERS` without bumping the `persisted_projects` version. That version has only moved for serialization-format changes (v2 serializer fix, v3 new proto field, v4 moved filtering), never for a `BooleanProjectConfig` value. The generic `map\u003cstring, string\u003e boolean_configs` wire format is unchanged.\n\nThe skew is also already handled on read: `ProjectSerializer` deserialize filters keys with `if (configs.contains(key))` against the running binary\u0027s `values()`, so an older binary silently skips an unknown `requireWriteChange` key (no throw, no recompute) and treats it as unset. NoteDb stays the source of truth. A bump would cold-flush the whole cache on upgrade to guard a case that already degrades gracefully, so I would keep the version unchanged, consistent with the 2022 change.",
+      "parentUuid": "837444e2_0f2f5479",
+      "revId": "8fb812340b3b2a34d6eb0b69e0e669520c83dba9",
+      "serverId": "173816e5-2b9a-37c3-8a2e-48639d4f1153"
+    },
+    {
       "unresolved": true,
       "key": {
         "uuid": "f3fbc71d_53541ac4",

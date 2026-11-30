@@ -103,6 +103,24 @@
     {
       "unresolved": true,
       "key": {
+        "uuid": "cf2b4733_dd0f73bb",
+        "filename": "java/com/google/gerrit/server/account/SshKeyExpiryNotifier.java",
+        "patchSetId": 5
+      },
+      "lineNbr": 101,
+      "author": {
+        "id": 4069542
+      },
+      "writtenOn": "2026-11-30T23:18:43Z",
+      "side": 1,
+      "message": "This is scheduled exactly at midnight every day. Are we concerned that it might be millis apart and would somehow also consider the few millis outside the window ? or is there more to it ?",
+      "parentUuid": "b98990b8_c8112eeb",
+      "revId": "7ec6f8a2d5a486cb0200eb1ccdeaa8a385042f2f",
+      "serverId": "173816e5-2b9a-37c3-8a2e-48639d4f1153"
+    },
+    {
+      "unresolved": true,
+      "key": {
         "uuid": "7425d847_081583f4",
         "filename": "java/com/google/gerrit/server/account/SshKeyExpiryNotifier.java",
         "patchSetId": 5

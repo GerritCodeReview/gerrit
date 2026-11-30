@@ -105,6 +105,30 @@
       },
       "revId": "931be1c698981615dcedbb5e7326705b5ab3fefd",
       "serverId": "173816e5-2b9a-37c3-8a2e-48639d4f1153"
+    },
+    {
+      "unresolved": false,
+      "key": {
+        "uuid": "b8dcd340_494b351b",
+        "filename": "MODULE.bazel",
+        "patchSetId": 22
+      },
+      "lineNbr": 37,
+      "author": {
+        "id": 1011323
+      },
+      "writtenOn": "2026-11-30T19:47:31Z",
+      "side": 1,
+      "message": "`jdk_catalog` 0.1.2 is now available in BCR 😊 The latest patch set consumes it directly and removes the GitHub source override.",
+      "parentUuid": "02c5fd2f_820c29b6",
+      "range": {
+        "startLine": 37,
+        "startChar": 14,
+        "endLine": 37,
+        "endChar": 55
+      },
+      "revId": "931be1c698981615dcedbb5e7326705b5ab3fefd",
+      "serverId": "173816e5-2b9a-37c3-8a2e-48639d4f1153"
     }
   ]
 }

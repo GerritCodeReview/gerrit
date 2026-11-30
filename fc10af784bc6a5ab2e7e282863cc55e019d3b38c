@@ -1,0 +1,38 @@
+{
+  "comments": [
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "72735ab7_9fc1040b",
+        "filename": "java/com/google/gerrit/server/account/AccountSshKey.java",
+        "patchSetId": 1
+      },
+      "lineNbr": 87,
+      "author": {
+        "id": 3604707
+      },
+      "writtenOn": "2026-11-30T23:23:19Z",
+      "side": 1,
+      "message": "This naming is really confusing. I don\u0027t have a great suggestion, but it seems like the logic it is implementing is something like copyOnWritePutIfAbsent()?",
+      "revId": "fc10af784bc6a5ab2e7e282863cc55e019d3b38c",
+      "serverId": "173816e5-2b9a-37c3-8a2e-48639d4f1153"
+    },
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "2de09d52_ba0f4c34",
+        "filename": "java/com/google/gerrit/server/account/AuthorizedKeys.java",
+        "patchSetId": 1
+      },
+      "lineNbr": 48,
+      "author": {
+        "id": 3604707
+      },
+      "writtenOn": "2026-11-30T23:23:19Z",
+      "side": 1,
+      "message": "Use OPTION as prefix (or create an enum?)",
+      "revId": "fc10af784bc6a5ab2e7e282863cc55e019d3b38c",
+      "serverId": "173816e5-2b9a-37c3-8a2e-48639d4f1153"
+    }
+  ]
+}

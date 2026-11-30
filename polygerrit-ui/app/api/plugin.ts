@@ -20,6 +20,13 @@ import {SuggestionsPluginApi} from './suggestions';
 import {ChangeUpdatesPluginApi} from './change-updates';
 import {AiCodeReviewPluginApi} from './ai-code-review';
 
+export declare interface CopyLink {
+  label: string;
+  shortcut: string;
+  value: string;
+  multiline?: boolean;
+}
+
 export enum TargetElement {
   CHANGE_ACTIONS = 'changeactions',
   REPLY_DIALOG = 'replydialog',
@@ -36,6 +43,7 @@ export enum EventType {
   SHOW_REVISION_ACTIONS = 'show-revision-actions',
   BEFORE_COMMIT_MSG_EDIT = 'before-commit-msg-edit',
   COMMIT_MSG_EDIT = 'commitmsgedit',
+  CUSTOM_COPY_LINKS = 'custom-copy-links',
   CUSTOM_EMOJIS = 'custom-emojis',
   REVERT = 'revert',
   REVERT_SUBMISSION = 'revert_submission',

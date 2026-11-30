@@ -199,6 +199,13 @@ Parameters
 
 Supported events:
 
+* `custom-copy-links`: Invoked when building the copy-links dropdown on the
+  change page. The current array of `CopyLink` entries (`{label, shortcut,
+  value, multiline?}`), link:rest-api-changes.html#change-info[ChangeInfo],
+  and optional link:rest-api-changes.html#revision-info[RevisionInfo] are
+  passed as arguments. The callback must return the modified `CopyLink[]`
+  array. Multiple plugins are chained in registration order.
+
 * `showchange`: Invoked when a change is made visible. A
   link:rest-api-changes.html#change-info[ChangeInfo] and
   link:rest-api-changes.html#revision-info[RevisionInfo]

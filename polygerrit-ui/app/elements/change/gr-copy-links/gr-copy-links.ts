@@ -16,13 +16,9 @@ import '@material/web/menu/menu';
 import {MdMenu} from '@material/web/menu/menu';
 import {MdOutlinedTextField} from '@material/web/textfield/outlined-text-field';
 import {materialStyles} from '../../../styles/gr-material-styles';
+import {CopyLink} from '../../../api/plugin';
 
-export interface CopyLink {
-  label: string;
-  shortcut: string;
-  value: string;
-  multiline?: boolean;
-}
+export type {CopyLink};
 
 const AWAIT_MAX_ITERS = 10;
 const AWAIT_STEP = 5;

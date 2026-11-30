@@ -581,6 +581,7 @@ export class GrChangeView extends LitElement {
           '#copyLinkDialogButton'
         );
         if (!button) return;
+        this.requestUpdate();
         this.copyLinksDropdown?.openDropdown(button);
       }
     );
@@ -781,6 +782,13 @@ export class GrChangeView extends LitElement {
       () => this.getChatModel().chatPanelOpen$,
       open => {
         this.showSidebarChat = open;
+      }
+    );
+    subscribe(
+      this,
+      () => this.getPluginLoader().pluginsModel.pluginsLoaded$,
+      pluginsLoaded => {
+        if (pluginsLoaded) this.requestUpdate();
       }
     );
   }
@@ -1342,6 +1350,9 @@ export class GrChangeView extends LitElement {
             // option, because then the click does not reach the top-level gr-page
             // click handler and would result is a full page reload.
             if ((e.target as HTMLElement)?.nodeName !== 'GR-BUTTON') return;
+            if (!this.copyLinksDropdown?.isDropdownOpen) {
+              this.requestUpdate();
+            }
             this.copyLinksDropdown?.toggleDropdown(e.target as HTMLElement);
           }}
           ><gr-change-star
@@ -1377,7 +1388,7 @@ export class GrChangeView extends LitElement {
     const url = this.computeChangeUrl();
     if (!url) return;
     const changeURL = prependOrigin(url);
-    const links: CopyLink[] = [
+    let links: CopyLink[] = [
       {
         label: 'Change Number',
         shortcut: 'n',
@@ -1425,6 +1436,17 @@ export class GrChangeView extends LitElement {
         shortcut: 's',
         value: this.change.current_revision,
       });
+    }
+    if (this.change) {
+      const revision =
+        this.revision && this.revision._number !== EDIT
+          ? (this.revision as RevisionInfo)
+          : undefined;
+      links = this.getPluginLoader().jsApiService.modifyCopyLinks(
+        links,
+        this.change,
+        revision
+      );
     }
     return html`<gr-copy-links .copyLinks=${links} .shortcutPrefix=${'l -'}>
     </gr-copy-links>`;

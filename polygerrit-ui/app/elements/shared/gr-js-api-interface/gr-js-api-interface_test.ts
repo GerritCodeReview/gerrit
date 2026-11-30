@@ -6,7 +6,7 @@
 import '../../../test/common-test-setup';
 import './gr-js-api-interface';
 import {GrPopupInterface} from '../../plugins/gr-popup-interface/gr-popup-interface';
-import {EventType} from '../../../api/plugin';
+import {CopyLink, EventType} from '../../../api/plugin';
 import {PLUGIN_LOADING_TIMEOUT_MS} from './gr-api-utils';
 import {
   stubBaseUrl,
@@ -25,6 +25,7 @@ import {
   ChangeInfo,
   NumericChangeId,
   PatchSetNum,
+  RevisionInfo,
   RevisionPatchSetNum,
   Timestamp,
 } from '../../../api/rest-api';
@@ -171,6 +172,67 @@ suite('GrJsApiInterface tests', () => {
 
     await waitEventLoop();
     assert.isTrue(showChangeStub.called);
+  });
+
+  test('custom-copy-links event', () => {
+    const change = createChange();
+    const revision = createRevision();
+    const defaultLinks: CopyLink[] = [
+      {
+        label: 'Change Number',
+        shortcut: 'n',
+        value: '42',
+      },
+    ];
+
+    assert.deepEqual(
+      element.modifyCopyLinks(defaultLinks, change, revision),
+      defaultLinks
+    );
+    assert.equal(errorStub.callCount, 0);
+
+    // Throwing callback that mutates its input must not corrupt defaultLinks.
+    plugin.on(EventType.CUSTOM_COPY_LINKS, (links: CopyLink[]) => {
+      links.push({label: 'Broken', shortcut: 'x', value: 'broken'});
+      throw new Error('broken plugin');
+    });
+    // Callback returning non-array is ignored.
+    plugin.on(EventType.CUSTOM_COPY_LINKS, () => undefined);
+    plugin.on(
+      EventType.CUSTOM_COPY_LINKS,
+      (links: CopyLink[], c: ChangeInfo, r?: RevisionInfo) => [
+        ...links,
+        {
+          label: 'Short Link',
+          shortcut: 'l',
+          value: `short/${c._number}/${r?._number}`,
+        },
+      ]
+    );
+    plugin.on(EventType.CUSTOM_COPY_LINKS, (links: CopyLink[]) => [
+      ...links,
+      {
+        label: 'Extra Link',
+        shortcut: 'e',
+        value: 'extra',
+      },
+    ]);
+
+    const result = element.modifyCopyLinks(defaultLinks, change, revision);
+    assert.deepEqual(result, [
+      ...defaultLinks,
+      {
+        label: 'Short Link',
+        shortcut: 'l',
+        value: `short/${change._number}/${revision._number}`,
+      },
+      {
+        label: 'Extra Link',
+        shortcut: 'e',
+        value: 'extra',
+      },
+    ]);
+    assert.equal(errorStub.callCount, 1);
   });
 
   test('custom-emoji event', async () => {

@@ -19,7 +19,7 @@ import {
   ShowDiffDetail,
   ShowRevisionActionsDetail,
 } from './gr-js-api-types';
-import {EventType, TargetElement} from '../../../api/plugin';
+import {CopyLink, EventType, TargetElement} from '../../../api/plugin';
 import {Finalizable, ParsedChangeInfo} from '../../../types/types';
 import {MenuLink} from '../../../api/admin';
 import {ReportingService} from '../../../services/gr-reporting/gr-reporting';
@@ -270,6 +270,24 @@ export class GrJsApiInterface implements JsApiService, Finalizable {
         this.reportError(err, EventType.LABEL_CHANGE);
       }
     }
+  }
+
+  modifyCopyLinks(
+    links: CopyLink[],
+    change: ChangeInfo | ParsedChangeInfo,
+    revision?: RevisionInfo
+  ): CopyLink[] {
+    for (const cb of this._getEventCallbacks(EventType.CUSTOM_COPY_LINKS)) {
+      try {
+        const modified = cb([...links], change, revision);
+        if (Array.isArray(modified)) {
+          links = modified;
+        }
+      } catch (err: unknown) {
+        this.reportError(err, EventType.CUSTOM_COPY_LINKS);
+      }
+    }
+    return links;
   }
 
   modifyEmojis(emojis?: EmojiSuggestion[]) {

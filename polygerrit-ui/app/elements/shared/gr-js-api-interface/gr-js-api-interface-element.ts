@@ -19,7 +19,7 @@ import {
   ShowDiffDetail,
   ShowRevisionActionsDetail,
 } from './gr-js-api-types';
-import {EventType, TargetElement} from '../../../api/plugin';
+import {CopyLink, EventType, TargetElement} from '../../../api/plugin';
 import {Finalizable, ParsedChangeInfo} from '../../../types/types';
 import {MenuLink} from '../../../api/admin';
 import {ReportingService} from '../../../services/gr-reporting/gr-reporting';
@@ -28,6 +28,27 @@ import {EmojiSuggestion} from '../gr-suggestion-textarea/gr-suggestion-textarea'
 
 const elements: {[key: string]: HTMLElement} = {};
 const eventCallbacks: {[key: string]: EventCallback[]} = {};
+
+function isCopyLink(item: unknown): item is CopyLink {
+  if (!item || typeof item !== 'object') return false;
+  const link = item as Partial<CopyLink>;
+  return (
+    typeof link.label === 'string' &&
+    typeof link.shortcut === 'string' &&
+    typeof link.value === 'string' &&
+    (link.multiline === undefined || typeof link.multiline === 'boolean')
+  );
+}
+
+function isCopyLinkArray(value: unknown): value is CopyLink[] {
+  if (!Array.isArray(value)) return false;
+  for (let i = 0; i < value.length; i++) {
+    if (!(i in value) || !isCopyLink(value[i])) {
+      return false;
+    }
+  }
+  return true;
+}
 
 export class GrJsApiInterface implements JsApiService, Finalizable {
   constructor(
@@ -270,6 +291,30 @@ export class GrJsApiInterface implements JsApiService, Finalizable {
         this.reportError(err, EventType.LABEL_CHANGE);
       }
     }
+  }
+
+  modifyCopyLinks(
+    links: CopyLink[],
+    change: ChangeInfo | ParsedChangeInfo,
+    revision?: RevisionInfo
+  ): CopyLink[] {
+    for (const cb of this._getEventCallbacks(EventType.CUSTOM_COPY_LINKS)) {
+      try {
+        const modified = cb(
+          links.map(link => {
+            return {...link};
+          }),
+          change,
+          revision
+        );
+        if (isCopyLinkArray(modified)) {
+          links = modified;
+        }
+      } catch (err: unknown) {
+        this.reportError(err, EventType.CUSTOM_COPY_LINKS);
+      }
+    }
+    return links;
   }
 
   modifyEmojis(emojis?: EmojiSuggestion[]) {

@@ -1,0 +1,21 @@
+{
+  "comments": [
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "44076c4c_e849f23b",
+        "filename": "/PATCHSET_LEVEL",
+        "patchSetId": 7
+      },
+      "lineNbr": 0,
+      "author": {
+        "id": 3604707
+      },
+      "writtenOn": "2026-11-30T21:30:47Z",
+      "side": 1,
+      "message": "Does this prevent users from pushing directly to their meta ref with a longer expiry?",
+      "revId": "6774edaf2aa87044e25851fb0d4b970e5f1c41b9",
+      "serverId": "173816e5-2b9a-37c3-8a2e-48639d4f1153"
+    }
+  ]
+}

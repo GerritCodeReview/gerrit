@@ -1,0 +1,50 @@
+{
+  "comments": [
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "2fb7d7e1_4ffae2ec",
+        "filename": "Documentation/config-project-config.txt",
+        "patchSetId": 7
+      },
+      "lineNbr": 476,
+      "author": {
+        "id": 1006192
+      },
+      "writtenOn": "2026-11-30T08:46:49Z",
+      "side": 1,
+      "message": "I don\u0027t believe we need to mention the implementation details here.\nWe may change the way it is implemented in the future, though the documentation stays the same.",
+      "range": {
+        "startLine": 476,
+        "startChar": 0,
+        "endLine": 476,
+        "endChar": 50
+      },
+      "revId": "e318dd9e447aed9d45f607848331eede77da8329",
+      "serverId": "173816e5-2b9a-37c3-8a2e-48639d4f1153"
+    },
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "d59dd2dd_59c86b82",
+        "filename": "javatests/com/google/gerrit/acceptance/api/project/ProjectConfigIT.java",
+        "patchSetId": 7
+      },
+      "lineNbr": 1395,
+      "author": {
+        "id": 1006192
+      },
+      "writtenOn": "2026-11-30T08:46:49Z",
+      "side": 1,
+      "message": "The documentation says that the default is _inherit_ but we are testing for _require write change_ permission as default.\n\nWho\u0027s right?",
+      "range": {
+        "startLine": 1395,
+        "startChar": 20,
+        "endLine": 1395,
+        "endChar": 61
+      },
+      "revId": "e318dd9e447aed9d45f607848331eede77da8329",
+      "serverId": "173816e5-2b9a-37c3-8a2e-48639d4f1153"
+    }
+  ]
+}

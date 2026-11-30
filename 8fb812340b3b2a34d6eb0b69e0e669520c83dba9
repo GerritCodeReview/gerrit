@@ -1,0 +1,44 @@
+{
+  "comments": [
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "837444e2_0f2f5479",
+        "filename": "java/com/google/gerrit/entities/BooleanProjectConfig.java",
+        "patchSetId": 8
+      },
+      "lineNbr": 47,
+      "author": {
+        "id": 1006192
+      },
+      "writtenOn": "2026-11-30T14:03:05Z",
+      "side": 1,
+      "message": "We are adding a new enum value in the `BooleanProjectConfig`, which is then serialised into the `persisted_projects` cache.\n\nFrom a syntax point of view, this doesn\u0027t need any change in the protobuf definition, because the config is a generic `map\u003cstring, string\u003e boolean_configs`.\nHowever, by keeping the same version number for the persistent cache, we give the impression that the cache is forward- and backwards-compatible, which isn\u0027t the case.\n\nUpgrading to this new version of the cache would add a value that isn\u0027t recognised by the older version.\n\nI would think we do need a new version number to indicate that the cache *is forward-compatible* but NOT backwards-compatible.",
+      "revId": "8fb812340b3b2a34d6eb0b69e0e669520c83dba9",
+      "serverId": "173816e5-2b9a-37c3-8a2e-48639d4f1153"
+    },
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "f3fbc71d_53541ac4",
+        "filename": "javatests/com/google/gerrit/acceptance/api/project/ProjectConfigIT.java",
+        "patchSetId": 8
+      },
+      "lineNbr": 1390,
+      "author": {
+        "id": 1006192
+      },
+      "writtenOn": "2026-11-30T14:03:05Z",
+      "side": 1,
+      "message": "Make it consistent with the equivalent test at L1363 and show that we are *explicitly* setting the default value.\nWe may also test the regular default value, when it isn\u0027t forced, to verify that by default it is false.\n\n```suggestion\n  public void configureTrueAsDefaultForRequireWriteChange() throws Exception {\n```",
+      "range": {
+        "startLine": 1390,
+        "startChar": 14,
+        "endLine": 1390,
+        "endChar": 50
+      },
+      "revId": "8fb812340b3b2a34d6eb0b69e0e669520c83dba9",
+      "serverId": "173816e5-2b9a-37c3-8a2e-48639d4f1153"
+    }
+  ]
+}

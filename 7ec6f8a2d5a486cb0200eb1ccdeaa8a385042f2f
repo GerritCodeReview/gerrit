@@ -157,6 +157,24 @@
     {
       "unresolved": true,
       "key": {
+        "uuid": "fa5bc121_90e04237",
+        "filename": "java/com/google/gerrit/server/account/SshKeyExpiryNotifier.java",
+        "patchSetId": 5
+      },
+      "lineNbr": 101,
+      "author": {
+        "id": 3604707
+      },
+      "writtenOn": "2026-11-30T23:50:11Z",
+      "side": 1,
+      "message": "I was thinking of the jitter, but both matter. The warnings are not super important, but the \"expired\" notification is. For the \"expired\" notification, we could track state by updating the key to mark it deleted?",
+      "parentUuid": "1894894e_fe980623",
+      "revId": "7ec6f8a2d5a486cb0200eb1ccdeaa8a385042f2f",
+      "serverId": "173816e5-2b9a-37c3-8a2e-48639d4f1153"
+    },
+    {
+      "unresolved": true,
+      "key": {
         "uuid": "7425d847_081583f4",
         "filename": "java/com/google/gerrit/server/account/SshKeyExpiryNotifier.java",
         "patchSetId": 5

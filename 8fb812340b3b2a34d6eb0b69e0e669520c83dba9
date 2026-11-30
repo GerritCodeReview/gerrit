@@ -39,6 +39,30 @@
       },
       "revId": "8fb812340b3b2a34d6eb0b69e0e669520c83dba9",
       "serverId": "173816e5-2b9a-37c3-8a2e-48639d4f1153"
+    },
+    {
+      "unresolved": false,
+      "key": {
+        "uuid": "433eb349_2a009d6e",
+        "filename": "javatests/com/google/gerrit/acceptance/api/project/ProjectConfigIT.java",
+        "patchSetId": 8
+      },
+      "lineNbr": 1390,
+      "author": {
+        "id": 1011323
+      },
+      "writtenOn": "2026-11-30T14:07:45Z",
+      "side": 1,
+      "message": "Fix applied.",
+      "parentUuid": "f3fbc71d_53541ac4",
+      "range": {
+        "startLine": 1390,
+        "startChar": 14,
+        "endLine": 1390,
+        "endChar": 50
+      },
+      "revId": "8fb812340b3b2a34d6eb0b69e0e669520c83dba9",
+      "serverId": "173816e5-2b9a-37c3-8a2e-48639d4f1153"
     }
   ]
 }

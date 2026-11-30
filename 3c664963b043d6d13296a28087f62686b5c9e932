@@ -16,6 +16,24 @@
       "message": "We need to update the JGit submodule with this change included: [1].\n\n[1]: https://review.gerrithub.io/c/eclipse-jgit/jgit/+/1263618",
       "revId": "3c664963b043d6d13296a28087f62686b5c9e932",
       "serverId": "173816e5-2b9a-37c3-8a2e-48639d4f1153"
+    },
+    {
+      "unresolved": false,
+      "key": {
+        "uuid": "0643020c_fb4a8335",
+        "filename": "/PATCHSET_LEVEL",
+        "patchSetId": 3
+      },
+      "lineNbr": 0,
+      "author": {
+        "id": 1011323
+      },
+      "writtenOn": "2026-11-30T21:38:52Z",
+      "side": 1,
+      "message": "Done",
+      "parentUuid": "51e2acf7_740adc7c",
+      "revId": "3c664963b043d6d13296a28087f62686b5c9e932",
+      "serverId": "173816e5-2b9a-37c3-8a2e-48639d4f1153"
     }
   ]
 }

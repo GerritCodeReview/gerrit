@@ -22,6 +22,30 @@
       },
       "revId": "225c2570b09588bf669fbed2e58ceef08032f0d8",
       "serverId": "173816e5-2b9a-37c3-8a2e-48639d4f1153"
+    },
+    {
+      "unresolved": false,
+      "key": {
+        "uuid": "1686e71f_df6ee571",
+        "filename": "java/com/google/gerrit/server/restapi/account/AddSshKey.java",
+        "patchSetId": 6
+      },
+      "lineNbr": 136,
+      "author": {
+        "id": 4069542
+      },
+      "writtenOn": "2026-11-30T04:38:49Z",
+      "side": 1,
+      "message": "Done",
+      "parentUuid": "ccc2bc61_40937044",
+      "range": {
+        "startLine": 125,
+        "startChar": 0,
+        "endLine": 136,
+        "endChar": 5
+      },
+      "revId": "225c2570b09588bf669fbed2e58ceef08032f0d8",
+      "serverId": "173816e5-2b9a-37c3-8a2e-48639d4f1153"
     }
   ]
 }

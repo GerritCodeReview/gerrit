@@ -106,6 +106,24 @@
       "parentUuid": "91539c8f_47a20b6a",
       "revId": "6774edaf2aa87044e25851fb0d4b970e5f1c41b9",
       "serverId": "173816e5-2b9a-37c3-8a2e-48639d4f1153"
+    },
+    {
+      "unresolved": false,
+      "key": {
+        "uuid": "b3b15cdc_123d26f5",
+        "filename": "/PATCHSET_LEVEL",
+        "patchSetId": 7
+      },
+      "lineNbr": 0,
+      "author": {
+        "id": 4069542
+      },
+      "writtenOn": "2026-11-30T23:14:55Z",
+      "side": 1,
+      "message": "They indeed have same issue.",
+      "parentUuid": "291a16e6_10e8f16f",
+      "revId": "6774edaf2aa87044e25851fb0d4b970e5f1c41b9",
+      "serverId": "173816e5-2b9a-37c3-8a2e-48639d4f1153"
     }
   ]
 }

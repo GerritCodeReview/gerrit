@@ -1,0 +1,21 @@
+{
+  "comments": [
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "3301dfbd_8cef9f2e",
+        "filename": "java/com/google/gerrit/server/account/AccountSshKey.java",
+        "patchSetId": 7
+      },
+      "lineNbr": 61,
+      "author": {
+        "id": 3604707
+      },
+      "writtenOn": "2026-11-30T23:26:17Z",
+      "side": 1,
+      "message": "This probably should be isDeleted() and above should be isValid() (we have isExpired() below)?",
+      "revId": "87922e6f387177e7e8d8074e2c9923c2baf2b8f8",
+      "serverId": "173816e5-2b9a-37c3-8a2e-48639d4f1153"
+    }
+  ]
+}

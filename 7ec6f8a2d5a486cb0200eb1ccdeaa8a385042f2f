@@ -139,6 +139,24 @@
     {
       "unresolved": true,
       "key": {
+        "uuid": "1894894e_fe980623",
+        "filename": "java/com/google/gerrit/server/account/SshKeyExpiryNotifier.java",
+        "patchSetId": 5
+      },
+      "lineNbr": 101,
+      "author": {
+        "id": 4069542
+      },
+      "writtenOn": "2026-11-30T23:41:27Z",
+      "side": 1,
+      "message": "Fair point. If it\u0027s about jitter in the run time, I can compare calendar dates instead of instants. If it\u0027s about a run being missed or delayed (e.g. downtime at midnight), we\u0027d need to persist some state, like the last notified time. Which one were you thinking of ?\n\nFWIW, http token notifier has similar implementation.",
+      "parentUuid": "3e4ec7b7_29b57c06",
+      "revId": "7ec6f8a2d5a486cb0200eb1ccdeaa8a385042f2f",
+      "serverId": "173816e5-2b9a-37c3-8a2e-48639d4f1153"
+    },
+    {
+      "unresolved": true,
+      "key": {
         "uuid": "7425d847_081583f4",
         "filename": "java/com/google/gerrit/server/account/SshKeyExpiryNotifier.java",
         "patchSetId": 5

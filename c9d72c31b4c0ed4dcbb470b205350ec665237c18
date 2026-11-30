@@ -1,0 +1,52 @@
+{
+  "comments": [
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "d036bc82_3737573e",
+        "filename": "Documentation/pg-plugin-endpoints.txt",
+        "patchSetId": 2
+      },
+      "lineNbr": 71,
+      "author": {
+        "id": 1030207
+      },
+      "writtenOn": "2026-11-30T23:40:56Z",
+      "side": 1,
+      "message": "Line 39 defines `content` as the \"decorated DOM Element\" (the default summary wrapper span), so saying \"decorated element(s)\" here and at line 70 is ambiguous. Setting `replace-content` on `content` instead of the plugin\u0027s own element would silently appear to work for a single plugin while breaking multi-plugin composability on the shared span, and the inline display note applies to `{replace: true}` components too. Consider changing both to \"registered element(s)\" (or \"plugin element(s)\").",
+      "range": {
+        "startLine": 66,
+        "startChar": 0,
+        "endLine": 71,
+        "endChar": 9999
+      },
+      "isAi": true,
+      "revId": "c9d72c31b4c0ed4dcbb470b205350ec665237c18",
+      "serverId": "173816e5-2b9a-37c3-8a2e-48639d4f1153"
+    },
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "f97b5ad7_8d5f0402",
+        "filename": "polygerrit-ui/app/elements/change-list/gr-change-list-column-requirements-summary/gr-change-list-column-requirements-summary_test.ts",
+        "patchSetId": 2
+      },
+      "lineNbr": 380,
+      "author": {
+        "id": 1030207
+      },
+      "writtenOn": "2026-11-30T23:40:56Z",
+      "side": 1,
+      "message": "This test checks that `defaultContent` stays hidden, but never asserts that the non-replacing sibling plugin remains visible (or checks `.secondary-badge` and `.secondary-status` from `TestSummarySecondaryDecoratorElement`). Adding `getComputedStyle(elB).display !\u003d\u003d \u0027none\u0027` (and checking `.secondary-badge` / `.secondary-status`) would guard against the CSS rule accidentally hiding sibling decorator elements.",
+      "range": {
+        "startLine": 364,
+        "startChar": 0,
+        "endLine": 380,
+        "endChar": 9999
+      },
+      "isAi": true,
+      "revId": "c9d72c31b4c0ed4dcbb470b205350ec665237c18",
+      "serverId": "173816e5-2b9a-37c3-8a2e-48639d4f1153"
+    }
+  ]
+}

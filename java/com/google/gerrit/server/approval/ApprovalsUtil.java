@@ -395,11 +395,16 @@ public class ApprovalsUtil {
    * set and hence not copied) the approvers are added to the attention set since they need to
    * re-review the change and renew their approvals.
    *
+   * <p>Approvals that are renewed by the approver as part of the given {@code changeUpdate} (e.g.
+   * by setting the label via a push option when uploading the new patch set) are not considered
+   * outdated: they are not included in the outdated approvals of the returned result and the
+   * approvers are not added to the attention set for them.
+   *
    * @param notes the change notes
    * @param patchSet the newly created patch set
    * @param repoView repo view
    * @param changeUpdate changeUpdate that is used to persist the copied approvals and update the
-   *     attention set
+   *     attention set, must already contain the approvals that are applied on the new patch set
    * @return the result of the approval copying
    */
   public ApprovalCopier.Result copyApprovalsToNewPatchSet(
@@ -409,6 +414,15 @@ public class ApprovalsUtil {
     approvalCopierResult
         .copiedApprovals()
         .forEach(approvalData -> changeUpdate.putCopiedApproval(approvalData.patchSetApproval()));
+
+    approvalCopierResult =
+        ApprovalCopier.Result.create(
+            approvalCopierResult.copiedApprovals(),
+            approvalCopierResult.outdatedApprovals().stream()
+                .filter(
+                    approvalData ->
+                        !isRenewedInUpdate(changeUpdate, approvalData.patchSetApproval()))
+                .collect(toImmutableSet()));
 
     if (!notes.getChange().isWorkInProgress()) {
       // The attention set should not be updated when the change is work-in-progress.
@@ -420,6 +434,17 @@ public class ApprovalsUtil {
     }
 
     return approvalCopierResult;
+  }
+
+  /**
+   * Whether the approver of the given outdated approval voted on the same label as part of the
+   * given update.
+   */
+  private static boolean isRenewedInUpdate(
+      ChangeUpdate changeUpdate, PatchSetApproval outdatedApproval) {
+    Optional<PatchSetApproval> newApproval =
+        changeUpdate.getApprovals().get(outdatedApproval.label(), outdatedApproval.accountId());
+    return newApproval != null && newApproval.isPresent();
   }
 
   private void addAttentionSetUpdatesForOutdatedApprovals(

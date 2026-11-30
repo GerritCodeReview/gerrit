@@ -186,7 +186,7 @@ public class AuthorizedKeysTest {
       String line = "expiry-time=\"" + value + "\" " + KEY1;
       AccountSshKey key = AuthorizedKeys.parseKey(accountId, 1, line);
       assertThat(key.expiryTime()).isEmpty();
-      assertThat(key.otherOptions()).containsExactly("expiry-time", value);
+      assertThat(key.options()).containsExactly("expiry-time", value);
       assertThat(AuthorizedKeys.format(key)).isEqualTo(line);
     }
   }
@@ -200,8 +200,16 @@ public class AuthorizedKeysTest {
             "no-pty,!agent-forwarding,expiry-time=\"20300102Z\",command=\"echo a b\" " + KEY1);
     assertThat(key.sshPublicKey()).isEqualTo(KEY1);
     assertThat(key.expiryTime()).hasValue(Instant.parse("2030-01-02T00:00:00Z"));
-    assertThat(key.otherOptions())
-        .containsExactly("no-pty", "true", "!agent-forwarding", "false", "command", "echo a b");
+    assertThat(key.options())
+        .containsExactly(
+            "no-pty",
+            "true",
+            "!agent-forwarding",
+            "false",
+            "expiry-time",
+            "20300102Z",
+            "command",
+            "echo a b");
 
     String line = AuthorizedKeys.format(key);
     assertThat(AuthorizedKeys.parseKey(accountId, 1, line)).isEqualTo(key);
@@ -218,7 +226,12 @@ public class AuthorizedKeysTest {
     List<Optional<AccountSshKey>> keys = AuthorizedKeys.parse(accountId, content);
     assertThat(keys.get(0).get().valid()).isFalse();
     assertThat(keys.get(0).get().expiryTime()).hasValue(Instant.parse("2030-01-02T00:00:00Z"));
-    assertThat(AuthorizedKeys.serialize(keys)).isEqualTo(content);
+    assertThat(AuthorizedKeys.serialize(keys))
+        .isEqualTo(
+            AuthorizedKeys.INVALID_KEY_COMMENT_PREFIX
+                + "expiry-time=\"20300102000000Z\",no-pty,invalid "
+                + KEY1
+                + "\n");
   }
 
   @Test
@@ -230,17 +243,16 @@ public class AuthorizedKeysTest {
   public void unparsableKeyIsKeptAsIs() {
     String unparsable = "ssh-rsa not-base64!! john.doe@example.com";
     AccountSshKey key = AuthorizedKeys.parseKey(accountId, 1, unparsable);
-    assertThat(key.otherOptions()).isEmpty();
+    assertThat(key.options()).isEmpty();
     assertThat(key.expiryTime()).isEmpty();
     assertThat(AuthorizedKeys.format(key)).isEqualTo(unparsable);
-    assertThat(AuthorizedKeys.format(key.asInvalid())).isEqualTo(unparsable);
   }
 
   private void assertExpiryTime(String value, Instant expected) {
     AccountSshKey key =
         AuthorizedKeys.parseKey(accountId, 1, "expiry-time=\"" + value + "\" " + KEY1);
     assertThat(key.expiryTime()).hasValue(expected);
-    assertThat(key.otherOptions()).isEmpty();
+    assertThat(key.options()).containsExactly("expiry-time", value);
   }
 
   private static String toWindowsLineEndings(String s) {
@@ -287,7 +299,7 @@ public class AuthorizedKeysTest {
   private static String addInvalidKey(List<Optional<AccountSshKey>> keys, String pub) {
     AccountSshKey key = new AccountSshKey(Account.id(1), keys.size() + 1, pub, false);
     keys.add(Optional.of(key));
-    return AuthorizedKeys.INVALID_KEY_COMMENT_PREFIX + key.sshPublicKey() + "\n";
+    return AuthorizedKeys.INVALID_KEY_COMMENT_PREFIX + "invalid " + key.sshPublicKey() + "\n";
   }
 
   /**

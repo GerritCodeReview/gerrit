@@ -32,7 +32,6 @@ import java.time.format.DateTimeParseException;
 import java.time.format.ResolverStyle;
 import java.util.ArrayList;
 import java.util.Collection;
-import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Optional;
@@ -46,13 +45,13 @@ public class AuthorizedKeys {
 
   @VisibleForTesting public static final String DELETED_KEY_COMMENT = "# DELETED";
 
-  private static final String EXPIRY_TIME_OPTION = "expiry-time";
+  static final String EXPIRY_TIME_OPTION = "expiry-time";
 
   private static final DateTimeFormatter DATE_TIME_MINUTES = formatter("uuuuMMddHHmm");
 
   private static final DateTimeFormatter DATE_TIME_SECONDS = formatter("uuuuMMddHHmmss");
 
-  private static final DateTimeFormatter EXPIRY_TIME_FORMAT =
+  static final DateTimeFormatter EXPIRY_TIME_FORMAT =
       DateTimeFormatter.ofPattern("yyyyMMddHHmmss'Z'").withZone(ZoneOffset.UTC);
 
   private static final Pattern LINE_SPLIT_PATTERN = Pattern.compile("\\r?\\n");
@@ -119,13 +118,8 @@ public class AuthorizedKeys {
     if (!Strings.isNullOrEmpty(entry.getComment())) {
       pub.append(' ').append(entry.getComment());
     }
-    Map<String, String> otherOptions = new LinkedHashMap<>(entry.getLoginOptions());
-    Optional<Instant> expiryTime =
-        Optional.ofNullable(otherOptions.get(EXPIRY_TIME_OPTION))
-            .flatMap(AuthorizedKeys::parseExpiryTime);
-    expiryTime.ifPresent(t -> otherOptions.remove(EXPIRY_TIME_OPTION));
     return new AccountSshKey(
-        accountId, seq, pub.toString(), true, expiryTime, ImmutableMap.copyOf(otherOptions));
+        accountId, seq, pub.toString(), ImmutableMap.copyOf(entry.getLoginOptions()));
   }
 
   /**
@@ -133,7 +127,7 @@ public class AuthorizedKeys {
    * YYYYMMDDHHMM[Z]} or {@code YYYYMMDDHHMMSS[Z]}. Without the {@code Z} it is in the local time
    * zone.
    */
-  private static Optional<Instant> parseExpiryTime(String value) {
+  static Optional<Instant> parseExpiryTime(String value) {
     boolean utc = value.endsWith("Z");
     String s = utc ? value.substring(0, value.length() - 1) : value;
     try {
@@ -151,11 +145,8 @@ public class AuthorizedKeys {
   }
 
   public static String format(AccountSshKey key) {
-    Map<String, String> options = new LinkedHashMap<>();
-    key.expiryTime().ifPresent(t -> options.put(EXPIRY_TIME_OPTION, EXPIRY_TIME_FORMAT.format(t)));
-    options.putAll(key.otherOptions());
     String optionsLine =
-        options.entrySet().stream().map(AuthorizedKeys::formatOption).collect(joining(","));
+        key.options().entrySet().stream().map(AuthorizedKeys::formatOption).collect(joining(","));
     String pub = key.sshPublicKey().trim();
     return optionsLine.isEmpty() ? pub : optionsLine + " " + pub;
   }

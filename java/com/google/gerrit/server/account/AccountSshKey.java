@@ -19,47 +19,77 @@ import com.google.common.collect.ImmutableMap;
 import com.google.gerrit.entities.Account;
 import com.google.gerrit.server.util.time.TimeUtil;
 import java.time.Instant;
+import java.util.LinkedHashMap;
 import java.util.List;
+import java.util.Map;
 import java.util.Optional;
 
 /**
  * An SSH key approved for use by an {@link Account}.
  *
- * @param otherOptions login options of {@code authorized_keys} that are not interpreted, kept so
- *     that they are not lost when written back
+ * @param options login options of {@code authorized_keys}; options that are not interpreted are
+ *     kept so that they are not lost when written back
  */
 public record AccountSshKey(
-    Account.Id accountId,
-    int seq,
-    String sshPublicKey,
-    boolean valid,
-    Optional<Instant> expiryTime,
-    ImmutableMap<String, String> otherOptions) {
+    Account.Id accountId, int seq, String sshPublicKey, ImmutableMap<String, String> options) {
+  /** Option flagging a key that cannot be used, e.g. because it is unparsable. */
+  public static final String INVALID_OPTION = "invalid";
+
   public AccountSshKey {
     sshPublicKey = stripOffNewLines(sshPublicKey);
-    valid = valid && seq > 0;
   }
 
   public AccountSshKey(Account.Id accountId, int seq, String sshPublicKey, boolean valid) {
-    this(accountId, seq, sshPublicKey, valid, Optional.empty(), ImmutableMap.of());
+    this(
+        accountId,
+        seq,
+        sshPublicKey,
+        valid ? ImmutableMap.of() : ImmutableMap.of(INVALID_OPTION, "true"));
   }
 
   public AccountSshKey(Account.Id accountId, int seq, String sshPublicKey) {
     this(accountId, seq, sshPublicKey, true);
   }
 
+  public boolean valid() {
+    return seq > 0 && !options.containsKey(INVALID_OPTION);
+  }
+
   /** Returns a copy of this key that is flagged as invalid. */
   public AccountSshKey asInvalid() {
-    return new AccountSshKey(accountId, seq, sshPublicKey, false, expiryTime, otherOptions);
+    return new AccountSshKey(accountId, seq, sshPublicKey, withOption(options, INVALID_OPTION));
   }
 
   public boolean isExpired() {
-    return expiryTime.map(t -> TimeUtil.now().isAfter(t)).orElse(false);
+    return expiryTime().map(t -> TimeUtil.now().isAfter(t)).orElse(false);
+  }
+
+  /**
+   * Returns the time at which this key expires, or empty if it does not expire or the option has an
+   * unparsable value.
+   */
+  public Optional<Instant> expiryTime() {
+    return Optional.ofNullable(options.get(AuthorizedKeys.EXPIRY_TIME_OPTION))
+        .flatMap(AuthorizedKeys::parseExpiryTime);
   }
 
   /** Returns a copy of this key with the given expiry time. */
   public AccountSshKey withExpiryTime(Optional<Instant> expiryTime) {
-    return new AccountSshKey(accountId, seq, sshPublicKey, valid, expiryTime, otherOptions);
+    Map<String, String> newOptions = new LinkedHashMap<>(options);
+    expiryTime.ifPresentOrElse(
+        t ->
+            newOptions.put(
+                AuthorizedKeys.EXPIRY_TIME_OPTION, AuthorizedKeys.EXPIRY_TIME_FORMAT.format(t)),
+        () -> newOptions.remove(AuthorizedKeys.EXPIRY_TIME_OPTION));
+    return new AccountSshKey(accountId, seq, sshPublicKey, ImmutableMap.copyOf(newOptions));
+  }
+
+  private static ImmutableMap<String, String> withOption(
+      ImmutableMap<String, String> options, String name) {
+    if (options.containsKey(name)) {
+      return options;
+    }
+    return ImmutableMap.<String, String>builder().putAll(options).put(name, "true").build();
   }
 
   private static String stripOffNewLines(String s) {

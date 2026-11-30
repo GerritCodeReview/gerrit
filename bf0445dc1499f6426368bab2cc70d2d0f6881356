@@ -24,6 +24,30 @@
       "serverId": "173816e5-2b9a-37c3-8a2e-48639d4f1153"
     },
     {
+      "unresolved": false,
+      "key": {
+        "uuid": "28e534c2_09041735",
+        "filename": "javatests/com/google/gerrit/acceptance/api/plugin/PluginResourceCachingIT.java",
+        "patchSetId": 2
+      },
+      "lineNbr": 36,
+      "author": {
+        "id": 1010516
+      },
+      "writtenOn": "2026-11-30T07:59:34Z",
+      "side": 1,
+      "message": "Done, it went away with the helper.",
+      "parentUuid": "7568d0ed_6eae673d",
+      "range": {
+        "startLine": 36,
+        "startChar": 0,
+        "endLine": 36,
+        "endChar": 45
+      },
+      "revId": "bf0445dc1499f6426368bab2cc70d2d0f6881356",
+      "serverId": "173816e5-2b9a-37c3-8a2e-48639d4f1153"
+    },
+    {
       "unresolved": true,
       "key": {
         "uuid": "e32a6de1_f0aa50c1",
@@ -41,6 +65,24 @@
       "serverId": "173816e5-2b9a-37c3-8a2e-48639d4f1153"
     },
     {
+      "unresolved": false,
+      "key": {
+        "uuid": "fbdc2204_d6809a7d",
+        "filename": "javatests/com/google/gerrit/acceptance/api/plugin/PluginResourceCachingIT.java",
+        "patchSetId": 2
+      },
+      "lineNbr": 57,
+      "author": {
+        "id": 1010516
+      },
+      "writtenOn": "2026-11-30T07:59:34Z",
+      "side": 1,
+      "message": "I tried it: I made the servlet write a body after setStatus(304), and the test still passed. HttpClient never reads a body for a 304 (and Jetty should drop it anyway), so the assertion can\u0027t catch that. I left it out.",
+      "parentUuid": "e32a6de1_f0aa50c1",
+      "revId": "bf0445dc1499f6426368bab2cc70d2d0f6881356",
+      "serverId": "173816e5-2b9a-37c3-8a2e-48639d4f1153"
+    },
+    {
       "unresolved": true,
       "key": {
         "uuid": "f140af7b_279e03a3",
@@ -54,6 +96,24 @@
       "writtenOn": "2026-11-29T23:01:19Z",
       "side": 1,
       "message": "This helper isn\u0027t needed — `anonymousRestSession.getWithHeaders(url, new BasicHeader(IF_NONE_MATCH, etag))` reaches the public `/plugins/…` path (anonymous session → no `/a/` prefix) and uses the built-in header API.\n\nThe call sites become `anonymousRestSession.get(JS_PLUGIN_URL)` / `anonymousRestSession.getWithHeaders(JS_PLUGIN_URL, new BasicHeader(IF_NONE_MATCH, etag))`, and this helper plus the raw `Request` import drop out.",
+      "revId": "bf0445dc1499f6426368bab2cc70d2d0f6881356",
+      "serverId": "173816e5-2b9a-37c3-8a2e-48639d4f1153"
+    },
+    {
+      "unresolved": false,
+      "key": {
+        "uuid": "b1dcfe21_732611ff",
+        "filename": "javatests/com/google/gerrit/acceptance/api/plugin/PluginResourceCachingIT.java",
+        "patchSetId": 2
+      },
+      "lineNbr": 123,
+      "author": {
+        "id": 1010516
+      },
+      "writtenOn": "2026-11-30T07:59:34Z",
+      "side": 1,
+      "message": "Done, thanks. Much nicer.",
+      "parentUuid": "f140af7b_279e03a3",
       "revId": "bf0445dc1499f6426368bab2cc70d2d0f6881356",
       "serverId": "173816e5-2b9a-37c3-8a2e-48639d4f1153"
     }

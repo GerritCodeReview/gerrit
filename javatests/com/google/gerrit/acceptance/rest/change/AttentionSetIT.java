@@ -2895,6 +2895,30 @@ public class AttentionSetIT extends AbstractDaemonTest {
   }
 
   @Test
+  public void approverOfOutdatedApprovalNotAddedToAttentionSetIfVoteIsRenewedOnPush()
+      throws Exception {
+    PushOneCommit.Result r = createChange();
+
+    // Add an approval by the uploader that gets outdated when a new patch set is created (i.e. an
+    // approval that is not copied).
+    recommend(r.getChangeId());
+    assertThat(getAttentionSetUpdatesForUser(r, admin)).isEmpty();
+
+    // Amend the change and renew the outdated vote via a push option.
+    r = amendChange(r.getChangeId(), "refs/for/master%l=Code-Review+1", admin, testRepo);
+    r.assertOkStatus();
+
+    // Verify that the vote has been renewed (rather than copied) on the new patch set.
+    PatchSetApproval approval = Iterables.getOnlyElement(r.getChange().currentApprovals());
+    assertThat(approval.accountId()).isEqualTo(admin.id());
+    assertThat(approval.value()).isEqualTo(1);
+    assertThat(approval.copied()).isFalse();
+
+    // The uploader was not added to the attention set, since the outdated vote was renewed.
+    assertThat(getAttentionSetUpdatesForUser(r, admin)).isEmpty();
+  }
+
+  @Test
   public void approverOfCopiedApprovelNotAddedToAttentionSet() throws Exception {
     // Allow user to make veto votes.
     projectOperations

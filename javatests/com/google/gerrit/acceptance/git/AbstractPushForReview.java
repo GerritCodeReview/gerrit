@@ -1287,13 +1287,10 @@ public abstract class AbstractPushForReview extends AbstractDaemonTest {
 
     ci = get(r.getChangeId(), DETAILED_LABELS, MESSAGES, DETAILED_ACCOUNTS);
     cr = ci.labels.get(LabelId.CODE_REVIEW);
+    // The Code-Review+1 vote was not copied, but since it was replaced by the Code-Review+2 vote it
+    // is not listed as outdated.
     assertThat(Iterables.getLast(ci.messages).message)
-        .isEqualTo(
-            "Uploaded patch set 2: Code-Review+2.\n"
-                + "\n"
-                + "Outdated Votes:\n"
-                + "* Code-Review+1 (copy condition: \"changekind:NO_CHANGE"
-                + " OR changekind:TRIVIAL_REBASE OR is:MIN\")\n");
+        .isEqualTo("Uploaded patch set 2: Code-Review+2.");
     // Check that the user who pushed the change was added as a reviewer since they added a vote.
     assertThatUserIsOnlyReviewer(ci, admin);
 
@@ -1312,13 +1309,10 @@ public abstract class AbstractPushForReview extends AbstractDaemonTest {
     r = push.to("refs/for/master%l=Code-Review+2");
     r.assertOkStatus();
     ci = get(r.getChangeId(), MESSAGES);
+    // The Code-Review+2 vote was not copied, but since it was re-applied it is not listed as
+    // outdated. Instead the re-applied vote is included in the message.
     assertThat(Iterables.getLast(ci.messages).message)
-        .isEqualTo(
-            "Uploaded patch set 3.\n"
-                + "\n"
-                + "Outdated Votes:\n"
-                + "* Code-Review+2 (copy condition: \"changekind:NO_CHANGE"
-                + " OR changekind:TRIVIAL_REBASE OR is:MIN\")\n");
+        .isEqualTo("Uploaded patch set 3: Code-Review+2.");
   }
 
   @Test

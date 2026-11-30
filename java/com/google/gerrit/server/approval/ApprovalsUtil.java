@@ -395,20 +395,35 @@ public class ApprovalsUtil {
    * set and hence not copied) the approvers are added to the attention set since they need to
    * re-review the change and renew their approvals.
    *
+   * <p>Approvals that are renewed by the approver with the given {@code newApprovals} (e.g. by
+   * setting the label via a push option when uploading the new patch set) are not considered
+   * outdated: they are not included in the outdated approvals of the returned result and the
+   * approvers are not added to the attention set for them.
+   *
    * @param notes the change notes
    * @param patchSet the newly created patch set
    * @param repoView repo view
    * @param changeUpdate changeUpdate that is used to persist the copied approvals and update the
    *     attention set
+   * @param newApprovals the approvals that are applied on the new patch set as part of the given
+   *     {@code changeUpdate}, as returned by {@link #addApprovalsForNewPatchSet}
    * @return the result of the approval copying
    */
   public ApprovalCopier.Result copyApprovalsToNewPatchSet(
-      ChangeNotes notes, PatchSet patchSet, RepoView repoView, ChangeUpdate changeUpdate) {
+      ChangeNotes notes,
+      PatchSet patchSet,
+      RepoView repoView,
+      ChangeUpdate changeUpdate,
+      Iterable<PatchSetApproval> newApprovals) {
     ApprovalCopier.Result approvalCopierResult =
         approvalCopier.forPatchSet(notes, patchSet, repoView);
     approvalCopierResult
         .copiedApprovals()
         .forEach(approvalData -> changeUpdate.putCopiedApproval(approvalData.patchSetApproval()));
+
+    approvalCopierResult =
+        approvalCopierResult.filterOutdatedApprovals(
+            approvalData -> !isRenewed(approvalData.patchSetApproval(), newApprovals));
 
     if (!notes.getChange().isWorkInProgress()) {
       // The attention set should not be updated when the change is work-in-progress.
@@ -420,6 +435,19 @@ public class ApprovalsUtil {
     }
 
     return approvalCopierResult;
+  }
+
+  /**
+   * Whether the approver of the given outdated approval voted on the same label in the given new
+   * approvals.
+   */
+  private static boolean isRenewed(
+      PatchSetApproval outdatedApproval, Iterable<PatchSetApproval> newApprovals) {
+    return Streams.stream(newApprovals)
+        .anyMatch(
+            newApproval ->
+                newApproval.label().equals(outdatedApproval.label())
+                    && newApproval.accountId().equals(outdatedApproval.accountId()));
   }
 
   private void addAttentionSetUpdatesForOutdatedApprovals(

@@ -15,6 +15,7 @@
 package com.google.gerrit.server.approval;
 
 import static com.google.common.collect.ImmutableList.toImmutableList;
+import static com.google.common.collect.ImmutableSet.toImmutableSet;
 import static com.google.gerrit.server.project.ProjectCache.illegalState;
 
 import com.google.auto.value.AutoValue;
@@ -109,6 +110,17 @@ public class ApprovalCopier {
      * sets that were outdated before are not included.
      */
     public abstract ImmutableSet<PatchSetApprovalData> outdatedApprovals();
+
+    /**
+     * Returns a copy of this result that only contains the outdated approvals that match the given
+     * predicate.
+     */
+    public Result filterOutdatedApprovals(
+        java.util.function.Predicate<PatchSetApprovalData> predicate) {
+      return create(
+          copiedApprovals(),
+          outdatedApprovals().stream().filter(predicate).collect(toImmutableSet()));
+    }
 
     static Result empty() {
       return create(

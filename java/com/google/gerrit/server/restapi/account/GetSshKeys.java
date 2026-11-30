@@ -80,7 +80,7 @@ public class GetSshKeys implements RestReadView<AccountResource> {
     info.encodedKey = sshKey.encodedKey();
     info.algorithm = sshKey.algorithm();
     info.comment = Strings.emptyToNull(sshKey.comment());
-    info.valid = sshKey.valid();
+    info.valid = sshKey.isValid();
     sshKey.expiryTime().ifPresent(t -> info.expiration = Timestamp.from(t));
     return info;
   }

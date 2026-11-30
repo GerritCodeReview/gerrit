@@ -125,7 +125,7 @@ public class SshKeyCacheImpl implements SshKeyCache {
 
         List<SshKeyCacheEntry> kl = new ArrayList<>(4);
         for (AccountSshKey k : authorizedKeys.getKeys(user.get().accountId())) {
-          if (k.valid() && !k.isExpired()) {
+          if (k.isValid() && !k.isExpired()) {
             add(kl, k);
           }
         }

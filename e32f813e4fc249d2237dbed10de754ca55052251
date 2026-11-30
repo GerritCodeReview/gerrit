@@ -1,0 +1,136 @@
+{
+  "comments": [
+    {
+      "unresolved": false,
+      "key": {
+        "uuid": "5c666302_17c12f69",
+        "filename": "/PATCHSET_LEVEL",
+        "patchSetId": 10
+      },
+      "lineNbr": 0,
+      "author": {
+        "id": 1006192
+      },
+      "writtenOn": "2026-11-30T14:16:12Z",
+      "side": 1,
+      "message": "I don\u0027t believe this change makes sense without the one following: the two should be squashed together, IMHO.",
+      "revId": "e32f813e4fc249d2237dbed10de754ca55052251",
+      "serverId": "173816e5-2b9a-37c3-8a2e-48639d4f1153"
+    },
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "05838abf_4dac081d",
+        "filename": "Documentation/access-control.txt",
+        "patchSetId": 10
+      },
+      "lineNbr": 1009,
+      "author": {
+        "id": 1006192
+      },
+      "writtenOn": "2026-11-30T14:16:12Z",
+      "side": 1,
+      "message": "```suggestion\nWhen `change.requireWriteChange` is enabled, any modification to the data or metadata of a change, including any of its patch-sets \n```",
+      "range": {
+        "startLine": 1009,
+        "startChar": 45,
+        "endLine": 1009,
+        "endChar": 51
+      },
+      "revId": "e32f813e4fc249d2237dbed10de754ca55052251",
+      "serverId": "173816e5-2b9a-37c3-8a2e-48639d4f1153"
+    },
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "05bc3215_7f456363",
+        "filename": "Documentation/access-control.txt",
+        "patchSetId": 10
+      },
+      "lineNbr": 1010,
+      "author": {
+        "id": 1006192
+      },
+      "writtenOn": "2026-11-30T14:16:12Z",
+      "side": 1,
+      "message": "This list is incomplete: let\u0027s not make any examples as they risk being read as _only in these cases_. All modifications are blocked.",
+      "range": {
+        "startLine": 1010,
+        "startChar": 0,
+        "endLine": 1010,
+        "endChar": 47
+      },
+      "revId": "e32f813e4fc249d2237dbed10de754ca55052251",
+      "serverId": "173816e5-2b9a-37c3-8a2e-48639d4f1153"
+    },
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "908f1781_8fac022d",
+        "filename": "Documentation/access-control.txt",
+        "patchSetId": 10
+      },
+      "lineNbr": 1013,
+      "author": {
+        "id": 1006192
+      },
+      "writtenOn": "2026-11-30T14:16:12Z",
+      "side": 1,
+      "message": "Why? A project may want to block writes for everyone (e.g. a project that is read-only)",
+      "range": {
+        "startLine": 1011,
+        "startChar": 26,
+        "endLine": 1013,
+        "endChar": 11
+      },
+      "revId": "e32f813e4fc249d2237dbed10de754ca55052251",
+      "serverId": "173816e5-2b9a-37c3-8a2e-48639d4f1153"
+    },
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "5d3297fd_e381df4f",
+        "filename": "Documentation/access-control.txt",
+        "patchSetId": 10
+      },
+      "lineNbr": 1018,
+      "author": {
+        "id": 1006192
+      },
+      "writtenOn": "2026-11-30T14:16:12Z",
+      "side": 1,
+      "message": "Is it a requirement that the permission is given by a user who has the `owner` permission?",
+      "range": {
+        "startLine": 1018,
+        "startChar": 0,
+        "endLine": 1018,
+        "endChar": 14
+      },
+      "revId": "e32f813e4fc249d2237dbed10de754ca55052251",
+      "serverId": "173816e5-2b9a-37c3-8a2e-48639d4f1153"
+    },
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "4f1de7c8_55407b1f",
+        "filename": "java/com/google/gerrit/server/permissions/AbstractChangeControl.java",
+        "patchSetId": 10
+      },
+      "lineNbr": 243,
+      "author": {
+        "id": 1006192
+      },
+      "writtenOn": "2026-11-30T14:16:12Z",
+      "side": 1,
+      "message": "I disagree with this complex logic: if a project is configured to require the write change permission, I would expect the ACLs to be respected without these _shortcuts_.",
+      "range": {
+        "startLine": 239,
+        "startChar": 0,
+        "endLine": 243,
+        "endChar": 36
+      },
+      "revId": "e32f813e4fc249d2237dbed10de754ca55052251",
+      "serverId": "173816e5-2b9a-37c3-8a2e-48639d4f1153"
+    }
+  ]
+}

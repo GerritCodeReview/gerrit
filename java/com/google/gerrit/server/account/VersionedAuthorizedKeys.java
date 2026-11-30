@@ -268,7 +268,7 @@ public class VersionedAuthorizedKeys extends VersionedMetaData {
     checkLoaded();
 
     Optional<AccountSshKey> key = keys.get(seq - 1);
-    if (key.isPresent() && key.get().valid()) {
+    if (key.isPresent() && key.get().isValid()) {
       keys.set(seq - 1, Optional.of(key.get().asInvalid()));
       return true;
     }

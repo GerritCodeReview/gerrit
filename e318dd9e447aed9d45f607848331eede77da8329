@@ -24,6 +24,30 @@
       "serverId": "173816e5-2b9a-37c3-8a2e-48639d4f1153"
     },
     {
+      "unresolved": false,
+      "key": {
+        "uuid": "d456e033_fcc1a4e9",
+        "filename": "Documentation/config-project-config.txt",
+        "patchSetId": 7
+      },
+      "lineNbr": 476,
+      "author": {
+        "id": 1011323
+      },
+      "writtenOn": "2026-11-30T10:20:18Z",
+      "side": 1,
+      "message": "Done in PS8. Dropped the storage-layer clause, kept `(REST, SSH, or git push)`\nsince that\u0027s behavioral, not implementation.",
+      "parentUuid": "2fb7d7e1_4ffae2ec",
+      "range": {
+        "startLine": 476,
+        "startChar": 0,
+        "endLine": 476,
+        "endChar": 50
+      },
+      "revId": "e318dd9e447aed9d45f607848331eede77da8329",
+      "serverId": "173816e5-2b9a-37c3-8a2e-48639d4f1153"
+    },
+    {
       "unresolved": true,
       "key": {
         "uuid": "d59dd2dd_59c86b82",
@@ -37,6 +61,30 @@
       "writtenOn": "2026-11-30T08:46:49Z",
       "side": 1,
       "message": "The documentation says that the default is _inherit_ but we are testing for _require write change_ permission as default.\n\nWho\u0027s right?",
+      "range": {
+        "startLine": 1395,
+        "startChar": 20,
+        "endLine": 1395,
+        "endChar": 61
+      },
+      "revId": "e318dd9e447aed9d45f607848331eede77da8329",
+      "serverId": "173816e5-2b9a-37c3-8a2e-48639d4f1153"
+    },
+    {
+      "unresolved": false,
+      "key": {
+        "uuid": "dbcb7f1c_bd1de2b3",
+        "filename": "javatests/com/google/gerrit/acceptance/api/project/ProjectConfigIT.java",
+        "patchSetId": 7
+      },
+      "lineNbr": 1395,
+      "author": {
+        "id": 1011323
+      },
+      "writtenOn": "2026-11-30T10:20:18Z",
+      "side": 1,
+      "message": "Runs under `@GerritConfig(repository.*.defaultConfig\u003dchange.requireWriteChange\u003dtrue)`\n(the annotation above line 1395), so it verifies the configurable site-wide\ndefault and the per-project override, not the plugin default. The plugin default\nstays `INHERIT` -\u003e FALSE as the doc says. Mirrors\n`configureTrueAsDefaultForBooleanProjectConfig` just above. So both are right.",
+      "parentUuid": "d59dd2dd_59c86b82",
       "range": {
         "startLine": 1395,
         "startChar": 20,

@@ -55,6 +55,28 @@ suite('highlight-service tests', () => {
     assert.equal(service.queueForWorker.size, 0);
   });
 
+  test('only requests plain fallback when the caller asks for it', async () => {
+    service.sendToAll({});
+    const strict = service.highlight('unknown', 'diff');
+    const fallback = service.highlight('unknown', 'comment', {
+      ignoreUnknownLanguage: true,
+    });
+    await waitUntil(() => service.queueForResult.size === 2);
+    const requests = Array.from(
+      service.busy,
+      worker => worker.messages[worker.messages.length - 1]
+    ).filter(isRequest);
+    assert.deepEqual(
+      requests.map(r => [r.code, !!r.ignoreUnknownLanguage]),
+      [
+        ['diff', false],
+        ['comment', true],
+      ]
+    );
+    service.sendToAll({ranges: []});
+    await Promise.all([strict, fallback]);
+  });
+
   test('removes an aborted request from the worker queue', async () => {
     const controller = new AbortController();
     const canceled = service.highlight('js', 'old', {

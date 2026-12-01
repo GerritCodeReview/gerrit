@@ -51,6 +51,8 @@ export interface SyntaxWorkerRequest extends SyntaxWorkerMessage {
   type: SyntaxWorkerMessageType.REQUEST;
   language: string;
   code: string;
+  /** Language tags in Markdown may have no registered grammar. */
+  ignoreUnknownLanguage?: boolean;
 }
 
 export function isRequest(

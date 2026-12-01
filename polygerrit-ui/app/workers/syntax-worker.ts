@@ -8,9 +8,10 @@ import {
   isInit,
   isRequest,
   SyntaxWorkerMessage,
+  SyntaxWorkerRequest,
   SyntaxWorkerResult,
 } from '../types/syntax-worker-api';
-import {highlightedStringToRanges} from '../utils/syntax-util';
+import {highlightRequest} from '../utils/syntax-util';
 import {importScript} from '../utils/worker-util';
 
 // This is an entry point file of a bundle. Keep free of exports!
@@ -49,7 +50,7 @@ ctx.onmessage = function (e: MessageEvent<SyntaxWorkerMessage>) {
       ctx.postMessage(result);
     }
     if (isRequest(message)) {
-      const ranges = worker.highlightCode(message.language, message.code);
+      const ranges = worker.highlightCode(message);
       const result: SyntaxWorkerResult = {ranges};
       ctx.postMessage(result);
     }
@@ -73,10 +74,9 @@ class SyntaxWorker {
     this.highlightJsLib.configure({classPrefix: ''});
   }
 
-  highlightCode(language: string, code: string) {
+  highlightCode(request: SyntaxWorkerRequest) {
     if (!this.highlightJsLib) throw new Error('worker not initialized');
-    const highlighted = this.highlightJsLib.highlight(language, code, true);
-    return highlightedStringToRanges(highlighted.value);
+    return highlightRequest(this.highlightJsLib, request);
   }
 }
 

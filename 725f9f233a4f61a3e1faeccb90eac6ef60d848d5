@@ -118,6 +118,30 @@
       },
       "revId": "725f9f233a4f61a3e1faeccb90eac6ef60d848d5",
       "serverId": "173816e5-2b9a-37c3-8a2e-48639d4f1153"
+    },
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "5e08cead_2ede451d",
+        "filename": "/COMMIT_MSG",
+        "patchSetId": 2
+      },
+      "lineNbr": 12,
+      "author": {
+        "id": 1006192
+      },
+      "writtenOn": "2026-12-01T06:46:40Z",
+      "side": 1,
+      "message": "This change was abandoned, though; just discussing it here, as it was the point where the discussion started.",
+      "parentUuid": "04897ec0_b6f10fa5",
+      "range": {
+        "startLine": 10,
+        "startChar": 44,
+        "endLine": 12,
+        "endChar": 45
+      },
+      "revId": "725f9f233a4f61a3e1faeccb90eac6ef60d848d5",
+      "serverId": "173816e5-2b9a-37c3-8a2e-48639d4f1153"
     }
   ]
 }

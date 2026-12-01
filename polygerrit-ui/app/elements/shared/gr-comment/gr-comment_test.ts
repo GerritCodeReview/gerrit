@@ -53,6 +53,7 @@ import {ResponseCode} from '../../../api/suggestions';
 import {suggestionsServiceToken} from '../../../services/suggestions/suggestions-service';
 import {AutocompletionContext} from '../../../utils/autocomplete-cache';
 import {FixSuggestionInfo} from '../../../api/rest-api';
+import {highlightServiceToken} from '../../../services/highlight/highlight-service';
 import {GrSuggestionTextarea} from '../gr-suggestion-textarea/gr-suggestion-textarea';
 
 suite('gr-comment tests', () => {
@@ -86,6 +87,22 @@ suite('gr-comment tests', () => {
       ></gr-comment>`
     );
     commentsModel = testResolver(commentsModelToken);
+  });
+
+  test('collapsing a comment withdraws its fenced code request', async () => {
+    const highlight = sinon
+      .stub(testResolver(highlightServiceToken), 'highlight')
+      .resolves([]);
+    element.comment = {...comment, message: '~~~js\nconst answer = 42;\n~~~'};
+    await waitUntilCalled(highlight, 'highlight');
+    const [language, code, options] = highlight.firstCall.args;
+    assert.equal(language, 'js');
+    assert.equal(code, 'const answer = 42;\n');
+    assert.isFalse(options?.signal?.aborted);
+
+    queryAndAssert<HTMLElement>(element, '#header').click();
+    await element.updateComplete;
+    assert.isTrue(options?.signal?.aborted);
   });
 
   suite('DOM rendering', () => {

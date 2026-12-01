@@ -2379,6 +2379,39 @@ bind(AccountExternalIdCreator.class)
   .to(MyExternalIdCreator.class);
 ----
 
+[[ssh-key-policy]]
+== SSH Key Policy
+
+In aid of security and/or trade compliance, a site can register one
+`com.google.gerrit.server.account.SshKeyPolicy` to reject new SSH
+public keys for example based on algorithm or minimum bitness.
+
+In areas under export control, the ability for users to add many keys
+each with a free-text comment field could cause risks of data exfiltration.
+
+This plugin therefore also allows modification or redaction on the fly of
+public key comments.
+
+Implementations should bind the policy with
+ `DynamicItem.bind(binder(), SshKeyPolicy.class)`.
+
+Gerrit calls `inspectPublicKey(AccountSshKey key)` in the submitting
+request, including when an administrator supplies an initial key for another
+account. This is after basic format checks etc have been done.
+
+Use `key.fullComment()` to inspect the existing comment, including spaces,
+or `key.sshPublicKey()` for the complete OpenSSH line.
+
+Return `Optional.empty()` as a short cut for keeping the old key's comment, or
+any string to become the new comment. An empty string will discard any existing
+comment.
+
+For security compliance, a policy can throw `InvalidSshKeyException` to reject
+a new key, based on algorithm type or size, or preference to reject suspect comments
+rather than redacting/fixing them.
+
+An unexpected policy failure also prevents registration.
+
 [[download-commands]]
 == Download Commands
 

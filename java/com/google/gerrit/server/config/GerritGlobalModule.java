@@ -111,6 +111,7 @@ import com.google.gerrit.server.account.GroupCacheImpl;
 import com.google.gerrit.server.account.GroupControl;
 import com.google.gerrit.server.account.GroupIncludeCacheImpl;
 import com.google.gerrit.server.account.ServiceUserClassifierImpl;
+import com.google.gerrit.server.account.SshKeyPolicy;
 import com.google.gerrit.server.account.VersionedAuthTokens;
 import com.google.gerrit.server.account.VersionedAuthorizedKeys;
 import com.google.gerrit.server.account.externalids.ExternalIdModule;
@@ -452,6 +453,7 @@ public class GerritGlobalModule extends FactoryModule {
     DynamicSet.setOf(binder(), AccountActivationValidationListener.class);
     DynamicSet.setOf(binder(), CustomKeyedValueValidationListener.class);
     DynamicItem.itemOf(binder(), AvatarProvider.class);
+    DynamicItem.itemOf(binder(), SshKeyPolicy.class);
     DynamicSet.setOf(binder(), LifecycleListener.class);
     DynamicSet.setOf(binder(), TopMenu.class);
     DynamicMap.mapOf(binder(), DownloadScheme.class);

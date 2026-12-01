@@ -1,0 +1,100 @@
+// Copyright (C) 2026 The Android Open Source Project
+//
+// Licensed under the Apache License, Version 2.0 (the "License");
+// you may not use this file except in compliance with the License.
+// You may obtain a copy of the License at
+//
+// http://www.apache.org/licenses/LICENSE-2.0
+//
+// Unless required by applicable law or agreed to in writing, software
+// distributed under the License is distributed on an "AS IS" BASIS,
+// WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+// See the License for the specific language governing permissions and
+// limitations under the License.
+
+package com.google.gerrit.server.restapi.change;
+
+import com.google.gerrit.common.Nullable;
+import com.google.gerrit.extensions.registration.DynamicItem;
+import com.google.gerrit.extensions.restapi.BadRequestException;
+import com.google.gerrit.extensions.restapi.ResourceNotFoundException;
+import com.google.gerrit.server.change.AttachmentStorage;
+import com.google.gerrit.server.change.ChangeResource;
+import com.google.gerrit.server.config.GerritServerConfig;
+import com.google.inject.Inject;
+import java.io.IOException;
+import java.nio.charset.StandardCharsets;
+import java.util.Arrays;
+import org.eclipse.jgit.lib.Config;
+
+public class AttachmentStore {
+  public static final int DEFAULT_MAX_SIZE = 5 * 1024 * 1024;
+  static final int MAX_IMAGES_PER_CHANGE = 20;
+
+  private final DynamicItem<AttachmentStorage> storage;
+  private final int maxSize;
+
+  @Inject
+  AttachmentStore(DynamicItem<AttachmentStorage> storage, @GerritServerConfig Config config) {
+    this.storage = storage;
+    this.maxSize = maxSize(config);
+  }
+
+  public static int maxSize(Config config) {
+    int size = config.getInt("attachments", "maxSize", DEFAULT_MAX_SIZE);
+    if (size <= 0 || size == Integer.MAX_VALUE) {
+      throw new IllegalArgumentException("attachments.maxSize must be between 1 and 2147483646");
+    }
+    return size;
+  }
+
+  int getMaxSize() {
+    return maxSize;
+  }
+
+  String upload(ChangeResource change, byte[] bytes) throws IOException, BadRequestException {
+    if (imageType(bytes) == null) {
+      throw new BadRequestException("Only PNG, JPEG, GIF and WebP images are supported");
+    }
+    String id =
+        storage.get().upload(change.getProject(), change.getId(), bytes, MAX_IMAGES_PER_CHANGE);
+    if (!id.matches("[0-9a-f]{40}")) {
+      throw new IOException("Attachment storage returned an invalid image ID");
+    }
+    return id;
+  }
+
+  byte[] read(ChangeResource change, String id) throws IOException, ResourceNotFoundException {
+    byte[] bytes = storage.get().read(change.getProject(), change.getId(), id, maxSize);
+    if (bytes.length > maxSize) {
+      throw new ResourceNotFoundException("Attachment not found");
+    }
+    return bytes;
+  }
+
+  static @Nullable String imageType(byte[] bytes) {
+    if (bytes.length >= 8
+        && Arrays.equals(
+            Arrays.copyOf(bytes, 8),
+            new byte[] {(byte) 0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a})) {
+      return "image/png";
+    }
+    if (bytes.length >= 3
+        && (bytes[0] & 0xff) == 0xff
+        && (bytes[1] & 0xff) == 0xd8
+        && (bytes[2] & 0xff) == 0xff) {
+      return "image/jpeg";
+    }
+    if (bytes.length >= 6
+        && (new String(bytes, 0, 6, StandardCharsets.US_ASCII).equals("GIF87a")
+            || new String(bytes, 0, 6, StandardCharsets.US_ASCII).equals("GIF89a"))) {
+      return "image/gif";
+    }
+    if (bytes.length >= 12
+        && new String(bytes, 0, 4, StandardCharsets.US_ASCII).equals("RIFF")
+        && new String(bytes, 8, 4, StandardCharsets.US_ASCII).equals("WEBP")) {
+      return "image/webp";
+    }
+    return null;
+  }
+}

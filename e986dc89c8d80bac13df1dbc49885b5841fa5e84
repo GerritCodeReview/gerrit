@@ -1,0 +1,21 @@
+{
+  "comments": [
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "9f61babd_88df3d1f",
+        "filename": "Documentation/config-gerrit.txt",
+        "patchSetId": 6
+      },
+      "lineNbr": 828,
+      "author": {
+        "id": 4665459
+      },
+      "writtenOn": "2026-12-01T00:14:12Z",
+      "side": 1,
+      "message": "In a multi-primary env, are we expected to keep it enabled only for one of the primaries to avoid sending duplicate notifications?",
+      "revId": "e986dc89c8d80bac13df1dbc49885b5841fa5e84",
+      "serverId": "173816e5-2b9a-37c3-8a2e-48639d4f1153"
+    }
+  ]
+}

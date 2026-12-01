@@ -1,6 +1,23 @@
 {
   "comments": [
     {
+      "unresolved": false,
+      "key": {
+        "uuid": "f3bd7a98_82506796",
+        "filename": "/PATCHSET_LEVEL",
+        "patchSetId": 2
+      },
+      "lineNbr": 0,
+      "author": {
+        "id": 1006192
+      },
+      "writtenOn": "2026-12-01T06:50:00Z",
+      "side": 1,
+      "message": "Post-merge -1",
+      "revId": "85557eda0eb321747ab8c566d0e5ae8d6f311479",
+      "serverId": "173816e5-2b9a-37c3-8a2e-48639d4f1153"
+    },
+    {
       "unresolved": true,
       "key": {
         "uuid": "21c68952_0f9d5fbd",
@@ -38,6 +55,30 @@
       "side": 1,
       "message": "You can\u0027t. See the discussion at https://gerrit-review.googlesource.com/c/gerrit/+/630181/comment/74291ab3_0e4f7fce/\nNot sure @david.ostrovsky@gmail.com if you have a different thought on that for a stable branch? We didn\u0027t revisit it in the backport.\n\nThere are known breaking issues with `h2:file` with how Gerrit uses it, so I don\u0027t think we want to encourage its use.",
       "parentUuid": "21c68952_0f9d5fbd",
+      "range": {
+        "startLine": 55,
+        "startChar": 0,
+        "endLine": 55,
+        "endChar": 26
+      },
+      "revId": "85557eda0eb321747ab8c566d0e5ae8d6f311479",
+      "serverId": "173816e5-2b9a-37c3-8a2e-48639d4f1153"
+    },
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "52a18413_1797de85",
+        "filename": "Documentation/config-gerrit.txt",
+        "patchSetId": 2
+      },
+      "lineNbr": 55,
+      "author": {
+        "id": 1006192
+      },
+      "writtenOn": "2026-12-01T06:50:00Z",
+      "side": 1,
+      "message": "\u003e You can\u0027t. See the discussion at https://gerrit-review.googlesource.com/c/gerrit/+/630181/comment/74291ab3_0e4f7fce/\n\u003e Not sure @david.ostrovsky@gmail.com if you have a different thought on that for a stable branch? We didn\u0027t revisit it in the backport.\n\nThe Change 630181 was abandoned; this code was merged into a stable branch, changing an existing behaviour.\n\nI believe it is misleading to read a URL and treat it as if it were a different one.\n\n\u003e There are known breaking issues with `h2:file` with how Gerrit uses it, so I don\u0027t think we want to encourage its use.\n\nI agree; we should document the known issues and use `async` by default. Nevertheless, if someone *explicitly* decides to use `file`, we should warn in some way ... but replacing their choice silently is misleading.",
+      "parentUuid": "4073a78b_586c8dea",
       "range": {
         "startLine": 55,
         "startChar": 0,

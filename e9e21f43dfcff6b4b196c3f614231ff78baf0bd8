@@ -92,6 +92,24 @@
       "parentUuid": "82cfa9df_3f9798d0",
       "revId": "e9e21f43dfcff6b4b196c3f614231ff78baf0bd8",
       "serverId": "173816e5-2b9a-37c3-8a2e-48639d4f1153"
+    },
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "abc4fcc1_1fb6b8ef",
+        "filename": "Documentation/config-gerrit.txt",
+        "patchSetId": 2
+      },
+      "lineNbr": 1669,
+      "author": {
+        "id": 1006192
+      },
+      "writtenOn": "2026-12-01T07:53:06Z",
+      "side": 1,
+      "message": "I believe we\u0027ve just opened Pandora\u0027s box that @matthias.sohn@gmail.com was afraid of: now we have a new change that allows us to directly upload binary images to Gerrit as comments (see 660383).",
+      "parentUuid": "fe845e99_0ec113ca",
+      "revId": "e9e21f43dfcff6b4b196c3f614231ff78baf0bd8",
+      "serverId": "173816e5-2b9a-37c3-8a2e-48639d4f1153"
     }
   ],
   "submitRequirementResults": [

@@ -16,6 +16,24 @@
       "message": "Can we discuss the overall design of Issue 590940687 first?\n\nI believe it\u0027s a bit too early to review and merge a change, as it could have very significant effects on Gerrit\u0027s repository performance and stability.\n\nI like the idea overall, as it would automate what we do normally using 3rd-party sites like imgur.com; however, the solution needs to be extensible and scalable.",
       "revId": "16105925add2a077442862cf192324e42da2af63",
       "serverId": "173816e5-2b9a-37c3-8a2e-48639d4f1153"
+    },
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "f12af77e_01f40860",
+        "filename": "/PATCHSET_LEVEL",
+        "patchSetId": 1
+      },
+      "lineNbr": 0,
+      "author": {
+        "id": 3117294
+      },
+      "writtenOn": "2026-12-01T22:57:22Z",
+      "side": 1,
+      "message": "i posted updates in the issue, or do you have any other channel where you\u0027d like to have the discussion? imgur case is exactly where i am coming from, its currently painful, and very often those files/links are stale/404 after a while, and sometimes not even reachable from every network!\n\nthanks for considering the change, i am more than exicted to work on this, feel free to push back where i bark at the wrong tree, as long as we make progress and reach the goal at some point.",
+      "parentUuid": "b4e2fa55_283738c5",
+      "revId": "16105925add2a077442862cf192324e42da2af63",
+      "serverId": "173816e5-2b9a-37c3-8a2e-48639d4f1153"
     }
   ]
 }

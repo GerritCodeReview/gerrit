@@ -52,6 +52,24 @@
       "parentUuid": "27bfdbb6_77707043",
       "revId": "cc4986fb825fba110d1241be425095a21aff7dc8",
       "serverId": "173816e5-2b9a-37c3-8a2e-48639d4f1153"
+    },
+    {
+      "unresolved": false,
+      "key": {
+        "uuid": "5475587e_8c93f220",
+        "filename": "/PATCHSET_LEVEL",
+        "patchSetId": 2
+      },
+      "lineNbr": 0,
+      "author": {
+        "id": 5359295
+      },
+      "writtenOn": "2026-12-01T09:09:00Z",
+      "side": 1,
+      "message": "Going to abandon here, and track the updates in your CL/new crbug.",
+      "parentUuid": "86f634bc_61b3c563",
+      "revId": "cc4986fb825fba110d1241be425095a21aff7dc8",
+      "serverId": "173816e5-2b9a-37c3-8a2e-48639d4f1153"
     }
   ]
 }

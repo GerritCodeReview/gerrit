@@ -344,6 +344,8 @@ export class GeminiMessage extends LitElement {
                 <p class="text-content text-response">
                   <gr-formatted-text
                     .markdown=${true}
+                    .highlightFences=${true}
+                    .deferHighlighting=${!message.responseComplete}
                     .content=${responsePart.content}
                   ></gr-formatted-text>
                 </p>
@@ -395,6 +397,8 @@ export class GeminiMessage extends LitElement {
                     <p class="suggested-comment-message">
                       <gr-formatted-text
                         .markdown=${true}
+                        .highlightFences=${true}
+                        .deferHighlighting=${!message.responseComplete}
                         .content=${comment.comment.message}
                       ></gr-formatted-text>
                     </p>

@@ -16,6 +16,24 @@
       "message": "In a multi-primary env, are we expected to keep it enabled only for one of the primaries to avoid sending duplicate notifications?",
       "revId": "e986dc89c8d80bac13df1dbc49885b5841fa5e84",
       "serverId": "173816e5-2b9a-37c3-8a2e-48639d4f1153"
+    },
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "dbdac7a6_491ac7b6",
+        "filename": "Documentation/config-gerrit.txt",
+        "patchSetId": 6
+      },
+      "lineNbr": 828,
+      "author": {
+        "id": 4069542
+      },
+      "writtenOn": "2026-12-01T00:16:11Z",
+      "side": 1,
+      "message": "We could do that or add a locking as there is for other things. I\u0027ll explain it here for now and do a follow up change for the locking.",
+      "parentUuid": "9f61babd_88df3d1f",
+      "revId": "e986dc89c8d80bac13df1dbc49885b5841fa5e84",
+      "serverId": "173816e5-2b9a-37c3-8a2e-48639d4f1153"
     }
   ]
 }

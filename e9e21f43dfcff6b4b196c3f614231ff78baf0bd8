@@ -48,6 +48,30 @@
       "serverId": "173816e5-2b9a-37c3-8a2e-48639d4f1153"
     },
     {
+      "unresolved": true,
+      "key": {
+        "uuid": "51329203_c94505d8",
+        "filename": "/COMMIT_MSG",
+        "patchSetId": 2
+      },
+      "lineNbr": 22,
+      "author": {
+        "id": 1085182
+      },
+      "writtenOn": "2026-12-01T09:04:06Z",
+      "side": 1,
+      "message": "Hi, this is experimental feature that I think nobody uses in Gerrit. There was one team that needed it for privacy reasons (they needed images for review and also they needed same ACLs as their Gerrit ACLs). However big images are blocked by our limits of comments sizes so it didn\u0027t work for them and my attempts to fix it were not working. So yes, there is this feature, it\u0027s still limited to comments size (just small images) and needs to be enabled by admins.\n\nFor me it\u0027s low priority to fix this so it might takes months till I get there.",
+      "parentUuid": "b156beb0_9b15de36",
+      "range": {
+        "startLine": 22,
+        "startChar": 0,
+        "endLine": 22,
+        "endChar": 19
+      },
+      "revId": "e9e21f43dfcff6b4b196c3f614231ff78baf0bd8",
+      "serverId": "173816e5-2b9a-37c3-8a2e-48639d4f1153"
+    },
+    {
       "unresolved": false,
       "key": {
         "uuid": "186ff30c_cc42bde5",

@@ -1,0 +1,277 @@
+// Copyright (C) 2026 The Android Open Source Project
+//
+// Licensed under the Apache License, Version 2.0 (the "License");
+// you may not use this file except in compliance with the License.
+// You may obtain a copy of the License at
+//
+// http://www.apache.org/licenses/LICENSE-2.0
+//
+// Unless required by applicable law or agreed to in writing, software
+// distributed under the License is distributed on an "AS IS" BASIS,
+// WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+// See the License for the specific language governing permissions and
+// limitations under the License.
+
+package com.google.gerrit.server.change;
+
+import com.google.gerrit.entities.Change;
+import com.google.gerrit.entities.Project;
+import com.google.gerrit.entities.RefNames;
+import com.google.gerrit.extensions.restapi.BadRequestException;
+import com.google.gerrit.server.git.GitRepositoryManager;
+import com.google.gerrit.server.update.context.RefUpdateContext;
+import com.google.gerrit.server.update.context.RefUpdateContext.RefUpdateType;
+import com.google.inject.Inject;
+import java.io.IOException;
+import java.nio.charset.StandardCharsets;
+import java.time.Clock;
+import java.util.Map;
+import java.util.TreeMap;
+import java.util.regex.Pattern;
+import org.eclipse.jgit.lib.Constants;
+import org.eclipse.jgit.lib.FileMode;
+import org.eclipse.jgit.lib.ObjectId;
+import org.eclipse.jgit.lib.ObjectInserter;
+import org.eclipse.jgit.lib.Ref;
+import org.eclipse.jgit.lib.RefUpdate;
+import org.eclipse.jgit.lib.Repository;
+import org.eclipse.jgit.lib.TreeFormatter;
+import org.eclipse.jgit.treewalk.TreeWalk;
+
+/** Per-change attachment reservations shared by all storage backends. */
+public class AttachmentIndex {
+  public enum State {
+    PENDING,
+    READY,
+    PINNED,
+    DELETING
+  }
+
+  public record Entry(State state, long modifiedAt) {}
+
+  private final GitRepositoryManager gitManager;
+  private final Clock clock;
+
+  @Inject
+  AttachmentIndex(GitRepositoryManager gitManager) {
+    this(gitManager, Clock.systemUTC());
+  }
+
+  AttachmentIndex(GitRepositoryManager gitManager, Clock clock) {
+    this.gitManager = gitManager;
+    this.clock = clock;
+  }
+
+  private static String refName(Change.Id changeId) {
+    return RefNames.refsAttachmentsPrefix(changeId) + "quota";
+  }
+
+  public Map<String, Entry> list(Project.NameKey project, Change.Id changeId) throws IOException {
+    try (Repository repo = gitManager.openRepository(project)) {
+      return load(repo, repo.exactRef(refName(changeId)), changeId);
+    }
+  }
+
+  public boolean isReadable(Project.NameKey project, Change.Id changeId, String id)
+      throws IOException {
+    Entry entry = list(project, changeId).get(id);
+    return entry != null && (entry.state() == State.READY || entry.state() == State.PINNED);
+  }
+
+  public void reserve(Project.NameKey project, Change.Id changeId, String id, int maxImages)
+      throws IOException, BadRequestException {
+    try (Repository repo = gitManager.openRepository(project)) {
+      for (int attempt = 0; attempt < 20; attempt++) {
+        Ref oldRef = repo.exactRef(refName(changeId));
+        Map<String, Entry> entries = load(repo, oldRef, changeId);
+        Entry current = entries.get(id);
+        if (current != null) {
+          if (current.state() == State.DELETING) {
+            throw new BadRequestException("Image deletion is in progress, retry the upload");
+          }
+          if (current.state() == State.PINNED) return;
+          entries.put(id, new Entry(current.state(), clock.millis()));
+          if (save(repo, refName(changeId), oldRef, entries)) return;
+          continue;
+        }
+        if (entries.size() >= maxImages) {
+          throw new BadRequestException("Too many attachments on this change");
+        }
+        entries.put(id, new Entry(State.PENDING, clock.millis()));
+        if (save(repo, refName(changeId), oldRef, entries)) return;
+      }
+      throw new IOException("Concurrent image uploads prevented this upload");
+    }
+  }
+
+  public void ready(Project.NameKey project, Change.Id changeId, String id) throws IOException {
+    transition(project, changeId, id, State.PENDING, State.READY, null);
+  }
+
+  public void pin(Project.NameKey project, Change.Id changeId, String id) throws IOException {
+    transition(project, changeId, id, State.READY, State.PINNED, null);
+  }
+
+  public void refresh(Project.NameKey project, Change.Id changeId, String id) throws IOException {
+    transition(project, changeId, id, State.READY, State.READY, null);
+  }
+
+  public void reference(Project.NameKey project, Change.Id changeId, String text, boolean published)
+      throws IOException {
+    if (text == null) return;
+    var pattern =
+        Pattern.compile("/changes/" + changeId.get() + "/attachments/([0-9a-f]{40})(?![0-9a-f])");
+    var matcher = pattern.matcher(text);
+    while (matcher.find()) {
+      if (published) {
+        pin(project, changeId, matcher.group(1));
+      } else {
+        refresh(project, changeId, matcher.group(1));
+      }
+    }
+  }
+
+  public boolean claimExpired(
+      Project.NameKey project, Change.Id changeId, String id, long olderThan, Entry observed)
+      throws IOException {
+    return transition(
+        project,
+        changeId,
+        id,
+        observed.state(),
+        State.DELETING,
+        new Entry(observed.state(), observed.modifiedAt()),
+        olderThan);
+  }
+
+  public void removed(Project.NameKey project, Change.Id changeId, String id) throws IOException {
+    try (Repository repo = gitManager.openRepository(project)) {
+      for (int attempt = 0; attempt < 20; attempt++) {
+        Ref oldRef = repo.exactRef(refName(changeId));
+        Map<String, Entry> entries = load(repo, oldRef, changeId);
+        Entry entry = entries.get(id);
+        if (entry == null) return;
+        if (entry.state() != State.DELETING) throw new IOException("Image is not being deleted");
+        entries.remove(id);
+        if (save(repo, refName(changeId), oldRef, entries)) return;
+      }
+      throw new IOException("Concurrent image updates prevented removing an image");
+    }
+  }
+
+  private void transition(
+      Project.NameKey project, Change.Id changeId, String id, State from, State to, Entry expected)
+      throws IOException {
+    if (!transition(project, changeId, id, from, to, expected, Long.MAX_VALUE)) {
+      throw new IOException("Attachment is no longer available");
+    }
+  }
+
+  private boolean transition(
+      Project.NameKey project,
+      Change.Id changeId,
+      String id,
+      State from,
+      State to,
+      Entry expected,
+      long olderThan)
+      throws IOException {
+    try (Repository repo = gitManager.openRepository(project)) {
+      for (int attempt = 0; attempt < 20; attempt++) {
+        Ref oldRef = repo.exactRef(refName(changeId));
+        Map<String, Entry> entries = load(repo, oldRef, changeId);
+        Entry current = entries.get(id);
+        if (current == null) return true;
+        if (current.state() == State.DELETING) {
+          if (to == State.DELETING) return false;
+          throw new IOException("Image deletion is in progress");
+        }
+        if (to == State.READY
+            && (current.state() == State.PINNED
+                || (from == State.PENDING && current.state() == State.READY))) return true;
+        if (current.state() != from && !(to == State.PINNED && current.state() == State.PINNED)) {
+          return false;
+        }
+        if ((expected != null && !current.equals(expected)) || current.modifiedAt() >= olderThan)
+          return false;
+        entries.put(id, new Entry(to, clock.millis()));
+        if (save(repo, refName(changeId), oldRef, entries)) return true;
+      }
+      throw new IOException("Concurrent image updates prevented updating an image");
+    }
+  }
+
+  public void migrate(Project.NameKey project, Change.Id changeId) throws IOException {
+    try (Repository repo = gitManager.openRepository(project)) {
+      if (repo.exactRef(refName(changeId)) != null) return;
+      Map<String, Entry> entries = load(repo, null, changeId);
+      if (!entries.isEmpty()
+          && !save(repo, refName(changeId), null, entries)
+          && repo.exactRef(refName(changeId)) == null) {
+        throw new IOException("Concurrent image migration prevented creating the index");
+      }
+    }
+  }
+
+  private Map<String, Entry> load(Repository repo, Ref ref, Change.Id changeId) throws IOException {
+    Map<String, Entry> entries = new TreeMap<>();
+    if (ref == null) {
+      Ref old = repo.exactRef(RefNames.refsAttachmentsPrefix(changeId) + "meta");
+      if (old != null) {
+        try (TreeWalk walk = new TreeWalk(repo)) {
+          walk.addTree(old.getObjectId());
+          while (walk.next()) {
+            entries.put(walk.getPathString(), new Entry(State.READY, clock.millis()));
+          }
+        }
+      }
+      return entries;
+    }
+    try (TreeWalk walk = new TreeWalk(repo)) {
+      walk.addTree(ref.getObjectId());
+      while (walk.next()) {
+        String[] parts =
+            new String(repo.open(walk.getObjectId(0)).getBytes(128), StandardCharsets.US_ASCII)
+                .split(":", 2);
+        if (parts.length != 2) throw new IOException("Invalid attachment index entry");
+        try {
+          entries.put(
+              walk.getPathString(), new Entry(State.valueOf(parts[0]), Long.parseLong(parts[1])));
+        } catch (IllegalArgumentException e) {
+          throw new IOException("Invalid attachment index entry", e);
+        }
+      }
+    }
+    return entries;
+  }
+
+  private static boolean save(Repository repo, String name, Ref oldRef, Map<String, Entry> entries)
+      throws IOException {
+    try (ObjectInserter inserter = repo.newObjectInserter()) {
+      TreeFormatter tree = new TreeFormatter();
+      for (Map.Entry<String, Entry> entry : entries.entrySet()) {
+        Entry value = entry.getValue();
+        ObjectId blob =
+            inserter.insert(
+                Constants.OBJ_BLOB,
+                (value.state() + ":" + value.modifiedAt()).getBytes(StandardCharsets.US_ASCII));
+        tree.append(entry.getKey(), FileMode.REGULAR_FILE, blob);
+      }
+      ObjectId newTree = inserter.insert(tree);
+      inserter.flush();
+      RefUpdate update = repo.updateRef(name);
+      update.setExpectedOldObjectId(oldRef == null ? ObjectId.zeroId() : oldRef.getObjectId());
+      update.setNewObjectId(newTree);
+      RefUpdate.Result result;
+      try (RefUpdateContext ctx = RefUpdateContext.open(RefUpdateType.CHANGE_MODIFICATION)) {
+        result = update.forceUpdate();
+      }
+      if (result == RefUpdate.Result.NEW
+          || result == RefUpdate.Result.FORCED
+          || result == RefUpdate.Result.NO_CHANGE) return true;
+      if (result == RefUpdate.Result.LOCK_FAILURE || result == RefUpdate.Result.REJECTED)
+        return false;
+      throw new IOException("Cannot update attachment index: " + result);
+    }
+  }
+}

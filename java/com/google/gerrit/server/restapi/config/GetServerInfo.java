@@ -69,6 +69,7 @@ import com.google.gerrit.server.plugincontext.PluginMapContext;
 import com.google.gerrit.server.plugincontext.PluginSetContext;
 import com.google.gerrit.server.project.ProjectCache;
 import com.google.gerrit.server.restapi.change.AllowedFormats;
+import com.google.gerrit.server.restapi.change.AttachmentStore;
 import com.google.gerrit.server.submit.MergeSuperSet;
 import com.google.inject.Inject;
 import java.nio.file.Files;
@@ -245,6 +246,9 @@ public class GetServerInfo implements RestReadView<ConfigResource> {
         toBoolean(config.getBoolean("change", "allowMarkdownImagesInComments", false));
     info.allowedImageOrigins =
         Arrays.asList(config.getStringList("change", null, "allowedImageOrigins"));
+    info.imageAttachmentUploadsEnabled =
+        toBoolean(config.getBoolean("attachments", "enabled", false));
+    info.maxImageAttachmentSize = AttachmentStore.maxSize(config);
     return info;
   }
 

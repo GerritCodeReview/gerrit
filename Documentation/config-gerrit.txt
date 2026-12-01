@@ -1989,6 +1989,46 @@ link:#change.cumulativeCommentSizeLimit[cumulative comment size limit].
 +
 By default `false`.
 
+[[attachments.enabled]]attachments.enabled::
++
+Enables image uploads on changes through the REST API and the comment editor.
+Uploads require a signed-in user who can read the change. By default `false`.
++
+Only PNG, JPEG, GIF and WebP images are accepted. A change can hold at most
+20 distinct images. The default storage backend keeps images as blobs in the
+project repository under `refs/attachments/`. Sites can replace it with a
+plugin implementing `AttachmentStorage`, for example to store image bytes in
+an external object store. Gerrit keeps a per-change quota index in the project
+repository and updates it atomically, including when a plugin stores the bytes.
+Images referenced by published comments or change messages are retained.
+A daily cleanup deletes uploads older than 30 days if no published comment,
+change message or saved draft references them, freeing their slots. The cleanup
+runs while attachment uploads are enabled and does not remove a referenced image
+in the middle of publication. Anyone who can read the change can view its
+attachments, including anonymous users on public changes. Gerrit handles access
+checks before calling the storage backend. Changing storage backends after
+uploads requires migrating existing attachments first; the new backend cannot
+read images stored by the old backend.
+
+[[attachments.maxSize]]attachments.maxSize::
++
+Maximum size of each uploaded image. Set by the site administrator in
+`gerrit.config`; project owners cannot override it. By default `5m`.
++
+[[attachments.allowedGroup]]attachments.allowedGroup::
++
+Group whose members may upload images. This key may be repeated to allow
+multiple groups. If no group is configured, any signed-in user who can read
+the change may upload images. An unknown group denies uploads rather than
+grants access.
++
+----
+[attachments]
+  enabled = true
+  maxSize = 5m
+  allowedGroup = Committers
+----
+
 [[change.allowMarkdownImagesInComments]]change.allowMarkdownImagesInComments::
 +
 Allows images to be rendered in Gerrit comments when written with Markdown

@@ -62,16 +62,50 @@ export interface HighlightJSResult {
   top: unknown;
 }
 
+/** https://highlightjs.readthedocs.io/en/latest/mode-reference.html */
+export interface HighlightJSMode {
+  className?: string;
+  scope?: string;
+  begin?: string | RegExp;
+  end?: string | RegExp;
+  beginKeywords?: string;
+  excludeEnd?: boolean;
+  returnEnd?: boolean;
+  illegal?: string | RegExp;
+  relevance?: number;
+  variants?: HighlightJSMode[];
+  contains?: HighlightJSMode[];
+}
+
+/** https://highlightjs.readthedocs.io/en/latest/language-guide.html */
+export interface HighlightJSLanguage {
+  name?: string;
+  aliases?: string[];
+  illegal?: string | RegExp;
+  keywords?: Record<string, string | RegExp>;
+  contains?: HighlightJSMode[];
+}
+
 /** https://highlightjs.readthedocs.io/en/latest/api.html */
 export interface HighlightJS {
+  COMMENT?(
+    begin: string | RegExp,
+    end: string | RegExp,
+    modeOptions?: HighlightJSMode
+  ): HighlightJSMode;
+  HASH_COMMENT_MODE?: HighlightJSMode;
   configure(options: {classPrefix: string}): void;
-  getLanguage(languageName: string): unknown | undefined;
+  getLanguage(languageName: string): HighlightJSLanguage | undefined;
   highlight(
     languageName: string,
     code: string,
     ignore_illegals: boolean,
     continuation?: unknown
   ): HighlightJSResult;
+  registerLanguage?(
+    languageName: string,
+    languageDefinition: (hljs: HighlightJS) => HighlightJSLanguage
+  ): void;
 }
 
 export type DiffLayerListener = (

@@ -470,6 +470,26 @@ public class CommentContextIT extends AbstractDaemonTest {
   }
 
   @Test
+  public void commentContextReturnsCorrectContentType_emboss() throws Exception {
+    String embossContent =
+        "-- Example packet.\n"
+            + "struct Packet:\n"
+            + "  0 [+4]  UInt  header\n"
+            + "  4 [+1]  UInt  flags\n";
+    String fileName = "packet.emb";
+    String changeId = createChangeWithContent(fileName, embossContent, /* line= */ 3);
+
+    List<CommentInfo> comments =
+        gApi.changes().id(changeId).commentsRequest().withContext(true).getAsList();
+
+    assertThat(comments).hasSize(1);
+    assertThat(comments.get(0).path).isEqualTo(fileName);
+    assertThat(comments.get(0).contextLines)
+        .isEqualTo(createContextLines("3", "  0 [+4]  UInt  header"));
+    assertThat(comments.get(0).sourceContentType).isEqualTo("text/x-emboss");
+  }
+
+  @Test
   public void listChangeCommentsWithContextEnabled_twoRangeCommentsWithTheSameContext()
       throws Exception {
     PushOneCommit.Result r1 = createChange();

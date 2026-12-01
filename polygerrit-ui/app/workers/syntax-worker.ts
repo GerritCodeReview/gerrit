@@ -10,6 +10,7 @@ import {
   SyntaxWorkerMessage,
   SyntaxWorkerResult,
 } from '../types/syntax-worker-api';
+import {configureSyntaxLanguages} from '../utils/syntax-languages-util';
 import {highlightedStringToRanges} from '../utils/syntax-util';
 import {importScript} from '../utils/worker-util';
 
@@ -69,8 +70,9 @@ class SyntaxWorker {
     if (!ctx.hljs) {
       throw new Error('HighlightJS lib not available after import');
     }
+    ctx.hljs.configure({classPrefix: ''});
+    configureSyntaxLanguages(ctx.hljs);
     this.highlightJsLib = ctx.hljs;
-    this.highlightJsLib.configure({classPrefix: ''});
   }
 
   highlightCode(language: string, code: string) {

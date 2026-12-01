@@ -49,6 +49,7 @@ const LANGUAGE_MAP = new Map<string, string>([
   ['text/x-dockerfile', 'dockerfile'],
   ['text/x-ebnf', 'ebnf'],
   ['text/x-elm', 'elm'],
+  ['text/x-emboss', 'emboss'],
   ['text/x-erlang', 'erlang'],
   ['text/x-fortran', 'fortran'],
   ['text/x-fsharp', 'fsharp'],

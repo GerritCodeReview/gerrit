@@ -163,4 +163,31 @@ suite('gr-syntax-layer-worker tests', () => {
       assert.equal(listener.callCount, 2);
     });
   });
+
+  test('maps text/x-emboss content type to emboss language', async () => {
+    const highlightStub = sinon
+      .stub(highlightService, 'highlight')
+      .resolves([{ranges: []}]);
+    const embossDiff: DiffInfo = {
+      meta_a: {
+        name: 'packet.emb',
+        content_type: 'text/x-emboss',
+        lines: 1,
+      },
+      meta_b: {
+        name: 'packet.emb',
+        content_type: 'text/x-emboss',
+        lines: 1,
+      },
+      change_type: 'MODIFIED',
+      intraline_status: 'OK',
+      content: [{ab: ['struct Packet:']}],
+    };
+
+    await layer.process(embossDiff);
+
+    assert.isTrue(highlightStub.calledTwice);
+    assert.equal(highlightStub.getCall(0).args[0], 'emboss');
+    assert.equal(highlightStub.getCall(1).args[0], 'emboss');
+  });
 });

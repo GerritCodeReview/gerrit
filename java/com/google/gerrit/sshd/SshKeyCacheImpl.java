@@ -173,9 +173,8 @@ public class SshKeyCacheImpl implements SshKeyCache {
       try {
         logger.atInfo().log(
             "Fixing SSH key %d of account %s algorithm to %s", k.seq(), k.accountId(), keyAlgo);
-        authorizedKeys.deleteKey(k.accountId(), k.seq());
-        String sshKey = k.sshPublicKey();
-        authorizedKeys.addKey(k.accountId(), keyAlgo + sshKey.substring(sshKey.indexOf(' ')));
+        // no longer remove and re-add but deliberately fix
+        authorizedKeys.fixKeyAlgorithm(k.accountId(), k.seq(), keyAlgo);
         return true;
       } catch (IOException | ConfigInvalidException | InvalidSshKeyException e) {
         logger.atSevere().withCause(e).log(

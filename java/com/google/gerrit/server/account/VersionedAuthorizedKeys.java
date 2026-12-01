@@ -25,6 +25,7 @@ import com.google.gerrit.common.Nullable;
 import com.google.gerrit.entities.Account;
 import com.google.gerrit.entities.RefNames;
 import com.google.gerrit.exceptions.InvalidSshKeyException;
+import com.google.gerrit.extensions.registration.DynamicItem;
 import com.google.gerrit.server.IdentifiedUser;
 import com.google.gerrit.server.config.AllUsersName;
 import com.google.gerrit.server.git.GitRepositoryManager;
@@ -73,6 +74,7 @@ public class VersionedAuthorizedKeys extends VersionedMetaData {
     private final VersionedAuthorizedKeys.Factory authorizedKeysFactory;
     private final Provider<MetaDataUpdate.User> metaDataUpdateFactory;
     private final IdentifiedUser.GenericFactory userFactory;
+    private final DynamicItem<SshKeyPolicy> sshKeyPolicy;
 
     @Inject
     Accessor(
@@ -80,12 +82,14 @@ public class VersionedAuthorizedKeys extends VersionedMetaData {
         AllUsersName allUsersName,
         VersionedAuthorizedKeys.Factory authorizedKeysFactory,
         Provider<MetaDataUpdate.User> metaDataUpdateFactory,
-        IdentifiedUser.GenericFactory userFactory) {
+        IdentifiedUser.GenericFactory userFactory,
+        DynamicItem<SshKeyPolicy> sshKeyPolicy) {
       this.repoManager = repoManager;
       this.allUsersName = allUsersName;
       this.authorizedKeysFactory = authorizedKeysFactory;
       this.metaDataUpdateFactory = metaDataUpdateFactory;
       this.userFactory = userFactory;
+      this.sshKeyPolicy = sshKeyPolicy;
     }
 
     public List<AccountSshKey> getKeys(Account.Id accountId)
@@ -109,9 +113,44 @@ public class VersionedAuthorizedKeys extends VersionedMetaData {
         Account.Id accountId, String pub, Optional<Instant> expiryTime)
         throws IOException, ConfigInvalidException, InvalidSshKeyException {
       VersionedAuthorizedKeys authorizedKeys = read(accountId);
-      AccountSshKey key = authorizedKeys.addKey(pub, expiryTime);
+      AccountSshKey key = authorizedKeys.addKey(pub, expiryTime, sshKeyPolicy);
       commit(authorizedKeys);
       return key;
+    }
+
+    /**
+     * Repairs the algorithm of an existing key while retaining its comment and expiry.
+     * This is used to stop the remove and re-add of a key in SshKeyCacheImpl
+     *
+     * This is mainly to stop the ssh key policy engine being called again on an already
+     * present key (re-adding would do this) but also (1) stops potential corruption
+     * caused by a save failure after delete, and (2) preserves the old expiry date.
+     */
+    public synchronized void fixKeyAlgorithm(Account.Id accountId, int seq, String algorithm)
+        throws IOException, ConfigInvalidException, InvalidSshKeyException {
+      VersionedAuthorizedKeys authorizedKeys = read(accountId);
+      AccountSshKey key = authorizedKeys.getKey(seq);
+      if (key == null
+          || key.encodedKey() == null
+          || algorithm.isEmpty()
+          || algorithm
+              .chars()
+              .anyMatch(c -> Character.isWhitespace(c) || Character.isISOControl(c))) {
+        throw new InvalidSshKeyException();
+      }
+      String publicKey = algorithm + key.sshPublicKey().substring(key.sshPublicKey().indexOf(' '));
+      AccountSshKey repaired = authorizedKeys.sshKeyCreator.create(accountId, seq, publicKey);
+      authorizedKeys.keys.set(
+          seq - 1,
+          Optional.of(
+              new AccountSshKey(
+                  accountId,
+                  seq,
+                  repaired.sshPublicKey(),
+                  key.valid(),
+                  key.expiryTime(),
+                  key.otherOptions())));
+      commit(authorizedKeys);
     }
 
     public synchronized void deleteKey(Account.Id accountId, int seq)
@@ -221,7 +260,8 @@ public class VersionedAuthorizedKeys extends VersionedMetaData {
    * @param expiryTime the time the key expires, if present
    * @return the new SSH key
    */
-  private AccountSshKey addKey(String pub, Optional<Instant> expiryTime)
+  private AccountSshKey addKey(
+      String pub, Optional<Instant> expiryTime, DynamicItem<SshKeyPolicy> policy)
       throws InvalidSshKeyException {
     checkLoaded();
 
@@ -236,8 +276,31 @@ public class VersionedAuthorizedKeys extends VersionedMetaData {
       }
     }
 
+    key = applySshKeyPolicy(key, policy);
     keys.add(Optional.of(key));
     return key;
+  }
+
+  private static AccountSshKey applySshKeyPolicy(
+      AccountSshKey key, DynamicItem<SshKeyPolicy> policy) throws InvalidSshKeyException {
+    SshKeyPolicy implementation = policy.get();
+    if (implementation == null) {
+      return key;
+    }
+    Optional<String> replacement = implementation.inspectPublicKey(key);
+    if (replacement.isEmpty()) {
+      return key;
+    }
+    String comment = replacement.get();
+    if (comment.chars().anyMatch(Character::isISOControl)) {
+      throw new IllegalStateException("SSH key policy returned a control character");
+    }
+    String publicKey = key.algorithm() + " " + key.encodedKey();
+    if (!comment.isEmpty()) {
+      publicKey += " " + comment;
+    }
+    return new AccountSshKey(
+        key.accountId(), key.seq(), publicKey, key.valid(), key.expiryTime(), key.otherOptions());
   }
 
   /**

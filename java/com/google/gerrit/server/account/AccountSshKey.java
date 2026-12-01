@@ -88,4 +88,10 @@ public record AccountSshKey(
   public String comment() {
     return publicKeyPart(2, "");
   }
+
+  /** Returns the entire comment in a normalized OpenSSH public key line. */
+  public String fullComment() {
+    List<String> parts = Splitter.on(' ').limit(3).splitToList(sshPublicKey());
+    return parts.size() > 2 ? parts.get(2) : "";
+  }
 }

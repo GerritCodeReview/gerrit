@@ -22,6 +22,30 @@
       },
       "revId": "85557eda0eb321747ab8c566d0e5ae8d6f311479",
       "serverId": "173816e5-2b9a-37c3-8a2e-48639d4f1153"
+    },
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "4073a78b_586c8dea",
+        "filename": "Documentation/config-gerrit.txt",
+        "patchSetId": 2
+      },
+      "lineNbr": 55,
+      "author": {
+        "id": 1002666
+      },
+      "writtenOn": "2026-12-01T01:18:02Z",
+      "side": 1,
+      "message": "You can\u0027t. See the discussion at https://gerrit-review.googlesource.com/c/gerrit/+/630181/comment/74291ab3_0e4f7fce/\nNot sure @david.ostrovsky@gmail.com if you have a different thought on that for a stable branch? We didn\u0027t revisit it in the backport.\n\nThere are known breaking issues with `h2:file` with how Gerrit uses it, so I don\u0027t think we want to encourage its use.",
+      "parentUuid": "21c68952_0f9d5fbd",
+      "range": {
+        "startLine": 55,
+        "startChar": 0,
+        "endLine": 55,
+        "endChar": 26
+      },
+      "revId": "85557eda0eb321747ab8c566d0e5ae8d6f311479",
+      "serverId": "173816e5-2b9a-37c3-8a2e-48639d4f1153"
     }
   ],
   "submitRequirementResults": [

@@ -106,6 +106,24 @@
       "parentUuid": "5ceab55d_4505ba2d",
       "revId": "404d41ffa9c98c9fa50e48cfcfddf24caf7f53f2",
       "serverId": "173816e5-2b9a-37c3-8a2e-48639d4f1153"
+    },
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "3ca19aeb_19c431a0",
+        "filename": "/PATCHSET_LEVEL",
+        "patchSetId": 9
+      },
+      "lineNbr": 0,
+      "author": {
+        "id": 1085182
+      },
+      "writtenOn": "2026-12-01T11:20:01Z",
+      "side": 1,
+      "message": "I am working on internal update but it\u0027s slow. \n\ni think this api change will not work on older version. But newer version still work with this old api. so gerrit opensource has new highlightjs",
+      "parentUuid": "ef94cc32_8bcda995",
+      "revId": "404d41ffa9c98c9fa50e48cfcfddf24caf7f53f2",
+      "serverId": "173816e5-2b9a-37c3-8a2e-48639d4f1153"
     }
   ]
 }

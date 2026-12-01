@@ -1,0 +1,27 @@
+{
+  "comments": [
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "6e5a57f1_11a853a3",
+        "filename": "/COMMIT_MSG",
+        "patchSetId": 1
+      },
+      "lineNbr": 18,
+      "author": {
+        "id": 1002666
+      },
+      "writtenOn": "2026-12-01T01:44:08Z",
+      "side": 1,
+      "message": "nit: we always put this footer on a single line\n```suggestion\nRelease-Notes: Reviewers whose account was deleted can now be removed from a change, and their votes can be deleted.\n```",
+      "range": {
+        "startLine": 17,
+        "startChar": 0,
+        "endLine": 18,
+        "endChar": 48
+      },
+      "revId": "9db64b680e92159408e7a19341797163214febdb",
+      "serverId": "173816e5-2b9a-37c3-8a2e-48639d4f1153"
+    }
+  ]
+}

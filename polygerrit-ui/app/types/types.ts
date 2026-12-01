@@ -64,6 +64,12 @@ export interface HighlightJSResult {
 
 /** https://highlightjs.readthedocs.io/en/latest/api.html */
 export interface HighlightJS {
+  COMMENT?(
+    begin: string | RegExp,
+    end: string | RegExp,
+    modeOptions?: Record<string, unknown>
+  ): Record<string, unknown>;
+  HASH_COMMENT_MODE?: Record<string, unknown>;
   configure(options: {classPrefix: string}): void;
   getLanguage(languageName: string): unknown | undefined;
   highlight(
@@ -72,6 +78,10 @@ export interface HighlightJS {
     ignore_illegals: boolean,
     continuation?: unknown
   ): HighlightJSResult;
+  registerLanguage?(
+    languageName: string,
+    languageDefinition: (hljs: HighlightJS) => unknown
+  ): void;
 }
 
 export type DiffLayerListener = (

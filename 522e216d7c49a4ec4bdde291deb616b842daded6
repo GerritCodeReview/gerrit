@@ -1,0 +1,73 @@
+{
+  "comments": [
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "0ba3d6d8_982624cc",
+        "filename": "java/com/google/gerrit/server/edit/ChangeEditModifier.java",
+        "patchSetId": 8
+      },
+      "lineNbr": 575,
+      "author": {
+        "id": 3255163
+      },
+      "writtenOn": "2026-12-01T13:20:51Z",
+      "side": 1,
+      "message": "This \"check the effective user, and the real user too if impersonated\" logic now exists in BatchUpdate.isWriteAllowed, here, and in Move. The copies already differ: only BatchUpdate exempts internal users. Could this be one shared helper, e.g. in PermissionBackend or a small utility, that all three call?",
+      "range": {
+        "startLine": 574,
+        "startChar": 0,
+        "endLine": 575,
+        "endChar": 85
+      },
+      "revId": "522e216d7c49a4ec4bdde291deb616b842daded6",
+      "serverId": "173816e5-2b9a-37c3-8a2e-48639d4f1153"
+    },
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "9294e9e0_5bac04a7",
+        "filename": "java/com/google/gerrit/server/update/BatchUpdate.java",
+        "patchSetId": 8
+      },
+      "lineNbr": 795,
+      "author": {
+        "id": 3255163
+      },
+      "writtenOn": "2026-12-01T13:20:51Z",
+      "side": 1,
+      "message": "This also gates draft-only ops. A user without Write Change who still has drafts from before the option was turned on can\u0027t delete them, either through `DELETE .../drafts/{id}` or the bulk `POST /accounts/self/drafts:delete`. One such change aborts the whole bulk batch across all projects. `DeleteAccount` calls `deleteDraftComments` after it has already removed SSH/GPG keys, stars, edits and tokens, so self-deletion fails halfway. Drafts are private All-Users data. Can the guard skip contexts that only produce draft updates (e.g. check the collected `ChangeUpdate`s after the ops run, nothing is committed yet at that point)?",
+      "range": {
+        "startLine": 791,
+        "startChar": 0,
+        "endLine": 795,
+        "endChar": 9
+      },
+      "revId": "522e216d7c49a4ec4bdde291deb616b842daded6",
+      "serverId": "173816e5-2b9a-37c3-8a2e-48639d4f1153"
+    },
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "c949e109_ad47780c",
+        "filename": "javatests/com/google/gerrit/acceptance/api/change/RequireWriteChangeIT.java",
+        "patchSetId": 8
+      },
+      "lineNbr": 343,
+      "author": {
+        "id": 3255163
+      },
+      "writtenOn": "2026-12-01T13:20:51Z",
+      "side": 1,
+      "message": "The same createBranch(restricted) + WRITE_CHANGE/ABANDON/PUSH-on-refs/for grant block is repeated in the four move tests. Could it go into one helper like grantMoveWithoutDestinationWriteChange(restricted), next to allowSubmitOnBehalfOf()?",
+      "range": {
+        "startLine": 336,
+        "startChar": 0,
+        "endLine": 343,
+        "endChar": 18
+      },
+      "revId": "522e216d7c49a4ec4bdde291deb616b842daded6",
+      "serverId": "173816e5-2b9a-37c3-8a2e-48639d4f1153"
+    }
+  ]
+}

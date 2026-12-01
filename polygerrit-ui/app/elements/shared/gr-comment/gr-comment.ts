@@ -1010,6 +1010,7 @@ export class GrComment extends LitElement {
       <gr-formatted-text
         class="message"
         .markdown=${true}
+        .highlightFences=${true}
         .content=${this.comment?.message ?? ''}
       ></gr-formatted-text>
     `;

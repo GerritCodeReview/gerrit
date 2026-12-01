@@ -437,6 +437,7 @@ export class GrMessage extends LitElement {
       <gr-formatted-text
         class="message hideOnCollapsed"
         .markdown=${true}
+        .highlightFences=${true}
         .content=${messageContentExpanded}
       ></gr-formatted-text>
       ${when(messageContentExpanded, () => this.renderActionContainer())}

@@ -150,10 +150,13 @@ export class HighlightService implements Finalizable {
   async highlight(
     language?: string,
     code?: string,
-    {signal}: {signal?: AbortSignal} = {}
+    options: Pick<SyntaxWorkerRequest, 'ignoreUnknownLanguage'> & {
+      signal?: AbortSignal;
+    } = {}
   ): Promise<SyntaxLayerLine[]> {
     if (!language || !code) return [];
     if (code.length > CODE_MAX_LENGTH) return [];
+    const {signal, ignoreUnknownLanguage} = options;
     const worker = await this.requestWorker(signal);
     if (!worker || this.finalized) return [];
     // The last consumer can disappear between reservation and dispatch.
@@ -166,6 +169,7 @@ export class HighlightService implements Finalizable {
       language,
       code,
     };
+    if (ignoreUnknownLanguage) message.ignoreUnknownLanguage = true;
     const result = interactivePromise<SyntaxLayerLine[]>();
     this.queueForResult.set(worker, result.resolve);
     worker.postMessage(message);

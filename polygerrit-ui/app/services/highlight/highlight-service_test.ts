@@ -5,7 +5,10 @@
  */
 import {assert} from '@open-wc/testing';
 import '../../test/common-test-setup';
-import {isRequest} from '../../types/syntax-worker-api';
+import {
+  isRequest,
+  SyntaxWorkerMessageType,
+} from '../../types/syntax-worker-api';
 import {waitUntil} from '../../test/test-utils';
 import {grReportingMock} from '../gr-reporting/gr-reporting_mock';
 import {MockHighlightServiceManual} from './highlight-service-mock';
@@ -53,6 +56,28 @@ suite('highlight-service tests', () => {
     assert.equal(service.poolIdle.size, 3);
     assert.equal(service.queueForResult.size, 0);
     assert.equal(service.queueForWorker.size, 0);
+  });
+
+  test('only forwards worker options and keeps diffs strict', async () => {
+    service.sendToAll({});
+    const options = {
+      signal: new AbortController().signal,
+      ignoreUnknownLanguage: true,
+      // A caller can pass a wider object. Functions cannot be cloned.
+      onComplete: () => {},
+    };
+    const strict = service.highlight('unknown', 'diff');
+    const fallback = service.highlight('unknown', 'comment', options);
+    const requests = () =>
+      Array.from(service.busy).flatMap(w => w.messages.filter(isRequest));
+    await waitUntil(() => requests().length === 2);
+    const type = SyntaxWorkerMessageType.REQUEST;
+    assert.sameDeepMembers(requests(), [
+      {type, language: 'unknown', code: 'diff'},
+      {type, language: 'unknown', code: 'comment', ignoreUnknownLanguage: true},
+    ]);
+    service.sendToAll({ranges: []});
+    await Promise.all([strict, fallback]);
   });
 
   test('removes an aborted request from the worker queue', async () => {

@@ -5,14 +5,49 @@
  */
 import {assert} from '@open-wc/testing';
 import '../test/common-test-setup';
+import * as sinon from 'sinon';
+import {
+  SyntaxWorkerMessageType,
+  SyntaxWorkerRequest,
+} from '../types/syntax-worker-api';
 import './syntax-util';
 import {
   highlightedStringToRanges,
+  highlightRequest,
   removeFirstSpan,
   SpanType,
 } from './syntax-util';
 
 suite('file syntax-util', () => {
+  test('treats an unknown grammar as plain text only on request', () => {
+    const highlight = sinon.stub().throws('Unknown language');
+    const getLanguage = sinon.stub();
+    getLanguage.withArgs('js').returns({});
+    highlight
+      .withArgs('js', 'const', true)
+      .returns({value: '<span class="keyword">const</span>'});
+    const lib = {highlight, getLanguage, configure: sinon.stub()};
+    const request: SyntaxWorkerRequest = {
+      type: SyntaxWorkerMessageType.REQUEST,
+      code: 'const',
+      language: 'missing',
+    };
+    assert.throws(() => highlightRequest(lib, request));
+    assert.deepEqual(
+      highlightRequest(lib, {...request, ignoreUnknownLanguage: true}),
+      []
+    );
+    assert.isTrue(highlight.calledOnce);
+    assert.deepEqual(
+      highlightRequest(lib, {
+        ...request,
+        language: 'js',
+        ignoreUnknownLanguage: true,
+      }),
+      [{ranges: [{className: 'keyword', start: 0, length: 5}]}]
+    );
+  });
+
   suite('function removeFirstSpan()', () => {
     test('no matches', async () => {
       assert.isUndefined(removeFirstSpan(''));

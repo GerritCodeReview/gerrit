@@ -6,8 +6,10 @@
 import {
   SyntaxLayerLine,
   SyntaxLayerRange,
+  SyntaxWorkerRequest,
   UNCLOSED,
 } from '../types/syntax-worker-api';
+import {HighlightJS} from '../types/types';
 
 /**
  * Utilities related to working with the HighlightJS syntax highlighting lib.
@@ -36,6 +38,14 @@ export function unescapeHTML(value: string) {
     .replace(/&gt;/g, '>')
     .replace(/&lt;/g, '<')
     .replace(/&amp;/g, '&');
+}
+
+export function highlightRequest(
+  lib: HighlightJS,
+  {language, code, ignoreUnknownLanguage}: SyntaxWorkerRequest
+): SyntaxLayerLine[] {
+  if (ignoreUnknownLanguage && !lib.getLanguage(language)) return [];
+  return highlightedStringToRanges(lib.highlight(language, code, true).value);
 }
 
 function equal(r: SyntaxLayerRange) {

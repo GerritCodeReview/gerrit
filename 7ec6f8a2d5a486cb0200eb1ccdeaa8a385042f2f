@@ -193,6 +193,24 @@
     {
       "unresolved": true,
       "key": {
+        "uuid": "623c30bc_fc919119",
+        "filename": "java/com/google/gerrit/server/account/SshKeyExpiryNotifier.java",
+        "patchSetId": 5
+      },
+      "lineNbr": 101,
+      "author": {
+        "id": 3604707
+      },
+      "writtenOn": "2026-12-01T00:16:36Z",
+      "side": 1,
+      "message": "Let\u0027s avoid state for now, but can we trigger off the scheduled time instead of the current time?",
+      "parentUuid": "edd46f1d_48a85589",
+      "revId": "7ec6f8a2d5a486cb0200eb1ccdeaa8a385042f2f",
+      "serverId": "173816e5-2b9a-37c3-8a2e-48639d4f1153"
+    },
+    {
+      "unresolved": true,
+      "key": {
         "uuid": "7425d847_081583f4",
         "filename": "java/com/google/gerrit/server/account/SshKeyExpiryNotifier.java",
         "patchSetId": 5

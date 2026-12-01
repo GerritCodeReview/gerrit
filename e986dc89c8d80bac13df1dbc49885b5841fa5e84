@@ -34,6 +34,24 @@
       "parentUuid": "9f61babd_88df3d1f",
       "revId": "e986dc89c8d80bac13df1dbc49885b5841fa5e84",
       "serverId": "173816e5-2b9a-37c3-8a2e-48639d4f1153"
+    },
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "b4147b71_26fa0d5d",
+        "filename": "Documentation/config-gerrit.txt",
+        "patchSetId": 6
+      },
+      "lineNbr": 828,
+      "author": {
+        "id": 3604707
+      },
+      "writtenOn": "2026-12-01T00:16:36Z",
+      "side": 1,
+      "message": "We also just thought of this, and I think we want to add a lock to allow only one primary to run instead.",
+      "parentUuid": "9f61babd_88df3d1f",
+      "revId": "e986dc89c8d80bac13df1dbc49885b5841fa5e84",
+      "serverId": "173816e5-2b9a-37c3-8a2e-48639d4f1153"
     }
   ]
 }

@@ -3,6 +3,46 @@
     {
       "unresolved": true,
       "key": {
+        "uuid": "89672da0_7b0e0dcd",
+        "filename": "/COMMIT_MSG",
+        "patchSetId": 2
+      },
+      "lineNbr": 22,
+      "author": {
+        "id": 1006192
+      },
+      "writtenOn": "2026-12-01T07:50:00Z",
+      "side": 1,
+      "message": "Why skip the mention of this new feature in the release notes?",
+      "range": {
+        "startLine": 22,
+        "startChar": 0,
+        "endLine": 22,
+        "endChar": 19
+      },
+      "revId": "e9e21f43dfcff6b4b196c3f614231ff78baf0bd8",
+      "serverId": "173816e5-2b9a-37c3-8a2e-48639d4f1153"
+    },
+    {
+      "unresolved": false,
+      "key": {
+        "uuid": "186ff30c_cc42bde5",
+        "filename": "/PATCHSET_LEVEL",
+        "patchSetId": 2
+      },
+      "lineNbr": 0,
+      "author": {
+        "id": 1006192
+      },
+      "writtenOn": "2026-12-01T07:50:00Z",
+      "side": 1,
+      "message": "Post-merge -1",
+      "revId": "e9e21f43dfcff6b4b196c3f614231ff78baf0bd8",
+      "serverId": "173816e5-2b9a-37c3-8a2e-48639d4f1153"
+    },
+    {
+      "unresolved": true,
+      "key": {
         "uuid": "87f3a8bd_8eb6994f",
         "filename": "Documentation/config-gerrit.txt",
         "patchSetId": 2

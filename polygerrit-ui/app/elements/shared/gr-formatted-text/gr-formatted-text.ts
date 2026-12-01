@@ -3,7 +3,7 @@
  * Copyright 2022 Google LLC
  * SPDX-License-Identifier: Apache-2.0
  */
-import {css, html, LitElement} from 'lit';
+import {css, html, LitElement, PropertyValues} from 'lit';
 import {customElement, property, query, state} from 'lit/decorators.js';
 import {
   htmlEscape,
@@ -67,6 +67,10 @@ export class GrFormattedText extends LitElement {
 
   @property({attribute: false})
   highlightFences = false;
+
+  /** A streaming caller can wait for the final text before requesting work. */
+  @property({attribute: false})
+  deferHighlighting = false;
 
   @state()
   private repoCommentLinks: CommentLinks = {};
@@ -264,6 +268,19 @@ export class GrFormattedText extends LitElement {
   override disconnectedCallback() {
     this.clearFences();
     super.disconnectedCallback();
+  }
+
+  protected override shouldUpdate(changed: PropertyValues<this>) {
+    // Completion can arrive without a text change. Keep the existing Markdown DOM.
+    if (
+      this.hasUpdated &&
+      changed.size === 1 &&
+      changed.has('deferHighlighting')
+    ) {
+      this.updateHighlights();
+      return false;
+    }
+    return true;
   }
 
   override updated() {
@@ -499,7 +516,7 @@ export class GrFormattedText extends LitElement {
     this.highlightRender = controller;
     for (const [code, language] of this.fences) {
       const text = code.textContent ?? '';
-      if (!this.syntaxHighlighting) {
+      if (!this.syntaxHighlighting || this.deferHighlighting) {
         if (code.childElementCount) {
           this.updateWhenUnselected(code, controller.signal, () => {
             code.textContent = text;

@@ -27,6 +27,10 @@ import {chatProvider, createChange} from '../../test/test-data-generators';
 import {ParsedChangeInfo} from '../../types/types';
 import {CommentsModel} from '../../models/comments/comments-model';
 import {AiAgentChatEventDetails, Interaction} from '../../constants/reporting';
+import {highlightServiceToken} from '../../services/highlight/highlight-service';
+import {waitUntil} from '../../test/test-utils';
+import {userModelToken} from '../../models/user/user-model';
+import {createDefaultDiffPrefs} from '../../constants/constants';
 import {getAppContext} from '../../services/app-context';
 
 suite('gemini-message tests', () => {
@@ -128,6 +132,65 @@ suite('gemini-message tests', () => {
       `
     );
   });
+
+  for (const enabled of [true, false]) {
+    test(`streaming code waits for completion with highlighting ${enabled}`, async () => {
+      testResolver(userModelToken).setDiffPreferences({
+        ...createDefaultDiffPrefs(),
+        syntax_highlighting: enabled,
+      });
+      const highlight = sinon
+        .stub(testResolver(highlightServiceToken), 'highlight')
+        .resolves([{ranges: [{start: 0, length: 5, className: 'keyword'}]}]);
+      const suggested = '~~~js\nconst proposed = 2;\n~~~';
+      async function stream(content: string, responseComplete: boolean) {
+        const turn = createTurn({
+          responseComplete,
+          responseParts: [
+            {...RESPONSE_TEXT, content},
+            {
+              ...RESPONSE_CREATE_COMMENT,
+              content: suggested,
+              comment: {...RESPONSE_CREATE_COMMENT.comment, message: suggested},
+            },
+          ],
+        });
+        chatModel.updateState({...chatModel.getState(), turns: [turn]});
+        await element.updateComplete;
+        const parts = element.shadowRoot!.querySelectorAll('gr-formatted-text');
+        assert.lengthOf(parts, 2);
+        return Promise.all(
+          Array.from(parts, async part => {
+            await part.updateComplete;
+            await part.shadowRoot!.querySelector('gr-marked-element')!
+              .updateComplete;
+            return part.shadowRoot!.querySelector('pre > code')!;
+          })
+        );
+      }
+      const open = '~~~js\nconst x = ';
+      await stream(open, false);
+      const closed = open + '42;\n~~~';
+      const before = await stream(closed, false);
+      assert.equal(before[0].textContent, 'const x = 42;\n');
+      assert.equal(before[1].textContent, 'const proposed = 2;\n');
+      assert.isFalse(highlight.called);
+      const after = await stream(closed, true);
+      assert.strictEqual(after[0], before[0]);
+      assert.strictEqual(after[1], before[1]);
+      if (enabled) {
+        await waitUntil(() =>
+          after.every(code => !!code.querySelector('.gr-syntax-keyword'))
+        );
+        assert.sameMembers(
+          highlight.getCalls().map(call => call.args[1]),
+          ['const x = 42;\n', 'const proposed = 2;\n']
+        );
+      } else {
+        assert.isFalse(highlight.called);
+      }
+    });
+  }
 
   test('renders text response', async () => {
     const turn = createTurn({

@@ -1,0 +1,21 @@
+{
+  "comments": [
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "b4e2fa55_283738c5",
+        "filename": "/PATCHSET_LEVEL",
+        "patchSetId": 1
+      },
+      "lineNbr": 0,
+      "author": {
+        "id": 1006192
+      },
+      "writtenOn": "2026-12-01T07:05:21Z",
+      "side": 1,
+      "message": "Can we discuss the overall design of Issue 590940687 first?\n\nI believe it\u0027s a bit too early to review and merge a change, as it could have very significant effects on Gerrit\u0027s repository performance and stability.\n\nI like the idea overall, as it would automate what we do normally using 3rd-party sites like imgur.com; however, the solution needs to be extensible and scalable.",
+      "revId": "16105925add2a077442862cf192324e42da2af63",
+      "serverId": "173816e5-2b9a-37c3-8a2e-48639d4f1153"
+    }
+  ]
+}

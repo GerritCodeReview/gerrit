@@ -24,6 +24,30 @@
       "serverId": "173816e5-2b9a-37c3-8a2e-48639d4f1153"
     },
     {
+      "unresolved": false,
+      "key": {
+        "uuid": "bdc659fb_c02486fe",
+        "filename": "Documentation/config-gerrit.txt",
+        "patchSetId": 2
+      },
+      "lineNbr": 1997,
+      "author": {
+        "id": 3117294
+      },
+      "writtenOn": "2026-12-02T20:50:56Z",
+      "side": 1,
+      "message": "Same origin (scheme, hostname and port), including a CDN under /cdn. Clarified the config text.",
+      "parentUuid": "0c13fa7c_05aeee4f",
+      "range": {
+        "startLine": 1997,
+        "startChar": 7,
+        "endLine": 1997,
+        "endChar": 34
+      },
+      "revId": "97d6db019c2e39c54c0e5ae1b976d382a2129c67",
+      "serverId": "173816e5-2b9a-37c3-8a2e-48639d4f1153"
+    },
+    {
       "unresolved": true,
       "key": {
         "uuid": "d94592be_14c3f6a0",
@@ -37,6 +61,30 @@
       "writtenOn": "2026-12-02T06:26:26Z",
       "side": 1,
       "message": "IMHO if you enable images in comments, that should cover both Base64-encoded or not.",
+      "range": {
+        "startLine": 2001,
+        "startChar": 7,
+        "endLine": 2001,
+        "endChar": 51
+      },
+      "revId": "97d6db019c2e39c54c0e5ae1b976d382a2129c67",
+      "serverId": "173816e5-2b9a-37c3-8a2e-48639d4f1153"
+    },
+    {
+      "unresolved": false,
+      "key": {
+        "uuid": "37585b0c_0dcc3602",
+        "filename": "Documentation/config-gerrit.txt",
+        "patchSetId": 2
+      },
+      "lineNbr": 2001,
+      "author": {
+        "id": 3117294
+      },
+      "writtenOn": "2026-12-02T20:50:56Z",
+      "side": 1,
+      "message": "he general image setting now enables Base64 images too. The existing Base64-only setting still works.",
+      "parentUuid": "d94592be_14c3f6a0",
       "range": {
         "startLine": 2001,
         "startChar": 7,
@@ -70,6 +118,30 @@
       "serverId": "173816e5-2b9a-37c3-8a2e-48639d4f1153"
     },
     {
+      "unresolved": false,
+      "key": {
+        "uuid": "28a3b970_9b480898",
+        "filename": "Documentation/config-gerrit.txt",
+        "patchSetId": 2
+      },
+      "lineNbr": 2008,
+      "author": {
+        "id": 3117294
+      },
+      "writtenOn": "2026-12-02T20:50:56Z",
+      "side": 1,
+      "message": "Renamed it to change.additionalAllowedImageUrls.",
+      "parentUuid": "d62e63c9_9eb5d596",
+      "range": {
+        "startLine": 2008,
+        "startChar": 0,
+        "endLine": 2008,
+        "endChar": 10
+      },
+      "revId": "97d6db019c2e39c54c0e5ae1b976d382a2129c67",
+      "serverId": "173816e5-2b9a-37c3-8a2e-48639d4f1153"
+    },
+    {
       "unresolved": true,
       "key": {
         "uuid": "364ac58c_09eba5ba",
@@ -83,6 +155,30 @@
       "writtenOn": "2026-12-02T06:17:55Z",
       "side": 1,
       "message": "```suggestion\nmay be loaded from. Ignored when\n```",
+      "range": {
+        "startLine": 2009,
+        "startChar": 20,
+        "endLine": 2009,
+        "endChar": 35
+      },
+      "revId": "97d6db019c2e39c54c0e5ae1b976d382a2129c67",
+      "serverId": "173816e5-2b9a-37c3-8a2e-48639d4f1153"
+    },
+    {
+      "unresolved": false,
+      "key": {
+        "uuid": "3c60d03a_04c2b793",
+        "filename": "Documentation/config-gerrit.txt",
+        "patchSetId": 2
+      },
+      "lineNbr": 2009,
+      "author": {
+        "id": 3117294
+      },
+      "writtenOn": "2026-12-02T20:50:56Z",
+      "side": 1,
+      "message": "Done",
+      "parentUuid": "364ac58c_09eba5ba",
       "range": {
         "startLine": 2009,
         "startChar": 20,
@@ -116,6 +212,30 @@
       "serverId": "173816e5-2b9a-37c3-8a2e-48639d4f1153"
     },
     {
+      "unresolved": false,
+      "key": {
+        "uuid": "8d9cfed2_185fc2da",
+        "filename": "Documentation/config-gerrit.txt",
+        "patchSetId": 2
+      },
+      "lineNbr": 2019,
+      "author": {
+        "id": 3117294
+      },
+      "writtenOn": "2026-12-02T20:50:56Z",
+      "side": 1,
+      "message": "Additional URLs now honor path prefixes, so the allowlist can cover just a CDN\u0027s image path rather than its entire origin.",
+      "parentUuid": "4d257a94_77729177",
+      "range": {
+        "startLine": 2019,
+        "startChar": 0,
+        "endLine": 2019,
+        "endChar": 67
+      },
+      "revId": "97d6db019c2e39c54c0e5ae1b976d382a2129c67",
+      "serverId": "173816e5-2b9a-37c3-8a2e-48639d4f1153"
+    },
+    {
       "unresolved": true,
       "key": {
         "uuid": "3a6e5c96_4e013bc2",
@@ -139,6 +259,30 @@
       "serverId": "173816e5-2b9a-37c3-8a2e-48639d4f1153"
     },
     {
+      "unresolved": false,
+      "key": {
+        "uuid": "48348e54_6d1a0c05",
+        "filename": "polygerrit-ui/app/elements/shared/gr-formatted-text/gr-formatted-text.ts",
+        "patchSetId": 2
+      },
+      "lineNbr": 376,
+      "author": {
+        "id": 3117294
+      },
+      "writtenOn": "2026-12-02T20:50:56Z",
+      "side": 1,
+      "message": "Image URLs are now parsed and checked for traversal, encoded separators, credentials and disallowed origins. The renderer uses the validated canonical URL.",
+      "parentUuid": "3a6e5c96_4e013bc2",
+      "range": {
+        "startLine": 376,
+        "startChar": 22,
+        "endLine": 376,
+        "endChar": 49
+      },
+      "revId": "97d6db019c2e39c54c0e5ae1b976d382a2129c67",
+      "serverId": "173816e5-2b9a-37c3-8a2e-48639d4f1153"
+    },
+    {
       "unresolved": true,
       "key": {
         "uuid": "bbc1ac29_56f2a5f3",
@@ -152,6 +296,24 @@
       "writtenOn": "2026-12-02T06:17:55Z",
       "side": 1,
       "message": "We should also add a test to _prevent related URL input flaws (Path Traversal, SSRF \u0026 Open Redirects ...)_",
+      "revId": "97d6db019c2e39c54c0e5ae1b976d382a2129c67",
+      "serverId": "173816e5-2b9a-37c3-8a2e-48639d4f1153"
+    },
+    {
+      "unresolved": false,
+      "key": {
+        "uuid": "a059c5da_d85a25d3",
+        "filename": "polygerrit-ui/app/elements/shared/gr-formatted-text/gr-formatted-text_test.ts",
+        "patchSetId": 2
+      },
+      "lineNbr": 420,
+      "author": {
+        "id": 3117294
+      },
+      "writtenOn": "2026-12-02T20:50:56Z",
+      "side": 1,
+      "message": "Added cases for traversal, host spoofing, credentials, non-allowlisted IPs and attempts to reach a redirect endpoint outside an allowed path. A redirect issued within a trusted allowed endpoint cannot be prevented by URL validation in the client; the docs call out that trust requirement.",
+      "parentUuid": "bbc1ac29_56f2a5f3",
       "revId": "97d6db019c2e39c54c0e5ae1b976d382a2129c67",
       "serverId": "173816e5-2b9a-37c3-8a2e-48639d4f1153"
     }

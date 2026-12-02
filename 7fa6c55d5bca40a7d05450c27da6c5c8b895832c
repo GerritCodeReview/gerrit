@@ -22,6 +22,30 @@
       },
       "revId": "7fa6c55d5bca40a7d05450c27da6c5c8b895832c",
       "serverId": "173816e5-2b9a-37c3-8a2e-48639d4f1153"
+    },
+    {
+      "unresolved": false,
+      "key": {
+        "uuid": "2d32fea2_260abe3f",
+        "filename": "java/com/google/gerrit/extensions/common/ChangeConfigInfo.java",
+        "patchSetId": 1
+      },
+      "lineNbr": 39,
+      "author": {
+        "id": 3117294
+      },
+      "writtenOn": "2026-12-02T20:50:56Z",
+      "side": 1,
+      "message": "Done",
+      "parentUuid": "06b40288_5239c2f9",
+      "range": {
+        "startLine": 39,
+        "startChar": 9,
+        "endLine": 39,
+        "endChar": 21
+      },
+      "revId": "7fa6c55d5bca40a7d05450c27da6c5c8b895832c",
+      "serverId": "173816e5-2b9a-37c3-8a2e-48639d4f1153"
     }
   ]
 }

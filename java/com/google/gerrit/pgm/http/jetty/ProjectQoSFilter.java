@@ -15,6 +15,7 @@
 package com.google.gerrit.pgm.http.jetty;
 
 import static com.google.gerrit.server.config.ConfigUtil.getTimeUnit;
+import static java.util.concurrent.TimeUnit.MILLISECONDS;
 import static java.util.concurrent.TimeUnit.MINUTES;
 import static javax.servlet.http.HttpServletResponse.SC_SERVICE_UNAVAILABLE;
 
@@ -149,7 +150,7 @@ public class ProjectQoSFilter implements Filter {
     this.user = user;
     this.queue = queue;
     this.context = context;
-    this.maxWait = MINUTES.toMillis(getTimeUnit(cfg, "httpd", null, "maxwait", 5, MINUTES));
+    this.maxWait = getTimeUnit(cfg, "httpd", null, "maxwait", 5, MINUTES, MILLISECONDS);
   }
 
   @Override

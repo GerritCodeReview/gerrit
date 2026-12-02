@@ -566,7 +566,8 @@ link:config-gerrit.html#attachments.maxSize[attachments.maxSize] (5 MiB by
 default). Up to 20 distinct attachments are stored on a change. The response
 contains an `id` field with the content ID. Reuploading the same file with the
 same MIME type on the same change returns the same ID. The ID identifies the
-attachment for retrieval at `/changes/123/attachments/<id>`.
+attachment for retrieval at `/changes/123/attachments/<id>`. Unreferenced
+uploads expire after 30 days; links in comments and drafts retain the bytes.
 
 .Request
 ----

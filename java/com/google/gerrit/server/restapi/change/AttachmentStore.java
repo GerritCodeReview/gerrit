@@ -126,7 +126,7 @@ public class AttachmentStore {
   }
 
   private static boolean readable(@Nullable Entry entry) {
-    return entry != null && entry.state() == State.READY;
+    return entry != null && (entry.state() == State.READY || entry.state() == State.PINNED);
   }
 
   static @Nullable String imageType(byte[] bytes) {

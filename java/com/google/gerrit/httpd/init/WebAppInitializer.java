@@ -64,6 +64,7 @@ import com.google.gerrit.server.api.projects.ProjectQueryBuilderModule;
 import com.google.gerrit.server.audit.AuditModule;
 import com.google.gerrit.server.cache.h2.H2CacheModule;
 import com.google.gerrit.server.cache.mem.DefaultMemoryCacheModule;
+import com.google.gerrit.server.change.AttachmentCleanupRunner;
 import com.google.gerrit.server.change.AttentionSetOwnerAdder.AttentionSetOwnerAdderModule;
 import com.google.gerrit.server.change.DraftCommentsCleanupRunner;
 import com.google.gerrit.server.config.AuthConfig;
@@ -387,6 +388,7 @@ public class WebAppInitializer extends GuiceServletContextListener implements Fi
     modules.add(new AttentionSetOwnerAdderModule());
     modules.add(new CleanupChangesModule());
     modules.add(new DraftCommentsCleanupRunner.Module());
+    modules.add(new AttachmentCleanupRunner.Module());
     modules.add(new AccountDeactivatorModule());
     modules.add(new DefaultLockManagerModule());
     modules.add(new ExternalIdCaseSensitivityMigrator.ExternalIdCaseSensitivityMigratorModule());

@@ -38,6 +38,24 @@
     {
       "unresolved": false,
       "key": {
+        "uuid": "d0fcf5dc_b38a7180",
+        "filename": "polygerrit-ui/app/elements/core/gr-account-dropdown/gr-account-dropdown.ts",
+        "patchSetId": 9
+      },
+      "lineNbr": 18,
+      "author": {
+        "id": 1029953
+      },
+      "writtenOn": "2026-12-02T12:47:45Z",
+      "side": 1,
+      "message": "Thanks, done.",
+      "parentUuid": "41b21492_8c85a71c",
+      "revId": "5928c277d60aeada64b0991bd085ab139f45cc41",
+      "serverId": "173816e5-2b9a-37c3-8a2e-48639d4f1153"
+    },
+    {
+      "unresolved": false,
+      "key": {
         "uuid": "80e32ddd_ff170543",
         "filename": "polygerrit-ui/app/elements/core/gr-account-dropdown/gr-account-dropdown.ts",
         "patchSetId": 9
@@ -50,6 +68,24 @@
       "side": 1,
       "message": "Optional polish: `gr-main-header.ts` sets `--md-sys-color-on-surface-variant: var(--header-text-color)` on direct `md-icon-button` elements (like Settings) so the hover/focus ripple has good contrast on the dark header. Setting `--md-sys-color-on-surface-variant: var(--header-text-color);` here on `gr-dropdown` keeps the avatar button ripple consistent with the adjacent header icons.",
       "isAi": true,
+      "revId": "5928c277d60aeada64b0991bd085ab139f45cc41",
+      "serverId": "173816e5-2b9a-37c3-8a2e-48639d4f1153"
+    },
+    {
+      "unresolved": false,
+      "key": {
+        "uuid": "d0d5f106_b73915dc",
+        "filename": "polygerrit-ui/app/elements/core/gr-account-dropdown/gr-account-dropdown.ts",
+        "patchSetId": 9
+      },
+      "lineNbr": 111,
+      "author": {
+        "id": 1029953
+      },
+      "writtenOn": "2026-12-02T12:47:45Z",
+      "side": 1,
+      "message": "Thanks, done.",
+      "parentUuid": "80e32ddd_ff170543",
       "revId": "5928c277d60aeada64b0991bd085ab139f45cc41",
       "serverId": "173816e5-2b9a-37c3-8a2e-48639d4f1153"
     },
@@ -72,6 +108,24 @@
       "serverId": "173816e5-2b9a-37c3-8a2e-48639d4f1153"
     },
     {
+      "unresolved": false,
+      "key": {
+        "uuid": "b1f1919a_dc1227a8",
+        "filename": "polygerrit-ui/app/elements/core/gr-account-dropdown/gr-account-dropdown.ts",
+        "patchSetId": 9
+      },
+      "lineNbr": 117,
+      "author": {
+        "id": 1029953
+      },
+      "writtenOn": "2026-12-02T12:47:45Z",
+      "side": 1,
+      "message": "Thanks, done.",
+      "parentUuid": "3ade7c1b_b3315de8",
+      "revId": "5928c277d60aeada64b0991bd085ab139f45cc41",
+      "serverId": "173816e5-2b9a-37c3-8a2e-48639d4f1153"
+    },
+    {
       "unresolved": true,
       "key": {
         "uuid": "13ab642b_8350778e",
@@ -86,6 +140,24 @@
       "side": 1,
       "message": "Two notes here:\n\n1. **a11y \u0026 desktop hover UX**: `aria-label` on a generic `\u003cspan\u003e` without an ARIA role is ignored by screen readers (so the icon button will announce only the single initial letter). Also, on desktop we previously displayed the full account name; adding `title` lets users hover to see which account they are signed in as:\n\n```html\n\u003cspan\n  class\u003d\"generated-avatar\"\n  style\u003d\"background-color: ${this.getAvatarColor()}\"\n  role\u003d\"img\"\n  aria-label\u003d${this.accountName(this.account)}\n  title\u003d${this.accountName(this.account)}\n  \u003e${this.getAvatarInitial()}\u003c/span\n\u003e\n```\n\n2. **`hasAvatars` vs. missing user avatar**: `this.hasAvatars` only checks the server-wide `cfg.plugin.has_avatars` flag. If a server has an avatar plugin enabled but a specific user has no avatar (`!this.account?.avatars?.length`), `\u003cgr-avatar\u003e` renders a blank gray circle (`gr-avatar.ts`). Should we fall back to the generated avatar for `!this.hasAvatars || !this.account?.avatars?.length`, or clarify the commit message / Release-Notes to say when avatars are not enabled on the server?",
       "isAi": true,
+      "revId": "5928c277d60aeada64b0991bd085ab139f45cc41",
+      "serverId": "173816e5-2b9a-37c3-8a2e-48639d4f1153"
+    },
+    {
+      "unresolved": false,
+      "key": {
+        "uuid": "8612e59d_fa9ffc7d",
+        "filename": "polygerrit-ui/app/elements/core/gr-account-dropdown/gr-account-dropdown.ts",
+        "patchSetId": 9
+      },
+      "lineNbr": 154,
+      "author": {
+        "id": 1029953
+      },
+      "writtenOn": "2026-12-02T12:47:45Z",
+      "side": 1,
+      "message": "Thanks, done.",
+      "parentUuid": "13ab642b_8350778e",
       "revId": "5928c277d60aeada64b0991bd085ab139f45cc41",
       "serverId": "173816e5-2b9a-37c3-8a2e-48639d4f1153"
     }

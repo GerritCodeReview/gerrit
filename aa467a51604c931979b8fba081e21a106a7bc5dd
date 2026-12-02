@@ -1,0 +1,274 @@
+{
+  "comments": [
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "550ad860_640cfee1",
+        "filename": "/PATCHSET_LEVEL",
+        "patchSetId": 3
+      },
+      "lineNbr": 0,
+      "author": {
+        "id": 1006192
+      },
+      "writtenOn": "2026-12-02T06:42:11Z",
+      "side": 1,
+      "message": "I believe this change is trying to do too many things at once.\n\nSee my comments on the current state of the change; however, I\u0027d recommend to split into separate changes that would address one concern at a time.\n\nAlso, this upload functionality *is very useful* and shouldn\u0027t be limited to images.\n\nYou should look at separating the two concerns:\n1. Rendering URLs in markdown comments (parent change)\n2. Defining a new ACL to allow uploads.\n2. Uploading files to Gerrit (this change)\n3. Serving files to Gerrit\n4. Defining expiry and cleanup policies for uploaded files\n5. Making the storage backend pluggable\n\nOne change should to *one thing*.",
+      "revId": "aa467a51604c931979b8fba081e21a106a7bc5dd",
+      "serverId": "173816e5-2b9a-37c3-8a2e-48639d4f1153"
+    },
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "dbe85f86_08d50cc0",
+        "filename": "Documentation/config-gerrit.txt",
+        "patchSetId": 3
+      },
+      "lineNbr": 1992,
+      "author": {
+        "id": 1006192
+      },
+      "writtenOn": "2026-12-02T06:42:11Z",
+      "side": 1,
+      "message": "This is a generic file upload facility: you could use it to upload files regardless of whether they are used as attachments in images or not.\n\n\n\n```suggestion\n[[uploads.enabled]]attachments.enabled::\n```",
+      "range": {
+        "startLine": 1992,
+        "startChar": 2,
+        "endLine": 1992,
+        "endChar": 13
+      },
+      "revId": "aa467a51604c931979b8fba081e21a106a7bc5dd",
+      "serverId": "173816e5-2b9a-37c3-8a2e-48639d4f1153"
+    },
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "c315f168_f58c5713",
+        "filename": "Documentation/config-gerrit.txt",
+        "patchSetId": 3
+      },
+      "lineNbr": 1994,
+      "author": {
+        "id": 1006192
+      },
+      "writtenOn": "2026-12-02T06:42:11Z",
+      "side": 1,
+      "message": "```suggestion\nEnables file uploads through the REST API.\n```",
+      "range": {
+        "startLine": 1994,
+        "startChar": 8,
+        "endLine": 1994,
+        "endChar": 13
+      },
+      "revId": "aa467a51604c931979b8fba081e21a106a7bc5dd",
+      "serverId": "173816e5-2b9a-37c3-8a2e-48639d4f1153"
+    },
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "cac1ffc3_9fdf2a92",
+        "filename": "Documentation/config-gerrit.txt",
+        "patchSetId": 3
+      },
+      "lineNbr": 1997,
+      "author": {
+        "id": 1006192
+      },
+      "writtenOn": "2026-12-02T06:42:11Z",
+      "side": 1,
+      "message": "I believe this limitation should be configured in a set of allowed file extensions.",
+      "range": {
+        "startLine": 1997,
+        "startChar": 0,
+        "endLine": 1997,
+        "endChar": 48
+      },
+      "revId": "aa467a51604c931979b8fba081e21a106a7bc5dd",
+      "serverId": "173816e5-2b9a-37c3-8a2e-48639d4f1153"
+    },
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "4f68c944_8dc5003d",
+        "filename": "Documentation/config-gerrit.txt",
+        "patchSetId": 3
+      },
+      "lineNbr": 1998,
+      "author": {
+        "id": 1006192
+      },
+      "writtenOn": "2026-12-02T06:42:11Z",
+      "side": 1,
+      "message": "Why should Gerrit define this limit?",
+      "range": {
+        "startLine": 1998,
+        "startChar": 0,
+        "endLine": 1998,
+        "endChar": 18
+      },
+      "revId": "aa467a51604c931979b8fba081e21a106a7bc5dd",
+      "serverId": "173816e5-2b9a-37c3-8a2e-48639d4f1153"
+    },
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "f8d53bcb_4a904984",
+        "filename": "Documentation/config-gerrit.txt",
+        "patchSetId": 3
+      },
+      "lineNbr": 2002,
+      "author": {
+        "id": 1006192
+      },
+      "writtenOn": "2026-12-02T06:42:11Z",
+      "side": 1,
+      "message": "Shouldn\u0027t this be part of the plugins\u0027 developer guide documentation?",
+      "range": {
+        "startLine": 1999,
+        "startChar": 0,
+        "endLine": 2002,
+        "endChar": 79
+      },
+      "revId": "aa467a51604c931979b8fba081e21a106a7bc5dd",
+      "serverId": "173816e5-2b9a-37c3-8a2e-48639d4f1153"
+    },
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "8af8b063_6f09065f",
+        "filename": "Documentation/config-gerrit.txt",
+        "patchSetId": 3
+      },
+      "lineNbr": 2005,
+      "author": {
+        "id": 1006192
+      },
+      "writtenOn": "2026-12-02T06:42:11Z",
+      "side": 1,
+      "message": "This should be defined in the same way we do regular cleanups in Gerrit. See the change cleanup policy and schedule.",
+      "range": {
+        "startLine": 2003,
+        "startChar": 0,
+        "endLine": 2005,
+        "endChar": 67
+      },
+      "revId": "aa467a51604c931979b8fba081e21a106a7bc5dd",
+      "serverId": "173816e5-2b9a-37c3-8a2e-48639d4f1153"
+    },
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "dbe6794f_0edf5b7a",
+        "filename": "Documentation/config-gerrit.txt",
+        "patchSetId": 3
+      },
+      "lineNbr": 2008,
+      "author": {
+        "id": 1006192
+      },
+      "writtenOn": "2026-12-02T06:42:11Z",
+      "side": 1,
+      "message": "I would assume this is subject to the change\u0027s visibility. If you can read the change, then you can access its associated uploaded file.",
+      "range": {
+        "startLine": 2007,
+        "startChar": 30,
+        "endLine": 2008,
+        "endChar": 56
+      },
+      "revId": "aa467a51604c931979b8fba081e21a106a7bc5dd",
+      "serverId": "173816e5-2b9a-37c3-8a2e-48639d4f1153"
+    },
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "ee8e2ffa_e1f0a593",
+        "filename": "Documentation/config-gerrit.txt",
+        "patchSetId": 3
+      },
+      "lineNbr": 2011,
+      "author": {
+        "id": 1006192
+      },
+      "writtenOn": "2026-12-02T06:42:11Z",
+      "side": 1,
+      "message": "I don\u0027t believe this documentation should leave here. It also depeneds on the implementation details of the storage backend.",
+      "range": {
+        "startLine": 2009,
+        "startChar": 43,
+        "endLine": 2011,
+        "endChar": 38
+      },
+      "revId": "aa467a51604c931979b8fba081e21a106a7bc5dd",
+      "serverId": "173816e5-2b9a-37c3-8a2e-48639d4f1153"
+    },
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "0492147f_9aaaa87f",
+        "filename": "Documentation/config-gerrit.txt",
+        "patchSetId": 3
+      },
+      "lineNbr": 2030,
+      "author": {
+        "id": 1006192
+      },
+      "writtenOn": "2026-12-02T06:42:11Z",
+      "side": 1,
+      "message": "These should be ACLs associated with the `refs/*` of a project.\n\nSome projects may allow uploads; others may not.",
+      "range": {
+        "startLine": 2013,
+        "startChar": 0,
+        "endLine": 2030,
+        "endChar": 4
+      },
+      "revId": "aa467a51604c931979b8fba081e21a106a7bc5dd",
+      "serverId": "173816e5-2b9a-37c3-8a2e-48639d4f1153"
+    },
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "960de20a_1e245b73",
+        "filename": "Documentation/rest-api-changes.txt",
+        "patchSetId": 3
+      },
+      "lineNbr": 549,
+      "author": {
+        "id": 1006192
+      },
+      "writtenOn": "2026-12-02T06:42:11Z",
+      "side": 1,
+      "message": "Why just images? The file upload mechanism could be generalised.",
+      "range": {
+        "startLine": 549,
+        "startChar": 11,
+        "endLine": 549,
+        "endChar": 16
+      },
+      "revId": "aa467a51604c931979b8fba081e21a106a7bc5dd",
+      "serverId": "173816e5-2b9a-37c3-8a2e-48639d4f1153"
+    },
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "23e39534_bdd3b5fd",
+        "filename": "Documentation/rest-api-changes.txt",
+        "patchSetId": 3
+      },
+      "lineNbr": 551,
+      "author": {
+        "id": 1006192
+      },
+      "writtenOn": "2026-12-02T06:42:11Z",
+      "side": 1,
+      "message": "This is an interesting URL space: where should the file uploads be stored? At the change level? At the project level?\n\nIMHO, projects may have a _collection_ of images they would like to reuse, rather than duplicating them on each change.\n\nI\u0027d store the uploads at project level, rather than change.\n\n`PUT /projects/\u003cproject-name\u003e/uploads/\u003cfilename\u003e`\n\nSimilarly, one could have a README.md or INDEX.md in the project\u0027s root of the main branch and refer to the project uploads to compose a nicely formatted project homepage.",
+      "range": {
+        "startLine": 551,
+        "startChar": 6,
+        "endLine": 551,
+        "endChar": 45
+      },
+      "revId": "aa467a51604c931979b8fba081e21a106a7bc5dd",
+      "serverId": "173816e5-2b9a-37c3-8a2e-48639d4f1153"
+    }
+  ]
+}

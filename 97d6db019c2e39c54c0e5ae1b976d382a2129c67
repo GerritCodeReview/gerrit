@@ -26,6 +26,29 @@
     {
       "unresolved": true,
       "key": {
+        "uuid": "d94592be_14c3f6a0",
+        "filename": "Documentation/config-gerrit.txt",
+        "patchSetId": 2
+      },
+      "lineNbr": 2001,
+      "author": {
+        "id": 1006192
+      },
+      "writtenOn": "2026-12-02T06:26:26Z",
+      "side": 1,
+      "message": "IMHO if you enable images in comments, that should cover both Base64-encoded or not.",
+      "range": {
+        "startLine": 2001,
+        "startChar": 7,
+        "endLine": 2001,
+        "endChar": 51
+      },
+      "revId": "97d6db019c2e39c54c0e5ae1b976d382a2129c67",
+      "serverId": "173816e5-2b9a-37c3-8a2e-48639d4f1153"
+    },
+    {
+      "unresolved": true,
+      "key": {
         "uuid": "d62e63c9_9eb5d596",
         "filename": "Documentation/config-gerrit.txt",
         "patchSetId": 2

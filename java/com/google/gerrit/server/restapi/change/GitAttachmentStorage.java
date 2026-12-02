@@ -18,6 +18,7 @@ import com.google.gerrit.entities.Change;
 import com.google.gerrit.entities.Project;
 import com.google.gerrit.entities.RefNames;
 import com.google.gerrit.extensions.restapi.ResourceNotFoundException;
+import com.google.gerrit.server.change.AttachmentStorage;
 import com.google.gerrit.server.git.GitRepositoryManager;
 import com.google.gerrit.server.update.context.RefUpdateContext;
 import com.google.gerrit.server.update.context.RefUpdateContext.RefUpdateType;
@@ -35,7 +36,7 @@ import org.eclipse.jgit.lib.Repository;
 import org.eclipse.jgit.lib.TreeFormatter;
 import org.eclipse.jgit.treewalk.TreeWalk;
 
-public class GitAttachmentStorage {
+public class GitAttachmentStorage implements AttachmentStorage {
   private final GitRepositoryManager gitManager;
 
   @Inject
@@ -43,6 +44,7 @@ public class GitAttachmentStorage {
     this.gitManager = gitManager;
   }
 
+  @Override
   public void write(
       Project.NameKey project, Change.Id changeId, String id, byte[] bytes, String contentType)
       throws IOException {
@@ -69,6 +71,7 @@ public class GitAttachmentStorage {
     }
   }
 
+  @Override
   public byte[] read(Project.NameKey project, Change.Id changeId, String id, int maxSize)
       throws IOException, ResourceNotFoundException {
     try (Repository repo = gitManager.openRepository(project)) {
@@ -80,6 +83,22 @@ public class GitAttachmentStorage {
         }
         return repo.open(image.getObjectId(0), Constants.OBJ_BLOB).getBytes(maxSize + 1);
       }
+    }
+  }
+
+  @Override
+  public void delete(Project.NameKey project, Change.Id changeId, String id) throws IOException {
+    try (Repository repo = gitManager.openRepository(project);
+        ObjectInserter inserter = repo.newObjectInserter()) {
+      String refName = RefNames.refsAttachmentsPrefix(changeId) + "meta";
+      for (int attempt = 0; attempt < 20; attempt++) {
+        Ref oldRef = repo.exactRef(refName);
+        if (oldRef == null) return;
+        Map<String, ObjectId> images = load(repo, oldRef);
+        if (images.remove(id) == null) return;
+        if (save(repo, inserter, refName, oldRef, images)) return;
+      }
+      throw new IOException("Concurrent attachment updates prevented deletion");
     }
   }
 

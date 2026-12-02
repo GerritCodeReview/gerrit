@@ -39,6 +39,7 @@ import com.google.gerrit.extensions.common.CommentInfo;
 import com.google.gerrit.extensions.common.FixReplacementInfo;
 import com.google.gerrit.extensions.common.FixSuggestionInfo;
 import com.google.gerrit.extensions.restapi.BadRequestException;
+import com.google.gerrit.server.change.AttachmentIndex;
 import com.google.gerrit.server.config.GerritServerId;
 import com.google.gerrit.server.git.GitRepositoryManager;
 import com.google.gerrit.server.notedb.ChangeNotes;
@@ -137,15 +138,18 @@ public class CommentsUtil {
 
   private final DiffOperations diffOperations;
   private final GitRepositoryManager repoManager;
+  private final AttachmentIndex attachmentIndex;
   private final String serverId;
 
   @Inject
   CommentsUtil(
       DiffOperations diffOperations,
       GitRepositoryManager repoManager,
+      AttachmentIndex attachmentIndex,
       @GerritServerId String serverId) {
     this.diffOperations = diffOperations;
     this.repoManager = repoManager;
+    this.attachmentIndex = attachmentIndex;
     this.serverId = serverId;
   }
 
@@ -317,6 +321,15 @@ public class CommentsUtil {
   public void putHumanComments(
       ChangeUpdate update, Comment.Status status, Iterable<HumanComment> comments) {
     for (HumanComment c : comments) {
+      try {
+        attachmentIndex.reference(
+            update.getChange().getProject(),
+            update.getId(),
+            c.message,
+            status == HumanComment.Status.PUBLISHED);
+      } catch (IOException e) {
+        throw new StorageException("Cannot reference image attachment", e);
+      }
       update.putComment(status, c);
     }
   }

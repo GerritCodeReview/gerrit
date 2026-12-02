@@ -1,0 +1,93 @@
+{
+  "comments": [
+    {
+      "unresolved": false,
+      "key": {
+        "uuid": "a372276c_9385e629",
+        "filename": "/PATCHSET_LEVEL",
+        "patchSetId": 9
+      },
+      "lineNbr": 0,
+      "author": {
+        "id": 1085182
+      },
+      "writtenOn": "2026-12-02T10:36:00Z",
+      "side": 1,
+      "message": "Sure, that looks nice with icon. I posted a few AI comments",
+      "revId": "5928c277d60aeada64b0991bd085ab139f45cc41",
+      "serverId": "173816e5-2b9a-37c3-8a2e-48639d4f1153"
+    },
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "41b21492_8c85a71c",
+        "filename": "polygerrit-ui/app/elements/core/gr-account-dropdown/gr-account-dropdown.ts",
+        "patchSetId": 9
+      },
+      "lineNbr": 18,
+      "author": {
+        "id": 1085182
+      },
+      "writtenOn": "2026-12-02T10:36:00Z",
+      "side": 1,
+      "message": "Minor cleanups in this file now that `\u003cmd-icon\u003e` was removed and `?useIconButton\u003d${true}` is always set:\n- Remove unused `import \u0027@material/web/icon/icon\u0027;` (line 18)\n- Remove dead `md-icon[filled]` CSS rule (lines 121–123)\n- Remove redundant `link\u003d\"\"` attribute on `\u003cgr-dropdown\u003e` (line 145)\n\nAlso consider adding unit tests in `gr-account-dropdown_test.ts` for empty/whitespace names (`?` fallback) and `hasAvatars \u003d true`.",
+      "isAi": true,
+      "revId": "5928c277d60aeada64b0991bd085ab139f45cc41",
+      "serverId": "173816e5-2b9a-37c3-8a2e-48639d4f1153"
+    },
+    {
+      "unresolved": false,
+      "key": {
+        "uuid": "80e32ddd_ff170543",
+        "filename": "polygerrit-ui/app/elements/core/gr-account-dropdown/gr-account-dropdown.ts",
+        "patchSetId": 9
+      },
+      "lineNbr": 111,
+      "author": {
+        "id": 1085182
+      },
+      "writtenOn": "2026-12-02T10:36:00Z",
+      "side": 1,
+      "message": "Optional polish: `gr-main-header.ts` sets `--md-sys-color-on-surface-variant: var(--header-text-color)` on direct `md-icon-button` elements (like Settings) so the hover/focus ripple has good contrast on the dark header. Setting `--md-sys-color-on-surface-variant: var(--header-text-color);` here on `gr-dropdown` keeps the avatar button ripple consistent with the adjacent header icons.",
+      "isAi": true,
+      "revId": "5928c277d60aeada64b0991bd085ab139f45cc41",
+      "serverId": "173816e5-2b9a-37c3-8a2e-48639d4f1153"
+    },
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "3ade7c1b_b3315de8",
+        "filename": "polygerrit-ui/app/elements/core/gr-account-dropdown/gr-account-dropdown.ts",
+        "patchSetId": 9
+      },
+      "lineNbr": 117,
+      "author": {
+        "id": 1085182
+      },
+      "writtenOn": "2026-12-02T10:36:00Z",
+      "side": 1,
+      "message": "Now that `gr-dropdown` unconditionally renders `\u003cmd-icon-button\u003e` (`?useIconButton\u003d${true}`), `\u003cmd-icon-button\u003e` sets `font-size: var(--_icon-size)` (`24px` by default) on slotted elements via `.icon ::slotted(*)`.\n\n`.generated-avatar` explicitly sets `font-size: 14px` so its `2em` computes to `28px`, but `gr-avatar` has no `font-size` declaration — so when `has_avatars` is enabled on the server, `gr-avatar` inherits `24px` and blows up to `48px x 48px` (overflowing the `40px` icon button).\n\nPlease use explicit pixel dimensions here (matching `.generated-avatar` and `.imageSize\u003d${56}` at 2x DPR) and consider adding a test covering `hasAvatars \u003d true`:\n\n```css\ngr-avatar {\n  height: 28px;\n  width: 28px;\n  vertical-align: middle;\n}\n```",
+      "isAi": true,
+      "revId": "5928c277d60aeada64b0991bd085ab139f45cc41",
+      "serverId": "173816e5-2b9a-37c3-8a2e-48639d4f1153"
+    },
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "13ab642b_8350778e",
+        "filename": "polygerrit-ui/app/elements/core/gr-account-dropdown/gr-account-dropdown.ts",
+        "patchSetId": 9
+      },
+      "lineNbr": 154,
+      "author": {
+        "id": 1085182
+      },
+      "writtenOn": "2026-12-02T10:36:00Z",
+      "side": 1,
+      "message": "Two notes here:\n\n1. **a11y \u0026 desktop hover UX**: `aria-label` on a generic `\u003cspan\u003e` without an ARIA role is ignored by screen readers (so the icon button will announce only the single initial letter). Also, on desktop we previously displayed the full account name; adding `title` lets users hover to see which account they are signed in as:\n\n```html\n\u003cspan\n  class\u003d\"generated-avatar\"\n  style\u003d\"background-color: ${this.getAvatarColor()}\"\n  role\u003d\"img\"\n  aria-label\u003d${this.accountName(this.account)}\n  title\u003d${this.accountName(this.account)}\n  \u003e${this.getAvatarInitial()}\u003c/span\n\u003e\n```\n\n2. **`hasAvatars` vs. missing user avatar**: `this.hasAvatars` only checks the server-wide `cfg.plugin.has_avatars` flag. If a server has an avatar plugin enabled but a specific user has no avatar (`!this.account?.avatars?.length`), `\u003cgr-avatar\u003e` renders a blank gray circle (`gr-avatar.ts`). Should we fall back to the generated avatar for `!this.hasAvatars || !this.account?.avatars?.length`, or clarify the commit message / Release-Notes to say when avatars are not enabled on the server?",
+      "isAi": true,
+      "revId": "5928c277d60aeada64b0991bd085ab139f45cc41",
+      "serverId": "173816e5-2b9a-37c3-8a2e-48639d4f1153"
+    }
+  ]
+}

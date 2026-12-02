@@ -1992,6 +1992,76 @@ link:#change.cumulativeCommentSizeLimit[cumulative comment size limit].
 +
 By default `false`.
 
+[[attachments.enabled]]attachments.enabled::
++
+Enables attachment uploads on changes through the REST API. Uploads require a
+signed-in user who can read the change. By default only PNG, JPEG, GIF and WebP
+images are accepted; link:#attachments.allowedType[attachments.allowedType]
+controls the permitted MIME types. The comment editor uploads only these image
+types. A change can hold at most 20 distinct attachments. Attachments referenced
+by published comments or saved drafts are retained; other uploads expire after
+30 days. Cleanup runs only while uploads are enabled.
++
+Downloads require permission to read the change, including for anonymous
+users on public changes. Non-image downloads use `Content-Disposition: attachment`;
+Gerrit does not issue direct URLs for them. A public storage bucket may still
+expose its objects if the URL is known. By default bytes are stored in the
+project's Git repository. A link:dev-plugins.html#attachment-storage[storage plugin] can
+store bytes elsewhere or serve them directly. Public storage URLs bypass the
+change's access check. By default uploads are disabled.
+
+[[attachments.maxSize]]attachments.maxSize::
++
+Maximum size of each uploaded attachment. Set by the site administrator in
+`gerrit.config`; project owners cannot override it. By default `5m`.
++
+[[attachments.allowedType]]attachments.allowedType::
++
+MIME types accepted for uploads. Repeat to allow multiple types. When unset,
+only `image/png`, `image/jpeg`, `image/gif`, and `image/webp` are allowed. When
+set, the listed types replace those defaults; include the image types if the
+comment editor should still accept images. Values must be lowercase exact
+MIME types without parameters or wildcards. The request's `Content-Type` must
+match an allowed type (parameters such as `charset` are ignored). PNG, JPEG,
+GIF, and WebP bytes must match the declared type; other types rely on the
+client-supplied MIME type and are downloaded as attachments, even if they could
+otherwise render in a browser. Non-image uploads require an HTTP client rather
+than the comment editor. By default not set.
++
+----
+[attachments]
+  allowedType = image/png
+  allowedType = application/pdf
+----
++
+[[attachments.allowedGroup]]attachments.allowedGroup::
++
+Group whose members may upload attachments. This key may be repeated to allow
+multiple groups. If no group is configured, any signed-in user who can read
+the change may upload attachments. An unknown group denies uploads rather than
+grants access.
++
+----
+[attachments]
+  enabled = true
+  maxSize = 5m
+  allowedGroup = Committers
+----
+
+[[attachments.insertDirectUrls]]attachments.insertDirectUrls::
++
+If enabled and the storage plugin supplies a public direct URL, image uploads
+return that URL and the comment editor inserts it into Markdown. Browsers then
+load the bytes directly from the storage service, without requesting the image
+from Gerrit. By default `false`: comments use stable Gerrit attachment URLs,
+which may redirect to the storage service if the plugin supports it.
++
+Set link:#change.additionalAllowedImageUrls[change.additionalAllowedImageUrls] to
+the direct URL's origin or path so the image renders in comments. Public object URLs do not
+respect Gerrit's change ACL, even for private changes. They are stored in the
+comment text: changing the bucket or CDN hostname requires keeping those URLs
+available or updating existing comments.
+
 [[change.allowMarkdownImagesInComments]]change.allowMarkdownImagesInComments::
 +
 Allows images to be rendered in Gerrit comments when written with Markdown
@@ -2197,6 +2267,24 @@ votes will only be allowed on labels that were configured when change
 was closed.
 +
 Default is `false`.
+
+[[attachmentsCleanup]]
+=== Section attachmentsCleanup
+
+Schedule for removing unreferenced uploads after 30 days. Cleanup runs only
+when link:#attachments.enabled[attachments.enabled] is enabled. By default it
+runs daily at 02:00 server time.
+
+[[attachmentsCleanup.startTime]]attachmentsCleanup.startTime::
++
+The link:#schedule-configuration-startTime[start time] for attachment cleanup.
+By default `02:00`.
+
+[[attachmentsCleanup.interval]]attachmentsCleanup.interval::
++
+The link:#schedule-configuration-interval[interval] for attachment cleanup.
+By default `1 day`. Other link:#schedule-configuration[Schedule Configuration]
+options such as `jitter` can be set in this section.
 
 [[changeCleanup]]
 === Section changeCleanup

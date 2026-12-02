@@ -16,6 +16,11 @@ package com.google.gerrit.pgm.http.jetty;
 
 import static com.google.common.truth.Truth.assertThat;
 import static com.google.common.truth.Truth.assertWithMessage;
+import static com.google.gerrit.pgm.http.jetty.ProjectQoSFilter.DEFAULT_MAX_WAIT_MINUTES;
+import static com.google.gerrit.server.git.QueueProvider.QueueType.INTERACTIVE;
+import static java.util.concurrent.TimeUnit.MINUTES;
+import static org.mockito.Mockito.mock;
+import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
 
 import com.google.gerrit.server.CurrentUser;
@@ -124,6 +129,47 @@ public class ProjectQoSFilterTest {
     }
 
     assertThat(taskThunk.isDone()).isTrue();
+  }
+
+  @Test
+  public void maxWaitPreservesSubMinuteTimeout() throws Exception {
+    assertMaxWaitTimeout("45s", 45000);
+  }
+
+  @Test
+  public void maxWaitPreservesSecondsAboveOneMinute() throws Exception {
+    assertMaxWaitTimeout("90s", 90000);
+  }
+
+  @Test
+  public void maxWaitUsesDefaultWhenUnset() throws Exception {
+    assertMaxWaitTimeout(null, MINUTES.toMillis(DEFAULT_MAX_WAIT_MINUTES));
+  }
+
+  @Test
+  public void maxWaitWithoutSuffixUsesMinutes() throws Exception {
+    assertMaxWaitTimeout("2", 120000);
+  }
+
+  private void assertMaxWaitTimeout(String maxWait, long expectedMillis) throws Exception {
+    Config config = new Config();
+    if (maxWait != null) {
+      config.setString("httpd", null, "maxWait", maxWait);
+    }
+    HttpServletRequest request = mock(HttpServletRequest.class);
+    when(request.startAsync()).thenReturn(asyncContext);
+    when(request.getServletPath()).thenReturn("/repo/git-upload-pack");
+    CurrentUser user = new FakeUser("testUser");
+    when(userProvider.get()).thenReturn(user);
+    AccountLimits limits = mock(AccountLimits.class);
+    when(limitsFactory.create(user)).thenReturn(limits);
+    when(limits.getQueueType()).thenReturn(INTERACTIVE);
+    when(queue.getQueue(INTERACTIVE)).thenReturn(mock(ScheduledThreadPoolExecutor.class));
+
+    new ProjectQoSFilter(limitsFactory, userProvider, queue, context, config)
+        .doFilter(request, null, null);
+
+    verify(asyncContext).setTimeout(expectedMillis);
   }
 
   private ProjectQoSFilter.TaskThunk getTaskThunk() {

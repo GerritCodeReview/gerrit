@@ -482,7 +482,8 @@ public class GerritGlobalModule extends FactoryModule {
     DynamicSet.setOf(binder(), AccountExternalIdCreator.class);
     DynamicSet.setOf(binder(), WebUiPlugin.class);
     DynamicItem.itemOf(binder(), AccountPatchReviewStore.class);
-    bind(AttachmentStorage.class).to(GitAttachmentStorage.class);
+    DynamicItem.itemOf(binder(), AttachmentStorage.class);
+    DynamicItem.bind(binder(), AttachmentStorage.class).to(GitAttachmentStorage.class);
     DynamicSet.setOf(binder(), ActionVisitor.class);
     DynamicItem.itemOf(binder(), MergeSuperSetComputation.class);
     DynamicItem.itemOf(binder(), LockManager.class);

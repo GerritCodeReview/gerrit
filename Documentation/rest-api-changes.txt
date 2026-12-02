@@ -568,6 +568,13 @@ contains an `id` field with the content ID. Reuploading the same file with the
 same MIME type on the same change returns the same ID. The ID identifies the
 attachment for retrieval at `/changes/123/attachments/<id>`. Unreferenced
 uploads expire after 30 days; links in comments and drafts retain the bytes.
+When link:config-gerrit.html#attachments.insertDirectUrls[attachments.insertDirectUrls]
+is enabled and the backend offers direct serving, image uploads also include a
+`url` field. Non-image files never return direct URLs. Clients may insert the
+image URL in Markdown to avoid any Gerrit request when displaying the image;
+its origin must be allowed by link:config-gerrit.html#change.additionalAllowedImageUrls[change.additionalAllowedImageUrls].
+Public URLs bypass change ACL checks and remain in comments if the storage
+backend changes.
 
 .Request
 ----
@@ -595,7 +602,10 @@ uploads expire after 30 days; links in comments and drafts retain the bytes.
 Retrieves an attachment by its 40-character content ID. Gerrit checks that
 the caller can read the change. Images return their original bytes with the
 image `Content-Type` and `X-Content-Type-Options: nosniff`. Non-images return
-their stored MIME type with `Content-Disposition: attachment`.
+their stored MIME type with `Content-Disposition: attachment`. A storage plugin
+may opt into a `302` redirect for images. If the backend makes objects public,
+their URLs bypass the change ACL for all attachments, even when Gerrit does not
+expose those URLs.
 
 [[get-change]]
 === Get Change

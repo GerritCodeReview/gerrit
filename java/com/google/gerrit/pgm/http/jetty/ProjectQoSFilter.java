@@ -168,9 +168,7 @@ public class ProjectQoSFilter implements Filter {
       case INITIAL:
         AsyncContext asyncContext = suspend(request);
         task = new TaskThunk(asyncContext, req);
-        if (maxWait > 0) {
-          asyncContext.setTimeout(maxWait);
-        }
+        asyncContext.setTimeout(maxWait);
 
         request.setAttribute(TASK, task);
 

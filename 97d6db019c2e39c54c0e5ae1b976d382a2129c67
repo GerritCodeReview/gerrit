@@ -1,0 +1,136 @@
+{
+  "comments": [
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "0c13fa7c_05aeee4f",
+        "filename": "Documentation/config-gerrit.txt",
+        "patchSetId": 2
+      },
+      "lineNbr": 1997,
+      "author": {
+        "id": 1006192
+      },
+      "writtenOn": "2026-12-02T06:17:55Z",
+      "side": 1,
+      "message": "Do you mean _served_ by this Gerrit site or _having the same hostname_?\n\nYou may have a Gerrit backend served by `https://gerrit.mycompany.com/gerrit` and all the static assets served by a high-throughput CDN mounted on `https://gerrit.mycompany.com/cdn`",
+      "range": {
+        "startLine": 1997,
+        "startChar": 7,
+        "endLine": 1997,
+        "endChar": 34
+      },
+      "revId": "97d6db019c2e39c54c0e5ae1b976d382a2129c67",
+      "serverId": "173816e5-2b9a-37c3-8a2e-48639d4f1153"
+    },
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "d62e63c9_9eb5d596",
+        "filename": "Documentation/config-gerrit.txt",
+        "patchSetId": 2
+      },
+      "lineNbr": 2008,
+      "author": {
+        "id": 1006192
+      },
+      "writtenOn": "2026-12-02T06:17:55Z",
+      "side": 1,
+      "message": "Why not include the `additional` concept in the configuration name?",
+      "range": {
+        "startLine": 2008,
+        "startChar": 0,
+        "endLine": 2008,
+        "endChar": 10
+      },
+      "revId": "97d6db019c2e39c54c0e5ae1b976d382a2129c67",
+      "serverId": "173816e5-2b9a-37c3-8a2e-48639d4f1153"
+    },
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "364ac58c_09eba5ba",
+        "filename": "Documentation/config-gerrit.txt",
+        "patchSetId": 2
+      },
+      "lineNbr": 2009,
+      "author": {
+        "id": 1006192
+      },
+      "writtenOn": "2026-12-02T06:17:55Z",
+      "side": 1,
+      "message": "```suggestion\nmay be loaded from. Ignored when\n```",
+      "range": {
+        "startLine": 2009,
+        "startChar": 20,
+        "endLine": 2009,
+        "endChar": 35
+      },
+      "revId": "97d6db019c2e39c54c0e5ae1b976d382a2129c67",
+      "serverId": "173816e5-2b9a-37c3-8a2e-48639d4f1153"
+    },
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "4d257a94_77729177",
+        "filename": "Documentation/config-gerrit.txt",
+        "patchSetId": 2
+      },
+      "lineNbr": 2019,
+      "author": {
+        "id": 1006192
+      },
+      "writtenOn": "2026-12-02T06:17:55Z",
+      "side": 1,
+      "message": "Why? Big corporations have quite a large domain space (e.g. \u0027https://mylargecompany.com`) with tens to hundreds of services behind it.",
+      "range": {
+        "startLine": 2019,
+        "startChar": 0,
+        "endLine": 2019,
+        "endChar": 67
+      },
+      "revId": "97d6db019c2e39c54c0e5ae1b976d382a2129c67",
+      "serverId": "173816e5-2b9a-37c3-8a2e-48639d4f1153"
+    },
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "3a6e5c96_4e013bc2",
+        "filename": "polygerrit-ui/app/elements/shared/gr-formatted-text/gr-formatted-text.ts",
+        "patchSetId": 2
+      },
+      "lineNbr": 376,
+      "author": {
+        "id": 1006192
+      },
+      "writtenOn": "2026-12-02T06:17:55Z",
+      "side": 1,
+      "message": "Do we also want to prevent path traversals or other injections?\nBefore rendering the text as a URL, we should take extra care.",
+      "range": {
+        "startLine": 376,
+        "startChar": 22,
+        "endLine": 376,
+        "endChar": 49
+      },
+      "revId": "97d6db019c2e39c54c0e5ae1b976d382a2129c67",
+      "serverId": "173816e5-2b9a-37c3-8a2e-48639d4f1153"
+    },
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "bbc1ac29_56f2a5f3",
+        "filename": "polygerrit-ui/app/elements/shared/gr-formatted-text/gr-formatted-text_test.ts",
+        "patchSetId": 2
+      },
+      "lineNbr": 420,
+      "author": {
+        "id": 1006192
+      },
+      "writtenOn": "2026-12-02T06:17:55Z",
+      "side": 1,
+      "message": "We should also add a test to _prevent related URL input flaws (Path Traversal, SSRF \u0026 Open Redirects ...)_",
+      "revId": "97d6db019c2e39c54c0e5ae1b976d382a2129c67",
+      "serverId": "173816e5-2b9a-37c3-8a2e-48639d4f1153"
+    }
+  ]
+}

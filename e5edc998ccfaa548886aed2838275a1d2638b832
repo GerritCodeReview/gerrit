@@ -142,6 +142,29 @@
     {
       "unresolved": true,
       "key": {
+        "uuid": "449c373e_9928304c",
+        "filename": "/COMMIT_MSG",
+        "patchSetId": 10
+      },
+      "lineNbr": 13,
+      "author": {
+        "id": 1079742
+      },
+      "writtenOn": "2026-12-02T10:15:09Z",
+      "side": 1,
+      "message": "``` Suggestion \n           (--spacing-m); // default-margin\n```\nThis is my suggestion to make spacing consistent",
+      "range": {
+        "startLine": 13,
+        "startChar": 13,
+        "endLine": 13,
+        "endChar": 17
+      },
+      "revId": "e5edc998ccfaa548886aed2838275a1d2638b832",
+      "serverId": "173816e5-2b9a-37c3-8a2e-48639d4f1153"
+    },
+    {
+      "unresolved": true,
+      "key": {
         "uuid": "e1195f92_ce894d4f",
         "filename": "/COMMIT_MSG",
         "patchSetId": 10
@@ -153,6 +176,30 @@
       "writtenOn": "2021-11-23T14:37:49Z",
       "side": 1,
       "message": "test",
+      "range": {
+        "startLine": 15,
+        "startChar": 7,
+        "endLine": 15,
+        "endChar": 16
+      },
+      "revId": "e5edc998ccfaa548886aed2838275a1d2638b832",
+      "serverId": "173816e5-2b9a-37c3-8a2e-48639d4f1153"
+    },
+    {
+      "unresolved": false,
+      "key": {
+        "uuid": "cfa95dbf_f23a78f4",
+        "filename": "/COMMIT_MSG",
+        "patchSetId": 10
+      },
+      "lineNbr": 15,
+      "author": {
+        "id": 1079742
+      },
+      "writtenOn": "2026-12-02T10:15:09Z",
+      "side": 1,
+      "message": "fixed",
+      "parentUuid": "e1195f92_ce894d4f",
       "range": {
         "startLine": 15,
         "startChar": 7,

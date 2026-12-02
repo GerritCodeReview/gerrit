@@ -1992,6 +1992,53 @@ link:#change.cumulativeCommentSizeLimit[cumulative comment size limit].
 +
 By default `false`.
 
+[[attachments.enabled]]attachments.enabled::
++
+Enables image uploads on changes through the REST API and the comment editor.
+Uploads require a signed-in user who can read the change. Only PNG, JPEG, GIF
+and WebP images are accepted. A change can hold at most 20 distinct images.
+Images referenced by published comments or saved drafts are retained; other
+uploads expire after 30 days. Cleanup runs only while uploads are enabled.
++
+Downloads require permission to read the change, including for anonymous
+users on public changes. By default image bytes are stored in the project's
+Git repository. A link:dev-plugins.html#attachment-storage[storage plugin] can
+store bytes elsewhere or serve them directly. Public storage URLs bypass the
+change's access check. By default uploads are disabled.
+
+[[attachments.maxSize]]attachments.maxSize::
++
+Maximum size of each uploaded image. Set by the site administrator in
+`gerrit.config`; project owners cannot override it. By default `5m`.
++
+[[attachments.allowedGroup]]attachments.allowedGroup::
++
+Group whose members may upload images. This key may be repeated to allow
+multiple groups. If no group is configured, any signed-in user who can read
+the change may upload images. An unknown group denies uploads rather than
+grants access.
++
+----
+[attachments]
+  enabled = true
+  maxSize = 5m
+  allowedGroup = Committers
+----
+
+[[attachments.insertDirectUrls]]attachments.insertDirectUrls::
++
+If enabled and the storage plugin supplies a public direct URL, image uploads
+return that URL and the comment editor inserts it into Markdown. Browsers then
+load the bytes directly from the storage service, without requesting the image
+from Gerrit. By default `false`: comments use stable Gerrit attachment URLs,
+which may redirect to the storage service if the plugin supports it.
++
+Set link:#change.additionalAllowedImageUrls[change.additionalAllowedImageUrls] to
+the direct URL's origin or path so the image renders in comments. Public object URLs do not
+respect Gerrit's change ACL, even for private changes. They are stored in the
+comment text: changing the bucket or CDN hostname requires keeping those URLs
+available or updating existing comments.
+
 [[change.allowMarkdownImagesInComments]]change.allowMarkdownImagesInComments::
 +
 Allows images to be rendered in Gerrit comments when written with Markdown
@@ -2197,6 +2244,24 @@ votes will only be allowed on labels that were configured when change
 was closed.
 +
 Default is `false`.
+
+[[attachmentsCleanup]]
+=== Section attachmentsCleanup
+
+Schedule for removing unreferenced uploads after 30 days. Cleanup runs only
+when link:#attachments.enabled[attachments.enabled] is enabled. By default it
+runs daily at 02:00 server time.
+
+[[attachmentsCleanup.startTime]]attachmentsCleanup.startTime::
++
+The link:#schedule-configuration-startTime[start time] for attachment cleanup.
+By default `02:00`.
+
+[[attachmentsCleanup.interval]]attachmentsCleanup.interval::
++
+The link:#schedule-configuration-interval[interval] for attachment cleanup.
+By default `1 day`. Other link:#schedule-configuration[Schedule Configuration]
+options such as `jitter` can be set in this section.
 
 [[changeCleanup]]
 === Section changeCleanup

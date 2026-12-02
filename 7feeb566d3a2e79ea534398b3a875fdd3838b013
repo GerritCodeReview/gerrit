@@ -22,6 +22,30 @@
       },
       "revId": "7feeb566d3a2e79ea534398b3a875fdd3838b013",
       "serverId": "173816e5-2b9a-37c3-8a2e-48639d4f1153"
+    },
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "af79fc4a_eaac73c5",
+        "filename": "/COMMIT_MSG",
+        "patchSetId": 1
+      },
+      "lineNbr": 24,
+      "author": {
+        "id": 3255163
+      },
+      "writtenOn": "2026-12-02T08:26:14Z",
+      "side": 1,
+      "message": "Not from real history, no. But commit dates are whatever the client writes: `GIT_COMMITTER_DATE\u003d\"@253402300800 +0000\" git commit` makes a year-10000 commit that git and fsck accept, and anyone could push it. Pre-1582 dates can\u0027t be made with plain git (negative timestamps are rejected and fsck flags them), so that fallback only guards against hand-made objects. I kept both fallbacks so the output stays byte-for-byte the same for any input. They cost nothing on the normal path. I can drop the pre-1582 one if you\u0027d rather keep it simpler.",
+      "parentUuid": "82fec42b_9696c122",
+      "range": {
+        "startLine": 20,
+        "startChar": 51,
+        "endLine": 24,
+        "endChar": 29
+      },
+      "revId": "7feeb566d3a2e79ea534398b3a875fdd3838b013",
+      "serverId": "173816e5-2b9a-37c3-8a2e-48639d4f1153"
     }
   ]
 }

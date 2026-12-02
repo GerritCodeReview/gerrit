@@ -75,6 +75,8 @@ public class ServerInfoIT extends AbstractDaemonTest {
   @GerritConfig(name = "change.disablePrivateChanges", value = "true")
   @GerritConfig(name = "change.allowMarkdownBase64ImagesInComments", value = "false")
   @GerritConfig(name = "change.allowMarkdownImagesInComments", value = "true")
+  @GerritConfig(name = "attachments.enabled", value = "true")
+  @GerritConfig(name = "attachments.maxSize", value = "2m")
   @GerritConfig(
       name = "change.additionalAllowedImageUrls",
       values = {"https://cdn.example.org", "not a url", "https://cdn.example.org"})
@@ -122,6 +124,8 @@ public class ServerInfoIT extends AbstractDaemonTest {
     assertThat(i.change.allowMarkdownImagesInComments).isTrue();
     assertThat(i.change.additionalAllowedImageUrls)
         .containsExactly("https://cdn.example.org", "not a url");
+    assertThat(i.change.imageAttachmentUploadsEnabled).isTrue();
+    assertThat(i.change.maxImageAttachmentSize).isEqualTo(2 * 1024 * 1024);
 
     // download
     assertThat(i.download.archives).containsExactly("tar", "tbz2", "tgz", "txz");

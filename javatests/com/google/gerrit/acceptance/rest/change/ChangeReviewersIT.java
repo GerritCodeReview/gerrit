@@ -69,6 +69,7 @@ import com.google.gerrit.extensions.common.LabelInfo;
 import com.google.gerrit.extensions.common.ReviewerUpdateInfo;
 import com.google.gerrit.extensions.restapi.AuthException;
 import com.google.gerrit.extensions.restapi.ResourceConflictException;
+import com.google.gerrit.extensions.restapi.ResourceNotFoundException;
 import com.google.gerrit.server.account.ListGroupMembership;
 import com.google.gerrit.server.change.ReviewerModifier;
 import com.google.gerrit.server.group.SystemGroupBackend;
@@ -695,20 +696,7 @@ public class ChangeReviewersIT extends AbstractDaemonTest {
   @Test
   public void removeReviewerWithDeletedAccount() throws Exception {
     PushOneCommit.Result r = createChange();
-    TestAccount reviewer = accountCreator.createValid(name("deletedReviewer"));
-    ReviewerInput in = new ReviewerInput();
-    in.reviewer = reviewer.email();
-    gApi.changes().id(r.getChangeId()).addReviewer(in);
-
-    requestScopeOperations.setApiUser(reviewer.id());
-    ReviewInput reviewInput = new ReviewInput();
-    reviewInput.label(LabelId.CODE_REVIEW, -1);
-    gApi.changes().id(r.getChangeId()).current().review(reviewInput);
-
-    // The reviewer deletes their own account, but remains a reviewer on the change.
-    gApi.accounts().self().delete();
-    accountCreator.evict(reviewer.id());
-    requestScopeOperations.setApiUser(admin.id());
+    TestAccount reviewer = addReviewerAndDeleteAccount(r.getChangeId(), /* vote= */ true);
 
     deleteReviewer(r.getChangeId(), reviewer).assertNoContent();
 
@@ -724,46 +712,34 @@ public class ChangeReviewersIT extends AbstractDaemonTest {
   @Test
   public void removeVoteOfDeletedAccount() throws Exception {
     PushOneCommit.Result r = createChange();
-    TestAccount reviewer = accountCreator.createValid(name("deletedReviewer"));
-    ReviewerInput in = new ReviewerInput();
-    in.reviewer = reviewer.email();
-    gApi.changes().id(r.getChangeId()).addReviewer(in);
-
-    requestScopeOperations.setApiUser(reviewer.id());
-    ReviewInput reviewInput = new ReviewInput();
-    reviewInput.label(LabelId.CODE_REVIEW, -1);
-    gApi.changes().id(r.getChangeId()).current().review(reviewInput);
-
-    gApi.accounts().self().delete();
-    accountCreator.evict(reviewer.id());
-    requestScopeOperations.setApiUser(admin.id());
+    TestAccount reviewer = addReviewerAndDeleteAccount(r.getChangeId(), /* vote= */ true);
 
     gApi.changes()
         .id(r.getChangeId())
         .reviewer(reviewer.id().toString())
         .deleteVote(LabelId.CODE_REVIEW);
 
-    ChangeInfo c = gApi.changes().id(r.getChangeId()).get(EnumSet.of(DETAILED_LABELS));
-    Optional<ApprovalInfo> approval =
-        c.labels.get(LabelId.CODE_REVIEW).all.stream()
-            .filter(a -> a._accountId == reviewer.id().get())
-            .findFirst();
-    assertThat(approval).isPresent();
-    assertThat(approval.get().value).isEqualTo(0);
+    assertCodeReviewVote(r.getChangeId(), reviewer, 0);
+  }
+
+  @Test
+  public void removeVoteOfDeletedAccountOnRevision() throws Exception {
+    PushOneCommit.Result r = createChange();
+    TestAccount reviewer = addReviewerAndDeleteAccount(r.getChangeId(), /* vote= */ true);
+
+    gApi.changes()
+        .id(r.getChangeId())
+        .current()
+        .reviewer(reviewer.id().toString())
+        .deleteVote(LabelId.CODE_REVIEW);
+
+    assertCodeReviewVote(r.getChangeId(), reviewer, 0);
   }
 
   @Test
   public void removeReviewerWithDeletedAccountByPost() throws Exception {
     PushOneCommit.Result r = createChange();
-    TestAccount reviewer = accountCreator.createValid(name("deletedReviewer"));
-    ReviewerInput in = new ReviewerInput();
-    in.reviewer = reviewer.email();
-    gApi.changes().id(r.getChangeId()).addReviewer(in);
-
-    requestScopeOperations.setApiUser(reviewer.id());
-    gApi.accounts().self().delete();
-    accountCreator.evict(reviewer.id());
-    requestScopeOperations.setApiUser(admin.id());
+    TestAccount reviewer = addReviewerAndDeleteAccount(r.getChangeId(), /* vote= */ false);
 
     // Reviewers can also be removed by POSTing the reviewer with state REMOVED.
     ReviewerInput removeInput = new ReviewerInput();
@@ -777,6 +753,42 @@ public class ChangeReviewersIT extends AbstractDaemonTest {
     assertThat(lastUpdate.state).isEqualTo(REMOVED);
     assertThat(lastUpdate.reviewer._accountId).isEqualTo(reviewer.id().get());
     assertReviewers(c, REVIEWER);
+  }
+
+  @Test
+  public void cannotRemoveDeletedAccountThatIsNotReviewer() throws Exception {
+    PushOneCommit.Result r = createChange();
+    TestAccount other = createDeletedAccount();
+
+    deleteReviewer(r.getChangeId(), other).assertNotFound();
+  }
+
+  @Test
+  public void cannotRemoveVoteOfDeletedAccountThatIsNotReviewerOnRevision() throws Exception {
+    PushOneCommit.Result r = createChange();
+    TestAccount other = createDeletedAccount();
+
+    assertThrows(
+        ResourceNotFoundException.class,
+        () ->
+            gApi.changes()
+                .id(r.getChangeId())
+                .current()
+                .reviewer(other.id().toString())
+                .deleteVote(LabelId.CODE_REVIEW));
+  }
+
+  @Test
+  public void cannotRemoveDeletedAccountThatIsNotReviewerByPost() throws Exception {
+    PushOneCommit.Result r = createChange();
+    TestAccount other = createDeletedAccount();
+
+    ReviewerInput removeInput = new ReviewerInput();
+    removeInput.reviewer = other.id().toString();
+    removeInput.state = REMOVED;
+    ReviewerResult result = addReviewer(r.getChangeId(), removeInput, SC_BAD_REQUEST);
+    assertThat(result.error)
+        .contains(other.id().toString() + " does not identify a registered user or group");
   }
 
   @Test
@@ -1475,6 +1487,53 @@ public class ChangeReviewersIT extends AbstractDaemonTest {
 
   private RestResponse deleteReviewer(String changeId, TestAccount account) throws Exception {
     return adminRestSession.delete("/changes/" + changeId + "/reviewers/" + account.id().get());
+  }
+
+  /**
+   * Adds a new account as reviewer on the change, optionally lets it vote Code-Review-1, and then
+   * deletes the account. The admin is the API user afterwards.
+   */
+  private TestAccount addReviewerAndDeleteAccount(String changeId, boolean vote) throws Exception {
+    TestAccount reviewer = accountCreator.createValid(name("deletedReviewer"));
+    ReviewerInput in = new ReviewerInput();
+    in.reviewer = reviewer.email();
+    gApi.changes().id(changeId).addReviewer(in);
+
+    if (vote) {
+      requestScopeOperations.setApiUser(reviewer.id());
+      ReviewInput reviewInput = new ReviewInput();
+      reviewInput.label(LabelId.CODE_REVIEW, -1);
+      gApi.changes().id(changeId).current().review(reviewInput);
+    }
+
+    // The reviewer deletes their own account, but remains a reviewer on the change.
+    deleteAccount(reviewer);
+    return reviewer;
+  }
+
+  private TestAccount createDeletedAccount() throws Exception {
+    TestAccount account = accountCreator.createValid(name("deletedNonReviewer"));
+    deleteAccount(account);
+    return account;
+  }
+
+  /** Lets the account delete itself and switches back to the admin. */
+  private void deleteAccount(TestAccount account) throws Exception {
+    requestScopeOperations.setApiUser(account.id());
+    gApi.accounts().self().delete();
+    accountCreator.evict(account.id());
+    requestScopeOperations.setApiUser(admin.id());
+  }
+
+  private void assertCodeReviewVote(String changeId, TestAccount account, int expected)
+      throws Exception {
+    ChangeInfo c = gApi.changes().id(changeId).get(EnumSet.of(DETAILED_LABELS));
+    Optional<ApprovalInfo> approval =
+        c.labels.get(LabelId.CODE_REVIEW).all.stream()
+            .filter(a -> a._accountId == account.id().get())
+            .findFirst();
+    assertThat(approval).isPresent();
+    assertThat(approval.get().value).isEqualTo(expected);
   }
 
   private ReviewResult review(String changeId, String revisionId, ReviewInput in) throws Exception {

@@ -39,7 +39,7 @@ import org.eclipse.jgit.lib.Repository;
 import org.eclipse.jgit.lib.TreeFormatter;
 import org.eclipse.jgit.treewalk.TreeWalk;
 
-/** Per-change attachment reservations shared across Gerrit writers. */
+/** Per-change attachment reservations shared by all storage backends. */
 public class AttachmentIndex {
   public enum State {
     PENDING,
@@ -48,7 +48,8 @@ public class AttachmentIndex {
     DELETING
   }
 
-  public record Entry(State state, long modifiedAt, @Nullable String contentType) {}
+  public record Entry(
+      State state, long modifiedAt, @Nullable String contentType, @Nullable String directUrl) {}
 
   private final GitRepositoryManager gitManager;
   private final Clock clock;
@@ -84,8 +85,18 @@ public class AttachmentIndex {
       Change.Id changeId,
       String id,
       int maxAttachments,
-      String contentType)
+      String contentType,
+      @Nullable String directUrl)
       throws IOException, BadRequestException {
+    if (directUrl != null
+        && (!directUrl.startsWith("https://")
+            || directUrl.getBytes(StandardCharsets.UTF_8).length > 4096
+            || directUrl.contains("\n")
+            || directUrl.contains("(")
+            || directUrl.contains(")")
+            || directUrl.contains("\\"))) {
+      throw new IOException("Invalid direct attachment URL");
+    }
     try (Repository repo = gitManager.openRepository(project)) {
       for (int attempt = 0; attempt < 20; attempt++) {
         Ref oldRef = repo.exactRef(refName(changeId));
@@ -99,15 +110,22 @@ public class AttachmentIndex {
           if (current.state() == State.DELETING) {
             throw new BadRequestException("Attachment deletion is in progress, retry the upload");
           }
-          if (current.state() == State.PINNED) return;
-          entries.put(id, new Entry(current.state(), clock.millis(), current.contentType()));
+          if (current.state() == State.PINNED
+              && (directUrl == null || directUrl.equals(current.directUrl()))) return;
+          entries.put(
+              id,
+              new Entry(
+                  current.state(),
+                  clock.millis(),
+                  current.contentType(),
+                  current.directUrl() == null ? directUrl : current.directUrl()));
           if (save(repo, refName(changeId), oldRef, entries)) return;
           continue;
         }
         if (entries.size() >= maxAttachments) {
           throw new BadRequestException("Too many attachments on this change");
         }
-        entries.put(id, new Entry(State.PENDING, clock.millis(), contentType));
+        entries.put(id, new Entry(State.PENDING, clock.millis(), contentType, directUrl));
         if (save(repo, refName(changeId), oldRef, entries)) return;
       }
       throw new IOException("Concurrent attachment uploads prevented this upload");
@@ -137,6 +155,16 @@ public class AttachmentIndex {
         pin(project, changeId, matcher.group(1));
       } else {
         refresh(project, changeId, matcher.group(1));
+      }
+    }
+    if (!text.contains("https://")) return;
+    for (Map.Entry<String, Entry> image : list(project, changeId).entrySet()) {
+      if (image.getValue().directUrl() != null && text.contains(image.getValue().directUrl())) {
+        if (published) {
+          pin(project, changeId, image.getKey());
+        } else {
+          refresh(project, changeId, image.getKey());
+        }
       }
     }
   }
@@ -198,7 +226,7 @@ public class AttachmentIndex {
         }
         if ((expected != null && !current.equals(expected)) || current.modifiedAt() >= olderThan)
           return false;
-        entries.put(id, new Entry(to, clock.millis(), current.contentType()));
+        entries.put(id, new Entry(to, clock.millis(), current.contentType(), current.directUrl()));
         if (save(repo, refName(changeId), oldRef, entries)) return true;
       }
       throw new IOException("Concurrent attachment updates prevented updating an attachment");
@@ -225,7 +253,7 @@ public class AttachmentIndex {
         try (TreeWalk walk = new TreeWalk(repo)) {
           walk.addTree(old.getObjectId());
           while (walk.next()) {
-            entries.put(walk.getPathString(), new Entry(State.READY, clock.millis(), null));
+            entries.put(walk.getPathString(), new Entry(State.READY, clock.millis(), null, null));
           }
         }
       }
@@ -245,7 +273,8 @@ public class AttachmentIndex {
               new Entry(
                   State.valueOf(parts[0]),
                   Long.parseLong(parts[1]),
-                  parts.length == 3 ? parts[2] : null));
+                  parts.length == 3 ? parts[2] : null,
+                  separator < 0 ? null : data.substring(separator + 1)));
         } catch (IllegalArgumentException e) {
           throw new IOException("Invalid attachment index entry", e);
         }
@@ -266,7 +295,8 @@ public class AttachmentIndex {
                 (value.state()
                         + ":"
                         + value.modifiedAt()
-                        + (value.contentType() == null ? "" : ":" + value.contentType()))
+                        + (value.contentType() == null ? "" : ":" + value.contentType())
+                        + (value.directUrl() == null ? "" : "\n" + value.directUrl()))
                     .getBytes(StandardCharsets.UTF_8));
         tree.append(entry.getKey(), FileMode.REGULAR_FILE, blob);
       }

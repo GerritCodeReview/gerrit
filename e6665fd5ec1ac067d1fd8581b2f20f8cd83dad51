@@ -16,6 +16,23 @@
       "message": "Hi Luca and David, friendly ping on this one. Thanks for starting CI on patch set 1, Luca.\n\nPatch set 3 fixes three things I found while going through the docs in dark mode: transparent screenshots get a white background, example boxes lose a pale shadow, and author email links get a readable color. Could one of you set Ready-For-CI again when you have a moment?\n\nSome corrections to my earlier accessibility notes:\n\n- Body links are underlined. Table of contents links are not, as in the light theme.\n- My claims that every text/background pair passes AA and that I had checked both color schemes were too broad at the time. I have since run a script over all 204 pages, comparing text contrast in dark mode, and computed styles in light mode before and after the change. It found no text below AA and no light mode differences. The text and light mode checks ran just before the final shadow fix. Hover and focus states, and browsers not based on Chromium, were not covered.\n- I rendered the pages with replace_macros.py and Asciidoctor 2.0.23, not Bazel.\n- Asciidoctor 2 pages load run_prettify.min.js, which the build doesn\u0027t ship, so I used a local stand-in to see the syntax colors. I have a separate fix for that and can upload it if useful.\n\nImages are otherwise unchanged, so diagrams with white backgrounds stay bright in dark mode.\n\nI\u0027m happy to adjust anything, and if someone else is a better reviewer for the docs, please point me to them.",
       "revId": "e6665fd5ec1ac067d1fd8581b2f20f8cd83dad51",
       "serverId": "173816e5-2b9a-37c3-8a2e-48639d4f1153"
+    },
+    {
+      "unresolved": false,
+      "key": {
+        "uuid": "a015ee14_d7f04f6f",
+        "filename": "/PATCHSET_LEVEL",
+        "patchSetId": 3
+      },
+      "lineNbr": 0,
+      "author": {
+        "id": 5336734
+      },
+      "writtenOn": "2026-12-02T17:51:53Z",
+      "side": 1,
+      "message": "Thanks Paladox and Luca for the review and help getting this through CI! Submitting now.",
+      "revId": "e6665fd5ec1ac067d1fd8581b2f20f8cd83dad51",
+      "serverId": "173816e5-2b9a-37c3-8a2e-48639d4f1153"
     }
   ]
 }

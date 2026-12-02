@@ -1,0 +1,27 @@
+{
+  "comments": [
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "c92ce417_06557d31",
+        "filename": "java/com/google/gerrit/pgm/http/jetty/ProjectQoSFilter.java",
+        "patchSetId": 1
+      },
+      "lineNbr": 171,
+      "author": {
+        "id": 1054778
+      },
+      "writtenOn": "2026-12-02T17:31:45Z",
+      "side": 0,
+      "message": "nit: ConfigUtil protects against negative values [1], however it doesn\u0027t against conversion overflows. Consider guarding against negative values here, i.e.: check for `maxWait \u003e\u003d 0`. Probably `ConfigUtil` should handle that case, but not in a stable branch.\n\nI think this is a minor, so feel free to discard this comment.\n\n[1]: https://gerrit.googlesource.com/gerrit/+/refs/heads/master/java/com/google/gerrit/server/config/ConfigUtil.java#206",
+      "range": {
+        "startLine": 171,
+        "startChar": 12,
+        "endLine": 171,
+        "endChar": 23
+      },
+      "revId": "76fc11b77261745cdbcbdd56c4aea9feae0cc5d0",
+      "serverId": "173816e5-2b9a-37c3-8a2e-48639d4f1153"
+    }
+  ]
+}

@@ -18,6 +18,7 @@ import static com.google.gerrit.server.account.externalids.ExternalId.SCHEME_MAI
 import static com.google.gerrit.server.account.externalids.ExternalId.SCHEME_USERNAME;
 import static com.google.gerrit.server.account.externalids.ExternalId.SCHEME_UUID;
 
+import com.google.common.collect.ImmutableList;
 import com.google.common.collect.ImmutableSet;
 import com.google.gerrit.common.Nullable;
 import com.google.gerrit.extensions.client.AuthType;
@@ -77,6 +78,8 @@ public class AuthConfig {
   private final Duration maxAuthTokenLifetime;
   private final int maxAuthTokensPerAccount;
   private final boolean httpPasswordFallbackEnabled;
+  private final boolean blockAnonymousAccess;
+  private final ImmutableList<String> anonAccessPaths;
   @Nullable private final String oauthTokenEncryptionKey;
 
   @Inject
@@ -117,6 +120,8 @@ public class AuthConfig {
         (int)
             ConfigUtil.getTimeUnit(cfg, "auth", null, "externalIdsRefExpiry", 0, TimeUnit.SECONDS);
     httpPasswordFallbackEnabled = cfg.getBoolean("auth", "httpPasswordFallbackEnabled", true);
+    blockAnonymousAccess = cfg.getBoolean("auth", "blockAnonymousAccess", false);
+    anonAccessPaths = ImmutableList.copyOf(cfg.getStringList("auth", null, "anonAccessPaths"));
     oauthTokenEncryptionKey = cfg.getString("auth", null, "tokenEncryptionKey");
 
     if (gitBasicAuthPolicy == GitBasicAuthPolicy.HTTP_LDAP
@@ -401,6 +406,14 @@ public class AuthConfig {
 
   public boolean isHttpPasswordFallbackEnabled() {
     return httpPasswordFallbackEnabled;
+  }
+
+  public boolean isBlockAnonymousAccess() {
+    return blockAnonymousAccess;
+  }
+
+  public ImmutableList<String> getAnonAccessPaths() {
+    return anonAccessPaths;
   }
 
   public Set<String> getTrustedProxyNetworks() {

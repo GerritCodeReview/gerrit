@@ -972,6 +972,55 @@ enable registration of new email addresses.
 +
 By default, `true`.
 
+[[auth.blockAnonymousAccess]]auth.blockAnonymousAccess::
++
+When set to `true`, unauthenticated requests are blocked server-wide:
++
+* Browser requests to PolyGerrit UI paths (e.g. `/`, `/c/*`, `/q/*`)
+  are redirected to `/login`.
+* Unauthenticated REST and Git-over-HTTP requests receive
+  `401 Unauthorized`.
++
+This option is independent of the per-project `Anonymous Users` ACL.
+Even if no `BLOCK` rule is configured for `Anonymous Users` on
+`refs/*` in `All-Projects`, anonymous access is still denied when
+this option is enabled.
++
+By default, `false`.
+
+[[auth.anonAccessPaths]]auth.anonAccessPaths::
++
+One or more URI path patterns that anonymous users may access even
+when link:#auth.blockAnonymousAccess[auth.blockAnonymousAccess] is
+enabled. Useful for health-check or monitoring endpoints that must
+remain reachable without credentials.
++
+Three matching modes are supported:
++
+* Exact match: the URI must equal the pattern exactly.
+* Prefix match: pattern ends with `{asterisk}`, the URI must start
+  with the pattern minus the trailing `{asterisk}`.
+* Suffix match: pattern starts with `{asterisk}`, the URI must end
+  with the pattern minus the leading `{asterisk}`.
++
+Wildcards in the middle of the URI are not supported and will be
+treated as if they are part of the URI.
++
+----
+[auth]
+  blockAnonymousAccess = true
+  # exact match
+  anonAccessPaths = /config/server/healthcheck~status
+  # prefix match (also covers sub-paths)
+  anonAccessPaths = /monitoring/*
+  # suffix match
+  anonAccessPaths = *.health
+  # prefix and suffix match
+  anonAccessPaths = */monitoring/*
+----
++
+By default, empty (no additional paths are exempted).
+
 [[auth.autoUpdateAccountActiveStatus]]auth.autoUpdateAccountActiveStatus::
 +
 Whether to allow automatic synchronization of an account's inactive flag upon login.

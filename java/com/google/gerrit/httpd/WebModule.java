@@ -20,6 +20,7 @@ import com.google.gerrit.httpd.GitOverHttpServlet.GitOverHttpServletModule;
 import com.google.gerrit.httpd.auth.become.BecomeAnyAccountModule;
 import com.google.gerrit.httpd.auth.container.HttpAuthModule;
 import com.google.gerrit.httpd.auth.container.HttpsClientSslCertModule;
+import com.google.gerrit.httpd.auth.container.PolyGerritAutoLoginFilter;
 import com.google.gerrit.httpd.auth.ldap.LdapAuthModule;
 import com.google.gerrit.httpd.gitweb.GitwebModule;
 import com.google.gerrit.lifecycle.LifecycleModule;
@@ -54,6 +55,10 @@ public class WebModule extends LifecycleModule {
     bind(HttpRequestContext.class);
 
     installAuthModule();
+    if (authConfig.isBlockAnonymousAccess()) {
+      install(PolyGerritAutoLoginFilter.module());
+      install(AnonymousUserFilter.module());
+    }
     if (options.enableMasterFeatures()) {
       install(new UrlModule(authConfig));
     }

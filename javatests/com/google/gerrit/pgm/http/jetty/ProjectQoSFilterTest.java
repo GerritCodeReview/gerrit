@@ -142,6 +142,11 @@ public class ProjectQoSFilterTest {
   }
 
   @Test
+  public void zeroMaxWaitDisablesQueueTimeout() throws Exception {
+    assertMaxWaitTimeoutEqualsTo("0", 0L);
+  }
+
+  @Test
   public void maxWaitUsesDefaultWhenUnset() throws Exception {
     assertMaxWaitTimeoutEqualsTo(null, MINUTES.toMillis(DEFAULT_MAX_WAIT_MINUTES));
   }

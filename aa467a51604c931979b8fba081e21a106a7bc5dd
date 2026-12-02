@@ -18,6 +18,24 @@
       "serverId": "173816e5-2b9a-37c3-8a2e-48639d4f1153"
     },
     {
+      "unresolved": false,
+      "key": {
+        "uuid": "86862054_be0418d1",
+        "filename": "/PATCHSET_LEVEL",
+        "patchSetId": 3
+      },
+      "lineNbr": 0,
+      "author": {
+        "id": 3117294
+      },
+      "writtenOn": "2026-12-02T23:03:20Z",
+      "side": 1,
+      "message": "split out the upload ACL (661123), serving (661143), cleanup (661163), and pluggable storage (661183); this CL now contains Git upload and the shared quota. Uploads accept a configurable MIME allowlist, including non-images.\n\n\nall under hja-upload topic",
+      "parentUuid": "550ad860_640cfee1",
+      "revId": "aa467a51604c931979b8fba081e21a106a7bc5dd",
+      "serverId": "173816e5-2b9a-37c3-8a2e-48639d4f1153"
+    },
+    {
       "unresolved": true,
       "key": {
         "uuid": "dbe85f86_08d50cc0",
@@ -43,6 +61,30 @@
     {
       "unresolved": true,
       "key": {
+        "uuid": "f7365501_9151caca",
+        "filename": "Documentation/config-gerrit.txt",
+        "patchSetId": 3
+      },
+      "lineNbr": 1992,
+      "author": {
+        "id": 3117294
+      },
+      "writtenOn": "2026-12-02T23:03:20Z",
+      "side": 1,
+      "message": "kept `attachments.enabled` for the change-scoped collection; a project-level upload collection would need different ACL and retention rules. would you prefer `uploads.enabled` for change attachments too?",
+      "parentUuid": "dbe85f86_08d50cc0",
+      "range": {
+        "startLine": 1992,
+        "startChar": 2,
+        "endLine": 1992,
+        "endChar": 13
+      },
+      "revId": "aa467a51604c931979b8fba081e21a106a7bc5dd",
+      "serverId": "173816e5-2b9a-37c3-8a2e-48639d4f1153"
+    },
+    {
+      "unresolved": true,
+      "key": {
         "uuid": "c315f168_f58c5713",
         "filename": "Documentation/config-gerrit.txt",
         "patchSetId": 3
@@ -54,6 +96,30 @@
       "writtenOn": "2026-12-02T06:42:11Z",
       "side": 1,
       "message": "```suggestion\nEnables file uploads through the REST API.\n```",
+      "range": {
+        "startLine": 1994,
+        "startChar": 8,
+        "endLine": 1994,
+        "endChar": 13
+      },
+      "revId": "aa467a51604c931979b8fba081e21a106a7bc5dd",
+      "serverId": "173816e5-2b9a-37c3-8a2e-48639d4f1153"
+    },
+    {
+      "unresolved": false,
+      "key": {
+        "uuid": "fa75141e_0ddcae84",
+        "filename": "Documentation/config-gerrit.txt",
+        "patchSetId": 3
+      },
+      "lineNbr": 1994,
+      "author": {
+        "id": 3117294
+      },
+      "writtenOn": "2026-12-02T23:03:20Z",
+      "side": 1,
+      "message": "changed this to \"Enables attachment uploads on changes through the REST API.\" The endpoint accepts configured non-image MIME types too.",
+      "parentUuid": "c315f168_f58c5713",
       "range": {
         "startLine": 1994,
         "startChar": 8,
@@ -89,6 +155,30 @@
     {
       "unresolved": true,
       "key": {
+        "uuid": "b9e123de_483d4c8d",
+        "filename": "Documentation/config-gerrit.txt",
+        "patchSetId": 3
+      },
+      "lineNbr": 1997,
+      "author": {
+        "id": 3117294
+      },
+      "writtenOn": "2026-12-02T23:03:20Z",
+      "side": 1,
+      "message": "the change-scoped POST has no filename or extension to check, so I added `attachments.allowedType` for MIME types, with signature checks for the default image types. should extension rules be part of the proposed named-upload endpoint?",
+      "parentUuid": "cac1ffc3_9fdf2a92",
+      "range": {
+        "startLine": 1997,
+        "startChar": 0,
+        "endLine": 1997,
+        "endChar": 48
+      },
+      "revId": "aa467a51604c931979b8fba081e21a106a7bc5dd",
+      "serverId": "173816e5-2b9a-37c3-8a2e-48639d4f1153"
+    },
+    {
+      "unresolved": true,
+      "key": {
         "uuid": "4f68c944_8dc5003d",
         "filename": "Documentation/config-gerrit.txt",
         "patchSetId": 3
@@ -100,6 +190,30 @@
       "writtenOn": "2026-12-02T06:42:11Z",
       "side": 1,
       "message": "Why should Gerrit define this limit?",
+      "range": {
+        "startLine": 1998,
+        "startChar": 0,
+        "endLine": 1998,
+        "endChar": 18
+      },
+      "revId": "aa467a51604c931979b8fba081e21a106a7bc5dd",
+      "serverId": "173816e5-2b9a-37c3-8a2e-48639d4f1153"
+    },
+    {
+      "unresolved": false,
+      "key": {
+        "uuid": "54ad7977_7bfa2580",
+        "filename": "Documentation/config-gerrit.txt",
+        "patchSetId": 3
+      },
+      "lineNbr": 1998,
+      "author": {
+        "id": 3117294
+      },
+      "writtenOn": "2026-12-02T23:03:20Z",
+      "side": 1,
+      "message": "Gerrit enforces the 20-distinct-attachments-per-change cap in the shared quota ref, independent of the selected backend. should the count be site-configurable rather than fixed?",
+      "parentUuid": "4f68c944_8dc5003d",
       "range": {
         "startLine": 1998,
         "startChar": 0,
@@ -133,6 +247,30 @@
       "serverId": "173816e5-2b9a-37c3-8a2e-48639d4f1153"
     },
     {
+      "unresolved": false,
+      "key": {
+        "uuid": "7c7a4bec_ee08859d",
+        "filename": "Documentation/config-gerrit.txt",
+        "patchSetId": 3
+      },
+      "lineNbr": 2002,
+      "author": {
+        "id": 3117294
+      },
+      "writtenOn": "2026-12-02T23:03:20Z",
+      "side": 1,
+      "message": "moved the `AttachmentStorage` plugin contract to `Documentation/dev-plugins.txt` in CL 661183. `config-gerrit.txt` now covers the site-facing options and the public URL warning.",
+      "parentUuid": "f8d53bcb_4a904984",
+      "range": {
+        "startLine": 1999,
+        "startChar": 0,
+        "endLine": 2002,
+        "endChar": 79
+      },
+      "revId": "aa467a51604c931979b8fba081e21a106a7bc5dd",
+      "serverId": "173816e5-2b9a-37c3-8a2e-48639d4f1153"
+    },
+    {
       "unresolved": true,
       "key": {
         "uuid": "8af8b063_6f09065f",
@@ -146,6 +284,30 @@
       "writtenOn": "2026-12-02T06:42:11Z",
       "side": 1,
       "message": "This should be defined in the same way we do regular cleanups in Gerrit. See the change cleanup policy and schedule.",
+      "range": {
+        "startLine": 2003,
+        "startChar": 0,
+        "endLine": 2005,
+        "endChar": 67
+      },
+      "revId": "aa467a51604c931979b8fba081e21a106a7bc5dd",
+      "serverId": "173816e5-2b9a-37c3-8a2e-48639d4f1153"
+    },
+    {
+      "unresolved": false,
+      "key": {
+        "uuid": "6e844c72_30b25516",
+        "filename": "Documentation/config-gerrit.txt",
+        "patchSetId": 3
+      },
+      "lineNbr": 2005,
+      "author": {
+        "id": 3117294
+      },
+      "writtenOn": "2026-12-02T23:03:20Z",
+      "side": 1,
+      "message": "cleanup now uses Gerrit\u0027s `ScheduleConfig` in CL 661163, with `attachmentsCleanup.startTime`, `interval`, and optional `jitter`.",
+      "parentUuid": "8af8b063_6f09065f",
       "range": {
         "startLine": 2003,
         "startChar": 0,
@@ -179,6 +341,30 @@
       "serverId": "173816e5-2b9a-37c3-8a2e-48639d4f1153"
     },
     {
+      "unresolved": false,
+      "key": {
+        "uuid": "9da73311_9126e483",
+        "filename": "Documentation/config-gerrit.txt",
+        "patchSetId": 3
+      },
+      "lineNbr": 2008,
+      "author": {
+        "id": 3117294
+      },
+      "writtenOn": "2026-12-02T23:03:20Z",
+      "side": 1,
+      "message": "yes. attachment GETs require access to the change in CL 661143. CL 661183 also documents that opt-in public storage URLs bypass Gerrit\u0027s ACLs if the URL is known.",
+      "parentUuid": "dbe6794f_0edf5b7a",
+      "range": {
+        "startLine": 2007,
+        "startChar": 30,
+        "endLine": 2008,
+        "endChar": 56
+      },
+      "revId": "aa467a51604c931979b8fba081e21a106a7bc5dd",
+      "serverId": "173816e5-2b9a-37c3-8a2e-48639d4f1153"
+    },
+    {
       "unresolved": true,
       "key": {
         "uuid": "ee8e2ffa_e1f0a593",
@@ -192,6 +378,30 @@
       "writtenOn": "2026-12-02T06:42:11Z",
       "side": 1,
       "message": "I don\u0027t believe this documentation should leave here. It also depeneds on the implementation details of the storage backend.",
+      "range": {
+        "startLine": 2009,
+        "startChar": 43,
+        "endLine": 2011,
+        "endChar": 38
+      },
+      "revId": "aa467a51604c931979b8fba081e21a106a7bc5dd",
+      "serverId": "173816e5-2b9a-37c3-8a2e-48639d4f1153"
+    },
+    {
+      "unresolved": false,
+      "key": {
+        "uuid": "34ab2f0f_95a9cef6",
+        "filename": "Documentation/config-gerrit.txt",
+        "patchSetId": 3
+      },
+      "lineNbr": 2011,
+      "author": {
+        "id": 3117294
+      },
+      "writtenOn": "2026-12-02T23:03:20Z",
+      "side": 1,
+      "message": "moved the backend-specific text to `dev-plugins.txt` in CL 661183. this CL\u0027s `config-gerrit.txt` only documents the Git default and the admin options.",
+      "parentUuid": "ee8e2ffa_e1f0a593",
       "range": {
         "startLine": 2009,
         "startChar": 43,
@@ -225,6 +435,30 @@
       "serverId": "173816e5-2b9a-37c3-8a2e-48639d4f1153"
     },
     {
+      "unresolved": false,
+      "key": {
+        "uuid": "0d18540e_d5764de2",
+        "filename": "Documentation/config-gerrit.txt",
+        "patchSetId": 3
+      },
+      "lineNbr": 2030,
+      "author": {
+        "id": 3117294
+      },
+      "writtenOn": "2026-12-02T23:03:20Z",
+      "side": 1,
+      "message": "added a per-ref `uploadAttachment` permission in CL 661123; uploads need an explicit grant on the change destination ref, so projects opt in individually. the site-wide group stays as an optional extra gate.",
+      "parentUuid": "0492147f_9aaaa87f",
+      "range": {
+        "startLine": 2013,
+        "startChar": 0,
+        "endLine": 2030,
+        "endChar": 4
+      },
+      "revId": "aa467a51604c931979b8fba081e21a106a7bc5dd",
+      "serverId": "173816e5-2b9a-37c3-8a2e-48639d4f1153"
+    },
+    {
       "unresolved": true,
       "key": {
         "uuid": "960de20a_1e245b73",
@@ -248,6 +482,30 @@
       "serverId": "173816e5-2b9a-37c3-8a2e-48639d4f1153"
     },
     {
+      "unresolved": false,
+      "key": {
+        "uuid": "9d9875f8_91165cdf",
+        "filename": "Documentation/rest-api-changes.txt",
+        "patchSetId": 3
+      },
+      "lineNbr": 549,
+      "author": {
+        "id": 3117294
+      },
+      "writtenOn": "2026-12-02T23:03:20Z",
+      "side": 1,
+      "message": "generalized: uploads accept any MIME type listed in `attachments.allowedType`, images are only the default. non-images are served as forced downloads with `nosniff` in CL 661143.",
+      "parentUuid": "960de20a_1e245b73",
+      "range": {
+        "startLine": 549,
+        "startChar": 11,
+        "endLine": 549,
+        "endChar": 16
+      },
+      "revId": "aa467a51604c931979b8fba081e21a106a7bc5dd",
+      "serverId": "173816e5-2b9a-37c3-8a2e-48639d4f1153"
+    },
+    {
       "unresolved": true,
       "key": {
         "uuid": "23e39534_bdd3b5fd",
@@ -261,6 +519,30 @@
       "writtenOn": "2026-12-02T06:42:11Z",
       "side": 1,
       "message": "This is an interesting URL space: where should the file uploads be stored? At the change level? At the project level?\n\nIMHO, projects may have a _collection_ of images they would like to reuse, rather than duplicating them on each change.\n\nI\u0027d store the uploads at project level, rather than change.\n\n`PUT /projects/\u003cproject-name\u003e/uploads/\u003cfilename\u003e`\n\nSimilarly, one could have a README.md or INDEX.md in the project\u0027s root of the main branch and refer to the project uploads to compose a nicely formatted project homepage.",
+      "range": {
+        "startLine": 551,
+        "startChar": 6,
+        "endLine": 551,
+        "endChar": 45
+      },
+      "revId": "aa467a51604c931979b8fba081e21a106a7bc5dd",
+      "serverId": "173816e5-2b9a-37c3-8a2e-48639d4f1153"
+    },
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "92d3c573_cd240485",
+        "filename": "Documentation/rest-api-changes.txt",
+        "patchSetId": 3
+      },
+      "lineNbr": 551,
+      "author": {
+        "id": 3117294
+      },
+      "writtenOn": "2026-12-02T23:03:20Z",
+      "side": 1,
+      "message": "kept this collection change-scoped: retention follows comment references and reads follow change visibility, which a reusable project collection cannot inherit. a project-level `PUT /projects/\u003cname\u003e/uploads/\u003cfilename\u003e` with its own ACL and retention could build on the same storage SPI; want me to file that as a follow-up issue?",
+      "parentUuid": "23e39534_bdd3b5fd",
       "range": {
         "startLine": 551,
         "startChar": 6,

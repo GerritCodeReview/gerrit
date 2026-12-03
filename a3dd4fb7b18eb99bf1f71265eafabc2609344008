@@ -24,6 +24,30 @@
       "serverId": "173816e5-2b9a-37c3-8a2e-48639d4f1153"
     },
     {
+      "unresolved": false,
+      "key": {
+        "uuid": "5a88078e_d52018ce",
+        "filename": "/COMMIT_MSG",
+        "patchSetId": 6
+      },
+      "lineNbr": 7,
+      "author": {
+        "id": 3117294
+      },
+      "writtenOn": "2026-12-03T22:48:07Z",
+      "side": 1,
+      "message": "Done",
+      "parentUuid": "732971c1_2858f264",
+      "range": {
+        "startLine": 7,
+        "startChar": 7,
+        "endLine": 7,
+        "endChar": 25
+      },
+      "revId": "a3dd4fb7b18eb99bf1f71265eafabc2609344008",
+      "serverId": "173816e5-2b9a-37c3-8a2e-48639d4f1153"
+    },
+    {
       "unresolved": true,
       "key": {
         "uuid": "d3c4b8eb_46d95e00",
@@ -37,6 +61,30 @@
       "writtenOn": "2026-12-03T17:46:42Z",
       "side": 1,
       "message": "```suggestion\nRelease-Notes: Render trusted URI images in comments with `change.allowMarkdownImagesInComments` and `change.additionalAllowedImageUrls`.\n```",
+      "range": {
+        "startLine": 18,
+        "startChar": 30,
+        "endLine": 18,
+        "endChar": 47
+      },
+      "revId": "a3dd4fb7b18eb99bf1f71265eafabc2609344008",
+      "serverId": "173816e5-2b9a-37c3-8a2e-48639d4f1153"
+    },
+    {
+      "unresolved": false,
+      "key": {
+        "uuid": "53836fae_ac6ff2f3",
+        "filename": "/COMMIT_MSG",
+        "patchSetId": 6
+      },
+      "lineNbr": 18,
+      "author": {
+        "id": 3117294
+      },
+      "writtenOn": "2026-12-03T22:48:07Z",
+      "side": 1,
+      "message": "Done",
+      "parentUuid": "d3c4b8eb_46d95e00",
       "range": {
         "startLine": 18,
         "startChar": 30,

@@ -19,22 +19,37 @@ import static com.google.gerrit.acceptance.testsuite.project.TestProjectUpdate.a
 import static com.google.gerrit.acceptance.testsuite.project.TestProjectUpdate.permissionKey;
 import static com.google.gerrit.server.group.SystemGroupBackend.REGISTERED_USERS;
 import static java.nio.charset.StandardCharsets.UTF_8;
+import static org.junit.Assert.assertThrows;
 
 import com.google.gerrit.acceptance.AbstractDaemonTest;
 import com.google.gerrit.acceptance.RestResponse;
 import com.google.gerrit.acceptance.config.GerritConfig;
 import com.google.gerrit.acceptance.testsuite.project.ProjectOperations;
 import com.google.gerrit.common.RawInputUtil;
+import com.google.gerrit.entities.Change;
 import com.google.gerrit.entities.Permission;
+import com.google.gerrit.entities.RefNames;
+import com.google.gerrit.extensions.api.changes.DraftInput;
+import com.google.gerrit.extensions.api.changes.ReviewInput;
+import com.google.gerrit.server.change.AttachmentCleanupRunner;
 import com.google.gerrit.server.change.AttachmentIndex;
+import com.google.gerrit.server.git.GitRepositoryManager;
+import com.google.gerrit.server.git.WorkQueue;
+import com.google.gerrit.server.update.context.RefUpdateContext;
+import com.google.gerrit.server.update.context.RefUpdateContext.RefUpdateType;
 import com.google.gson.JsonParser;
 import com.google.inject.Inject;
+import java.io.IOException;
 import java.nio.ByteBuffer;
+import java.time.Instant;
 import java.util.Arrays;
 import java.util.concurrent.CyclicBarrier;
 import java.util.concurrent.ExecutorService;
 import java.util.concurrent.Executors;
 import java.util.concurrent.Future;
+import org.eclipse.jgit.lib.Constants;
+import org.eclipse.jgit.lib.FileMode;
+import org.eclipse.jgit.lib.TreeFormatter;
 import org.junit.Before;
 import org.junit.Test;
 
@@ -45,6 +60,9 @@ public class AttachmentsIT extends AbstractDaemonTest {
 
   @Inject private ProjectOperations projectOperations;
   @Inject private AttachmentIndex attachmentIndex;
+  @Inject private AttachmentCleanupRunner cleanup;
+  @Inject private WorkQueue workQueue;
+  @Inject private GitRepositoryManager gitManager;
 
   @Before
   public void allowAttachmentUploads() {
@@ -215,6 +233,222 @@ public class AttachmentsIT extends AbstractDaemonTest {
     assertThat(download.getHeader("Content-Type")).contains("application/pdf");
     assertThat(download.getHeader("Content-Disposition")).contains("attachment;");
     assertThat(download.getHeader("X-Content-Type-Options")).isEqualTo("nosniff");
+  }
+
+  @Test
+  @GerritConfig(name = "attachments.enabled", value = "true")
+  @GerritConfig(name = "attachmentsCleanup.interval", value = "2 days")
+  @GerritConfig(name = "attachmentsCleanup.startTime", value = "04:30")
+  public void configurableCleanupIsScheduled() {
+    assertThat(
+            workQueue.getTasks().stream()
+                .anyMatch(t -> t.toString().contains("AttachmentCleanupRunner")))
+        .isTrue();
+  }
+
+  @Test
+  @GerritConfig(name = "attachments.enabled", value = "true")
+  @GerritConfig(name = "attachmentsCleanup.interval", value = "0")
+  public void invalidCleanupScheduleIsNotRegistered() {
+    assertThat(
+            workQueue.getTasks().stream()
+                .anyMatch(t -> t.toString().contains("AttachmentCleanupRunner")))
+        .isFalse();
+  }
+
+  @Test
+  @GerritConfig(name = "attachments.enabled", value = "true")
+  public void removesUnusedUploadsAfterRetention() throws Exception {
+    var created = createChange();
+    String change = created.getChangeId();
+    String id = upload(change, PNG);
+    cleanup.cleanup(project, created.getChange().getId(), Instant.now().plusSeconds(31L * 86400));
+    adminRestSession.get("/changes/" + change + "/attachments/" + id).assertNotFound();
+    assertThat(attachmentIndex.list(project, created.getChange().getId())).isEmpty();
+    assertThat(upload(change, PNG)).isEqualTo(id);
+    adminRestSession.get("/changes/" + change + "/attachments/" + id).assertOK();
+  }
+
+  @Test
+  @GerritConfig(name = "attachments.enabled", value = "true")
+  public void publishAndCleanupCannotBothClaimImage() throws Exception {
+    var created = createChange();
+    String id = upload(created.getChangeId(), PNG);
+    Change.Id changeId = created.getChange().getId();
+    AttachmentIndex.Entry before = attachmentIndex.list(project, changeId).get(id);
+    attachmentIndex.pin(project, changeId, id);
+    assertThat(
+            attachmentIndex.claimExpired(
+                project,
+                changeId,
+                id,
+                Instant.now().plusSeconds(31L * 86400).toEpochMilli(),
+                before))
+        .isFalse();
+    assertThat(attachmentIndex.isReadable(project, changeId, id)).isTrue();
+    AttachmentIndex.Entry pinned = attachmentIndex.list(project, changeId).get(id);
+    assertThat(
+            attachmentIndex.claimExpired(
+                project,
+                changeId,
+                id,
+                Instant.now().plusSeconds(31L * 86400).toEpochMilli(),
+                pinned))
+        .isTrue();
+    assertThrows(IOException.class, () -> attachmentIndex.pin(project, changeId, id));
+    cleanup.cleanup(project, changeId);
+    assertThat(attachmentIndex.isReadable(project, changeId, id)).isFalse();
+  }
+
+  @Test
+  @GerritConfig(name = "attachments.enabled", value = "true")
+  public void keepsImagesReferencedBySavedDrafts() throws Exception {
+    var created = createChange();
+    String change = created.getChangeId();
+    String id = upload(change, PNG);
+    DraftInput draft = new DraftInput();
+    draft.path = "a.txt";
+    draft.line = 1;
+    draft.message =
+        "![diagram](/changes/" + created.getChange().getId().get() + "/attachments/" + id + ")";
+    var saved = gApi.changes().id(change).current().createDraft(draft);
+    cleanup.cleanup(project, created.getChange().getId(), Instant.now().plusSeconds(31L * 86400));
+    adminRestSession.get("/changes/" + change + "/attachments/" + id).assertOK();
+    saved.delete();
+    cleanup.cleanup(project, created.getChange().getId(), Instant.now().plusSeconds(31L * 86400));
+    adminRestSession.get("/changes/" + change + "/attachments/" + id).assertNotFound();
+  }
+
+  @Test
+  @GerritConfig(name = "attachments.enabled", value = "true")
+  public void publishedImageSurvivesCleanup() throws Exception {
+    var created = createChange();
+    String change = created.getChangeId();
+    String id = upload(change, PNG);
+    String url = "/changes/" + created.getChange().getId().get() + "/attachments/" + id;
+    gApi.changes().id(change).current().review(new ReviewInput().message("![image](" + url + ")"));
+    cleanup.cleanup(project, created.getChange().getId(), Instant.now().plusSeconds(31L * 86400));
+    adminRestSession.get("/changes/" + change + "/attachments/" + id).assertOK();
+    assertThat(attachmentIndex.list(project, created.getChange().getId()).get(id).state())
+        .isEqualTo(AttachmentIndex.State.PINNED);
+  }
+
+  @Test
+  @GerritConfig(name = "attachments.enabled", value = "true")
+  @GerritConfig(name = "attachments.allowedType", value = "application/pdf")
+  public void publishedNonImageLinkSurvivesCleanup() throws Exception {
+    var created = createChange();
+    String change = created.getChangeId();
+    String url = "/changes/" + change + "/attachments";
+    RestResponse response =
+        adminRestSession.postRaw(url, RawInputUtil.create(PDF, "application/pdf"));
+    response.assertOK();
+    String id =
+        JsonParser.parseReader(response.getReader()).getAsJsonObject().get("id").getAsString();
+    gApi.changes()
+        .id(change)
+        .current()
+        .review(
+            new ReviewInput()
+                .message(
+                    "[spec](/changes/"
+                        + created.getChange().getId().get()
+                        + "/attachments/"
+                        + id
+                        + ")"));
+    cleanup.cleanup(project, created.getChange().getId(), Instant.now().plusSeconds(31L * 86400));
+    adminRestSession.get(url + "/" + id).assertOK();
+    assertThat(attachmentIndex.list(project, created.getChange().getId()).get(id).state())
+        .isEqualTo(AttachmentIndex.State.PINNED);
+  }
+
+  @Test
+  @GerritConfig(name = "attachments.enabled", value = "true")
+  public void keepsLegacyGitImagesReadableAndCountsThem() throws Exception {
+    var created = createChange();
+    String change = created.getChangeId();
+    String id = upload(change, PNG);
+    Change.Id changeId = created.getChange().getId();
+    try (var repo = gitManager.openRepository(project)) {
+      var quotaRef = repo.updateRef(RefNames.refsAttachmentsPrefix(changeId) + "quota");
+      quotaRef.setExpectedOldObjectId(repo.exactRef(quotaRef.getName()).getObjectId());
+      try (RefUpdateContext ctx = RefUpdateContext.open(RefUpdateType.CHANGE_MODIFICATION)) {
+        quotaRef.delete();
+      }
+    }
+    assertThat(attachmentIndex.list(project, changeId)).containsKey(id);
+    adminRestSession.get("/changes/" + change + "/attachments/" + id).assertOK();
+    attachmentIndex.migrate(project, changeId);
+    assertThat(attachmentIndex.list(project, changeId)).containsKey(id);
+    adminRestSession.get("/changes/" + change + "/attachments/" + id).assertOK();
+  }
+
+  @Test
+  @GerritConfig(name = "attachments.enabled", value = "true")
+  public void readsEntriesFromPreviousQuotaFormat() throws Exception {
+    var created = createChange();
+    String change = created.getChangeId();
+    String id = upload(change, PNG);
+    String refName = RefNames.refsAttachmentsPrefix(created.getChange().getId()) + "quota";
+    try (var repo = gitManager.openRepository(project);
+        var inserter = repo.newObjectInserter()) {
+      TreeFormatter tree = new TreeFormatter();
+      tree.append(
+          id,
+          FileMode.REGULAR_FILE,
+          inserter.insert(
+              Constants.OBJ_BLOB, ("READY:" + System.currentTimeMillis()).getBytes(UTF_8)));
+      var quotaRef = repo.updateRef(refName);
+      quotaRef.setExpectedOldObjectId(repo.exactRef(refName).getObjectId());
+      quotaRef.setNewObjectId(inserter.insert(tree));
+      inserter.flush();
+      try (RefUpdateContext ctx = RefUpdateContext.open(RefUpdateType.CHANGE_MODIFICATION)) {
+        quotaRef.forceUpdate();
+      }
+    }
+    assertThat(attachmentIndex.list(project, created.getChange().getId()).get(id).contentType())
+        .isNull();
+    adminRestSession.get("/changes/" + change + "/attachments/" + id).assertOK();
+    assertThat(upload(change, PNG)).isEqualTo(id);
+    adminRestSession.get("/changes/" + change + "/attachments/" + id).assertOK();
+  }
+
+  @Test
+  @GerritConfig(name = "attachments.enabled", value = "true")
+  public void publishedDraftImageSurvivesCleanup() throws Exception {
+    var created = createChange();
+    String change = created.getChangeId();
+    String id = upload(change, PNG);
+    DraftInput draft = new DraftInput();
+    draft.path = "a.txt";
+    draft.line = 1;
+    draft.message =
+        "![diagram](/changes/" + created.getChange().getId().get() + "/attachments/" + id + ")";
+    gApi.changes().id(change).current().createDraft(draft);
+    ReviewInput review = new ReviewInput();
+    review.drafts = ReviewInput.DraftHandling.PUBLISH;
+    gApi.changes().id(change).current().review(review);
+    cleanup.cleanup(project, created.getChange().getId(), Instant.now().plusSeconds(31L * 86400));
+    adminRestSession.get("/changes/" + change + "/attachments/" + id).assertOK();
+    assertThat(attachmentIndex.list(project, created.getChange().getId()).get(id).state())
+        .isEqualTo(AttachmentIndex.State.PINNED);
+  }
+
+  @Test
+  @GerritConfig(name = "attachments.enabled", value = "true")
+  public void savedDraftCanReusePublishedImage() throws Exception {
+    var created = createChange();
+    String change = created.getChangeId();
+    String id = upload(change, PNG);
+    String url = "/changes/" + created.getChange().getId().get() + "/attachments/" + id;
+    gApi.changes().id(change).current().review(new ReviewInput().message("![image](" + url + ")"));
+    DraftInput draft = new DraftInput();
+    draft.path = "a.txt";
+    draft.line = 1;
+    draft.message = "![diagram](" + url + ")";
+    gApi.changes().id(change).current().createDraft(draft);
+    cleanup.cleanup(project, created.getChange().getId(), Instant.now().plusSeconds(31L * 86400));
+    adminRestSession.get(url).assertOK();
   }
 
   private int uploadStatus(String change, byte lastByte, CyclicBarrier start) throws Exception {

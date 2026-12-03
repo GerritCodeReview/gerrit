@@ -112,8 +112,10 @@ import {
   DiffPreferencesInfo,
   IgnoreWhitespaceType,
 } from '../../types/diff';
+import {getRepoSearchParams} from '../../utils/repo-search-util';
 import {
   GetDiffCommentsOutput,
+  RepoListStatus,
   RestApiService,
   SubmittabilityInfo,
 } from './gr-rest-api';
@@ -1683,27 +1685,21 @@ export class GrRestApiServiceImpl implements RestApiService, Finalizable {
   _getReposUrl(
     filter: string | undefined,
     reposPerPage: number,
-    offset?: number
+    offset?: number,
+    status?: RepoListStatus
   ): [boolean, string] {
-    const defaultFilter = '';
     offset = offset || 0;
-    filter ??= defaultFilter;
-    const encodedFilter = encodeURIComponent(filter);
-
-    if (filter.includes(':')) {
-      // If the filter includes a semicolon, the user is using a more complex
-      // query so we trust them and don't do any magic under the hood.
-      return [
-        true,
-        `/projects/?n=${reposPerPage + 1}&S=${offset}` +
-          `&query=${encodedFilter}`,
-      ];
+    filter ??= '';
+    const baseUrl = `/projects/?n=${reposPerPage + 1}&S=${offset}`;
+    // Only callers that provide a status opt in to the redesigned search.
+    if (status === undefined) {
+      const encodedFilter = encodeURIComponent(filter);
+      return filter.includes(':')
+        ? [true, `${baseUrl}&query=${encodedFilter}`]
+        : [false, `${baseUrl}&d=&m=${encodedFilter}`];
     }
-
-    return [
-      false,
-      `/projects/?n=${reposPerPage + 1}&S=${offset}` + `&d=&m=${encodedFilter}`,
-    ];
+    const [isQuery, params] = getRepoSearchParams(filter, status);
+    return [isQuery, baseUrl + params];
   }
 
   invalidateGroupsCache() {
@@ -1740,38 +1736,32 @@ export class GrRestApiServiceImpl implements RestApiService, Finalizable {
     reposPerPage: number,
     offset?: number,
     errFn?: ErrorCallback,
-    requestOrigin?: string
+    requestOrigin?: string,
+    status?: RepoListStatus
   ): Promise<ProjectInfoWithName[] | undefined> {
-    const [isQuery, url] = this._getReposUrl(filter, reposPerPage, offset);
+    const [isQuery, url] = this._getReposUrl(
+      filter,
+      reposPerPage,
+      offset,
+      status
+    );
+    const req = {
+      fetchOptions: getFetchOptions({requestOrigin}),
+      url,
+      anonymizedUrl: '/projects/?*',
+      errFn,
+    };
+    const result = await this._restApiHelper.fetchCacheJSON(req);
     // If the request is a query then return the response directly as the result
     // will already be the expected array. If it is not a query, transform the
     // map to an array.
-    if (isQuery) {
-      return this._restApiHelper.fetchCacheJSON({
-        fetchOptions: getFetchOptions({
-          requestOrigin,
-        }),
-        url,
-        anonymizedUrl: '/projects/?*',
-        errFn,
-      }) as Promise<ProjectInfoWithName[] | undefined>;
-    } else {
-      const result = await (this._restApiHelper.fetchCacheJSON({
-        fetchOptions: getFetchOptions({
-          requestOrigin,
-        }),
-        url,
-        anonymizedUrl: '/projects/?*',
-        errFn,
-      }) as Promise<NameToProjectInfoMap | undefined>);
-      if (result === undefined) return [];
-      return Object.entries(result).map(([name, project]) => {
-        return {
-          ...project,
-          name: name as RepoName,
-        };
-      });
-    }
+    if (isQuery) return result as ProjectInfoWithName[] | undefined;
+    if (result === undefined) return undefined;
+    return Object.entries(result as NameToProjectInfoMap).map(
+      ([name, project]) => {
+        return {...project, name: name as RepoName};
+      }
+    );
   }
 
   setRepoHead(repo: RepoName, ref: GitRef) {

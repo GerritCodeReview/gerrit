@@ -15,6 +15,7 @@
 package com.google.gerrit.server.restapi.project;
 
 import com.google.gerrit.entities.AccountGroup;
+import com.google.gerrit.extensions.restapi.BadRequestException;
 import com.google.gerrit.extensions.restapi.Response;
 import com.google.gerrit.extensions.restapi.TopLevelResource;
 import com.google.gerrit.json.OutputFormat;
@@ -26,6 +27,12 @@ import org.kohsuke.args4j.Option;
  * <p>Defines the options that are supported by the list projects REST endpoint.
  */
 public abstract class AbstractListProjects implements ListProjects {
+  @Override
+  @Option(name = "--read-as", metaVar = "ACCOUNT", usage = "list projects visible to this account")
+  public void setReadAs(String account) throws BadRequestException {
+    ListProjects.super.setReadAs(account);
+  }
+
   @Override
   @Option(name = "--format", usage = "(deprecated) output format")
   public abstract void setFormat(OutputFormat fmt);

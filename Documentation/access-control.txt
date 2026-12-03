@@ -1671,7 +1671,19 @@ command, but also to the web UI results pagination size.
 [[capability_readAs]]
 === Read As
 
-Allow users to impersonate any user to see which refs they can read.
+Allow users to inspect which refs another user can read with
+link:cmd-ls-user-refs.html[`gerrit ls-user-refs`], and which projects they can
+see with the
+link:rest-api-projects.html#project-read-as[`read-as` project listing parameter]
+or the `--read-as` option of link:cmd-ls-projects.html[`gerrit ls-projects`].
+Project listing is not restricted to projects visible to the caller. A holder
+of this capability can discover project names, descriptions and readable branch
+SHAs that are otherwise inaccessible to them by selecting a target account
+with broader access. Selecting an administrator can expose all project names,
+including hidden projects when the `all` listing option is used. Consider this
+broader disclosure when granting Read As.
+
+This capability does not permit general REST API impersonation.
 
 
 [[capability_runAs]]

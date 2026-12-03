@@ -75,7 +75,8 @@ public class ListChildProjects implements RestReadView<ProjectResource> {
     return Response.ok(directChildProjects(rsrc.getNameKey()));
   }
 
-  private List<ProjectInfo> directChildProjects(Project.NameKey parent) throws RestApiException {
+  private List<ProjectInfo> directChildProjects(Project.NameKey parent)
+      throws RestApiException, PermissionBackendException {
     return queryProvider.get().withQuery("parent:" + parent.get()).withLimit(limit).apply().stream()
         .collect(toList());
   }

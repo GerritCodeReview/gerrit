@@ -1,0 +1,21 @@
+{
+  "comments": [
+    {
+      "unresolved": false,
+      "key": {
+        "uuid": "b823e216_67c4d595",
+        "filename": "/PATCHSET_LEVEL",
+        "patchSetId": 33
+      },
+      "lineNbr": 0,
+      "author": {
+        "id": 1085182
+      },
+      "writtenOn": "2026-12-03T10:12:08Z",
+      "side": 1,
+      "message": "I have limited time for Gerrit so I will leave it to current maintainers.",
+      "revId": "e0d0a6cc69f9ae02d6703dc8fc74a616f443cb04",
+      "serverId": "173816e5-2b9a-37c3-8a2e-48639d4f1153"
+    }
+  ]
+}

@@ -24,6 +24,30 @@
       "serverId": "173816e5-2b9a-37c3-8a2e-48639d4f1153"
     },
     {
+      "unresolved": false,
+      "key": {
+        "uuid": "659bec9d_61ed5e4f",
+        "filename": "/COMMIT_MSG",
+        "patchSetId": 1
+      },
+      "lineNbr": 19,
+      "author": {
+        "id": 1072905
+      },
+      "writtenOn": "2026-12-03T10:17:12Z",
+      "side": 1,
+      "message": "Done",
+      "parentUuid": "80742259_3c369d0e",
+      "range": {
+        "startLine": 19,
+        "startChar": 22,
+        "endLine": 19,
+        "endChar": 27
+      },
+      "revId": "0d19d05f49acb0845fd554f9be4a53de8ccd7659",
+      "serverId": "173816e5-2b9a-37c3-8a2e-48639d4f1153"
+    },
+    {
       "unresolved": true,
       "key": {
         "uuid": "b75e2ff6_a47a8d0a",
@@ -37,6 +61,30 @@
       "writtenOn": "2026-12-02T18:09:02Z",
       "side": 1,
       "message": "We\u0027re missing the Javadoc for all the other parameters.",
+      "range": {
+        "startLine": 181,
+        "startChar": 0,
+        "endLine": 185,
+        "endChar": 5
+      },
+      "revId": "0d19d05f49acb0845fd554f9be4a53de8ccd7659",
+      "serverId": "173816e5-2b9a-37c3-8a2e-48639d4f1153"
+    },
+    {
+      "unresolved": false,
+      "key": {
+        "uuid": "2b1f8f69_ff528eb6",
+        "filename": "java/com/google/gerrit/server/config/ConfigUtil.java",
+        "patchSetId": 1
+      },
+      "lineNbr": 185,
+      "author": {
+        "id": 1072905
+      },
+      "writtenOn": "2026-12-03T10:17:12Z",
+      "side": 1,
+      "message": "Done",
+      "parentUuid": "b75e2ff6_a47a8d0a",
       "range": {
         "startLine": 181,
         "startChar": 0,
@@ -70,6 +118,30 @@
       "serverId": "173816e5-2b9a-37c3-8a2e-48639d4f1153"
     },
     {
+      "unresolved": false,
+      "key": {
+        "uuid": "cc7a0ef9_449775bb",
+        "filename": "javatests/com/google/gerrit/pgm/http/jetty/ProjectQoSFilterTest.java",
+        "patchSetId": 1
+      },
+      "lineNbr": 135,
+      "author": {
+        "id": 1072905
+      },
+      "writtenOn": "2026-12-03T10:17:12Z",
+      "side": 1,
+      "message": "Done",
+      "parentUuid": "d97107b4_d355cf63",
+      "range": {
+        "startLine": 134,
+        "startChar": 0,
+        "endLine": 135,
+        "endChar": 32
+      },
+      "revId": "0d19d05f49acb0845fd554f9be4a53de8ccd7659",
+      "serverId": "173816e5-2b9a-37c3-8a2e-48639d4f1153"
+    },
+    {
       "unresolved": true,
       "key": {
         "uuid": "4e031ab5_f229da21",
@@ -93,6 +165,30 @@
       "serverId": "173816e5-2b9a-37c3-8a2e-48639d4f1153"
     },
     {
+      "unresolved": false,
+      "key": {
+        "uuid": "e8a14a9a_a4f7b65a",
+        "filename": "javatests/com/google/gerrit/pgm/http/jetty/ProjectQoSFilterTest.java",
+        "patchSetId": 1
+      },
+      "lineNbr": 141,
+      "author": {
+        "id": 1072905
+      },
+      "writtenOn": "2026-12-03T10:17:12Z",
+      "side": 1,
+      "message": "Done",
+      "parentUuid": "4e031ab5_f229da21",
+      "range": {
+        "startLine": 140,
+        "startChar": 0,
+        "endLine": 141,
+        "endChar": 31
+      },
+      "revId": "0d19d05f49acb0845fd554f9be4a53de8ccd7659",
+      "serverId": "173816e5-2b9a-37c3-8a2e-48639d4f1153"
+    },
+    {
       "unresolved": true,
       "key": {
         "uuid": "88c2be70_e6f995b5",
@@ -106,6 +202,30 @@
       "writtenOn": "2026-12-02T18:09:02Z",
       "side": 1,
       "message": "```suggestion\n  private void assertMaxWaitTimeoutEqualsTo(String maxWait, long expectedMillis) throws Exception {\n```",
+      "range": {
+        "startLine": 144,
+        "startChar": 15,
+        "endLine": 144,
+        "endChar": 28
+      },
+      "revId": "0d19d05f49acb0845fd554f9be4a53de8ccd7659",
+      "serverId": "173816e5-2b9a-37c3-8a2e-48639d4f1153"
+    },
+    {
+      "unresolved": false,
+      "key": {
+        "uuid": "0e34d0ac_1f48d95f",
+        "filename": "javatests/com/google/gerrit/pgm/http/jetty/ProjectQoSFilterTest.java",
+        "patchSetId": 1
+      },
+      "lineNbr": 144,
+      "author": {
+        "id": 1072905
+      },
+      "writtenOn": "2026-12-03T10:17:12Z",
+      "side": 1,
+      "message": "Done",
+      "parentUuid": "88c2be70_e6f995b5",
       "range": {
         "startLine": 144,
         "startChar": 15,

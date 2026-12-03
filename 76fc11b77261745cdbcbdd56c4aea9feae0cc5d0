@@ -24,6 +24,30 @@
       "serverId": "173816e5-2b9a-37c3-8a2e-48639d4f1153"
     },
     {
+      "unresolved": false,
+      "key": {
+        "uuid": "7080900e_1a1bb675",
+        "filename": "/COMMIT_MSG",
+        "patchSetId": 2
+      },
+      "lineNbr": 16,
+      "author": {
+        "id": 1072905
+      },
+      "writtenOn": "2026-12-03T10:17:12Z",
+      "side": 1,
+      "message": "Done",
+      "parentUuid": "ceae6cb7_02760982",
+      "range": {
+        "startLine": 16,
+        "startChar": 52,
+        "endLine": 16,
+        "endChar": 56
+      },
+      "revId": "76fc11b77261745cdbcbdd56c4aea9feae0cc5d0",
+      "serverId": "173816e5-2b9a-37c3-8a2e-48639d4f1153"
+    },
+    {
       "unresolved": true,
       "key": {
         "uuid": "77d0c0c9_ce92effe",
@@ -37,6 +61,30 @@
       "writtenOn": "2026-12-02T17:13:14Z",
       "side": 1,
       "message": "The documentation says: `If 0 is supplied, the maximum age is infinite and connections will not\nabort until the client disconnects.`\n\nAlso the ticket reports as expected behaviour that `0 should disable the queue timeout`.\n\nHowever, in `ProjectQoSFilter` [1] we only set maxwait if the value is positive, leaving the Jetty\u0027s default otherwise.\n\nConsider updating the ticket and the documentation, even as a followup.\n\n[1]: https://gerrit.googlesource.com/gerrit/+/refs/heads/master/java/com/google/gerrit/pgm/http/jetty/ProjectQoSFilter.java#167",
+      "range": {
+        "startLine": 24,
+        "startChar": 30,
+        "endLine": 24,
+        "endChar": 45
+      },
+      "revId": "76fc11b77261745cdbcbdd56c4aea9feae0cc5d0",
+      "serverId": "173816e5-2b9a-37c3-8a2e-48639d4f1153"
+    },
+    {
+      "unresolved": false,
+      "key": {
+        "uuid": "91686398_84e3c3dd",
+        "filename": "/COMMIT_MSG",
+        "patchSetId": 2
+      },
+      "lineNbr": 24,
+      "author": {
+        "id": 1072905
+      },
+      "writtenOn": "2026-12-03T10:17:12Z",
+      "side": 1,
+      "message": "The followup tackles exactly the `0` case",
+      "parentUuid": "77d0c0c9_ce92effe",
       "range": {
         "startLine": 24,
         "startChar": 30,

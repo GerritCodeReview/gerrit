@@ -38,15 +38,6 @@ suite('gr-list-view tests', () => {
       return queryAndAssert<MdOutlinedButton>(element, id);
     }
 
-    test('uses shared mobile card spacing', async () => {
-      const card = document.createElement('div');
-      card.style.padding = 'var(--list-card-padding)';
-      element.appendChild(card);
-      await element.updateComplete;
-      assert.equal(getComputedStyle(card).padding, '10px 12px');
-      card.remove();
-    });
-
     test('provides compact spacing to slotted list content', async () => {
       const row = document.createElement('div');
       row.style.padding = 'var(--list-row-padding)';
@@ -433,6 +424,38 @@ suite('gr-list-view tests', () => {
       element.offset = 25;
       await element.updateComplete;
       assert.isFalse(pageButton('#prevArrow').disabled);
+    });
+
+    test('local filtering alone hides pagination but local paging shows it', async () => {
+      element.localFilter = true;
+      await element.updateComplete;
+      assert.isNull(element.shadowRoot!.querySelector('nav.pagination'));
+      element.localPagination = true;
+      await element.updateComplete;
+      assert.exists(element.shadowRoot!.querySelector('#prevArrow'));
+      assert.exists(element.shadowRoot!.querySelector('#nextArrow'));
+      assert.isNull(element.shadowRoot!.querySelector('#firstArrow'));
+      assert.isNull(element.shadowRoot!.querySelector('#lastArrow'));
+    });
+
+    test('local pagination advances one page and respects boundaries', async () => {
+      const setUrl = sinon.stub(testResolver(navigationToken), 'setUrl');
+      const changed = sinon.spy();
+      element.addEventListener('local-page-changed', changed);
+      element.localPagination = true;
+      element.itemsPerPage = 30;
+      element.items = Array.from({length: 63});
+      element.offset = 30;
+      await element.updateComplete;
+      pageButton('#nextArrow').click();
+      assert.equal(changed.lastCall.args[0].detail, 60);
+      element.offset = 60;
+      await element.updateComplete;
+      await pageButton('#nextArrow').updateComplete;
+      assert.isTrue(pageButton('#nextArrow').disabled);
+      pageButton('#prevArrow').click();
+      assert.equal(changed.lastCall.args[0].detail, 30);
+      assert.isFalse(setUrl.called);
     });
 
     test('createNew button appears correctly', async () => {

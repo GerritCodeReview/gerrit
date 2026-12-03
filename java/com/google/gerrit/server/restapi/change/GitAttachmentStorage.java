@@ -52,7 +52,7 @@ public class GitAttachmentStorage implements AttachmentStorage {
         ObjectInserter inserter = repo.newObjectInserter()) {
       ObjectId blob = inserter.idFor(Constants.OBJ_BLOB, bytes);
       if (!blob.name().equals(id))
-        throw new IOException("Attachment ID does not match stored bytes");
+        throw new IOException("Attachment ID does not match image bytes");
       boolean inserted = false;
       String refName = RefNames.refsAttachmentsPrefix(changeId) + "meta";
       for (int attempt = 0; attempt < 20; attempt++) {
@@ -67,7 +67,7 @@ public class GitAttachmentStorage implements AttachmentStorage {
         images.put(id, blob);
         if (save(repo, inserter, refName, oldRef, images)) return;
       }
-      throw new IOException("Concurrent attachment uploads prevented this upload");
+      throw new IOException("Concurrent image uploads prevented this upload");
     }
   }
 
@@ -98,7 +98,7 @@ public class GitAttachmentStorage implements AttachmentStorage {
         if (images.remove(id) == null) return;
         if (save(repo, inserter, refName, oldRef, images)) return;
       }
-      throw new IOException("Concurrent attachment updates prevented deletion");
+      throw new IOException("Concurrent image updates prevented deleting an image");
     }
   }
 

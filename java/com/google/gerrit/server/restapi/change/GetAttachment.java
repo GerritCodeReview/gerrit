@@ -32,6 +32,10 @@ public class GetAttachment implements RestReadView<Attachments.AttachmentResourc
   @Override
   public Response<?> apply(Attachments.AttachmentResource attachment)
       throws IOException, ResourceNotFoundException {
+    var directUrl = store.directReadUrl(attachment.change, attachment.id);
+    if (directUrl.isPresent()) {
+      return Response.redirect(directUrl.get());
+    }
     AttachmentStore.Download download = store.read(attachment.change, attachment.id);
     BinaryResult result =
         BinaryResult.create(download.bytes()).setContentType(download.contentType());

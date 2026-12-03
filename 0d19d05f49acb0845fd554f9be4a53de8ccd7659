@@ -257,6 +257,30 @@
       },
       "revId": "0d19d05f49acb0845fd554f9be4a53de8ccd7659",
       "serverId": "173816e5-2b9a-37c3-8a2e-48639d4f1153"
+    },
+    {
+      "unresolved": false,
+      "key": {
+        "uuid": "7d939511_cd2be6c0",
+        "filename": "javatests/com/google/gerrit/pgm/http/jetty/ProjectQoSFilterTest.java",
+        "patchSetId": 1
+      },
+      "lineNbr": 157,
+      "author": {
+        "id": 1072905
+      },
+      "writtenOn": "2026-12-03T10:21:03Z",
+      "side": 1,
+      "message": "Done",
+      "parentUuid": "6926d669_962a6d9b",
+      "range": {
+        "startLine": 149,
+        "startChar": 0,
+        "endLine": 157,
+        "endChar": 90
+      },
+      "revId": "0d19d05f49acb0845fd554f9be4a53de8ccd7659",
+      "serverId": "173816e5-2b9a-37c3-8a2e-48639d4f1153"
     }
   ]
 }

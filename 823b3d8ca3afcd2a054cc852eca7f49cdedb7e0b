@@ -16,6 +16,24 @@
       "message": "```suggestion\nlink:cmd-ls-user-refs.html[`gerrit ls-user-refs`], and which projects they can see with\n```",
       "revId": "823b3d8ca3afcd2a054cc852eca7f49cdedb7e0b",
       "serverId": "173816e5-2b9a-37c3-8a2e-48639d4f1153"
+    },
+    {
+      "unresolved": false,
+      "key": {
+        "uuid": "60f3672c_f5d5dbd2",
+        "filename": "Documentation/access-control.txt",
+        "patchSetId": 1
+      },
+      "lineNbr": 1675,
+      "author": {
+        "id": 1002666
+      },
+      "writtenOn": "2026-12-03T22:07:29Z",
+      "side": 1,
+      "message": "Done",
+      "parentUuid": "a3b96a9e_f95db863",
+      "revId": "823b3d8ca3afcd2a054cc852eca7f49cdedb7e0b",
+      "serverId": "173816e5-2b9a-37c3-8a2e-48639d4f1153"
     }
   ]
 }

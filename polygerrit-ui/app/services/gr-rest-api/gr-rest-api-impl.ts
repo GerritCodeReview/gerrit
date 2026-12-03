@@ -114,6 +114,7 @@ import {
 } from '../../types/diff';
 import {
   GetDiffCommentsOutput,
+  RepoListStatus,
   RestApiService,
   SubmittabilityInfo,
 } from './gr-rest-api';
@@ -123,6 +124,7 @@ import {
   createDefaultEditPrefs,
   createDefaultPreferences,
   HttpMethod,
+  RepoState,
   ReviewerState,
 } from '../../constants/constants';
 import {firePageError, fireServerError} from '../../utils/event-util';
@@ -1683,27 +1685,36 @@ export class GrRestApiServiceImpl implements RestApiService, Finalizable {
   _getReposUrl(
     filter: string | undefined,
     reposPerPage: number,
-    offset?: number
+    offset?: number,
+    status?: RepoListStatus
   ): [boolean, string] {
-    const defaultFilter = '';
-    offset = offset || 0;
-    filter ??= defaultFilter;
-    const encodedFilter = encodeURIComponent(filter);
-
-    if (filter.includes(':')) {
-      // If the filter includes a semicolon, the user is using a more complex
-      // query so we trust them and don't do any magic under the hood.
-      return [
-        true,
-        `/projects/?n=${reposPerPage + 1}&S=${offset}` +
-          `&query=${encodedFilter}`,
-      ];
+    filter ??= '';
+    offset ??= 0;
+    status ??= 'all';
+    // A standalone state search takes precedence over the dropdown.
+    switch (filter.trim().toLowerCase()) {
+      case 'state:active':
+        status = RepoState.ACTIVE;
+        filter = '';
+        break;
+      case 'state:read-only':
+        status = RepoState.READ_ONLY;
+        filter = '';
+        break;
+      case 'state:hidden':
+        status = RepoState.HIDDEN;
+        filter = '';
+        break;
     }
-
-    return [
-      false,
-      `/projects/?n=${reposPerPage + 1}&S=${offset}` + `&d=&m=${encodedFilter}`,
-    ];
+    const base = `/projects/?n=${reposPerPage + 1}&S=${offset}`;
+    const state =
+      status === 'all' ? '' : `&state=${encodeURIComponent(status)}`;
+    if (filter.includes(':')) {
+      // Do not validate the backend's query grammar in the client.
+      // Indexed queries do not support all List Projects state filters.
+      return [true, `${base}&query=${encodeURIComponent(filter)}`];
+    }
+    return [false, `${base}&d=&m=${encodeURIComponent(filter)}${state}`];
   }
 
   invalidateGroupsCache() {
@@ -1726,12 +1737,18 @@ export class GrRestApiServiceImpl implements RestApiService, Finalizable {
     this._restApiHelper.invalidateFetchPromisesPrefix('/accounts/self/emails');
   }
 
-  getGroups(filter: string, groupsPerPage: number, offset?: number) {
+  getGroups(
+    filter: string,
+    groupsPerPage: number,
+    offset?: number,
+    errFn?: ErrorCallback
+  ) {
     const url = this._getGroupsUrl(filter, groupsPerPage, offset);
 
     return this._restApiHelper.fetchCacheJSON({
       url,
       anonymizedUrl: '/groups/?*',
+      errFn,
     }) as Promise<GroupNameToGroupInfoMap | undefined>;
   }
 
@@ -1740,9 +1757,15 @@ export class GrRestApiServiceImpl implements RestApiService, Finalizable {
     reposPerPage: number,
     offset?: number,
     errFn?: ErrorCallback,
-    requestOrigin?: string
+    requestOrigin?: string,
+    status?: RepoListStatus
   ): Promise<ProjectInfoWithName[] | undefined> {
-    const [isQuery, url] = this._getReposUrl(filter, reposPerPage, offset);
+    const [isQuery, url] = this._getReposUrl(
+      filter,
+      reposPerPage,
+      offset,
+      status
+    );
     // If the request is a query then return the response directly as the result
     // will already be the expected array. If it is not a query, transform the
     // map to an array.

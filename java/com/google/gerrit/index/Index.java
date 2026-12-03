@@ -175,6 +175,11 @@ public interface Index<K, V> {
     return Optional.empty();
   }
 
+  /** Returns a matcher that matches full-text fields in memory like this index, if any. */
+  default Optional<FullTextMatcher> getFullTextMatcher() {
+    return Optional.empty();
+  }
+
   /**
    * Creates a snapshot of the index.
    *

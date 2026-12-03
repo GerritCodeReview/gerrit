@@ -28,6 +28,7 @@ import com.google.gerrit.entities.Change;
 import com.google.gerrit.entities.InternalGroup;
 import com.google.gerrit.entities.Project;
 import com.google.gerrit.entities.Project.NameKey;
+import com.google.gerrit.index.FullTextMatcher;
 import com.google.gerrit.index.Index;
 import com.google.gerrit.index.IndexConfig;
 import com.google.gerrit.index.QueryOptions;
@@ -60,6 +61,7 @@ import java.util.Comparator;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.Optional;
 import java.util.Set;
 import java.util.stream.IntStream;
 import java.util.stream.Stream;
@@ -266,6 +268,7 @@ public abstract class AbstractFakeIndex<K, V, D> implements Index<K, V> {
     private final ChangeData.Factory changeDataFactory;
     private final boolean skipMergable;
     private final IndexConfig indexConfig;
+    @Nullable private volatile FullTextMatcher fullTextMatcher;
 
     @Inject
     @VisibleForTesting
@@ -334,6 +337,17 @@ public abstract class AbstractFakeIndex<K, V, D> implements Index<K, V> {
 
     @Override
     public void insert(ChangeData obj) {}
+
+    /** Sets the full-text matcher to provide, or none if null. */
+    @VisibleForTesting
+    public void setFullTextMatcher(@Nullable FullTextMatcher fullTextMatcher) {
+      this.fullTextMatcher = fullTextMatcher;
+    }
+
+    @Override
+    public Optional<FullTextMatcher> getFullTextMatcher() {
+      return Optional.ofNullable(fullTextMatcher);
+    }
 
     @Override
     public void deleteByValue(ChangeData value) {

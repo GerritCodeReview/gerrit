@@ -25,13 +25,17 @@ import static org.junit.Assume.assumeFalse;
 import static org.junit.Assume.assumeTrue;
 
 import com.google.common.collect.ImmutableList;
+import com.google.common.collect.Iterables;
 import com.google.gerrit.acceptance.UseClockStep;
 import com.google.gerrit.acceptance.config.GerritConfig;
 import com.google.gerrit.entities.Account;
 import com.google.gerrit.entities.Change;
 import com.google.gerrit.entities.Permission;
 import com.google.gerrit.entities.Project;
+import com.google.gerrit.entities.SubmitRequirementExpression;
+import com.google.gerrit.entities.SubmitRequirementExpressionResult;
 import com.google.gerrit.extensions.common.ChangeInfo;
+import com.google.gerrit.index.FullTextMatcher;
 import com.google.gerrit.index.PaginationType;
 import com.google.gerrit.index.query.Predicate;
 import com.google.gerrit.index.query.QueryParseException;
@@ -39,6 +43,7 @@ import com.google.gerrit.index.testing.AbstractFakeIndex;
 import com.google.gerrit.server.config.AllProjectsName;
 import com.google.gerrit.server.group.SystemGroupBackend;
 import com.google.gerrit.server.index.change.ChangeIndexCollection;
+import com.google.gerrit.server.project.SubmitRequirementsEvaluatorImpl;
 import com.google.gerrit.testing.InMemoryModule;
 import com.google.inject.Guice;
 import com.google.inject.Inject;
@@ -47,6 +52,7 @@ import java.util.List;
 import org.eclipse.jgit.junit.TestRepository;
 import org.eclipse.jgit.lib.Config;
 import org.eclipse.jgit.lib.Repository;
+import org.eclipse.jgit.revwalk.RevCommit;
 import org.junit.Test;
 
 /**
@@ -55,7 +61,21 @@ import org.junit.Test;
  * results as production indices.
  */
 public abstract class FakeQueryChangesTest extends AbstractQueryChangesTest {
+  /** Matches within words, unlike the simplified matcher. Leaves "undecided" to the index. */
+  private static final FullTextMatcher SUBSTRING_MATCHER =
+      value ->
+          values -> {
+            if (Iterables.any(values, fieldValue -> fieldValue.contains("undecided"))) {
+              return FullTextMatcher.Result.NEEDS_INDEX;
+            }
+            return Iterables.any(values, fieldValue -> fieldValue.contains(value))
+                ? FullTextMatcher.Result.MATCH
+                : FullTextMatcher.Result.NO_MATCH;
+          };
+
   @Inject private ChangeIndexCollection changeIndexCollection;
+  @Inject private ChangeData.Factory changeDataFactory;
+  @Inject private SubmitRequirementsEvaluatorImpl submitRequirementsEvaluator;
   @Inject protected AllProjectsName allProjects;
 
   @Override
@@ -304,6 +324,86 @@ public abstract class FakeQueryChangesTest extends AbstractQueryChangesTest {
     // the empty-read count drops.
     long emptyReads = idx.getResultsSizes().stream().filter(size -> size == 0).count();
     assertThat(emptyReads).isEqualTo(2);
+  }
+
+  @Test
+  public void inMemoryMatchingUsesFullTextMatcherOfIndex() throws Exception {
+    Project.NameKey project = Project.nameKey("repo");
+    repo = createAndOpenProject(project);
+    Change change = insertChangeWithMessage(project, "prefixed wifi");
+    ChangeData changeData = changeDataFactory.create(project, change.getId());
+    String expression = "message:fix";
+    // The simplified matcher only matches whole words.
+    assertThat(evaluateExpression(expression, changeData))
+        .isEqualTo(SubmitRequirementExpressionResult.Status.FAIL);
+
+    getFakeChangeIndex().setFullTextMatcher(SUBSTRING_MATCHER);
+
+    assertThat(evaluateExpression(expression, changeData))
+        .isEqualTo(SubmitRequirementExpressionResult.Status.PASS);
+    assertThat(
+            gApi.changes()
+                .id(project.get(), change.getId().get())
+                .evaluateChangeQueryExpression()
+                .withExpression(expression)
+                .get()
+                .status)
+        .isTrue();
+  }
+
+  @Test
+  public void undecidedChangeIsMatchedInMemoryByDefault() throws Exception {
+    Project.NameKey project = Project.nameKey("repo");
+    repo = createAndOpenProject(project);
+    Change change = insertChangeWithMessage(project, "undecided prefixed wifi");
+    ChangeData changeData = changeDataFactory.create(project, change.getId());
+    AbstractFakeIndex.FakeChangeIndex index = getFakeChangeIndex();
+    index.setFullTextMatcher(SUBSTRING_MATCHER);
+    index.resetQueryCount();
+
+    // The simplified matcher only matches whole words.
+    assertThat(evaluateExpression("message:fix", changeData))
+        .isEqualTo(SubmitRequirementExpressionResult.Status.FAIL);
+    assertThat(evaluateExpression("message:\"prefixed wifi\"", changeData))
+        .isEqualTo(SubmitRequirementExpressionResult.Status.PASS);
+    assertThat(index.getQueryCount()).isEqualTo(0);
+  }
+
+  @Test
+  @GerritConfig(name = "index.fullTextIndexFallback", value = "true")
+  public void undecidedChangeIsMatchedByIndexIfEnabled() throws Exception {
+    Project.NameKey project = Project.nameKey("repo");
+    repo = createAndOpenProject(project);
+    Change change = insertChangeWithMessage(project, "undecided wifi fix");
+    ChangeData changeData = changeDataFactory.create(project, change.getId());
+    AbstractFakeIndex.FakeChangeIndex index = getFakeChangeIndex();
+    index.setFullTextMatcher(SUBSTRING_MATCHER);
+    index.resetQueryCount();
+
+    assertThat(evaluateExpression("message:\"wifi fix\"", changeData))
+        .isEqualTo(SubmitRequirementExpressionResult.Status.PASS);
+    assertThat(index.getQueryCount()).isEqualTo(1);
+
+    // Matches in memory, but the index no longer has the change.
+    index.delete(change.getId());
+    assertThat(evaluateExpression("message:\"wifi fix\"", changeData))
+        .isEqualTo(SubmitRequirementExpressionResult.Status.FAIL);
+  }
+
+  private SubmitRequirementExpressionResult.Status evaluateExpression(
+      String expression, ChangeData changeData) {
+    return submitRequirementsEvaluator
+        .evaluateExpression(SubmitRequirementExpression.create(expression), changeData)
+        .status();
+  }
+
+  private Change insertChangeWithMessage(Project.NameKey project, String message) throws Exception {
+    RevCommit commit = repo.parseBody(repo.commit().message(message).create());
+    return insert(project, newChangeForCommit(repo, commit));
+  }
+
+  private AbstractFakeIndex.FakeChangeIndex getFakeChangeIndex() {
+    return (AbstractFakeIndex.FakeChangeIndex) changeIndexCollection.getSearchIndex();
   }
 
   @SuppressWarnings("unused")

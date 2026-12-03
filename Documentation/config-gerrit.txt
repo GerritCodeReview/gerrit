@@ -4304,6 +4304,25 @@ might not be immediately available after the write request.
 +
 Defaults to `false`.
 
+[[index.fullTextIndexFallback]]index.fullTextIndexFallback::
++
+Whether to query the index when a full-text predicate cannot be
+matched in memory.
++
+link:config-submit-requirements.html[Submit requirements], project watch
+filters and the
+link:rest-api-changes.html#evaluate-change-query-expression[Evaluate
+Change Query Expression] REST endpoint match changes in memory. If the
+index provides a full-text matcher, predicates such as `message` match
+like in a search. When the matcher cannot decide a change, `true`
+queries the index, which may hold an older version of the change or
+none at all. `false` uses a simplified matcher that can disagree with a
+search.
++
+Has no effect if the index has no full-text matcher.
++
+Defaults to `false`.
+
 [[label]]
 === Section label
 

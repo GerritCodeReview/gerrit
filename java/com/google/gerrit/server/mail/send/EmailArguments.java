@@ -46,6 +46,7 @@ import com.google.gerrit.server.project.ProjectCache;
 import com.google.gerrit.server.query.account.InternalAccountQuery;
 import com.google.gerrit.server.query.change.ChangeData;
 import com.google.gerrit.server.query.change.ChangeQueryBuilder;
+import com.google.gerrit.server.query.change.FullTextPredicateRewriter;
 import com.google.gerrit.server.ssh.SshAdvertisedAddresses;
 import com.google.gerrit.server.update.RetryHelper;
 import com.google.gerrit.server.validators.OutgoingEmailValidationListener;
@@ -96,6 +97,7 @@ public class EmailArguments {
   public final List<String> sshAddresses;
   public final SitePaths site;
   public final Provider<ChangeQueryBuilder> queryBuilder;
+  public final FullTextPredicateRewriter fullTextPredicateRewriter;
   public final ChangeData.Factory changeDataFactory;
   public final Provider<SoySauce> soySauce;
   public final EmailSettings settings;
@@ -129,6 +131,7 @@ public class EmailArguments {
       DynamicItem<UrlFormatter> urlFormatter,
       AllProjectsName allProjectsName,
       Provider<ChangeQueryBuilder> queryBuilder,
+      FullTextPredicateRewriter fullTextPredicateRewriter,
       ChangeData.Factory changeDataFactory,
       @MailTemplates Provider<SoySauce> soySauce,
       EmailSettings settings,
@@ -161,6 +164,7 @@ public class EmailArguments {
     this.urlFormatter = urlFormatter;
     this.allProjectsName = allProjectsName;
     this.queryBuilder = queryBuilder;
+    this.fullTextPredicateRewriter = fullTextPredicateRewriter;
     this.changeDataFactory = changeDataFactory;
     this.soySauce = soySauce;
     this.settings = settings;

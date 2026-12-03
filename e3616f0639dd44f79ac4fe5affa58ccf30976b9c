@@ -1,0 +1,119 @@
+{
+  "comments": [
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "6ce4a223_b1d18478",
+        "filename": "java/com/google/gerrit/pgm/http/jetty/ProjectQoSFilter.java",
+        "patchSetId": 4
+      },
+      "lineNbr": 69,
+      "author": {
+        "id": 1006192
+      },
+      "writtenOn": "2026-12-03T21:02:14Z",
+      "side": 1,
+      "message": "There\u0027s nothing wrong with exposing the default for the max wait, not only in tests.\n\n```suggestion\n  public static final long DEFAULT_MAX_WAIT_MINUTES \u003d 5;\n```",
+      "range": {
+        "startLine": 69,
+        "startChar": 2,
+        "endLine": 69,
+        "endChar": 27
+      },
+      "revId": "e3616f0639dd44f79ac4fe5affa58ccf30976b9c",
+      "serverId": "173816e5-2b9a-37c3-8a2e-48639d4f1153"
+    },
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "62192d39_2afe6d57",
+        "filename": "javatests/com/google/gerrit/server/config/ConfigUtilTest.java",
+        "patchSetId": 4
+      },
+      "lineNbr": 195,
+      "author": {
+        "id": 1006192
+      },
+      "writtenOn": "2026-12-03T21:02:14Z",
+      "side": 1,
+      "message": "```suggestion\n        .isEqualTo(300000L);\n```",
+      "range": {
+        "startLine": 195,
+        "startChar": 19,
+        "endLine": 195,
+        "endChar": 25
+      },
+      "revId": "e3616f0639dd44f79ac4fe5affa58ccf30976b9c",
+      "serverId": "173816e5-2b9a-37c3-8a2e-48639d4f1153"
+    },
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "c6f2c885_a4088c2d",
+        "filename": "javatests/com/google/gerrit/server/config/ConfigUtilTest.java",
+        "patchSetId": 4
+      },
+      "lineNbr": 199,
+      "author": {
+        "id": 1006192
+      },
+      "writtenOn": "2026-12-03T21:02:14Z",
+      "side": 1,
+      "message": "```suggestion\n        .isEqualTo(300000L);\n```",
+      "range": {
+        "startLine": 199,
+        "startChar": 19,
+        "endLine": 199,
+        "endChar": 25
+      },
+      "revId": "e3616f0639dd44f79ac4fe5affa58ccf30976b9c",
+      "serverId": "173816e5-2b9a-37c3-8a2e-48639d4f1153"
+    },
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "2946992b_8cb7a793",
+        "filename": "javatests/com/google/gerrit/server/config/ConfigUtilTest.java",
+        "patchSetId": 4
+      },
+      "lineNbr": 203,
+      "author": {
+        "id": 1006192
+      },
+      "writtenOn": "2026-12-03T21:02:14Z",
+      "side": 1,
+      "message": "```suggestion\n        .isEqualTo(120000L);\n```",
+      "range": {
+        "startLine": 203,
+        "startChar": 19,
+        "endLine": 203,
+        "endChar": 25
+      },
+      "revId": "e3616f0639dd44f79ac4fe5affa58ccf30976b9c",
+      "serverId": "173816e5-2b9a-37c3-8a2e-48639d4f1153"
+    },
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "d7eaa993_396f6561",
+        "filename": "javatests/com/google/gerrit/server/config/ConfigUtilTest.java",
+        "patchSetId": 4
+      },
+      "lineNbr": 207,
+      "author": {
+        "id": 1006192
+      },
+      "writtenOn": "2026-12-03T21:02:14Z",
+      "side": 1,
+      "message": "```suggestion\n        .isEqualTo(90000L);\n```",
+      "range": {
+        "startLine": 207,
+        "startChar": 19,
+        "endLine": 207,
+        "endChar": 24
+      },
+      "revId": "e3616f0639dd44f79ac4fe5affa58ccf30976b9c",
+      "serverId": "173816e5-2b9a-37c3-8a2e-48639d4f1153"
+    }
+  ]
+}

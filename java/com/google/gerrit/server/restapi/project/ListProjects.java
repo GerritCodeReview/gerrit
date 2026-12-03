@@ -17,6 +17,7 @@ package com.google.gerrit.server.restapi.project;
 import com.google.gerrit.entities.AccountGroup;
 import com.google.gerrit.entities.RefNames;
 import com.google.gerrit.extensions.common.ProjectInfo;
+import com.google.gerrit.extensions.restapi.BadRequestException;
 import com.google.gerrit.extensions.restapi.Response;
 import com.google.gerrit.extensions.restapi.RestReadView;
 import com.google.gerrit.extensions.restapi.TopLevelResource;
@@ -74,6 +75,12 @@ public interface ListProjects extends RestReadView<TopLevelResource> {
     abstract boolean matches(Repository git) throws IOException;
 
     abstract boolean useMatch();
+  }
+
+  /** Sets the account whose project visibility should be used instead of the caller's. */
+  default void setReadAs(String account) throws BadRequestException {
+    throw new BadRequestException(
+        "read-as is not supported by this project listing implementation");
   }
 
   void setFormat(OutputFormat fmt);

@@ -26,6 +26,30 @@
     {
       "unresolved": false,
       "key": {
+        "uuid": "f5481079_bdc6039e",
+        "filename": "/COMMIT_MSG",
+        "patchSetId": 3
+      },
+      "lineNbr": 29,
+      "author": {
+        "id": 3255163
+      },
+      "writtenOn": "2026-12-03T09:16:57Z",
+      "side": 1,
+      "message": "Done in PS4, the connection is no longer closed. If the handler has read the first byte of a pipelined request, it hands that byte back through Connection.UpgradeTo#onUpgradeTo() before the stream completes. Jetty\u0027s HttpConnection adds those bytes to its request buffer, so the next request is parsed and served on the same connection. ClientDisconnectHandlerTest#pipelinedRequestIsServedAfterResponse covers this, and a second test covers the same case with httpd.enableProxyProtocol. The close() that\u0027s left is only a fallback for a connection that doesn\u0027t take the bytes back, which doesn\u0027t happen with HttpConnection.\n\nAs for git: it uses libcurl, which removed HTTP/1.1 pipelining in 7.65.0 (2019), and browsers don\u0027t pipeline either. Smart HTTP also sends GET info/refs and then waits for the response before its POST. So git never got here in the first place. Even if a client does pipeline, it now gets the same connection behaviour as without this change.",
+      "parentUuid": "fb5b5be2_ff61e1e1",
+      "range": {
+        "startLine": 27,
+        "startChar": 32,
+        "endLine": 29,
+        "endChar": 44
+      },
+      "revId": "4139a5c486d1884e1ab859a8e6ff478ad9045bba",
+      "serverId": "173816e5-2b9a-37c3-8a2e-48639d4f1153"
+    },
+    {
+      "unresolved": false,
+      "key": {
         "uuid": "3d930d7e_7c6e0461",
         "filename": "/PATCHSET_LEVEL",
         "patchSetId": 3

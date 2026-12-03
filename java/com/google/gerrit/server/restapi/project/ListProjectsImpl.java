@@ -39,6 +39,7 @@ import com.google.gerrit.extensions.restapi.BadRequestException;
 import com.google.gerrit.extensions.restapi.BinaryResult;
 import com.google.gerrit.extensions.restapi.MethodNotAllowedException;
 import com.google.gerrit.extensions.restapi.Response;
+import com.google.gerrit.extensions.restapi.RestApiException;
 import com.google.gerrit.extensions.restapi.TopLevelResource;
 import com.google.gerrit.extensions.restapi.Url;
 import com.google.gerrit.index.project.ProjectField;
@@ -100,15 +101,25 @@ import org.eclipse.jgit.lib.Repository;
 public class ListProjectsImpl extends AbstractListProjects {
   private static final FluentLogger logger = FluentLogger.forEnclosingClass();
 
-  private final CurrentUser currentUser;
+  private final ProjectReadAs readAsResolver;
   private final ProjectCache projectCache;
   private final GroupResolver groupResolver;
-  private final GroupControl.Factory groupControlFactory;
+  private final GroupControl.GenericFactory groupControlFactory;
   private final GitRepositoryManager repoManager;
   private final PermissionBackend permissionBackend;
   private final ProjectNode.Factory projectNodeFactory;
   private final WebLinks webLinks;
   private final RegexCompiler regexCompiler;
+
+  private CurrentUser visibilityUser;
+  private String readAs;
+  private boolean readAsResolved;
+
+  @Override
+  public void setReadAs(String account) {
+    readAs = account;
+    readAsResolved = false;
+  }
 
   @Override
   public void setFormat(OutputFormat fmt) {
@@ -195,9 +206,10 @@ public class ListProjectsImpl extends AbstractListProjects {
   @Inject
   protected ListProjectsImpl(
       CurrentUser currentUser,
+      ProjectReadAs readAsResolver,
       ProjectCache projectCache,
       GroupResolver groupResolver,
-      GroupControl.Factory groupControlFactory,
+      GroupControl.GenericFactory groupControlFactory,
       GitRepositoryManager repoManager,
       PermissionBackend permissionBackend,
       ProjectNode.Factory projectNodeFactory,
@@ -206,7 +218,8 @@ public class ListProjectsImpl extends AbstractListProjects {
       Provider<QueryProjects> queryProjectsProvider,
       @GerritServerConfig Config config,
       ProjectIndexCollection projectIndexes) {
-    this.currentUser = currentUser;
+    this.visibilityUser = currentUser;
+    this.readAsResolver = readAsResolver;
     this.projectCache = projectCache;
     this.groupResolver = groupResolver;
     this.groupControlFactory = groupControlFactory;
@@ -238,7 +251,7 @@ public class ListProjectsImpl extends AbstractListProjects {
 
   @Override
   public Response<Object> apply(TopLevelResource resource)
-      throws BadRequestException, PermissionBackendException {
+      throws RestApiException, PermissionBackendException {
     if (format == OutputFormat.TEXT) {
       ByteArrayOutputStream buf = new ByteArrayOutputStream();
       displayToStream(buf);
@@ -252,7 +265,8 @@ public class ListProjectsImpl extends AbstractListProjects {
 
   @Override
   public SortedMap<String, ProjectInfo> apply()
-      throws BadRequestException, PermissionBackendException {
+      throws RestApiException, PermissionBackendException {
+    resolveReadAs();
     Optional<String> projectQuery = expressAsProjectsQuery();
     if (projectQuery.isPresent()) {
       return applyAsQuery(projectQuery.get());
@@ -307,10 +321,12 @@ public class ListProjectsImpl extends AbstractListProjects {
     return queries.isEmpty() ? "" : Joiner.on(" AND ").join(queries);
   }
 
-  private SortedMap<String, ProjectInfo> applyAsQuery(String query) throws BadRequestException {
+  private SortedMap<String, ProjectInfo> applyAsQuery(String query)
+      throws RestApiException, PermissionBackendException {
     try {
       return queryProjectsProvider
           .get()
+          .withVisibilityUser(visibilityUser)
           .withQuery(query)
           .withStart(start)
           .withLimit(limit)
@@ -331,7 +347,8 @@ public class ListProjectsImpl extends AbstractListProjects {
     return p;
   }
 
-  private void printQueryResults(String query, PrintWriter out) throws BadRequestException {
+  private void printQueryResults(String query, PrintWriter out)
+      throws RestApiException, PermissionBackendException {
     try {
       if (format.isJson()) {
         format.newGson().toJson(applyAsQuery(query), out);
@@ -347,9 +364,16 @@ public class ListProjectsImpl extends AbstractListProjects {
   }
 
   private Stream<String> newProjectsNamesStream(String query)
-      throws MethodNotAllowedException, BadRequestException {
+      throws RestApiException, PermissionBackendException {
     Stream<String> projects =
-        queryProjectsProvider.get().withQuery(query).apply().stream().map(p -> p.name).skip(start);
+        queryProjectsProvider
+            .get()
+            .withVisibilityUser(visibilityUser)
+            .withQuery(query)
+            .apply()
+            .stream()
+            .map(p -> p.name)
+            .skip(start);
     if (limit > 0) {
       projects = projects.limit(limit);
     }
@@ -358,7 +382,8 @@ public class ListProjectsImpl extends AbstractListProjects {
   }
 
   public void displayToStream(OutputStream displayOutputStream)
-      throws BadRequestException, PermissionBackendException {
+      throws RestApiException, PermissionBackendException {
+    resolveReadAs();
     PrintWriter stdout =
         new PrintWriter(new BufferedWriter(new OutputStreamWriter(displayOutputStream, UTF_8)));
     Optional<String> projectsQuery = expressAsProjectsQuery();
@@ -373,7 +398,8 @@ public class ListProjectsImpl extends AbstractListProjects {
   @CanIgnoreReturnValue
   @Nullable
   public SortedMap<String, ProjectInfo> display(@Nullable PrintWriter stdout)
-      throws BadRequestException, PermissionBackendException {
+      throws RestApiException, PermissionBackendException {
+    resolveReadAs();
     if (all && state != null) {
       throw new BadRequestException("'all' and 'state' may not be used together");
     }
@@ -386,7 +412,7 @@ public class ListProjectsImpl extends AbstractListProjects {
     TreeMap<String, ProjectInfo> output = new TreeMap<>();
     Map<String, String> hiddenNames = new HashMap<>();
     Map<Project.NameKey, Boolean> accessibleParents = new HashMap<>();
-    PermissionBackend.WithUser perm = permissionBackend.user(currentUser);
+    PermissionBackend.WithUser perm = permissionBackend.user(visibilityUser);
     final TreeMap<Project.NameKey, ProjectNode> treeMap = new TreeMap<>();
     ProjectInfo lastInfo = null;
     try {
@@ -510,9 +536,17 @@ public class ListProjectsImpl extends AbstractListProjects {
     }
   }
 
+  private void resolveReadAs() throws RestApiException, PermissionBackendException {
+    if (readAs != null && !readAsResolved) {
+      visibilityUser = readAsResolver.resolve(readAs);
+      readAsResolved = true;
+    }
+  }
+
   private boolean isGroupVisible() {
     try {
-      return groupUuid == null || groupControlFactory.controlFor(groupUuid).isVisible();
+      return groupUuid == null
+          || groupControlFactory.controlFor(visibilityUser, groupUuid).isVisible();
     } catch (NoSuchGroupException ex) {
       return false;
     }
@@ -675,7 +709,8 @@ public class ListProjectsImpl extends AbstractListProjects {
   private List<Ref> getBranchRefs(Project.NameKey projectName, Repository git) {
     Ref[] result = new Ref[showBranch.size()];
     try {
-      PermissionBackend.ForProject perm = permissionBackend.user(currentUser).project(projectName);
+      PermissionBackend.ForProject perm =
+          permissionBackend.user(visibilityUser).project(projectName);
       for (int i = 0; i < showBranch.size(); i++) {
         Ref ref = git.findRef(showBranch.get(i));
         if (ref != null

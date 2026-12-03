@@ -299,6 +299,9 @@ export const listViewStyles = css`
     min-width: 36px;
     padding-inline: var(--spacing-s);
   }
+  :host([modern-layout][local-filter]:not([local-pagination])) nav {
+    display: none;
+  }
 
   :host([modern-layout][desktop-layout]) {
     --list-button-height: 40px;

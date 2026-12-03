@@ -3,21 +3,32 @@
  * Copyright 2017 Google LLC
  * SPDX-License-Identifier: Apache-2.0
  */
+import {listViewStyles} from '../../../styles/gr-list-view-styles';
+import {observeViewportLayout} from '../../lit/viewport-layout-controller';
 import '../gr-button/gr-button';
 import '../gr-icon/gr-icon';
+import '@material/web/button/filled-button';
+import '@material/web/iconbutton/icon-button';
+import '@material/web/textfield/outlined-text-field';
+import type {MdOutlinedTextField} from '@material/web/textfield/outlined-text-field';
 import {encodeURL, getBaseUrl} from '../../../utils/url-util';
 import {fire} from '../../../utils/event-util';
 import {debounce, DelayedTask} from '../../../utils/async-util';
 import {sharedStyles} from '../../../styles/shared-styles';
-import {css, html, LitElement, PropertyValues} from 'lit';
+import {html, LitElement, nothing, PropertyValues} from 'lit';
 import {customElement, property} from 'lit/decorators.js';
 import {resolve} from '../../../models/dependency';
 import {navigationToken} from '../../core/gr-navigation/gr-navigation';
 import {formStyles} from '../../../styles/form-styles';
-import '@material/web/textfield/outlined-text-field';
 import {materialStyles} from '../../../styles/gr-material-styles';
 
 const REQUEST_DEBOUNCE_INTERVAL_MS = 200;
+
+/** Maps between the search text and the filter stored in the URL. */
+export interface ListFilterCodec {
+  decode(filter: string): string;
+  encode(text: string, currentFilter: string): string;
+}
 
 declare global {
   interface HTMLElementTagNameMap {
@@ -27,91 +38,101 @@ declare global {
     'create-clicked': CustomEvent<{}>;
   }
 }
-
 @customElement('gr-list-view')
 export class GrListView extends LitElement {
-  @property({type: Boolean})
-  createNew?: boolean;
+  /** Temporary layout selector. Migrated pages bind this to the experiment. */
+  @property({type: Boolean, reflect: true, attribute: 'modern-layout'})
+  modernLayout = false;
 
-  @property({type: String})
-  createNewText = 'Create New';
+  private stopObservingLayout?: () => void;
 
-  @property({type: Array})
-  items?: unknown[];
+  @property({type: Boolean}) createNew?: boolean;
 
-  @property({type: Number})
-  itemsPerPage = 25;
+  @property({type: String}) createNewText = 'Create New';
 
-  @property({type: String})
-  filter?: string;
+  @property({type: String}) createNewIcon = 'add';
 
-  @property({type: Number})
-  offset = 0;
+  @property({type: String}) filterPlaceholder = 'Filter';
 
-  @property({type: Boolean})
-  loading?: boolean;
+  /** Optional documentation link shown when the search field is empty. */
+  @property({attribute: false}) filterHelpUrl?: string;
 
+  @property({type: Array}) items?: unknown[];
+
+  @property({type: Number}) itemsPerPage = 25;
+
+  @property({type: String}) filter?: string;
+
+  @property({type: Number}) offset = 0;
+
+  @property({type: Boolean}) loading?: boolean;
+
+  /** Includes the base path. */
   /** Must include the base path. */
-  @property({type: String})
-  path?: string;
+  @property({type: String}) path?: string;
+
+  @property({attribute: false}) emptyFilterUrl?: string;
+
+  @property({attribute: false}) filterCodec?: ListFilterCodec;
 
   private reloadTask?: DelayedTask;
 
   private readonly getNavigation = resolve(this, navigationToken);
 
+  static override get styles() {
+    return [materialStyles, formStyles, sharedStyles, listViewStyles];
+  }
+
+  override connectedCallback() {
+    super.connectedCallback();
+    if (this.modernLayout) {
+      this.stopObservingLayout = observeViewportLayout(this);
+    }
+  }
+
   override disconnectedCallback() {
     this.reloadTask?.cancel();
+    this.stopObservingLayout?.();
+    this.stopObservingLayout = undefined;
     super.disconnectedCallback();
   }
 
-  static override get styles() {
-    return [
-      materialStyles,
-      formStyles,
-      sharedStyles,
-      css`
-        #topContainer {
-          align-items: center;
-          display: flex;
-          height: 3rem;
-          justify-content: space-between;
-          margin: 0 var(--spacing-l);
-        }
-        .filterContainer {
-          display: flex;
-          align-items: center;
-          gap: 4px;
-        }
-        .filterContainer label {
-          margin-bottom: 3px;
-        }
-        a {
-          color: var(--primary-text-color);
-          text-decoration: none;
-        }
-        a:hover {
-          text-decoration: underline;
-        }
-        nav {
-          align-items: center;
-          display: flex;
-          height: 3rem;
-          justify-content: flex-end;
-          margin-right: 20px;
-          color: var(--deemphasized-text-color);
-        }
-        gr-icon {
-          font-size: 1.85rem;
-          margin-left: 16px;
-        }
-        md-outlined-text-field {
-          max-width: 25em;
-        }
-      `,
-    ];
+  override willUpdate(changedProperties: PropertyValues) {
+    if (!this.modernLayout) {
+      // Keep the original programmatic-filter behavior for legacy callers.
+      if (changedProperties.has('filter')) {
+        const previous = changedProperties.get('filter') as string | undefined;
+        // newFilter can be empty string and then !newFilter === true
+        if (this.filter || previous) this.debounceReload(this.filter);
+      }
+      return;
+    }
   }
 
   override render() {
+    return this.modernLayout
+      ? this.renderModernLayout()
+      : this.renderLegacyLayout();
+  }
+
+  private renderModernLayout() {
+    return html`
+      <div id="topContainer">
+        <div class="listHeading"><slot name="heading"></slot></div>
+        <div class="sharedListHeading"><slot name="mobile-heading"></slot></div>
+        ${this.renderCreateNewContainer()}
+      </div>
+      <div class="afterHeading"><slot name="after-heading"></slot></div>
+      ${this.renderFilter()}
+      <div class="listSurface">
+        <div class="listContent"><slot></slot></div>
+        ${this.renderPagination()}
+      </div>
+    `;
+  }
+
+  /** Preserve the original markup and filter lifecycle during migration. */
+  private renderLegacyLayout() {
     return html`
       <div id="topContainer">
         <div class="filterContainer">
@@ -122,8 +143,7 @@ export class GrListView extends LitElement {
               const target = e.target as HTMLInputElement;
               this.filter = target.value;
             }}
-          >
-          </md-outlined-text-field>
+          ></md-outlined-text-field>
         </div>
         <div id="createNewContainer">
           <slot name="createNewContainerTop"></slot>
@@ -160,38 +180,176 @@ export class GrListView extends LitElement {
     `;
   }
 
-  override willUpdate(changedProperties: PropertyValues) {
-    // We have to do this for the tests.
-    if (changedProperties.has('filter')) {
-      this.filterChanged(
-        this.filter,
-        changedProperties.get('filter') as string
-      );
-    }
+  private renderFilter() {
+    const filter = this.filter ?? '';
+    const text = this.filterCodec?.decode(filter) ?? filter;
+    return html`
+      <div class="filterContainer">
+        <md-outlined-text-field
+          id="filterInput"
+          aria-label=${this.filterPlaceholder}
+          placeholder=${this.filterPlaceholder}
+          .value=${text}
+          has-leading-icon
+          ?has-trailing-icon=${!!(text || this.filterHelpUrl)}
+          @input=${this.handleFilterInput}
+          @keydown=${this.handleFilterKeydown}
+        >
+          <gr-icon
+            slot="leading-icon"
+            icon="search"
+            aria-hidden="true"
+          ></gr-icon>
+          ${text
+            ? html`<md-icon-button
+                class="clearFilterButton"
+                slot="trailing-icon"
+                touch-target="none"
+                type="button"
+                aria-label="Clear filter"
+                title="Clear filter"
+                @click=${this.handleClearFilter}
+                ><gr-icon icon="close" aria-hidden="true"></gr-icon
+              ></md-icon-button>`
+            : this.filterHelpUrl
+            ? html`<md-icon-button
+                class="filterHelpLink"
+                slot="trailing-icon"
+                touch-target="none"
+                href=${this.filterHelpUrl}
+                target="_blank"
+                aria-label="Search help (opens in a new tab)"
+                title="Search help"
+              >
+                <gr-icon icon="help" aria-hidden="true"></gr-icon>
+              </md-icon-button>`
+            : nothing}
+        </md-outlined-text-field>
+        <slot name="filter-controls"></slot>
+      </div>
+    `;
   }
 
-  private filterChanged(newFilter?: string, oldFilter?: string) {
-    // newFilter can be empty string and then !newFilter === true
-    if (!newFilter && !oldFilter) {
+  private renderCreateNewContainer() {
+    return html`<div id="createNewContainer">
+      <slot name="createNewContainerTop"></slot>
+      <md-filled-button
+        id="createNew"
+        ?hidden=${!this.createNew}
+        @click=${this.createNewItem}
+      >
+        <gr-icon
+          slot="icon"
+          icon=${this.createNewIcon}
+          aria-hidden="true"
+        ></gr-icon>
+        ${this.createNewText}
+      </md-filled-button>
+      <slot name="createNewContainerBottom"></slot>
+    </div>`;
+  }
+
+  private renderPagination() {
+    const previousDisabled = !!this.loading || Number(this.offset) <= 0;
+    const nextDisabled = this.hideNextArrow();
+    return html`<nav class="pagination" aria-label="Pagination">
+      <md-icon-button
+        id="prevArrow"
+        class="paginationButton"
+        .href=${previousDisabled ? '' : this.computeNavLink(-1)}
+        ?disabled=${previousDisabled}
+        aria-label="Previous page"
+        title="Previous page"
+        touch-target="none"
+        ><gr-icon icon="chevron_left" aria-hidden="true"></gr-icon
+      ></md-icon-button>
+      <span
+        class="currentPage"
+        aria-current="page"
+        aria-label="Page ${this.computePage()}"
+        >${this.computePage()}</span
+      >
+      <md-icon-button
+        id="nextArrow"
+        class="paginationButton"
+        .href=${nextDisabled ? '' : this.computeNavLink(1)}
+        ?disabled=${nextDisabled}
+        aria-label="Next page"
+        title="Next page"
+        touch-target="none"
+        ><gr-icon icon="chevron_right" aria-hidden="true"></gr-icon
+      ></md-icon-button>
+    </nav>`;
+  }
+
+  private handleFilterInput(e: Event) {
+    const text = (e.currentTarget as MdOutlinedTextField).value;
+    this.updateFilter(this.encodeFilterText(text));
+  }
+
+  private encodeFilterText(text: string) {
+    return this.filterCodec?.encode(text, this.filter ?? '') ?? text;
+  }
+
+  /** Apply a filter immediately, for example from a slotted filter control. */
+  applyFilter(filter: string) {
+    if (!this.modernLayout) {
+      this.filter = filter;
       return;
     }
-    this.debounceReload(newFilter);
+    if (this.filter === filter) this.handleApplyFilter();
+    else this.updateFilter(filter, true);
   }
 
+  private handleFilterKeydown(e: KeyboardEvent) {
+    if (e.key !== 'Enter' || e.isComposing) return;
+    if (
+      e
+        .composedPath()
+        .some(
+          target =>
+            target instanceof HTMLElement &&
+            (target.classList.contains('clearFilterButton') ||
+              target.classList.contains('filterHelpLink'))
+        )
+    )
+      return;
+    e.preventDefault();
+    this.handleApplyFilter();
+  }
+
+  private handleClearFilter() {
+    this.updateFilter(this.encodeFilterText(''), true);
+    this.renderRoot.querySelector<MdOutlinedTextField>('#filterInput')?.focus();
+  }
+
+  private updateFilter(filter: string, immediate = false) {
+    if (this.filter === filter) return;
+    this.filter = filter;
+    if (immediate) this.handleApplyFilter();
+    else this.debounceReload(filter);
+  }
+
+  private handleApplyFilter() {
+    this.reloadTask?.cancel();
+    this.navigateToFilter(this.filter);
+  }
+
+  private navigateToFilter(filter?: string) {
+    if (!this.isConnected || !this.path) return;
+    this.getNavigation().setUrl(
+      filter
+        ? `${this.path}/q/filter:${encodeURL(filter)}`
+        : this.emptyFilterUrl ?? this.path
+    );
+  }
+
+  // Private but used in test.
   // private but used in test
   debounceReload(filter?: string) {
     this.reloadTask = debounce(
       this.reloadTask,
-      () => {
-        if (!this.isConnected || !this.path) return;
-        if (filter) {
-          this.getNavigation().setUrl(
-            `${this.path}/q/filter:${encodeURL(filter)}`
-          );
-          return;
-        }
-        this.getNavigation().setUrl(this.path);
-      },
+      () => this.navigateToFilter(filter),
       REQUEST_DEBOUNCE_INTERVAL_MS
     );
   }
@@ -200,33 +358,28 @@ export class GrListView extends LitElement {
     fire(this, 'create-clicked', {});
   }
 
-  // private but used in test
+  // Private but used in test.
   computeNavLink(direction: number) {
     // Offset could be a string when passed from the router.
     const offset = +(this.offset || 0);
     const newOffset = Math.max(0, offset + this.itemsPerPage * direction);
     // Note that `this.path` already includes the base URL, if set and non-empty;
     let href = this.path || getBaseUrl();
-    if (this.filter) {
-      href += '/q/filter:' + encodeURL(this.filter);
-    }
-    if (newOffset > 0) {
-      href += `,${newOffset}`;
-    }
+    if (this.filter) href += '/q/filter:' + encodeURL(this.filter);
+    if (newOffset > 0) href += `,${newOffset}`;
     return href;
   }
 
-  // private but used in test
+  // Private but used in test.
   hideNextArrow() {
     if (this.loading || !this.items?.length) return true;
-    const lastPage = this.items.length < this.itemsPerPage + 1;
-    return lastPage;
+    return this.items.length < this.itemsPerPage + 1;
   }
 
+  // Private but used in test.
   // TODO: fix offset (including itemsPerPage)
   // to either support a decimal or make it go to the nearest
   // whole number (e.g 3).
-  // private but used in test
   computePage() {
     return this.offset / this.itemsPerPage + 1;
   }

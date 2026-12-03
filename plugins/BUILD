@@ -103,6 +103,8 @@ EXPORTS = [
     "//lib:jspecify",
     "//lib/log:api",
     "//lib/log:log4j",
+    "//lib/lucene:lucene-analyzers-common",
+    "//lib/lucene:lucene-core",
     "//lib/mina:sshd",
     "//lib/ow2:ow2-asm",
     "//lib/ow2:ow2-asm-analysis",

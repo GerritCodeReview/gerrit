@@ -2338,6 +2338,10 @@ bit is indexed.
 link:config-gerrit.html#change.conflictsPredicateEnabled[Are conflicts enabled?].
 |`allow_markdown_base64_images_in_comments`|not set if `false`|
 link:config-gerrit.html#change.allowMarkdownBase64ImagesInComments[Are markdown base64 images in comments allowed?].
+|`allow_markdown_images_in_comments`|not set if `false`|
+link:config-gerrit.html#change.allowMarkdownImagesInComments[Are Base64 and same-origin images allowed in comments?].
+|`additional_allowed_image_urls` ||
+link:config-gerrit.html#change.additionalAllowedImageUrls[Additional URL prefixes for images in comments].
 |=============================
 
 [[change-index-config-info]]

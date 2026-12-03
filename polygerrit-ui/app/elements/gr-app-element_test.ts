@@ -56,4 +56,15 @@ suite('gr-app-element tests', () => {
       `
     );
   });
+
+  test('exposes the shared responsive layout on the app root', () => {
+    assert.equal(
+      element.hasAttribute('desktop-layout'),
+      window.matchMedia('screen and (width > 53em)').matches
+    );
+    assert.equal(
+      element.hasAttribute('narrow-layout'),
+      window.matchMedia('screen and (max-width: 24em)').matches
+    );
+  });
 });

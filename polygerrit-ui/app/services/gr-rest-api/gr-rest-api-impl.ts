@@ -114,8 +114,11 @@ import {
 } from '../../types/diff';
 import {
   GetDiffCommentsOutput,
+  MISSING_REPO_FILTER_VALUE,
+  RepoListStatus,
   RestApiService,
   SubmittabilityInfo,
+  UNSUPPORTED_HIDDEN_REPO_FILTER,
 } from './gr-rest-api';
 import {
   CommentSide,
@@ -123,6 +126,7 @@ import {
   createDefaultEditPrefs,
   createDefaultPreferences,
   HttpMethod,
+  RepoState,
   ReviewerState,
 } from '../../constants/constants';
 import {firePageError, fireServerError} from '../../utils/event-util';
@@ -1683,26 +1687,116 @@ export class GrRestApiServiceImpl implements RestApiService, Finalizable {
   _getReposUrl(
     filter: string | undefined,
     reposPerPage: number,
-    offset?: number
+    offset?: number,
+    status?: RepoListStatus
   ): [boolean, string] {
-    const defaultFilter = '';
-    offset = offset || 0;
-    filter ??= defaultFilter;
-    const encodedFilter = encodeURIComponent(filter);
+    offset ??= 0;
+    filter ??= '';
+    const baseUrl = `/projects/?n=${reposPerPage + 1}&S=${offset}`;
+    let param = 'm';
+    let value = filter;
 
-    if (filter.includes(':')) {
-      // If the filter includes a semicolon, the user is using a more complex
-      // query so we trust them and don't do any magic under the hood.
-      return [
-        true,
-        `/projects/?n=${reposPerPage + 1}&S=${offset}` +
-          `&query=${encodedFilter}`,
-      ];
+    // Regex is a frontend filter. An optional state overrides the dropdown.
+    const search = filter.trimStart();
+    const leadingState = /^state:(active|read-only|hidden)\s+/i.exec(search);
+    const regexFilter = leadingState
+      ? search.slice(leadingState[0].length)
+      : search;
+
+    if (regexFilter.startsWith('regex:')) {
+      param = 'r';
+      value = regexFilter.slice('regex:'.length);
+      const trailingState = /\s+state:(active|read-only|hidden)\s*$/i.exec(
+        value
+      );
+      if (!leadingState && trailingState) {
+        value = value.slice(0, trailingState.index);
+      }
+
+      if (!value.trim()) throw new Error(MISSING_REPO_FILTER_VALUE);
+
+      switch ((leadingState?.[1] ?? trailingState?.[1])?.toLowerCase()) {
+        case 'active':
+          status = RepoState.ACTIVE;
+          break;
+        case 'read-only':
+          status = RepoState.READ_ONLY;
+          break;
+        case 'hidden':
+          status = RepoState.HIDDEN;
+          break;
+      }
+    } else {
+      // A standalone state overrides the dropdown.
+      switch (filter.trim().toLowerCase()) {
+        case 'state:hidden':
+          status = RepoState.HIDDEN;
+          filter = '';
+          break;
+        case 'state:active':
+        case 'state:read-only':
+          return [true, `${baseUrl}&query=${encodeURIComponent(filter)}`];
+      }
+
+      // A simple native filter can also specify Hidden explicitly.
+      const hidden = /^(?:state:hidden\s+(.+)|(.+)\s+state:hidden)$/i.exec(
+        filter.trim()
+      );
+      if (hidden) {
+        status = RepoState.HIDDEN;
+        filter = hidden[1] ?? hidden[2];
+        if (!filter.includes(':')) {
+          throw new Error(UNSUPPORTED_HIDDEN_REPO_FILTER);
+        }
+      }
+      value = filter;
+
+      if (filter.includes(':') && status !== RepoState.HIDDEN) {
+        // Forward indexed filters unchanged, except for the selected state.
+        const unquoted = filter.replace(/"(?:\\.|[^"\\])*"|\{[^{}]*\}/g, '');
+        if (/(?:^|[\s(])-?state\s*:\s*hidden(?=$|[\s)])/i.test(unquoted)) {
+          throw new Error(UNSUPPORTED_HIDDEN_REPO_FILTER);
+        }
+        let query = filter;
+        if (status === RepoState.ACTIVE) query = `(${filter}) state:active`;
+        if (status === RepoState.READ_ONLY) {
+          query = `(${filter}) state:read-only`;
+        }
+        return [true, `${baseUrl}&query=${encodeURIComponent(query)}`];
+      }
+
+      if (filter.includes(':')) {
+        // Hidden supports native List Projects name filters only.
+        const [operator, term, ...rest] = filter.trim().split(':');
+        if (!term?.trim() && !rest.length) {
+          throw new Error(MISSING_REPO_FILTER_VALUE);
+        }
+        const quoted = /^"[^"\\]+"$|^\{[^{}\\]+\}$/.test(term);
+        if (!term || rest.length || (!quoted && /[\s"{}()\\]/.test(term))) {
+          throw new Error(UNSUPPORTED_HIDDEN_REPO_FILTER);
+        }
+        value = quoted ? term.slice(1, -1) : term;
+
+        switch (operator) {
+          case 'name':
+            param = 'r';
+            value = value.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+            break;
+          case 'prefix':
+            param = 'p';
+            break;
+          case 'substring':
+            break;
+          default:
+            throw new Error(UNSUPPORTED_HIDDEN_REPO_FILTER);
+        }
+      }
     }
 
+    const stateFilter = status ? `&state=${status}` : '';
     return [
       false,
-      `/projects/?n=${reposPerPage + 1}&S=${offset}` + `&d=&m=${encodedFilter}`,
+      `${baseUrl}&d=&${param}=${encodeURIComponent(value)}${stateFilter}`,
     ];
   }
 
@@ -1726,12 +1820,18 @@ export class GrRestApiServiceImpl implements RestApiService, Finalizable {
     this._restApiHelper.invalidateFetchPromisesPrefix('/accounts/self/emails');
   }
 
-  getGroups(filter: string, groupsPerPage: number, offset?: number) {
+  getGroups(
+    filter: string,
+    groupsPerPage: number,
+    offset?: number,
+    errFn?: ErrorCallback
+  ) {
     const url = this._getGroupsUrl(filter, groupsPerPage, offset);
 
     return this._restApiHelper.fetchCacheJSON({
       url,
       anonymizedUrl: '/groups/?*',
+      errFn,
     }) as Promise<GroupNameToGroupInfoMap | undefined>;
   }
 
@@ -1740,38 +1840,29 @@ export class GrRestApiServiceImpl implements RestApiService, Finalizable {
     reposPerPage: number,
     offset?: number,
     errFn?: ErrorCallback,
-    requestOrigin?: string
+    requestOrigin?: string,
+    status?: RepoListStatus
   ): Promise<ProjectInfoWithName[] | undefined> {
-    const [isQuery, url] = this._getReposUrl(filter, reposPerPage, offset);
-    // If the request is a query then return the response directly as the result
-    // will already be the expected array. If it is not a query, transform the
-    // map to an array.
-    if (isQuery) {
-      return this._restApiHelper.fetchCacheJSON({
-        fetchOptions: getFetchOptions({
-          requestOrigin,
-        }),
-        url,
-        anonymizedUrl: '/projects/?*',
-        errFn,
-      }) as Promise<ProjectInfoWithName[] | undefined>;
-    } else {
-      const result = await (this._restApiHelper.fetchCacheJSON({
-        fetchOptions: getFetchOptions({
-          requestOrigin,
-        }),
-        url,
-        anonymizedUrl: '/projects/?*',
-        errFn,
-      }) as Promise<NameToProjectInfoMap | undefined>);
-      if (result === undefined) return [];
-      return Object.entries(result).map(([name, project]) => {
-        return {
-          ...project,
-          name: name as RepoName,
-        };
-      });
-    }
+    const [isQuery, url] = this._getReposUrl(
+      filter,
+      reposPerPage,
+      offset,
+      status
+    );
+    const req = {
+      fetchOptions: getFetchOptions({requestOrigin}),
+      url,
+      anonymizedUrl: '/projects/?*',
+      errFn,
+    };
+    const result = await this._restApiHelper.fetchCacheJSON(req);
+    if (isQuery) return result as ProjectInfoWithName[] | undefined;
+    if (result === undefined) return status === undefined ? [] : undefined;
+    return Object.entries(result as NameToProjectInfoMap).map(
+      ([name, project]) => {
+        return {...project, name: name as RepoName};
+      }
+    );
   }
 
   setRepoHead(repo: RepoName, ref: GitRef) {

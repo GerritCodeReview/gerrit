@@ -3,7 +3,7 @@
  * Copyright 2020 Google LLC
  * SPDX-License-Identifier: Apache-2.0
  */
-import {HttpMethod} from '../../constants/constants';
+import {HttpMethod, RepoState} from '../../constants/constants';
 import {
   AccountCapabilityInfo,
   AccountDetailInfo,
@@ -126,6 +126,9 @@ export interface SubmittabilityInfo {
   submitRequirements: SubmitRequirementResultInfo[];
 }
 
+// null uses the server's default non-hidden repository listing.
+export type RepoListStatus = RepoState | null;
+
 export interface RestApiService extends Finalizable {
   getConfig(
     noCache?: boolean,
@@ -153,7 +156,9 @@ export interface RestApiService extends Finalizable {
     reposPerPage: number,
     offset?: number,
     errFn?: ErrorCallback,
-    requestOrigin?: string
+    requestOrigin?: string,
+    // Omit status to retain legacy URL routing. Failed requests return undefined.
+    status?: RepoListStatus
   ): Promise<ProjectInfoWithName[] | undefined>;
 
   send(

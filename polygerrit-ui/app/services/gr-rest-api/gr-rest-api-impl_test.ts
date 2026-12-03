@@ -32,6 +32,7 @@ import {
   CommentSide,
   createDefaultEditPrefs,
   HttpMethod,
+  RepoState,
 } from '../../constants/constants';
 import {FlowInput, RefStorage} from '../../api/rest-api';
 import {
@@ -49,10 +50,12 @@ import {
   PARENT,
   ParsedJSON,
   PatchSetNum,
+  ProjectInfo,
   RepoName,
   RevisionPatchSetNum,
   Timestamp,
   UrlEncodedCommentId,
+  UrlEncodedRepoName,
 } from '../../types/common';
 import {assert} from '@open-wc/testing';
 import {AuthService} from '../gr-auth/gr-auth';
@@ -1281,24 +1284,306 @@ suite('gr-rest-api-service-impl tests', () => {
   test('normal use', () => {
     const defaultQuery = '';
 
-    assert.equal(
-      element._getReposUrl('test', 25).toString(),
-      [false, '/projects/?n=26&S=0&d=&m=test'].toString()
-    );
+    assert.deepEqual(element._getReposUrl('test', 25), [
+      false,
+      '/projects/?n=26&S=0&d=&m=test',
+    ]);
 
-    assert.equal(
-      element._getReposUrl(undefined, 25).toString(),
-      [false, `/projects/?n=26&S=0&d=&m=${defaultQuery}`].toString()
-    );
+    assert.deepEqual(element._getReposUrl(undefined, 25), [
+      false,
+      `/projects/?n=26&S=0&d=&m=${defaultQuery}`,
+    ]);
 
-    assert.equal(
-      element._getReposUrl('test', 25, 25).toString(),
-      [false, '/projects/?n=26&S=25&d=&m=test'].toString()
-    );
+    assert.deepEqual(element._getReposUrl('test', 25, 25), [
+      false,
+      '/projects/?n=26&S=25&d=&m=test',
+    ]);
 
-    assert.equal(
-      element._getReposUrl('inname:test', 25, 25).toString(),
-      [true, '/projects/?n=26&S=25&query=inname%3Atest'].toString()
+    assert.deepEqual(element._getReposUrl('inname:test', 25, 25), [
+      true,
+      '/projects/?n=26&S=25&query=inname%3Atest',
+    ]);
+  });
+
+  test('legacy callers keep indexed state query behavior', () => {
+    assert.deepEqual(element._getReposUrl('state:active', 25), [
+      true,
+      '/projects/?n=26&S=0&query=state%3Aactive',
+    ]);
+  });
+
+  test('standalone state searches override the selected status', () => {
+    for (const [filter, state] of [
+      ['state:active', RepoState.ACTIVE],
+      ['state:read-only', RepoState.READ_ONLY],
+      ['state:hidden', RepoState.HIDDEN],
+    ] as const) {
+      for (const status of [
+        RepoState.ACTIVE,
+        RepoState.READ_ONLY,
+        RepoState.HIDDEN,
+        null,
+        undefined,
+      ] as const) {
+        assert.deepEqual(element._getReposUrl(filter, 25, 0, status), [
+          state !== RepoState.HIDDEN,
+          state === RepoState.HIDDEN
+            ? `/projects/?n=26&S=0&d=&m=&state=${state}`
+            : `/projects/?n=26&S=0&query=${encodeURIComponent(filter)}`,
+        ]);
+      }
+    }
+  });
+
+  test('name searches support every selected state', () => {
+    for (const status of [
+      RepoState.ACTIVE,
+      RepoState.READ_ONLY,
+      RepoState.HIDDEN,
+    ]) {
+      assert.deepEqual(element._getReposUrl('test', 25, 10, status), [
+        false,
+        `/projects/?n=26&S=10&d=&m=test&state=${status}`,
+      ]);
+    }
+    assert.deepEqual(element._getReposUrl('test', 25, 10, null), [
+      false,
+      '/projects/?n=26&S=10&d=&m=test',
+    ]);
+  });
+
+  test('forwards indexed searches for non-hidden states to Gerrit', () => {
+    for (const filter of [
+      'description:t',
+      'parent:All-Projects',
+      'inname:gerrit',
+      'custom:project',
+      'test:help',
+      'prefix:',
+      'prefix:g OR prefix:t',
+      'prefix:g:extra',
+      'prefix:"gerrit tools" OR prefix:t',
+      'prefix:""',
+      'prefix:{g}:extra',
+    ]) {
+      for (const [status, state] of [
+        [RepoState.ACTIVE, 'active'],
+        [RepoState.READ_ONLY, 'read-only'],
+      ] as const) {
+        assert.deepEqual(element._getReposUrl(filter, 25, 10, status), [
+          true,
+          `/projects/?n=26&S=10&query=${encodeURIComponent(
+            `(${filter}) state:${state}`
+          )}`,
+        ]);
+      }
+      assert.deepEqual(element._getReposUrl(filter, 25, 10, null), [
+        true,
+        `/projects/?n=26&S=10&query=${encodeURIComponent(filter)}`,
+      ]);
+      assert.deepEqual(element._getReposUrl(filter, 25, 10), [
+        true,
+        `/projects/?n=26&S=10&query=${encodeURIComponent(filter)}`,
+      ]);
+    }
+  });
+
+  test('uses List Projects name parameters only for Hidden', () => {
+    for (const [filter, parameter, value] of [
+      ['prefix:g', 'p', 'g'],
+      ['substring:g', 'm', 'g'],
+      ['name:gerrit.core', 'r', 'gerrit\\.core'],
+      ['prefix:"gerrit tools"', 'p', 'gerrit tools'],
+      ['substring:{gerrit tools}', 'm', 'gerrit tools'],
+    ]) {
+      for (const status of [
+        RepoState.ACTIVE,
+        RepoState.READ_ONLY,
+        RepoState.HIDDEN,
+        null,
+      ] as const) {
+        const query =
+          status === null
+            ? filter
+            : `(${filter}) state:${status.toLowerCase().replace('_', '-')}`;
+        assert.deepEqual(element._getReposUrl(filter, 25, 10, status), [
+          status !== RepoState.HIDDEN,
+          status === RepoState.HIDDEN
+            ? `/projects/?n=26&S=10&d=&${parameter}=${encodeURIComponent(
+                value
+              )}&state=HIDDEN`
+            : `/projects/?n=26&S=10&query=${encodeURIComponent(query)}`,
+        ]);
+      }
+      assert.deepEqual(element._getReposUrl(filter, 25, 10), [
+        true,
+        `/projects/?n=26&S=10&query=${encodeURIComponent(filter)}`,
+      ]);
+    }
+  });
+
+  test('uses native regex filtering for every status', () => {
+    for (const status of [
+      null,
+      RepoState.ACTIVE,
+      RepoState.READ_ONLY,
+      RepoState.HIDDEN,
+    ] as const) {
+      for (const pattern of ['test.*', '(foo|bar)/.*', 'a:b', '\\d+', 'a b']) {
+        assert.deepEqual(
+          element._getReposUrl(`regex:${pattern}`, 25, 10, status),
+          [
+            false,
+            `/projects/?n=26&S=10&d=&r=${encodeURIComponent(pattern)}` +
+              (status === null ? '' : `&state=${status}`),
+          ]
+        );
+      }
+      assert.throws(
+        () => element._getReposUrl('regex:', 25, 0, status),
+        'Enter a value after the colon.'
+      );
+    }
+    assert.deepEqual(element._getReposUrl('regex:test.*', 25), [
+      false,
+      '/projects/?n=26&S=0&d=&r=test.*',
+    ]);
+    assert.throws(
+      () => element._getReposUrl('regex:', 25),
+      'Enter a value after the colon.'
+    );
+    for (const filter of ['regex: state:hidden', 'state:hidden regex:']) {
+      assert.throws(
+        () => element._getReposUrl(filter, 25, 0, null),
+        'Enter a value after the colon.'
+      );
+    }
+  });
+
+  test('uses the native regex parameter with an explicitly typed state', () => {
+    for (const [state, predicate] of [
+      [RepoState.ACTIVE, 'active'],
+      [RepoState.READ_ONLY, 'read-only'],
+      [RepoState.HIDDEN, 'hidden'],
+    ] as const) {
+      for (const selected of [
+        null,
+        undefined,
+        RepoState.ACTIVE,
+        RepoState.READ_ONLY,
+        RepoState.HIDDEN,
+      ]) {
+        for (const filter of [
+          `regex:test.* state:${predicate}`,
+          `state:${predicate} regex:test.*`,
+        ]) {
+          assert.deepEqual(element._getReposUrl(filter, 25, 10, selected), [
+            false,
+            `/projects/?n=26&S=10&d=&r=test.*&state=${state}`,
+          ]);
+        }
+      }
+    }
+    assert.deepEqual(
+      element._getReposUrl(
+        'regex:(?:state:active|test).*',
+        25,
+        0,
+        RepoState.HIDDEN
+      ),
+      [
+        false,
+        `/projects/?n=26&S=0&d=&r=${encodeURIComponent(
+          '(?:state:active|test).*'
+        )}&state=HIDDEN`,
+      ]
+    );
+    assert.deepEqual(
+      element._getReposUrl(
+        'state:hidden regex:test.* state:active',
+        25,
+        0,
+        null
+      ),
+      [
+        false,
+        `/projects/?n=26&S=0&d=&r=${encodeURIComponent(
+          'test.* state:active'
+        )}&state=HIDDEN`,
+      ]
+    );
+  });
+
+  test('keeps compound Active and Read-only queries indexed', () => {
+    for (const state of ['active', 'read-only']) {
+      for (const filter of [
+        `prefix:g state:${state}`,
+        `state:${state} prefix:g`,
+      ]) {
+        assert.deepEqual(element._getReposUrl(filter, 25, 0, null), [
+          true,
+          `/projects/?n=26&S=0&query=${encodeURIComponent(filter)}`,
+        ]);
+      }
+    }
+  });
+
+  test('uses List Projects for a simple filter with an explicit Hidden state', () => {
+    for (const selected of [
+      null,
+      undefined,
+      RepoState.ACTIVE,
+      RepoState.READ_ONLY,
+      RepoState.HIDDEN,
+    ]) {
+      for (const filter of ['prefix:g state:hidden', 'state:hidden prefix:g']) {
+        assert.deepEqual(element._getReposUrl(filter, 25, 0, selected), [
+          false,
+          '/projects/?n=26&S=0&d=&p=g&state=HIDDEN',
+        ]);
+      }
+    }
+  });
+
+  test('does not send unsupported Hidden searches to Query Projects', () => {
+    for (const filter of [
+      'description:test',
+      'parent:All-Projects',
+      'inname:g',
+      'custom:g',
+      'prefix:g OR prefix:t',
+      'prefix:g:extra',
+      'prefix:""',
+    ]) {
+      assert.throws(
+        () => element._getReposUrl(filter, 25, 0, RepoState.HIDDEN),
+        'This filter is not supported for hidden repositories.'
+      );
+    }
+    for (const filter of [
+      'prefix:g OR state:hidden',
+      'custom:g state:hidden',
+      'state:hidden description:test',
+      'state:hidden OR prefix:g',
+      'prefix:g state:hidden description:t',
+    ]) {
+      assert.throws(
+        () => element._getReposUrl(filter, 25, 0, null),
+        'This filter is not supported for hidden repositories.'
+      );
+    }
+    assert.throws(
+      () => element._getReposUrl('prefix:', 25, 0, RepoState.HIDDEN),
+      'Enter a value after the colon.'
+    );
+    assert.deepEqual(
+      element._getReposUrl('description:"contains state:hidden"', 25, 0, null),
+      [
+        true,
+        `/projects/?n=26&S=0&query=${encodeURIComponent(
+          'description:"contains state:hidden"'
+        )}`,
+      ]
     );
   });
 
@@ -1333,6 +1618,271 @@ suite('gr-rest-api-service-impl tests', () => {
       fetchCacheJSONStub = sinon
         .stub(element._restApiHelper, 'fetchCacheJSON')
         .resolves([] as unknown as ParsedJSON);
+    });
+
+    test('status-aware requests pass the error callback to the cache', async () => {
+      const errFn = sinon.stub();
+      const response = new Response('Invalid project query', {status: 400});
+      fetchCacheJSONStub.callsFake(async req => {
+        await req.errFn?.(response);
+        return undefined;
+      });
+      const result = await element.getRepos(
+        'custom:project',
+        25,
+        0,
+        errFn,
+        undefined,
+        null
+      );
+      assert.isUndefined(result);
+      sinon.assert.calledOnceWithExactly(errFn, response);
+      sinon.assert.calledOnce(fetchCacheJSONStub);
+      assert.equal(fetchCacheJSONStub.firstCall.args[0].errFn, errFn);
+      assert.equal(
+        fetchCacheJSONStub.firstCall.args[0].url,
+        '/projects/?n=26&S=0&query=custom%3Aproject'
+      );
+    });
+
+    test('opt-in HTTP 400 does not fire a global server-error', async () => {
+      fetchCacheJSONStub.restore();
+      const response = new Response('Invalid project query', {status: 400});
+      const errorEvent = sinon.spy();
+      addListenerForTest(document, 'server-error', errorEvent);
+      const fetchStub = sinon.stub(authService, 'fetch').resolves(response);
+      const errFn = sinon.stub();
+      assert.isUndefined(
+        await element.getRepos('invalid:query', 25, 0, errFn, undefined, null)
+      );
+      await waitEventLoop();
+      sinon.assert.calledOnceWithExactly(errFn, response);
+      sinon.assert.notCalled(errorEvent);
+
+      // A failed response must not be cached as an empty result.
+      fetchStub.resolves(new Response(makePrefixedJSON([])));
+      assert.deepEqual(
+        await element.getRepos('invalid:query', 25, 0, errFn, undefined, null),
+        []
+      );
+      sinon.assert.calledTwice(fetchStub);
+    });
+
+    test('legacy requests retain cache and error behavior', async () => {
+      const errFn = sinon.stub();
+      fetchCacheJSONStub.resolves(undefined);
+      const fetchJSONStub = sinon.stub(element._restApiHelper, 'fetchJSON');
+      assert.deepEqual(await element.getRepos('test', 25, 0, errFn), []);
+      sinon.assert.calledOnce(fetchCacheJSONStub);
+      sinon.assert.notCalled(fetchJSONStub);
+      assert.equal(fetchCacheJSONStub.firstCall.args[0].errFn, errFn);
+    });
+
+    test('opt-in List Projects failures are not empty successful results', async () => {
+      const errFn = sinon.stub();
+      fetchCacheJSONStub.resolves(undefined);
+      assert.isUndefined(
+        await element.getRepos('test', 25, 0, errFn, undefined, null)
+      );
+      sinon.assert.calledOnce(fetchCacheJSONStub);
+    });
+
+    test('returns Hidden prefix results using the List Projects response', async () => {
+      const errFn = sinon.stub();
+      const project: ProjectInfo = {
+        id: 'gerrit' as UrlEncodedRepoName,
+        state: RepoState.HIDDEN,
+      };
+      fetchCacheJSONStub.resolves({gerrit: project});
+      assert.deepEqual(
+        await element.getRepos(
+          'prefix:g',
+          25,
+          10,
+          errFn,
+          undefined,
+          RepoState.HIDDEN
+        ),
+        [{...project, name: 'gerrit' as RepoName}]
+      );
+      assert.equal(
+        fetchCacheJSONStub.firstCall.args[0].url,
+        '/projects/?n=26&S=10&d=&p=g&state=HIDDEN'
+      );
+      sinon.assert.notCalled(errFn);
+      fetchCacheJSONStub.resolves({});
+      assert.deepEqual(
+        await element.getRepos(
+          'prefix:g',
+          25,
+          0,
+          errFn,
+          undefined,
+          RepoState.HIDDEN
+        ),
+        []
+      );
+    });
+
+    test('returns regex results using the List Projects response', async () => {
+      const errFn = sinon.stub();
+      const project: ProjectInfo = {
+        id: 'test.repo' as UrlEncodedRepoName,
+        state: RepoState.ACTIVE,
+      };
+      fetchCacheJSONStub.resolves({
+        'test.repo': project,
+      });
+      assert.deepEqual(
+        await element.getRepos(
+          'regex:test.*',
+          25,
+          10,
+          errFn,
+          undefined,
+          RepoState.ACTIVE
+        ),
+        [{...project, name: 'test.repo' as RepoName}]
+      );
+      assert.equal(
+        fetchCacheJSONStub.firstCall.args[0].url,
+        '/projects/?n=26&S=10&d=&r=test.*&state=ACTIVE'
+      );
+      sinon.assert.notCalled(errFn);
+    });
+
+    test('returns Hidden regex results for selected and typed states', async () => {
+      const errFn = sinon.stub();
+      const project: ProjectInfo = {
+        id: 'test.repo' as UrlEncodedRepoName,
+        state: RepoState.HIDDEN,
+      };
+      fetchCacheJSONStub.resolves({
+        'test.repo': project,
+      });
+      for (const [filter, status] of [
+        ['regex:test.*', RepoState.HIDDEN],
+        ['regex:test.* state:hidden', null],
+        ['state:hidden regex:test.*', RepoState.ACTIVE],
+      ] as const) {
+        assert.deepEqual(
+          await element.getRepos(filter, 25, 10, errFn, undefined, status),
+          [{...project, name: 'test.repo' as RepoName}]
+        );
+        assert.equal(
+          fetchCacheJSONStub.lastCall.args[0].url,
+          '/projects/?n=26&S=10&d=&r=test.*&state=HIDDEN'
+        );
+      }
+      sinon.assert.notCalled(errFn);
+    });
+
+    test('keeps cached Active and Hidden regex results separate', async () => {
+      fetchCacheJSONStub.restore();
+      const errFn = sinon.stub();
+      const active: ProjectInfo = {
+        id: 'test.active' as UrlEncodedRepoName,
+        state: RepoState.ACTIVE,
+      };
+      const hidden: ProjectInfo = {
+        id: 'test.hidden' as UrlEncodedRepoName,
+        state: RepoState.HIDDEN,
+      };
+      const fetchJSONStub = sinon.stub(element._restApiHelper, 'fetchJSON');
+      fetchJSONStub.onFirstCall().resolves({
+        'test.active': active,
+      } as unknown as ParsedJSON);
+      fetchJSONStub.onSecondCall().resolves({
+        'test.hidden': hidden,
+      } as unknown as ParsedJSON);
+
+      for (let i = 0; i < 2; i++) {
+        assert.deepEqual(
+          await element.getRepos(
+            'regex:test.*',
+            25,
+            0,
+            errFn,
+            undefined,
+            RepoState.ACTIVE
+          ),
+          [{...active, name: 'test.active' as RepoName}]
+        );
+        assert.deepEqual(
+          await element.getRepos(
+            'regex:test.*',
+            25,
+            0,
+            errFn,
+            undefined,
+            RepoState.HIDDEN
+          ),
+          [{...hidden, name: 'test.hidden' as RepoName}]
+        );
+      }
+      sinon.assert.calledTwice(fetchJSONStub);
+      assert.equal(
+        fetchJSONStub.firstCall.args[0].url,
+        '/projects/?n=26&S=0&d=&r=test.*&state=ACTIVE'
+      );
+      assert.equal(
+        fetchJSONStub.secondCall.args[0].url,
+        '/projects/?n=26&S=0&d=&r=test.*&state=HIDDEN'
+      );
+      sinon.assert.notCalled(errFn);
+    });
+
+    test('rejects empty regex filters without a network request', async () => {
+      const errFn = sinon.stub();
+      const fetchJSONStub = sinon.stub(element._restApiHelper, 'fetchJSON');
+      for (const filter of [
+        'regex:',
+        'regex: state:hidden',
+        'state:hidden regex:',
+      ]) {
+        try {
+          await element.getRepos(
+            filter,
+            25,
+            0,
+            errFn,
+            undefined,
+            RepoState.HIDDEN
+          );
+          assert.fail('Expected a missing regex value error');
+        } catch (e) {
+          assert.instanceOf(e, Error);
+          assert.equal(e.message, 'Enter a value after the colon.');
+        }
+      }
+      sinon.assert.notCalled(fetchJSONStub);
+      sinon.assert.notCalled(fetchCacheJSONStub);
+      sinon.assert.notCalled(errFn);
+    });
+
+    test('rejects unsupported Hidden filters without a network request', async () => {
+      const errFn = sinon.stub();
+      const fetchJSONStub = sinon.stub(element._restApiHelper, 'fetchJSON');
+      try {
+        await element.getRepos(
+          'description:t',
+          25,
+          0,
+          errFn,
+          undefined,
+          RepoState.HIDDEN
+        );
+        assert.fail('Expected an unsupported Hidden filter error');
+      } catch (e) {
+        assert.instanceOf(e, Error);
+        assert.equal(
+          e.message,
+          'This filter is not supported for hidden repositories.'
+        );
+      }
+      sinon.assert.notCalled(fetchJSONStub);
+      sinon.assert.notCalled(fetchCacheJSONStub);
+      sinon.assert.notCalled(errFn);
     });
 
     test('normal use', () => {
@@ -1418,6 +1968,13 @@ suite('gr-rest-api-service-impl tests', () => {
         '/projects/?n=26&S=0&query=description%3Aproject'
       );
     });
+  });
+
+  test('literal group names containing colons are not indexed queries', () => {
+    assert.equal(
+      element._getGroupsUrl('ldap:reviewers', 25),
+      '/groups/?n=26&S=0&m=ldap%3Areviewers'
+    );
   });
 
   test('_getGroupsUrl normal use', () => {

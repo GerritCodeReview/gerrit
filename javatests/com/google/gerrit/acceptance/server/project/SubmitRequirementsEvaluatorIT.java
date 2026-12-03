@@ -59,6 +59,7 @@ import com.google.gerrit.server.project.SubmitRequirementsEvaluatorImpl.SubmitRe
 import com.google.gerrit.server.query.change.ChangeData;
 import com.google.gerrit.server.query.change.ChangeQueryBuilder;
 import com.google.gerrit.server.query.change.ChangeQueryBuilder.ChangeIsOperandFactory;
+import com.google.gerrit.server.query.change.FullTextPredicateRewriter;
 import com.google.gerrit.server.query.change.InternalChangeQuery;
 import com.google.gerrit.server.query.change.SubmitRequirementChangeQueryBuilder;
 import com.google.gerrit.server.query.change.SubmitRequirementPredicate;
@@ -85,6 +86,7 @@ public class SubmitRequirementsEvaluatorIT extends AbstractDaemonTest {
   @Inject private RequestScopeOperations requestScopeOperations;
   @Inject private ChangeOperations changeOperations;
   @Inject SubmitRequirementChangeQueryBuilder.Factory queryBuilderFactory;
+  @Inject FullTextPredicateRewriter fullTextPredicateRewriter;
   @Inject PluginSetContext<SubmitRequirement> globalSubmitRequirements;
   @Inject OneOffRequestContext oneOffRequestContext;
   @Inject SubmitRequirementsEvaluatorImpl.Metrics metrics;
@@ -1133,6 +1135,7 @@ public class SubmitRequirementsEvaluatorIT extends AbstractDaemonTest {
     SubmitRequirementsEvaluatorImpl evaluatorWithMockedExecutor =
         new SubmitRequirementsEvaluatorImpl(
             queryBuilderFactory,
+            fullTextPredicateRewriter,
             projectCache,
             globalSubmitRequirements,
             cfg,

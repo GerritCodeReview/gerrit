@@ -30,6 +30,7 @@ import com.google.gerrit.index.query.Predicate;
 import com.google.gerrit.index.query.QueryParseException;
 import com.google.gerrit.server.change.ChangeResource;
 import com.google.gerrit.server.query.change.ChangeData;
+import com.google.gerrit.server.query.change.FullTextPredicateRewriter;
 import com.google.gerrit.server.query.change.InternalChangeQuery;
 import com.google.gerrit.server.query.change.UntrustedChangeQueryBuilder;
 import com.google.inject.Inject;
@@ -53,14 +54,17 @@ public class EvaluateChangeQueryExpression implements RestReadView<ChangeResourc
   public boolean useIndex;
 
   private final Provider<UntrustedChangeQueryBuilder> queryBuilder;
+  private final FullTextPredicateRewriter fullTextPredicateRewriter;
   private final Provider<InternalChangeQuery> internalChangeQuery;
   private static final FluentLogger logger = FluentLogger.forEnclosingClass();
 
   @Inject
   EvaluateChangeQueryExpression(
       Provider<UntrustedChangeQueryBuilder> queryBuilder,
+      FullTextPredicateRewriter fullTextPredicateRewriter,
       Provider<InternalChangeQuery> internalChangeQuery) {
     this.queryBuilder = queryBuilder;
+    this.fullTextPredicateRewriter = fullTextPredicateRewriter;
     this.internalChangeQuery = internalChangeQuery;
   }
 
@@ -107,7 +111,7 @@ public class EvaluateChangeQueryExpression implements RestReadView<ChangeResourc
 
   private Predicate<ChangeData> parseExpression(String expression) throws BadRequestException {
     try {
-      return queryBuilder.get().parse(expression);
+      return fullTextPredicateRewriter.rewrite(queryBuilder.get().parse(expression));
     } catch (QueryParseException e) {
       throw new BadRequestException(String.format("invalid query expression: %s", e.getMessage()));
     }

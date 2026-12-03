@@ -176,6 +176,14 @@ public interface Index<K, V> {
   }
 
   /**
+   * Returns a matcher that evaluates full-text fields in memory like this index, or empty if it has
+   * none.
+   */
+  default Optional<FullTextMatcher> getFullTextMatcher() {
+    return Optional.empty();
+  }
+
+  /**
    * Creates a snapshot of the index.
    *
    * @param id an ID used for the snapshot.

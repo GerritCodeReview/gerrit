@@ -257,7 +257,8 @@ public class ProjectWatch {
     }
 
     if (filter != null) {
-      Predicate<ChangeData> filterPredicate = qb.parse(filter);
+      Predicate<ChangeData> filterPredicate =
+          args.fullTextPredicateRewriter.rewrite(qb.parse(filter));
       if (p == null) {
         p = filterPredicate;
       } else {

@@ -45,6 +45,7 @@ import com.google.gerrit.server.logging.TraceContext.TraceTimer;
 import com.google.gerrit.server.permissions.RegexPermissionPolicy;
 import com.google.gerrit.server.plugincontext.PluginSetContext;
 import com.google.gerrit.server.query.change.ChangeData;
+import com.google.gerrit.server.query.change.FullTextPredicateRewriter;
 import com.google.gerrit.server.query.change.SubmitRequirementChangeQueryBuilder;
 import com.google.gerrit.server.util.ManualRequestContext;
 import com.google.gerrit.server.util.OneOffRequestContext;
@@ -75,6 +76,7 @@ public class SubmitRequirementsEvaluatorImpl implements SubmitRequirementsEvalua
   private static final FluentLogger logger = FluentLogger.forEnclosingClass();
 
   private final SubmitRequirementChangeQueryBuilder.Factory queryBuilderFactory;
+  private final FullTextPredicateRewriter fullTextPredicateRewriter;
   private final ProjectCache projectCache;
   private final PluginSetContext<SubmitRequirement> globalSubmitRequirements;
   private final Config config;
@@ -157,6 +159,7 @@ public class SubmitRequirementsEvaluatorImpl implements SubmitRequirementsEvalua
   @Inject
   public SubmitRequirementsEvaluatorImpl(
       SubmitRequirementChangeQueryBuilder.Factory queryBuilderFactory,
+      FullTextPredicateRewriter fullTextPredicateRewriter,
       ProjectCache projectCache,
       PluginSetContext<SubmitRequirement> globalSubmitRequirements,
       @GerritServerConfig Config config,
@@ -166,6 +169,7 @@ public class SubmitRequirementsEvaluatorImpl implements SubmitRequirementsEvalua
       Metrics metrics,
       SubmitRequirementRegexQueryPermissionChecker regexQueryPermissionChecker) {
     this.queryBuilderFactory = queryBuilderFactory;
+    this.fullTextPredicateRewriter = fullTextPredicateRewriter;
     this.projectCache = projectCache;
     this.globalSubmitRequirements = globalSubmitRequirements;
     this.config = config;
@@ -269,9 +273,10 @@ public class SubmitRequirementsEvaluatorImpl implements SubmitRequirementsEvalua
       SubmitRequirementExpression expression, ChangeData changeData) {
     try {
       Predicate<ChangeData> predicate =
-          queryBuilderFactory
-              .create(requireOperatorForEvaluation)
-              .parse(expression.expressionString());
+          fullTextPredicateRewriter.rewrite(
+              queryBuilderFactory
+                  .create(requireOperatorForEvaluation)
+                  .parse(expression.expressionString()));
       PredicateResult predicateResult = changeData.evaluatePredicateTree(predicate);
       return SubmitRequirementExpressionResult.create(expression, predicateResult);
     } catch (QueryParseException

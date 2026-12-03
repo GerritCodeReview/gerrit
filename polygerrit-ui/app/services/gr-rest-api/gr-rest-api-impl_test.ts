@@ -27,11 +27,16 @@ import {
   TEST_PROJECT_NAME,
 } from '../../test/test-data-generators';
 import {CURRENT} from '../../utils/patch-set-util';
+import {
+  RepoSearchError,
+  RepoSearchErrorCode,
+} from '../../utils/repo-search-util';
 import {GrRestApiServiceImpl} from './gr-rest-api-impl';
 import {
   CommentSide,
   createDefaultEditPrefs,
   HttpMethod,
+  RepoState,
 } from '../../constants/constants';
 import {FlowInput, RefStorage} from '../../api/rest-api';
 import {
@@ -49,10 +54,12 @@ import {
   PARENT,
   ParsedJSON,
   PatchSetNum,
+  ProjectInfo,
   RepoName,
   RevisionPatchSetNum,
   Timestamp,
   UrlEncodedCommentId,
+  UrlEncodedRepoName,
 } from '../../types/common';
 import {assert} from '@open-wc/testing';
 import {AuthService} from '../gr-auth/gr-auth';
@@ -1281,24 +1288,68 @@ suite('gr-rest-api-service-impl tests', () => {
   test('normal use', () => {
     const defaultQuery = '';
 
-    assert.equal(
-      element._getReposUrl('test', 25).toString(),
-      [false, '/projects/?n=26&S=0&d=&m=test'].toString()
-    );
+    assert.deepEqual(element._getReposUrl('test', 25), [
+      false,
+      '/projects/?n=26&S=0&d=&m=test',
+    ]);
 
-    assert.equal(
-      element._getReposUrl(undefined, 25).toString(),
-      [false, `/projects/?n=26&S=0&d=&m=${defaultQuery}`].toString()
-    );
+    assert.deepEqual(element._getReposUrl(undefined, 25), [
+      false,
+      `/projects/?n=26&S=0&d=&m=${defaultQuery}`,
+    ]);
 
-    assert.equal(
-      element._getReposUrl('test', 25, 25).toString(),
-      [false, '/projects/?n=26&S=25&d=&m=test'].toString()
-    );
+    assert.deepEqual(element._getReposUrl('test', 25, 25), [
+      false,
+      '/projects/?n=26&S=25&d=&m=test',
+    ]);
 
-    assert.equal(
-      element._getReposUrl('inname:test', 25, 25).toString(),
-      [true, '/projects/?n=26&S=25&query=inname%3Atest'].toString()
+    assert.deepEqual(element._getReposUrl('inname:test', 25, 25), [
+      true,
+      '/projects/?n=26&S=25&query=inname%3Atest',
+    ]);
+  });
+
+  test('legacy requests retain URL routing, including malformed filters', () => {
+    for (const filter of [
+      'state:active',
+      'state:hidden',
+      'regex:',
+      'prefix:',
+    ]) {
+      assert.deepEqual(element._getReposUrl(filter, 25), [
+        true,
+        `/projects/?n=26&S=0&query=${encodeURIComponent(filter)}`,
+      ]);
+    }
+    assert.deepEqual(element._getReposUrl('^test.*', 25), [
+      false,
+      '/projects/?n=26&S=0&d=&m=%5Etest.*',
+    ]);
+  });
+
+  test('normalizes NaN offsets for legacy and redesigned requests', () => {
+    for (const status of [undefined, null, RepoState.HIDDEN]) {
+      const [, url] = element._getReposUrl('test', 25, NaN, status);
+      assert.include(url, '&S=0&');
+    }
+  });
+
+  test('routes native and indexed results with the selected status', () => {
+    assert.deepEqual(element._getReposUrl('test', 25, 10, RepoState.ACTIVE), [
+      false,
+      '/projects/?n=26&S=10&d=&m=test&state=ACTIVE',
+    ]);
+    assert.deepEqual(
+      element._getReposUrl('prefix:g', 25, 10, RepoState.READ_ONLY),
+      [true, '/projects/?n=26&S=10&query=(prefix%3Ag)%20state%3Aread-only']
+    );
+    assert.deepEqual(
+      element._getReposUrl('state:hidden AND prefix:g', 25, 10, null),
+      [false, '/projects/?n=26&S=10&d=&p=g&state=HIDDEN']
+    );
+    assert.deepEqual(
+      element._getReposUrl(' ^test.* ', 25, 10, RepoState.HIDDEN),
+      [false, '/projects/?n=26&S=10&d=&r=%5Etest.*&state=HIDDEN']
     );
   });
 
@@ -1333,6 +1384,225 @@ suite('gr-rest-api-service-impl tests', () => {
       fetchCacheJSONStub = sinon
         .stub(element._restApiHelper, 'fetchCacheJSON')
         .resolves([] as unknown as ParsedJSON);
+    });
+
+    test('status-aware requests pass the error callback to the cache', async () => {
+      const errFn = sinon.stub();
+      const response = new Response('Invalid project query', {status: 400});
+      fetchCacheJSONStub.callsFake(async req => {
+        await req.errFn?.(response);
+        return undefined;
+      });
+      const result = await element.getRepos(
+        'custom:project',
+        25,
+        0,
+        errFn,
+        undefined,
+        null
+      );
+      assert.isUndefined(result);
+      sinon.assert.calledOnceWithExactly(errFn, response);
+      sinon.assert.calledOnce(fetchCacheJSONStub);
+      assert.equal(fetchCacheJSONStub.firstCall.args[0].errFn, errFn);
+      assert.equal(
+        fetchCacheJSONStub.firstCall.args[0].url,
+        '/projects/?n=26&S=0&query=custom%3Aproject'
+      );
+    });
+
+    test('opt-in HTTP 400 does not fire a global server-error', async () => {
+      fetchCacheJSONStub.restore();
+      const response = new Response('Invalid project query', {status: 400});
+      const errorEvent = sinon.spy();
+      addListenerForTest(document, 'server-error', errorEvent);
+      const fetchStub = sinon.stub(authService, 'fetch').resolves(response);
+      const errFn = sinon.stub();
+      assert.isUndefined(
+        await element.getRepos('invalid:query', 25, 0, errFn, undefined, null)
+      );
+      await waitEventLoop();
+      sinon.assert.calledOnceWithExactly(errFn, response);
+      sinon.assert.notCalled(errorEvent);
+
+      // A failed response must not be cached as an empty result.
+      fetchStub.resolves(new Response(makePrefixedJSON([])));
+      assert.deepEqual(
+        await element.getRepos('invalid:query', 25, 0, errFn, undefined, null),
+        []
+      );
+      sinon.assert.calledTwice(fetchStub);
+    });
+
+    test('legacy List Projects failures return undefined', async () => {
+      const errFn = sinon.stub();
+      fetchCacheJSONStub.resolves(undefined);
+      const fetchJSONStub = sinon.stub(element._restApiHelper, 'fetchJSON');
+      assert.isUndefined(await element.getRepos('test', 25, 0, errFn));
+      sinon.assert.calledOnce(fetchCacheJSONStub);
+      sinon.assert.notCalled(fetchJSONStub);
+      assert.equal(fetchCacheJSONStub.firstCall.args[0].errFn, errFn);
+    });
+
+    test('opt-in List Projects failures are not empty successful results', async () => {
+      const errFn = sinon.stub();
+      fetchCacheJSONStub.resolves(undefined);
+      assert.isUndefined(
+        await element.getRepos('test', 25, 0, errFn, undefined, null)
+      );
+      sinon.assert.calledOnce(fetchCacheJSONStub);
+    });
+
+    test('returns Hidden prefix results using the List Projects response', async () => {
+      const errFn = sinon.stub();
+      const project: ProjectInfo = {
+        id: 'gerrit' as UrlEncodedRepoName,
+        state: RepoState.HIDDEN,
+      };
+      fetchCacheJSONStub.resolves({gerrit: project});
+      assert.deepEqual(
+        await element.getRepos(
+          'prefix:g',
+          25,
+          10,
+          errFn,
+          undefined,
+          RepoState.HIDDEN
+        ),
+        [{...project, name: 'gerrit' as RepoName}]
+      );
+      assert.equal(
+        fetchCacheJSONStub.firstCall.args[0].url,
+        '/projects/?n=26&S=10&d=&p=g&state=HIDDEN'
+      );
+      sinon.assert.notCalled(errFn);
+      fetchCacheJSONStub.resolves({});
+      assert.deepEqual(
+        await element.getRepos(
+          'prefix:g',
+          25,
+          0,
+          errFn,
+          undefined,
+          RepoState.HIDDEN
+        ),
+        []
+      );
+    });
+
+    test('returns regex results using the List Projects response', async () => {
+      const errFn = sinon.stub();
+      const project: ProjectInfo = {
+        id: 'test.repo' as UrlEncodedRepoName,
+        state: RepoState.ACTIVE,
+      };
+      fetchCacheJSONStub.resolves({
+        'test.repo': project,
+      });
+      assert.deepEqual(
+        await element.getRepos(
+          '^test.*',
+          25,
+          10,
+          errFn,
+          undefined,
+          RepoState.ACTIVE
+        ),
+        [{...project, name: 'test.repo' as RepoName}]
+      );
+      assert.equal(
+        fetchCacheJSONStub.firstCall.args[0].url,
+        '/projects/?n=26&S=10&d=&r=%5Etest.*&state=ACTIVE'
+      );
+      sinon.assert.notCalled(errFn);
+    });
+
+    test('keeps cached Active and Hidden regex results separate', async () => {
+      fetchCacheJSONStub.restore();
+      const errFn = sinon.stub();
+      const active: ProjectInfo = {
+        id: 'test.active' as UrlEncodedRepoName,
+        state: RepoState.ACTIVE,
+      };
+      const hidden: ProjectInfo = {
+        id: 'test.hidden' as UrlEncodedRepoName,
+        state: RepoState.HIDDEN,
+      };
+      const fetchJSONStub = sinon.stub(element._restApiHelper, 'fetchJSON');
+      fetchJSONStub.onFirstCall().resolves({
+        'test.active': active,
+      } as unknown as ParsedJSON);
+      fetchJSONStub.onSecondCall().resolves({
+        'test.hidden': hidden,
+      } as unknown as ParsedJSON);
+
+      for (let i = 0; i < 2; i++) {
+        assert.deepEqual(
+          await element.getRepos(
+            '^test.*',
+            25,
+            0,
+            errFn,
+            undefined,
+            RepoState.ACTIVE
+          ),
+          [{...active, name: 'test.active' as RepoName}]
+        );
+        assert.deepEqual(
+          await element.getRepos(
+            '^test.*',
+            25,
+            0,
+            errFn,
+            undefined,
+            RepoState.HIDDEN
+          ),
+          [{...hidden, name: 'test.hidden' as RepoName}]
+        );
+      }
+      sinon.assert.calledTwice(fetchJSONStub);
+      assert.equal(
+        fetchJSONStub.firstCall.args[0].url,
+        '/projects/?n=26&S=0&d=&r=%5Etest.*&state=ACTIVE'
+      );
+      assert.equal(
+        fetchJSONStub.secondCall.args[0].url,
+        '/projects/?n=26&S=0&d=&r=%5Etest.*&state=HIDDEN'
+      );
+      sinon.assert.notCalled(errFn);
+    });
+
+    test('rejects empty regex filters without a network request', async () => {
+      const errFn = sinon.stub();
+      const fetchJSONStub = sinon.stub(element._restApiHelper, 'fetchJSON');
+      const error = await assertFails<RepoSearchError>(
+        element.getRepos('^', 25, 0, errFn, undefined, RepoState.HIDDEN)
+      );
+      assert.instanceOf(error, RepoSearchError);
+      assert.equal(error.code, RepoSearchErrorCode.MISSING_REGEX);
+      sinon.assert.notCalled(fetchJSONStub);
+      sinon.assert.notCalled(fetchCacheJSONStub);
+      sinon.assert.notCalled(errFn);
+    });
+
+    test('rejects unsupported Hidden filters without a network request', async () => {
+      const errFn = sinon.stub();
+      const fetchJSONStub = sinon.stub(element._restApiHelper, 'fetchJSON');
+      const error = await assertFails<RepoSearchError>(
+        element.getRepos(
+          'description:t',
+          25,
+          0,
+          errFn,
+          undefined,
+          RepoState.HIDDEN
+        )
+      );
+      assert.instanceOf(error, RepoSearchError);
+      assert.equal(error.code, RepoSearchErrorCode.UNSUPPORTED_HIDDEN_FILTER);
+      sinon.assert.notCalled(fetchJSONStub);
+      sinon.assert.notCalled(fetchCacheJSONStub);
+      sinon.assert.notCalled(errFn);
     });
 
     test('normal use', () => {

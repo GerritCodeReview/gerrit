@@ -102,6 +102,73 @@ suite('gr-list-view tests', () => {
       );
     });
 
+    test('exposes the current page as accessible text', async () => {
+      const current = queryAndAssert<HTMLElement>(element, '.currentPage');
+      const prefix = queryAndAssert<HTMLElement>(
+        current,
+        '.assistive-tech-only'
+      );
+      assert.isFalse(current.hasAttribute('aria-label'));
+      assert.equal(current.getAttribute('aria-current'), 'page');
+      assert.equal(current.textContent?.trim(), 'Page 1');
+      assert.equal(getComputedStyle(prefix).position, 'absolute');
+      assert.equal(getComputedStyle(prefix).width, '1px');
+      assert.notEqual(getComputedStyle(prefix).display, 'none');
+
+      element.offset = 50;
+      await element.updateComplete;
+      assert.equal(current.textContent?.trim(), 'Page 3');
+    });
+
+    test('uses theme colours for all pagination button states', async () => {
+      element.localPagination = true;
+      await element.updateComplete;
+      const buttons = [
+        pageButton('#prevArrow'),
+        pageButton('#nextArrow'),
+        queryAndAssert<MdIconButton>(element, '#firstArrow'),
+        queryAndAssert<MdIconButton>(element, '#lastArrow'),
+      ];
+
+      for (const [primary, deemphasized] of [
+        ['#202124', '#5f6368'],
+        ['#e8eaed', '#bdc1c6'],
+      ]) {
+        element.style.setProperty('--primary-text-color', primary);
+        element.style.setProperty('--deemphasized-text-color', deemphasized);
+
+        for (const button of buttons) {
+          const style = getComputedStyle(button);
+          for (const token of [
+            'icon-color',
+            'hover-icon-color',
+            'focus-icon-color',
+            'pressed-icon-color',
+            'hover-state-layer-color',
+            'pressed-state-layer-color',
+          ]) {
+            assert.equal(
+              style.getPropertyValue(`--md-icon-button-${token}`).trim(),
+              primary
+            );
+          }
+          assert.equal(
+            style
+              .getPropertyValue('--md-icon-button-disabled-icon-color')
+              .trim(),
+            deemphasized
+          );
+          assert.equal(
+            style
+              .getPropertyValue('--md-icon-button-disabled-icon-opacity')
+              .trim(),
+            '1'
+          );
+          assert.equal(style.opacity, '1');
+        }
+      }
+    });
+
     test('render', async () => {
       // Wait for Material Web to reflect the create button icon.
       await waitUntil(() =>
@@ -161,7 +228,9 @@ suite('gr-list-view tests', () => {
           >
             <gr-icon aria-hidden="true" icon="chevron_left"></gr-icon>
           </md-icon-button>
-          <span aria-current="page" aria-label="Page 1" class="currentPage">1</span>
+          <span aria-current="page" class="currentPage">
+            <span class="assistive-tech-only">Page </span>1
+          </span>
           <md-icon-button
             class="paginationButton"
             data-aria-label="Next page"
@@ -396,6 +465,85 @@ suite('gr-list-view tests', () => {
       element.offset = 25;
       await element.updateComplete;
       assert.isFalse(pageButton('#prevArrow').disabled);
+    });
+
+    test('first and last buttons require local pagination', async () => {
+      assert.isNull(element.shadowRoot!.querySelector('#firstArrow'));
+      assert.isNull(element.shadowRoot!.querySelector('#lastArrow'));
+      element.localFilter = true;
+      await element.updateComplete;
+      assert.isNull(element.shadowRoot!.querySelector('nav.pagination'));
+      element.localPagination = true;
+      await element.updateComplete;
+      assert.exists(element.shadowRoot!.querySelector('#firstArrow'));
+      assert.exists(element.shadowRoot!.querySelector('#lastArrow'));
+    });
+
+    test('jumps to the first and last locally paginated offsets', async () => {
+      const setUrl = sinon.stub(testResolver(navigationToken), 'setUrl');
+      const changed = sinon.spy();
+      element.addEventListener('local-page-changed', changed);
+      element.localPagination = true;
+      element.itemsPerPage = 30;
+      element.items = Array.from({length: 63});
+      element.offset = 30;
+      await element.updateComplete;
+      const first = queryAndAssert<MdIconButton>(element, '#firstArrow');
+      const last = queryAndAssert<MdIconButton>(element, '#lastArrow');
+      await Promise.all([first.updateComplete, last.updateComplete]);
+      assert.isFalse(first.disabled);
+      assert.isFalse(last.disabled);
+
+      last.click();
+      assert.equal(changed.lastCall.args[0].detail, 60);
+      // The caller owns the offset and updates it in response to the event.
+      element.offset = 60;
+      await element.updateComplete;
+      await last.updateComplete;
+      assert.isTrue(last.disabled);
+      last.click();
+      assert.isTrue(changed.calledOnce);
+
+      first.click();
+      assert.equal(changed.lastCall.args[0].detail, 0);
+      element.offset = 0;
+      await element.updateComplete;
+      await first.updateComplete;
+      assert.isTrue(first.disabled);
+      first.click();
+      assert.equal(changed.callCount, 2);
+      assert.isFalse(setUrl.called);
+    });
+
+    test('local jump buttons respect loading and filtered item count', async () => {
+      element.localPagination = true;
+      element.itemsPerPage = 30;
+      element.items = Array.from({length: 60});
+      await element.updateComplete;
+      const first = queryAndAssert<MdIconButton>(element, '#firstArrow');
+      const last = queryAndAssert<MdIconButton>(element, '#lastArrow');
+      const changed = sinon.spy();
+      element.addEventListener('local-page-changed', changed);
+      await last.updateComplete;
+      last.click();
+      assert.equal(changed.lastCall.args[0].detail, 30);
+      element.offset = 30;
+      element.loading = true;
+      await element.updateComplete;
+      await Promise.all([first.updateComplete, last.updateComplete]);
+      assert.isTrue(first.disabled);
+      assert.isTrue(last.disabled);
+      first.click();
+      assert.isTrue(changed.calledOnce);
+
+      element.loading = false;
+      element.offset = 0;
+      for (const length of [0, 1, 30]) {
+        element.items = Array.from({length});
+        await element.updateComplete;
+        assert.isTrue(first.disabled);
+        assert.isTrue(last.disabled);
+      }
     });
 
     test('createNew button appears correctly', async () => {

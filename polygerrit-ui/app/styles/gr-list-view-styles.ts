@@ -1,0 +1,473 @@
+/**
+ * @license
+ * Copyright 2026 Google LLC
+ * SPDX-License-Identifier: Apache-2.0
+ */
+import {css} from 'lit';
+
+export const listViewStyles = css`
+  :host(:not([modern-layout])) #topContainer {
+    align-items: center;
+    display: flex;
+    height: 3rem;
+    justify-content: space-between;
+    margin: 0 var(--spacing-l);
+  }
+  :host(:not([modern-layout])) .filterContainer {
+    display: flex;
+    align-items: center;
+    gap: 4px;
+  }
+  :host(:not([modern-layout])) .filterContainer label {
+    margin-bottom: 3px;
+  }
+  :host(:not([modern-layout])) a {
+    color: var(--primary-text-color);
+    text-decoration: none;
+  }
+  :host(:not([modern-layout])) a:hover {
+    text-decoration: underline;
+  }
+  :host(:not([modern-layout])) nav {
+    align-items: center;
+    display: flex;
+    height: 3rem;
+    justify-content: flex-end;
+    margin-right: 20px;
+    color: var(--deemphasized-text-color);
+  }
+  :host(:not([modern-layout])) gr-icon {
+    font-size: 1.85rem;
+    margin-left: 16px;
+  }
+  :host(:not([modern-layout])) md-outlined-text-field {
+    max-width: 25em;
+  }
+  :host(:not([modern-layout])) #createNew[hidden] {
+    display: none;
+  }
+
+  :host([modern-layout]) {
+    --list-surface: var(--background-color-primary);
+    --list-header-surface: color-mix(
+      in srgb,
+      var(--list-surface) 88%,
+      var(--primary-text-color)
+    );
+    --list-accent: var(--link-color);
+    --list-button-radius: 10px;
+    --list-button-height: 44px;
+    --list-filter-height: 48px;
+    /* Shared density for the rows and cards rendered by list consumers. */
+    --list-row-padding: 6px 12px;
+    --list-header-padding: 8px 12px;
+    --list-card-padding: 8px;
+    --list-card-gap: 8px;
+    --list-card-header-padding: 8px 12px;
+    --list-card-body-padding: 10px 12px;
+    --list-action-gap: 6px;
+    /* Preserve the existing layout hooks for current callers. */
+    --list-resolved-inline-padding: var(
+      --list-inline-padding,
+      var(--repo-list-inline-padding, 0px)
+    );
+    --list-resolved-title-height: var(
+      --list-header-title-height,
+      var(--repo-mobile-title-height, 44px)
+    );
+    --list-shadow: 0 1px 3px
+      color-mix(in srgb, var(--primary-text-color) 12%, transparent);
+    box-sizing: border-box;
+    display: block;
+    max-width: 100%;
+    min-width: 0;
+  }
+  :host([modern-layout]) gr-icon {
+    --gr-icon-size: 20px;
+    color: inherit;
+    font-size: 20px;
+    margin: 0;
+  }
+  :host([modern-layout]) #topContainer {
+    align-items: center;
+    display: flex;
+    justify-content: space-between;
+    gap: var(--spacing-xl);
+    height: auto;
+    margin: 0 0 20px;
+    min-width: 0;
+  }
+  :host([modern-layout]) .listHeading {
+    flex: 1 1 0;
+    min-width: 0;
+  }
+  :host([modern-layout]) .sharedListHeading {
+    display: none;
+  }
+  :host([modern-layout]) #createNewContainer {
+    align-items: center;
+    display: var(--list-create-container-display, flex);
+    flex: 0 0 auto;
+    gap: var(--spacing-m);
+    min-width: 0;
+  }
+  :host([modern-layout]) #createNew {
+    --md-filled-button-container-color: var(--primary-button-background-color);
+    --md-filled-button-container-shape: var(--list-button-radius);
+    --md-filled-button-container-height: var(--list-button-height);
+    --md-filled-button-label-text-color: var(
+      --primary-button-text-color,
+      white
+    );
+    --md-filled-button-hover-label-text-color: var(
+      --primary-button-text-color,
+      white
+    );
+    --md-filled-button-focus-label-text-color: var(
+      --primary-button-text-color,
+      white
+    );
+    --md-filled-button-pressed-label-text-color: var(
+      --primary-button-text-color,
+      white
+    );
+    --md-filled-button-icon-color: var(--primary-button-text-color, white);
+    --md-filled-button-hover-icon-color: var(
+      --primary-button-text-color,
+      white
+    );
+    --md-filled-button-focus-icon-color: var(
+      --primary-button-text-color,
+      white
+    );
+    --md-filled-button-pressed-icon-color: var(
+      --primary-button-text-color,
+      white
+    );
+    --md-filled-button-hover-state-layer-color: var(
+      --primary-button-text-color,
+      white
+    );
+    --md-filled-button-pressed-state-layer-color: var(
+      --primary-button-text-color,
+      white
+    );
+    --md-filled-button-label-text-font: var(--font-family);
+    --md-filled-button-label-text-size: 14px;
+    --md-filled-button-label-text-weight: var(--font-weight-medium);
+    --md-filled-button-leading-space: 18px;
+    --md-filled-button-trailing-space: 18px;
+    --md-filled-button-with-icon-leading-space: 16px;
+    --md-filled-button-icon-size: 20px;
+    border-radius: var(--list-button-radius);
+    box-shadow: var(--list-shadow);
+    white-space: nowrap;
+  }
+  :host([modern-layout]) #createNew gr-icon {
+    color: var(--primary-button-text-color, white);
+  }
+  :host([modern-layout]) #createNew[hidden],
+  :host([modern-layout]) .afterHeading {
+    display: none;
+  }
+  :host([modern-layout]) .filterContainer {
+    align-items: center;
+    display: flex;
+    gap: 12px;
+    margin-block-end: 16px;
+    max-width: 960px;
+    min-width: 0;
+    width: 100%;
+  }
+  :host([modern-layout]) slot[name='filter-controls'] {
+    display: contents;
+  }
+  :host([modern-layout]) md-outlined-text-field {
+    --md-outlined-text-field-container-shape: var(--list-button-radius);
+    --md-outlined-text-field-outline-color: var(--border-color);
+    --md-outlined-text-field-hover-outline-color: var(
+      --deemphasized-text-color
+    );
+    --md-outlined-text-field-focus-outline-color: var(--list-accent);
+    --md-outlined-text-field-focus-outline-width: 2px;
+    --md-outlined-text-field-input-text-color: var(--primary-text-color);
+    --md-outlined-text-field-hover-input-text-color: var(--primary-text-color);
+    --md-outlined-text-field-focus-input-text-color: var(--primary-text-color);
+    --md-outlined-text-field-input-text-font: var(--font-family);
+    --md-outlined-text-field-input-text-size: 14px;
+    --md-outlined-text-field-input-text-line-height: 20px;
+    --md-outlined-text-field-leading-icon-color: var(--primary-text-color);
+    --md-outlined-text-field-leading-icon-size: 22px;
+    --md-outlined-field-top-space: calc((var(--list-filter-height) - 20px) / 2);
+    --md-outlined-field-bottom-space: calc(
+      (var(--list-filter-height) - 20px) / 2
+    );
+    background-color: var(--list-surface);
+    border-radius: var(--list-button-radius);
+    box-sizing: border-box;
+    flex: 1 1 0;
+    height: var(--list-filter-height);
+    max-width: none;
+    min-width: 0;
+    width: 100%;
+  }
+  :host([modern-layout]) md-outlined-text-field > gr-icon[slot='leading-icon'] {
+    --gr-icon-size: 22px;
+    color: var(--primary-text-color);
+  }
+  :host([modern-layout]) .clearFilterButton,
+  :host([modern-layout]) .filterHelpLink {
+    --md-icon-button-icon-size: 20px;
+    flex-shrink: 0;
+  }
+  :host([modern-layout]) .clearFilterButton gr-icon,
+  :host([modern-layout]) .filterHelpLink gr-icon {
+    --gr-icon-size: 20px;
+    color: inherit;
+  }
+  :host([modern-layout]) .listSurface {
+    background-color: var(--list-surface);
+    border: 1px solid var(--border-color);
+    border-radius: 14px;
+    box-shadow: var(--list-shadow);
+    box-sizing: border-box;
+    max-width: 100%;
+    min-width: 0;
+    overflow: var(--list-surface-overflow, hidden);
+  }
+  :host([modern-layout]) .listContent {
+    max-width: 100%;
+    min-width: 0;
+    overflow: var(--list-content-overflow, auto);
+  }
+  /* Opt-in for lists which render their own separate card surfaces. */
+  :host([modern-layout][separate-cards]) .listSurface {
+    background: transparent;
+    border: none;
+    border-radius: 0;
+    box-shadow: none;
+    overflow: visible;
+  }
+  :host([modern-layout][separate-cards]) .listContent {
+    overflow: visible;
+  }
+
+  :host([modern-layout]) nav.pagination {
+    align-items: center;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+    height: auto;
+    justify-content: center;
+    margin: 0;
+    padding: 8px var(--spacing-m);
+  }
+  :host([modern-layout]) .paginationButton,
+  :host([modern-layout]) .paginationJump {
+    --md-icon-button-icon-size: 18px;
+    --md-icon-button-icon-color: var(--primary-text-color);
+    --md-icon-button-state-layer-width: 34px;
+    --md-icon-button-state-layer-height: 34px;
+    --md-icon-button-state-layer-shape: 6px;
+    background-color: var(--list-surface);
+    border: 1px solid var(--border-color);
+    border-radius: 6px;
+    box-sizing: border-box;
+    flex: none;
+    height: 36px;
+    width: 36px;
+  }
+  :host([modern-layout]) .paginationButton[disabled],
+  :host([modern-layout]) .paginationJump[disabled] {
+    opacity: 0.65;
+  }
+  :host([modern-layout]) .paginationButton gr-icon,
+  :host([modern-layout]) .paginationJump gr-icon {
+    --gr-icon-size: 18px;
+  }
+  :host([modern-layout]) .currentPage {
+    align-items: center;
+    background-color: var(--primary-button-background-color);
+    border-radius: 6px;
+    box-sizing: border-box;
+    color: var(--primary-button-text-color, white);
+    display: inline-flex;
+    font-size: 13px;
+    font-weight: var(--font-weight-bold);
+    justify-content: center;
+    min-height: 36px;
+    min-width: 36px;
+    padding-inline: var(--spacing-s);
+  }
+
+  :host([modern-layout][desktop-layout]) {
+    --list-button-height: 40px;
+    --list-filter-height: 40px;
+    --list-card-gap: 12px;
+    --list-card-header-padding: 8px 16px;
+    --list-card-body-padding: 12px 16px;
+  }
+  :host([modern-layout][desktop-layout]) #topContainer {
+    margin-block-end: 16px;
+  }
+  :host([modern-layout][desktop-layout]) .filterContainer {
+    margin-block-end: 12px;
+  }
+  :host([modern-layout][desktop-layout]) nav.pagination {
+    padding-block: 8px;
+  }
+
+  :host([modern-layout]:not([desktop-layout])) {
+    --list-button-height: 40px;
+    --list-filter-height: 44px;
+
+    /* The admin page shares rows through the repository and list hosts. */
+    display: var(--admin-page-display, block);
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-rows: var(--admin-page-rows, none);
+    grid-row: var(--admin-page-row, auto);
+    align-self: var(--admin-page-align, auto);
+
+    /* Optional spacing below shared mobile tabs. */
+    padding-block-start: var(--admin-list-content-top-spacing, 0px);
+  }
+  /* Shared mobile headings: retain actions and filters. */
+  :host([modern-layout]:not([desktop-layout])) .listHeading {
+    display: var(--admin-detail-heading-display, block);
+    flex: var(--admin-list-heading-flex, 1 1 0);
+  }
+  :host([modern-layout]:not([desktop-layout])) #topContainer {
+    grid-row: 1;
+    align-items: var(--admin-list-header-align, stretch);
+    align-content: var(--admin-list-header-align-content, normal);
+    min-height: var(--admin-list-header-min-height, 0);
+    box-sizing: border-box;
+    background-color: var(--admin-list-header-background, var(--list-surface));
+    display: var(--admin-list-header-display, flex);
+    flex-direction: column;
+    grid-template-columns: auto minmax(0, 1fr) auto;
+    grid-template-rows:
+      minmax(var(--list-resolved-title-height), auto)
+      auto;
+    column-gap: var(--admin-list-header-column-gap, var(--spacing-m));
+    row-gap: var(--admin-list-header-row-gap, var(--spacing-m));
+    margin: var(
+      --admin-list-header-margin,
+      0 calc(-1 * var(--list-resolved-inline-padding))
+    );
+    padding: var(
+      --admin-list-header-padding,
+      var(--admin-list-header-top-padding, 12px)
+        var(--list-resolved-inline-padding)
+        var(--admin-list-header-bottom-padding, 12px)
+    );
+  }
+  /* Do not leave an empty action row for users without create permission. */
+  :host([modern-layout]:not([desktop-layout]))
+    #topContainer:not(:has(#createNew:not([hidden]))) {
+    display: var(--admin-list-empty-header-display, flex);
+  }
+  :host([modern-layout]:not([desktop-layout])) .sharedListHeading {
+    display: var(--admin-list-shared-heading-display, none);
+  }
+  :host([modern-layout]:not([desktop-layout])) #createNewContainer {
+    grid-column: 3;
+    grid-row: 1;
+    justify-self: end;
+    align-items: var(--admin-list-action-align, center);
+    flex-direction: var(--admin-list-action-direction, row);
+    flex-wrap: var(--admin-list-action-wrap, wrap);
+    gap: var(--admin-list-action-gap, 12px);
+    row-gap: var(
+      --admin-list-action-row-gap,
+      var(--admin-list-action-gap, 12px)
+    );
+    justify-content: var(--admin-list-action-justify, flex-start);
+  }
+  :host([modern-layout]:not([desktop-layout]))
+    #createNewContainer:has(#createNew:not([hidden])) {
+    margin: var(--admin-list-action-margin, 0);
+  }
+  :host([modern-layout]:not([desktop-layout])) #createNew {
+    --md-filled-button-label-text-size: 12px;
+    --md-filled-button-leading-space: 12px;
+    --md-filled-button-trailing-space: 12px;
+    --md-filled-button-with-icon-leading-space: 10px;
+    --md-filled-button-icon-size: 18px;
+    flex: 0 0 auto;
+  }
+  :host([modern-layout]:not([desktop-layout])) #createNew gr-icon {
+    --gr-icon-size: 18px;
+  }
+  :host([modern-layout]:not([desktop-layout]))
+    ::slotted([slot='createNewContainerTop']),
+  :host([modern-layout]:not([desktop-layout]))
+    ::slotted([slot='createNewContainerBottom']) {
+    flex: 0 0 auto;
+  }
+  /* Add spacing only to actual actions, not to an empty action row. */
+  :host([modern-layout]:not([desktop-layout])) #createNew,
+  :host([modern-layout]:not([desktop-layout]))
+    ::slotted([slot='createNewContainerTop']),
+  :host([modern-layout]:not([desktop-layout]))
+    ::slotted([slot='createNewContainerBottom']) {
+    margin-block-start: var(--admin-list-action-top-spacing, 0px);
+  }
+  :host([modern-layout]:not([desktop-layout])) .afterHeading {
+    display: var(
+      --admin-list-tabs-display,
+      var(--admin-detail-heading-display, block)
+    );
+    margin-inline: calc(-1 * var(--list-resolved-inline-padding));
+    margin-block-end: var(--admin-list-tabs-bottom-spacing, var(--spacing-m));
+  }
+  :host([modern-layout]:not([desktop-layout])) .filterContainer {
+    grid-row: 3;
+    gap: 8px;
+    margin-block-start: var(--admin-list-filter-top-spacing, 0px);
+    margin-block-end: 8px;
+    max-width: none;
+  }
+  :host([modern-layout]:not([desktop-layout])) md-outlined-text-field {
+    --md-outlined-text-field-input-text-size: 13px;
+  }
+  :host([modern-layout]:not([desktop-layout])) .listSurface {
+    grid-row: 4;
+    background-color: transparent;
+    border: none;
+    border-radius: 0;
+    box-shadow: none;
+    overflow: visible;
+  }
+  :host([modern-layout]:not([desktop-layout])) .listContent {
+    overflow: visible;
+  }
+  :host([modern-layout]:not([desktop-layout])) nav.pagination {
+    gap: var(--spacing-s);
+    padding: var(--spacing-m) 0;
+  }
+  :host([modern-layout]:not([desktop-layout])) .paginationButton,
+  :host([modern-layout]:not([desktop-layout])) .paginationJump {
+    --md-icon-button-state-layer-width: 38px;
+    --md-icon-button-state-layer-height: 38px;
+    height: 40px;
+    width: 40px;
+  }
+  :host([modern-layout]:not([desktop-layout])) .currentPage {
+    min-height: 40px;
+    min-width: 40px;
+  }
+  :host([modern-layout][narrow-layout]) #createNew {
+    --md-filled-button-label-text-size: 11px;
+    --md-filled-button-leading-space: 8px;
+    --md-filled-button-trailing-space: 8px;
+    --md-filled-button-with-icon-leading-space: 8px;
+  }
+  :host([modern-layout][very-narrow-layout]) .filterContainer {
+    align-items: stretch;
+    flex-direction: column;
+  }
+  :host([modern-layout][very-narrow-layout]) md-outlined-text-field {
+    flex: 0 0 auto;
+  }
+`;

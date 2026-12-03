@@ -1,0 +1,22 @@
+{
+  "comments": [
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "c4247147_96ea2e8b",
+        "filename": "/PATCHSET_LEVEL",
+        "patchSetId": 36
+      },
+      "lineNbr": 0,
+      "author": {
+        "id": 1096475
+      },
+      "writtenOn": "2026-12-03T21:26:49Z",
+      "side": 1,
+      "message": "At **112 files (`+37,677` / `-10,136`)**, combining REST API changes, new client-side validators, shared list-view changes, and rewrites across all admin pages, this change is too large to review safely or land as a single commit.\n\nAn initial review pass already turned up **30+ substantive issues** across the change, including:\n\n* **Security \u0026 external links**: Unvalidated repository web link URLs/icons (leaving `javascript:` links unguarded) and dropped `rel\u003d\"noopener noreferrer\"` protections on external config-history links (potentially leaking `Referer` headers).\n* **Data integrity \u0026 form state**: In-place mutations of cached repository config can cause explicitly discarded settings to silently reappear and get saved later; failed group saves/deletes (such as `409 Conflict` or `422`) are treated as successes; and navigating between groups can leave the members view displaying and mutating the wrong group.\n* **Backend API \u0026 validation mismatches**: New client-side search/label/access validators disagree with Gerrit\u0027s backend in several places—suggesting invalid query operators (leading to HTTP 400s), blocking valid searches for external/colon-named groups or custom query operators, blocking edits on valid existing labels (e.g., non-contiguous score ranges or deprecated functions), and disallowing access edits on `READ_ONLY` repositories that Gerrit\u0027s backend permits.\n* **Error handling \u0026 runtime crashes**: Several views trigger full-page error screens on recoverable API failures (making the new inline Retry UI unreachable and wiping out unsaved dialog input), swallow network errors or stay stuck loading indefinitely, or crash on nullable fields (e.g., in the group audit log).\n* **UI, plugin compatibility \u0026 async races**: Stacking-context bugs causing later rows to paint over open dropdowns, broken numeric/reference input editing, clearing the documentation search filter kicking users out to the static docs index, empty plugin cards appearing for non-admins when permission-gated plugins are installed, and async races when switching pages or tabs.\n* **Accessibility, theming \u0026 maintainability**: Missing keyboard focus outlines on search inputs, broken screen-reader labels on forms and mobile cards, low-contrast dark-mode status/pagination controls, expensive filtering running during render, and heavy CSS duplication across components.",
+      "isAi": true,
+      "revId": "c2ec8026b85e741f5f77f3b88a107d26e91e1acc",
+      "serverId": "173816e5-2b9a-37c3-8a2e-48639d4f1153"
+    }
+  ]
+}

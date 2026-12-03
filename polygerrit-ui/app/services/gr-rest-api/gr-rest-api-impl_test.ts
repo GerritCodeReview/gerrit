@@ -32,6 +32,7 @@ import {
   CommentSide,
   createDefaultEditPrefs,
   HttpMethod,
+  RepoState,
 } from '../../constants/constants';
 import {FlowInput, RefStorage} from '../../api/rest-api';
 import {
@@ -1281,25 +1282,94 @@ suite('gr-rest-api-service-impl tests', () => {
   test('normal use', () => {
     const defaultQuery = '';
 
-    assert.equal(
-      element._getReposUrl('test', 25).toString(),
-      [false, '/projects/?n=26&S=0&d=&m=test'].toString()
-    );
+    assert.deepEqual(element._getReposUrl('test', 25), [
+      false,
+      '/projects/?n=26&S=0&d=&m=test',
+    ]);
 
-    assert.equal(
-      element._getReposUrl(undefined, 25).toString(),
-      [false, `/projects/?n=26&S=0&d=&m=${defaultQuery}`].toString()
-    );
+    assert.deepEqual(element._getReposUrl(undefined, 25), [
+      false,
+      `/projects/?n=26&S=0&d=&m=${defaultQuery}`,
+    ]);
 
-    assert.equal(
-      element._getReposUrl('test', 25, 25).toString(),
-      [false, '/projects/?n=26&S=25&d=&m=test'].toString()
-    );
+    assert.deepEqual(element._getReposUrl('test', 25, 25), [
+      false,
+      '/projects/?n=26&S=25&d=&m=test',
+    ]);
 
-    assert.equal(
-      element._getReposUrl('inname:test', 25, 25).toString(),
-      [true, '/projects/?n=26&S=25&query=inname%3Atest'].toString()
-    );
+    assert.deepEqual(element._getReposUrl('inname:test', 25, 25), [
+      true,
+      '/projects/?n=26&S=25&query=inname%3Atest',
+    ]);
+  });
+
+  test('legacy callers keep indexed state query behavior', () => {
+    assert.deepEqual(element._getReposUrl('state:active', 25), [
+      true,
+      '/projects/?n=26&S=0&query=state%3Aactive',
+    ]);
+  });
+
+  test('standalone state searches override the selected status', () => {
+    for (const [filter, state] of [
+      ['state:active', RepoState.ACTIVE],
+      ['state:read-only', RepoState.READ_ONLY],
+      ['state:hidden', RepoState.HIDDEN],
+    ] as const) {
+      for (const status of [
+        RepoState.ACTIVE,
+        RepoState.READ_ONLY,
+        RepoState.HIDDEN,
+        'all',
+      ] as const) {
+        assert.deepEqual(element._getReposUrl(filter, 25, 0, status), [
+          false,
+          `/projects/?n=26&S=0&d=&m=&state=${state}`,
+        ]);
+      }
+    }
+  });
+
+  test('name searches support every selected state', () => {
+    for (const status of [
+      RepoState.ACTIVE,
+      RepoState.READ_ONLY,
+      RepoState.HIDDEN,
+    ]) {
+      assert.deepEqual(element._getReposUrl('test', 25, 10, status), [
+        false,
+        `/projects/?n=26&S=10&d=&m=test&state=${status}`,
+      ]);
+    }
+    assert.deepEqual(element._getReposUrl('test', 25, 10, 'all'), [
+      false,
+      '/projects/?n=26&S=10&d=&m=test',
+    ]);
+  });
+
+  test('forwards indexed searches with each selected state to Gerrit', () => {
+    for (const filter of ['prefix:t', 'custom:project', 'test:help']) {
+      for (const [status, state] of [
+        [RepoState.ACTIVE, 'active'],
+        [RepoState.READ_ONLY, 'read-only'],
+        [RepoState.HIDDEN, 'hidden'],
+      ] as const) {
+        assert.deepEqual(element._getReposUrl(filter, 25, 10, status), [
+          true,
+          `/projects/?n=26&S=10&query=${encodeURIComponent(
+            `(${filter}) state:${state}`
+          )}`,
+        ]);
+      }
+      assert.deepEqual(element._getReposUrl(filter, 25, 10, 'all'), [
+        true,
+        `/projects/?n=26&S=10&query=${encodeURIComponent(filter)}`,
+      ]);
+      assert.deepEqual(element._getReposUrl(filter, 25, 10), [
+        true,
+        `/projects/?n=26&S=10&query=${encodeURIComponent(filter)}`,
+      ]);
+    }
   });
 
   test('invalidateReposCache', () => {
@@ -1333,6 +1403,97 @@ suite('gr-rest-api-service-impl tests', () => {
       fetchCacheJSONStub = sinon
         .stub(element._restApiHelper, 'fetchCacheJSON')
         .resolves([] as unknown as ParsedJSON);
+    });
+
+    test('opt-in requests use their own error callback', async () => {
+      const errFn = sinon.stub();
+      const response = new Response('Invalid project query', {status: 400});
+      const fetchJSONStub = sinon
+        .stub(element._restApiHelper, 'fetchJSON')
+        .callsFake(async req => {
+          await req.errFn?.(response);
+          return undefined;
+        });
+      const result = await element.getRepos(
+        'custom:project',
+        25,
+        0,
+        errFn,
+        undefined,
+        'all'
+      );
+      assert.isUndefined(result);
+      sinon.assert.calledOnceWithExactly(errFn, response);
+      sinon.assert.notCalled(fetchCacheJSONStub);
+      assert.equal(
+        fetchJSONStub.firstCall.args[0].url,
+        '/projects/?n=26&S=0&query=custom%3Aproject'
+      );
+    });
+
+    test('opt-in HTTP 400 does not fire a global server-error', async () => {
+      const response = new Response('Invalid project query', {status: 400});
+      const errorEvent = sinon.spy();
+      addListenerForTest(document, 'server-error', errorEvent);
+      sinon.stub(authService, 'fetch').resolves(response);
+      const errFn = sinon.stub();
+      assert.isUndefined(
+        await element.getRepos('invalid:query', 25, 0, errFn, undefined, 'all')
+      );
+      await waitEventLoop();
+      sinon.assert.calledOnceWithExactly(errFn, response);
+      sinon.assert.notCalled(errorEvent);
+    });
+
+    test('legacy requests retain cache and error behavior', async () => {
+      const errFn = sinon.stub();
+      fetchCacheJSONStub.resolves(undefined);
+      const fetchJSONStub = sinon.stub(element._restApiHelper, 'fetchJSON');
+      assert.deepEqual(await element.getRepos('test', 25, 0, errFn), []);
+      sinon.assert.calledOnce(fetchCacheJSONStub);
+      sinon.assert.notCalled(fetchJSONStub);
+      assert.equal(fetchCacheJSONStub.firstCall.args[0].errFn, errFn);
+    });
+
+    test('opt-in List Projects failures are not empty successful results', async () => {
+      const errFn = sinon.stub();
+      const fetchJSONStub = sinon
+        .stub(element._restApiHelper, 'fetchJSON')
+        .resolves(undefined);
+      assert.isUndefined(
+        await element.getRepos('test', 25, 0, errFn, undefined, 'all')
+      );
+      sinon.assert.calledOnce(fetchJSONStub);
+      sinon.assert.notCalled(fetchCacheJSONStub);
+    });
+
+    test('forwards indexed state failures to the caller', async () => {
+      const errFn = sinon.stub();
+      const response = new Response(
+        'state operator must be either active or read-only',
+        {status: 400}
+      );
+      const fetchJSONStub = sinon
+        .stub(element._restApiHelper, 'fetchJSON')
+        .callsFake(async req => {
+          await req.errFn?.(response);
+          return undefined;
+        });
+      const result = await element.getRepos(
+        'description:t',
+        25,
+        0,
+        errFn,
+        undefined,
+        RepoState.HIDDEN
+      );
+      assert.isUndefined(result);
+      sinon.assert.calledOnceWithExactly(errFn, response);
+      assert.equal(
+        fetchJSONStub.firstCall.args[0].url,
+        '/projects/?n=26&S=0&query=(description%3At)%20state%3Ahidden'
+      );
+      sinon.assert.notCalled(fetchCacheJSONStub);
     });
 
     test('normal use', () => {
@@ -1418,6 +1579,13 @@ suite('gr-rest-api-service-impl tests', () => {
         '/projects/?n=26&S=0&query=description%3Aproject'
       );
     });
+  });
+
+  test('literal group names containing colons are not indexed queries', () => {
+    assert.equal(
+      element._getGroupsUrl('ldap:reviewers', 25),
+      '/groups/?n=26&S=0&m=ldap%3Areviewers'
+    );
   });
 
   test('_getGroupsUrl normal use', () => {

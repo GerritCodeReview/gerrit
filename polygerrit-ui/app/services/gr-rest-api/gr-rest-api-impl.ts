@@ -114,6 +114,7 @@ import {
 } from '../../types/diff';
 import {
   GetDiffCommentsOutput,
+  RepoListStatus,
   RestApiService,
   SubmittabilityInfo,
 } from './gr-rest-api';
@@ -123,6 +124,7 @@ import {
   createDefaultEditPrefs,
   createDefaultPreferences,
   HttpMethod,
+  RepoState,
   ReviewerState,
 } from '../../constants/constants';
 import {firePageError, fireServerError} from '../../utils/event-util';
@@ -1683,27 +1685,46 @@ export class GrRestApiServiceImpl implements RestApiService, Finalizable {
   _getReposUrl(
     filter: string | undefined,
     reposPerPage: number,
-    offset?: number
+    offset?: number,
+    status?: RepoListStatus
   ): [boolean, string] {
-    const defaultFilter = '';
+    filter ??= '';
     offset = offset || 0;
-    filter ??= defaultFilter;
-    const encodedFilter = encodeURIComponent(filter);
-
-    if (filter.includes(':')) {
-      // If the filter includes a semicolon, the user is using a more complex
-      // query so we trust them and don't do any magic under the hood.
-      return [
-        true,
-        `/projects/?n=${reposPerPage + 1}&S=${offset}` +
-          `&query=${encodedFilter}`,
-      ];
+    // Preserve the legacy request contract until the caller opts in.
+    if (status === undefined) {
+      const base = `/projects/?n=${reposPerPage + 1}&S=${offset}`;
+      const encodedFilter = encodeURIComponent(filter);
+      return filter.includes(':')
+        ? [true, `${base}&query=${encodedFilter}`]
+        : [false, `${base}&d=&m=${encodedFilter}`];
     }
-
-    return [
-      false,
-      `/projects/?n=${reposPerPage + 1}&S=${offset}` + `&d=&m=${encodedFilter}`,
-    ];
+    // A standalone state search takes precedence over the dropdown.
+    switch (filter.trim().toLowerCase()) {
+      case 'state:active':
+        status = RepoState.ACTIVE;
+        filter = '';
+        break;
+      case 'state:read-only':
+        status = RepoState.READ_ONLY;
+        filter = '';
+        break;
+      case 'state:hidden':
+        status = RepoState.HIDDEN;
+        filter = '';
+        break;
+    }
+    const base = `/projects/?n=${reposPerPage + 1}&S=${offset}`;
+    const state =
+      status === 'all' ? '' : `&state=${encodeURIComponent(status)}`;
+    if (filter.includes(':')) {
+      // The backend validates indexed queries, including the state predicate.
+      const query =
+        status === 'all'
+          ? filter
+          : `(${filter}) state:${status.toLowerCase().replace('_', '-')}`;
+      return [true, `${base}&query=${encodeURIComponent(query)}`];
+    }
+    return [false, `${base}&d=&m=${encodeURIComponent(filter)}${state}`];
   }
 
   invalidateGroupsCache() {
@@ -1726,12 +1747,18 @@ export class GrRestApiServiceImpl implements RestApiService, Finalizable {
     this._restApiHelper.invalidateFetchPromisesPrefix('/accounts/self/emails');
   }
 
-  getGroups(filter: string, groupsPerPage: number, offset?: number) {
+  getGroups(
+    filter: string,
+    groupsPerPage: number,
+    offset?: number,
+    errFn?: ErrorCallback
+  ) {
     const url = this._getGroupsUrl(filter, groupsPerPage, offset);
 
     return this._restApiHelper.fetchCacheJSON({
       url,
       anonymizedUrl: '/groups/?*',
+      errFn,
     }) as Promise<GroupNameToGroupInfoMap | undefined>;
   }
 
@@ -1740,38 +1767,34 @@ export class GrRestApiServiceImpl implements RestApiService, Finalizable {
     reposPerPage: number,
     offset?: number,
     errFn?: ErrorCallback,
-    requestOrigin?: string
+    requestOrigin?: string,
+    status?: RepoListStatus
   ): Promise<ProjectInfoWithName[] | undefined> {
-    const [isQuery, url] = this._getReposUrl(filter, reposPerPage, offset);
-    // If the request is a query then return the response directly as the result
-    // will already be the expected array. If it is not a query, transform the
-    // map to an array.
-    if (isQuery) {
-      return this._restApiHelper.fetchCacheJSON({
-        fetchOptions: getFetchOptions({
-          requestOrigin,
-        }),
-        url,
-        anonymizedUrl: '/projects/?*',
-        errFn,
-      }) as Promise<ProjectInfoWithName[] | undefined>;
-    } else {
-      const result = await (this._restApiHelper.fetchCacheJSON({
-        fetchOptions: getFetchOptions({
-          requestOrigin,
-        }),
-        url,
-        anonymizedUrl: '/projects/?*',
-        errFn,
-      }) as Promise<NameToProjectInfoMap | undefined>);
-      if (result === undefined) return [];
-      return Object.entries(result).map(([name, project]) => {
-        return {
-          ...project,
-          name: name as RepoName,
-        };
-      });
-    }
+    const [isQuery, url] = this._getReposUrl(
+      filter,
+      reposPerPage,
+      offset,
+      status
+    );
+    const req = {
+      fetchOptions: getFetchOptions({requestOrigin}),
+      url,
+      anonymizedUrl: '/projects/?*',
+      errFn,
+    };
+    // The migrated list handles errors itself. Do not share an in-flight
+    // request with a legacy caller that may have a different error handler.
+    const result =
+      status !== undefined && errFn
+        ? await this._restApiHelper.fetchJSON(req)
+        : await this._restApiHelper.fetchCacheJSON(req);
+    if (isQuery) return result as ProjectInfoWithName[] | undefined;
+    if (result === undefined) return status === undefined ? [] : undefined;
+    return Object.entries(result as NameToProjectInfoMap).map(
+      ([name, project]) => {
+        return {...project, name: name as RepoName};
+      }
+    );
   }
 
   setRepoHead(repo: RepoName, ref: GitRef) {

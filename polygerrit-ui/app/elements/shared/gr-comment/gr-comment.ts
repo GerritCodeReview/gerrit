@@ -296,6 +296,8 @@ export class GrComment extends LitElement {
 
   @state() private docsBaseUrl = '';
 
+  @state() private showRawMarkdown = false;
+
   private readonly restApiService = getAppContext().restApiService;
 
   private readonly reporting = getAppContext().reportingService;
@@ -637,6 +639,18 @@ export class GrComment extends LitElement {
           --gr-button-text-color: var(--deemphasized-text-color);
           --gr-button-padding: 0;
         }
+        #rawMarkdownBtn {
+          --gr-button-text-color: var(--deemphasized-text-color);
+          --gr-button-padding: 0;
+          margin-left: var(--spacing-s);
+          opacity: 0;
+          transition: opacity 0.15s ease;
+        }
+        .container:hover #rawMarkdownBtn,
+        .container:focus-within #rawMarkdownBtn,
+        #rawMarkdownBtn.active {
+          opacity: 1;
+        }
 
         /** Disable select for the caret and actions */
         .actions,
@@ -756,9 +770,9 @@ export class GrComment extends LitElement {
           ${this.renderDraftLabel()}
         </div>
         <div class="headerMiddle">${this.renderCollapsedContent()}</div>
-        ${this.renderSuggestEditButton()} ${this.renderDeleteButton()}
-        ${this.renderPatchset()} ${this.renderSeparator()} ${this.renderDate()}
-        ${this.renderToggle()}
+        ${this.renderSuggestEditButton()} ${this.renderRawMarkdownButton()}
+        ${this.renderDeleteButton()} ${this.renderPatchset()}
+        ${this.renderSeparator()} ${this.renderDate()} ${this.renderToggle()}
       </div>
     `;
   }
@@ -818,6 +832,34 @@ export class GrComment extends LitElement {
     if (!this.collapsed) return;
     return html`
       <span class="collapsedContent">${this.comment?.message}</span>
+    `;
+  }
+
+  private renderRawMarkdownButton() {
+    if (isDraft(this.comment) || this.collapsed || this.editing) {
+      return nothing;
+    }
+    const label = this.showRawMarkdown
+      ? 'Render comment as markdown'
+      : 'View raw markdown';
+    return html`
+      <gr-button
+        id="rawMarkdownBtn"
+        title=${label}
+        aria-label=${label}
+        aria-pressed=${this.showRawMarkdown ? 'true' : 'false'}
+        link
+        class="action rawMarkdownToggle ${this.showRawMarkdown ? 'active' : ''}"
+        @click=${(e: MouseEvent) => {
+          e.stopPropagation();
+          this.showRawMarkdown = !this.showRawMarkdown;
+        }}
+      >
+        <gr-icon
+          icon=${this.showRawMarkdown ? 'markdown' : 'notes'}
+          small
+        ></gr-icon>
+      </gr-button>
     `;
   }
 
@@ -1011,6 +1053,10 @@ export class GrComment extends LitElement {
         class="message"
         .markdown=${true}
         .content=${this.comment?.message ?? ''}
+        .showRawMarkdown=${this.showRawMarkdown}
+        @show-raw-markdown-changed=${(e: CustomEvent<{value: boolean}>) => {
+          this.showRawMarkdown = e.detail.value;
+        }}
       ></gr-formatted-text>
     `;
   }
@@ -1422,6 +1468,10 @@ export class GrComment extends LitElement {
   override willUpdate(changed: PropertyValues) {
     this.firstWillUpdate();
     if (changed.has('comment')) {
+      const prevComment = changed.get('comment') as Comment | undefined;
+      if (prevComment?.id !== this.comment?.id) {
+        this.showRawMarkdown = false;
+      }
       if (isDraft(this.comment) && isError(this.comment)) {
         this.edit();
       }

@@ -22,6 +22,10 @@ import {createUserFixSuggestion} from '../../../utils/comment-util';
 import {ChangeStatus} from '../../../api/rest-api';
 import {userModelToken} from '../../../models/user/user-model';
 import {SpecialFilePath} from '../../../constants/constants';
+import {
+  INVISIBLE_CHAR_BADGE_CLASS,
+  splitTextByInvisibleCharRuns,
+} from '../gr-formatted-text/invisible-char-util';
 
 declare global {
   interface HTMLElementEventMap {
@@ -123,14 +127,63 @@ export class GrUserSuggestionsFix extends LitElement {
         .copyButton {
           margin-right: var(--spacing-l);
         }
+        figure.fallback-code {
+          margin: 0;
+        }
+        figure.fallback-code figcaption {
+          background-color: var(--background-color-primary);
+          border: var(--spacing-xxs) solid var(--border-color);
+          border-bottom: none;
+          color: var(--deemphasized-text-color);
+          font-family: var(--monospace-font-family);
+          font-size: var(--font-size-small);
+          padding: var(--spacing-xxs) var(--spacing-s);
+        }
+        figure.fallback-code pre {
+          margin: 0;
+        }
+        figure.fallback-code code {
+          background-color: var(--background-color-secondary);
+          border: var(--spacing-xxs) solid var(--border-color);
+          display: block;
+          font-family: var(--monospace-font-family);
+          font-size: var(--font-size-code);
+          line-height: var(--line-height-mono);
+          margin: 0;
+          padding: var(--spacing-xxs) var(--spacing-s);
+          overflow-x: auto;
+          white-space: pre;
+        }
+        .invisible-char-badge {
+          background-color: var(--warning-background);
+          border: 1px solid var(--warning-foreground);
+          border-radius: 2px;
+          color: var(--warning-foreground);
+          font-family: var(--monospace-font-family);
+          font-size: 0.75em;
+          margin: 0 1px;
+          padding: 0 2px;
+          unicode-bidi: isolate;
+        }
       `,
     ];
   }
 
   override render() {
-    if (!this.textContent || !this.comment || !this.commentedText)
-      return nothing;
+    if (!this.textContent) return nothing;
     const code = this.textContent;
+    if (!this.comment || !this.commentedText) {
+      return html`<figure class="fallback-code">
+        <figcaption>suggestion</figcaption>
+        <pre><code>${splitTextByInvisibleCharRuns(code).map(seg =>
+          seg.type === 'badge'
+            ? html`<span class=${INVISIBLE_CHAR_BADGE_CLASS} title=${seg.title}
+                >${seg.label}</span
+              >`
+            : seg.text
+        )}</code></pre>
+      </figure>`;
+    }
     const fixSuggestions = createUserFixSuggestion(
       this.comment,
       this.commentedText,

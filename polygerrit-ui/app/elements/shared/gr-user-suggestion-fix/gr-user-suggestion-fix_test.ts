@@ -85,4 +85,32 @@ suite('gr-user-suggestion-fix tests', () => {
         <gr-suggestion-diff-preview></gr-suggestion-diff-preview>`
     );
   });
+
+  test('renders fallback code block when commentedText is missing', async () => {
+    const commentModel = new CommentModel(getAppContext().restApiService);
+    commentModel.updateState({
+      comment: createComment(),
+      commentedText: undefined,
+    });
+    const fallbackEl = (
+      await fixture<GrUserSuggestionsFix>(
+        wrapInProvider(
+          html`<gr-user-suggestion-fix
+            >const hidden = 1;</gr-user-suggestion-fix
+          >`,
+          commentModelToken,
+          commentModel
+        )
+      )
+    ).querySelector<GrUserSuggestionsFix>('gr-user-suggestion-fix')!;
+    await fallbackEl.updateComplete;
+
+    assert.shadowDom.equal(
+      fallbackEl,
+      /* HTML */ `<figure class="fallback-code">
+        <figcaption>suggestion</figcaption>
+        <pre><code>const hidden = 1;</code></pre>
+      </figure>`
+    );
+  });
 });

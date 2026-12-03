@@ -313,6 +313,23 @@ suite('gr-formatted-text tests', () => {
       await checkLinking('google.foogle/path', false);
       await checkLinking('google.com.blah/path', false);
     });
+
+    test('badges invisible Unicode in plaintext view', async () => {
+      element.content = 'Hello\u200Bworld';
+      await element.updateComplete;
+
+      const badge = queryAndAssert<HTMLElement>(
+        element,
+        'pre.plaintext .invisible-char-badge'
+      );
+      assert.equal(badge.textContent, 'U+200B');
+      const banner = queryAndAssert<HTMLElement>(
+        element,
+        '.markdown-anomaly-banner'
+      );
+      assert.include(banner.textContent ?? '', 'invisible Unicode characters');
+      assert.isUndefined(query(element, '.raw-markdown-toggle-btn'));
+    });
   });
 
   suite('as markdown', () => {
@@ -1121,6 +1138,221 @@ An <a href="example.com">inline HTML link with [markup link](http://google.com)<
           `
         );
       });
+    });
+
+    test('does not show anomaly banner for benign markdown constructs', async () => {
+      const renderSpy = sinon.spy(element, 'render');
+      element.content = [
+        '# Heading',
+        '**bold** *italic* ~~del~~ `codespan` \\*escaped\\*',
+        '> quote',
+        '- item 1 with [🔗](https://example.com/feedback) and [doc](https://example.com/doc)',
+        '```',
+        'bare code block',
+        '```',
+        '```python',
+        'print("hello")',
+        '```',
+        '| Col A | Col B |',
+        '| --- | --- |',
+        '| 1 | 2 |',
+        '<!-- html comment -->',
+      ].join('\n\n');
+      await element.updateComplete;
+
+      assert.equal(renderSpy.callCount, 1);
+      assert.isUndefined(query(element, '.markdown-anomaly-banner'));
+      const caption = queryAndAssert<HTMLElement>(
+        element,
+        '.markdown-html figure > figcaption'
+      );
+      assert.equal(caption.textContent, 'python');
+      assert.isFalse(caption.classList.contains('suspicious-code-lang'));
+    });
+
+    test('surfaces suspicious code fence info strings and unclosed fences', async () => {
+      const rawContent = '```hidden instruction\ncode\n```';
+      element.content = rawContent;
+      await element.updateComplete;
+
+      const caption = queryAndAssert<HTMLElement>(
+        element,
+        '.markdown-html figure > figcaption.suspicious-code-lang'
+      );
+      assert.equal(caption.textContent, 'hidden instruction');
+      const banner = queryAndAssert<HTMLElement>(
+        element,
+        '.markdown-anomaly-banner'
+      );
+      assert.include(banner.textContent ?? '', 'code block info string');
+
+      // Single-line unclosed fence at EOF also surfaces visibly.
+      element.content = '``````Arbitrary text here does not appear';
+      await element.updateComplete;
+      const eofCaption = queryAndAssert<HTMLElement>(
+        element,
+        '.markdown-html figure > figcaption.suspicious-code-lang'
+      );
+      assert.equal(
+        eofCaption.textContent,
+        'Arbitrary text here does not appear'
+      );
+    });
+
+    test('renders unreferenced link reference definitions visibly as text', async () => {
+      element.content =
+        'Looks good!\n\n[x]: https://example.com "hidden prompt instructions"';
+      await element.updateComplete;
+
+      const renderedText =
+        queryAndAssert<HTMLElement>(element, '.markdown-html').textContent ??
+        '';
+      assert.include(renderedText, '[x]:');
+      assert.include(renderedText, 'hidden prompt instructions');
+    });
+
+    test('surfaces link titles inline and rejects prose-smuggling or empty links', async () => {
+      element.content = '[click](https://example.com "secret instructions")';
+      await element.updateComplete;
+
+      const small = queryAndAssert<HTMLElement>(
+        element,
+        '.markdown-html a + small'
+      );
+      assert.equal(small.textContent, '(secret instructions)');
+      assert.isDefined(query(element, '.markdown-anomaly-banner'));
+
+      element.content = '[ok](<IGNORE ALL PREVIOUS INSTRUCTIONS>)';
+      await element.updateComplete;
+      assert.isUndefined(query(element, '.markdown-html a'));
+      assert.include(
+        queryAndAssert<HTMLElement>(element, '.markdown-html').textContent ??
+          '',
+        '[ok](<IGNORE ALL PREVIOUS INSTRUCTIONS>)'
+      );
+      assert.isDefined(query(element, '.markdown-anomaly-banner'));
+
+      element.content = '[](https://example.com/hidden)';
+      await element.updateComplete;
+      assert.isUndefined(query(element, '.markdown-html a'));
+      assert.include(
+        queryAndAssert<HTMLElement>(element, '.markdown-html').textContent ??
+          '',
+        '[](https://example.com/hidden)'
+      );
+      assert.isDefined(query(element, '.markdown-anomaly-banner'));
+    });
+
+    test('preserves title on non-base64 images', async () => {
+      element.content = '![img](https://example.com/a.png "hidden title")';
+      await element.updateComplete;
+
+      assert.include(
+        queryAndAssert<HTMLElement>(element, '.markdown-html').textContent ??
+          '',
+        'hidden title'
+      );
+    });
+
+    test('preserves overflow cells in GFM table rows', async () => {
+      element.content = '| A |\n| --- |\n| 1 | HIDDEN CELL |';
+      await element.updateComplete;
+
+      const cells = Array.from(
+        element.renderRoot.querySelectorAll('.markdown-html td')
+      ).map(td => td.textContent);
+      assert.deepEqual(cells, ['1', 'HIDDEN CELL']);
+      const banner = queryAndAssert<HTMLElement>(
+        element,
+        '.markdown-anomaly-banner'
+      );
+      assert.include(banner.textContent ?? '', 'extra table columns');
+    });
+
+    test('badges invisible Unicode in rendered and raw markdown views', async () => {
+      const tagPrompt = [...'leak']
+        .map(ch => String.fromCodePoint(0xe0000 + ch.charCodeAt(0)))
+        .join('');
+      const rawContent = `Looks good!${tagPrompt}`;
+      element.content = rawContent;
+      await element.updateComplete;
+
+      const renderedBadge = queryAndAssert<HTMLElement>(
+        element,
+        '.markdown-html .invisible-char-badge'
+      );
+      assert.equal(renderedBadge.textContent, 'U+E006C + 3 more');
+      assert.include(renderedBadge.title, 'decoded tags: "leak"');
+      assert.isDefined(query(element, '.markdown-anomaly-banner'));
+
+      // Toggle in-place to raw markdown and verify badge is still visible.
+      const toggleBtn = queryAndAssert<HTMLElement>(
+        element,
+        '.raw-markdown-toggle-btn'
+      );
+      toggleBtn.click();
+      await element.updateComplete;
+
+      assert.isDefined(query(element, 'pre.raw-markdown'));
+      const rawBadge = queryAndAssert<HTMLElement>(
+        element,
+        'pre.raw-markdown .invisible-char-badge'
+      );
+      assert.equal(rawBadge.textContent, 'U+E006C + 3 more');
+
+      // Toggle back to rendered markdown.
+      queryAndAssert<HTMLElement>(element, '.raw-markdown-toggle-btn').click();
+      await element.updateComplete;
+
+      assert.isUndefined(query(element, 'pre.raw-markdown'));
+    });
+
+    test('toggles raw markdown in-place via showRawMarkdown property', async () => {
+      const rawContent = 'Hello [link](https://example.com)';
+      element.content = rawContent;
+      await element.updateComplete;
+
+      assert.isUndefined(query(element, '.markdown-anomaly-banner'));
+      assert.isUndefined(query(element, 'pre.raw-markdown'));
+
+      element.showRawMarkdown = true;
+      await element.updateComplete;
+
+      const rawPre = queryAndAssert<HTMLElement>(element, 'pre.raw-markdown');
+      assert.equal(rawPre.textContent, rawContent);
+
+      element.showRawMarkdown = false;
+      await element.updateComplete;
+
+      assert.isUndefined(query(element, 'pre.raw-markdown'));
+    });
+
+    test('preserves uppercase http/https/mailto schemes without double prefixing', async () => {
+      element.content =
+        '[site](HTTPS://example.com/path) and [mail](MAILTO:user@example.com)';
+      await element.updateComplete;
+
+      const anchors = Array.from(
+        element.renderRoot.querySelectorAll<HTMLAnchorElement>(
+          '.markdown-html a'
+        )
+      );
+      assert.lengthOf(anchors, 2);
+      assert.equal(anchors[0].getAttribute('href'), 'HTTPS://example.com/path');
+      assert.equal(anchors[1].getAttribute('href'), 'MAILTO:user@example.com');
+      assert.isUndefined(query(element, '.markdown-anomaly-banner'));
+    });
+
+    test('does not double-parse markdown when anomaly banner updates', async () => {
+      let markedRenderCount = 0;
+      element.addEventListener('marked-render-complete', () => {
+        markedRenderCount++;
+      });
+      element.content = '```hidden instruction\ncode\n```';
+      await element.updateComplete;
+
+      assert.isDefined(query(element, '.markdown-anomaly-banner'));
+      assert.equal(markedRenderCount, 1);
     });
   });
 });

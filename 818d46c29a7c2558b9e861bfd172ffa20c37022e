@@ -1,0 +1,220 @@
+{
+  "comments": [
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "53a5bb77_126ed4b6",
+        "filename": "polygerrit-ui/app/elements/shared/gr-formatted-text/gr-formatted-text.ts",
+        "patchSetId": 2
+      },
+      "lineNbr": 462,
+      "author": {
+        "id": 1030207
+      },
+      "writtenOn": "2026-12-03T22:22:21Z",
+      "side": 1,
+      "message": "Keeping showRawMarkdown true on remount skips gr-marked-element, so non-invisible anomalies (code-info-string, hidden-link, truncated-table-cells) never repopulate this.anomalies and the anomaly banner disappears after collapsing and re-expanding a comment in raw mode. For saved drafts in gr-comment, renderRawMarkdownButton() hides #rawMarkdownBtn when isDraft(this.comment) is true and onEditingChanged() does not reset showRawMarkdown, so collapsing/re-expanding or clicking Edit then Save/Cancel leaves the draft stuck in raw mode with no toggle back. Reset showRawMarkdown to false in gr-comment\u0027s onEditingChanged() and ensure either #rawMarkdownBtn or the banner\u0027s \"View formatted\" control stays available whenever showRawMarkdown is true.",
+      "range": {
+        "startLine": 455,
+        "startChar": 0,
+        "endLine": 462,
+        "endChar": 9999
+      },
+      "isAi": true,
+      "revId": "818d46c29a7c2558b9e861bfd172ffa20c37022e",
+      "serverId": "173816e5-2b9a-37c3-8a2e-48639d4f1153"
+    },
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "5fd7b640_32e2d7a9",
+        "filename": "polygerrit-ui/app/elements/shared/gr-formatted-text/gr-formatted-text.ts",
+        "patchSetId": 2
+      },
+      "lineNbr": 570,
+      "author": {
+        "id": 1030207
+      },
+      "writtenOn": "2026-12-03T22:22:21Z",
+      "side": 1,
+      "message": "HTML5 parsing inside sanitizeHtmlToFragment() normalizes every lone \\r to \\n before annotateInvisibleCharactersInElement() runs, so plaintext view neither badges lone carriage returns nor shows the anomaly banner. Similarly, marked.parse normalizes \\r to \\n before tokenization, so rendered Markdown shows \"Unusual content revealed inline: invisible Unicode characters.\" from hasInvisibleCharacters(this.content) at line 842 without any inline badge. Handle lone \\r before HTML/Markdown parsing (or preserve it in renderAsPlaintext(), and adjust rendered Markdown preprocessing or the banner wording so the UI matches what is actually revealed inline).",
+      "range": {
+        "startLine": 556,
+        "startChar": 0,
+        "endLine": 570,
+        "endChar": 9999
+      },
+      "isAi": true,
+      "revId": "818d46c29a7c2558b9e861bfd172ffa20c37022e",
+      "serverId": "173816e5-2b9a-37c3-8a2e-48639d4f1153"
+    },
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "d5ed4565_dc73c920",
+        "filename": "polygerrit-ui/app/elements/shared/gr-formatted-text/gr-formatted-text.ts",
+        "patchSetId": 2
+      },
+      "lineNbr": 655,
+      "author": {
+        "id": 1030207
+      },
+      "writtenOn": "2026-12-03T22:22:21Z",
+      "side": 1,
+      "message": "Returning block-level \u003cfigure\u003e from inline renderer.image inside a \u003cp\u003e causes HTML5 parsing in sanitizeHtml() to implicitly close \u003cp\u003e and leave empty \u003cp\u003e\u003c/p\u003e siblings around the figure. This base64 image caption branch also has no unit test coverage in gr-formatted-text_test.ts; please add tests with allowMarkdownBase64ImagesInComments enabled (covering alt+title, single caption, and neither) and verify the resulting sanitized DOM.",
+      "range": {
+        "startLine": 646,
+        "startChar": 0,
+        "endLine": 655,
+        "endChar": 9999
+      },
+      "isAi": true,
+      "revId": "818d46c29a7c2558b9e861bfd172ffa20c37022e",
+      "serverId": "173816e5-2b9a-37c3-8a2e-48639d4f1153"
+    },
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "43c94706_1f2cb30c",
+        "filename": "polygerrit-ui/app/elements/shared/gr-formatted-text/gr-formatted-text.ts",
+        "patchSetId": 2
+      },
+      "lineNbr": 676,
+      "author": {
+        "id": 1030207
+      },
+      "writtenOn": "2026-12-03T22:22:21Z",
+      "side": 1,
+      "message": "Marked\u0027s fence tokenizer trims the info string, so non-canonical suggestion fences like ```suggestion\\t, ~~~suggestion, or 4-backtick fences still hit this USER_SUGGESTION_INFO_STRING branch and bypass the new figcaption and unclosed-fence checks. If the comment contains any tab character, convertCodeToSuggestions() then calls getUserSuggestionFromString(), which only splits on ```suggestion\\n and returns an empty string, causing gr-user-suggestion-fix (if (!this.textContent) return nothing) to hide the entire block with no anomaly banner. Gate this branch on token.raw.startsWith(USER_SUGGESTION_START_PATTERN) (matching comment-util.ts) and fall back to userSuggestionMark.textContent when getUserSuggestionFromString() returns empty.",
+      "range": {
+        "startLine": 665,
+        "startChar": 0,
+        "endLine": 676,
+        "endChar": 9999
+      },
+      "isAi": true,
+      "revId": "818d46c29a7c2558b9e861bfd172ffa20c37022e",
+      "serverId": "173816e5-2b9a-37c3-8a2e-48639d4f1153"
+    },
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "f4ac782b_44149792",
+        "filename": "polygerrit-ui/app/elements/shared/gr-formatted-text/gr-formatted-text.ts",
+        "patchSetId": 2
+      },
+      "lineNbr": 864,
+      "author": {
+        "id": 1030207
+      },
+      "writtenOn": "2026-12-03T22:22:21Z",
+      "side": 1,
+      "message": "Matching every .markdown-html figure \u003e figcaption against suspiciousCodeLangs by text content will also apply .suspicious-code-lang to an earlier benign code block that shares the same language identifier as a single-line unclosed fence (e.g. a normal python block plus an unclosed python fence at EOF), or to a base64 image caption matching a suspicious info string. Restricting this to code-block captions (caption.nextElementSibling?.tagName \u003d\u003d\u003d \u0027PRE\u0027) and tracking suspicious code blocks by index avoids those false highlights.",
+      "range": {
+        "startLine": 855,
+        "startChar": 0,
+        "endLine": 864,
+        "endChar": 9999
+      },
+      "isAi": true,
+      "revId": "818d46c29a7c2558b9e861bfd172ffa20c37022e",
+      "serverId": "173816e5-2b9a-37c3-8a2e-48639d4f1153"
+    },
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "d297d36f_2ffb28d8",
+        "filename": "polygerrit-ui/app/elements/shared/gr-formatted-text/gr-formatted-text_test.ts",
+        "patchSetId": 2
+      },
+      "lineNbr": 1200,
+      "author": {
+        "id": 1030207
+      },
+      "writtenOn": "2026-12-03T22:22:21Z",
+      "side": 1,
+      "message": "Because \u0027``````Arbitrary text here does not appear\u0027 already fails SAFE_CODE_LANG_PATTERN (spaces and length \u003e 24), isSingleLineUnclosedFence is never actually exercised by this test. Please add a test case with a benign short info string (like ```python with no newline), as well as cases for the untested isSafeMarkdownHref and hasVisibleLinkText security guards (disallowed schemes like javascript:, invisible characters in href, bare prose href, and invisible-only or \u0026nbsp;-only labels).",
+      "range": {
+        "startLine": 1189,
+        "startChar": 0,
+        "endLine": 1200,
+        "endChar": 9999
+      },
+      "isAi": true,
+      "revId": "818d46c29a7c2558b9e861bfd172ffa20c37022e",
+      "serverId": "173816e5-2b9a-37c3-8a2e-48639d4f1153"
+    },
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "5e5f0d4c_2a90f2d4",
+        "filename": "polygerrit-ui/app/elements/shared/gr-formatted-text/invisible-char-util.ts",
+        "patchSetId": 2
+      },
+      "lineNbr": 132,
+      "author": {
+        "id": 1030207
+      },
+      "writtenOn": "2026-12-03T22:22:21Z",
+      "side": 1,
+      "message": "Checking only JOINER.test(previous ?? \u0027\u0027) misses a ZWJ/ZWNJ preceded by a non-joiner invisible character (such as U+200B, U+202E, or a Unicode Tag) and followed by an emoji or non-Latin character, contrary to the comment on line 128. Checking INVISIBLE_CHARACTER.test(previous ?? \u0027\u0027) \u0026\u0026 !PRESENTATION_VARIATION_SELECTOR.test(previous ?? \u0027\u0027) catches those sequences while keeping emoji ZWJ sequences like heart-on-fire exempt.",
+      "range": {
+        "startLine": 132,
+        "startChar": 0,
+        "endLine": 132,
+        "endChar": 9999
+      },
+      "isAi": true,
+      "revId": "818d46c29a7c2558b9e861bfd172ffa20c37022e",
+      "serverId": "173816e5-2b9a-37c3-8a2e-48639d4f1153"
+    },
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "30865a0f_e2decb36",
+        "filename": "polygerrit-ui/app/elements/shared/gr-formatted-text/invisible-char-util_test.ts",
+        "patchSetId": 2
+      },
+      "lineNbr": 67,
+      "author": {
+        "id": 1030207
+      },
+      "writtenOn": "2026-12-03T22:22:21Z",
+      "side": 1,
+      "message": "Because shouldMarkCodePoint() already flags the lone \\r on its own, hasInvisibleCharacters(\u0027R\u003d\\u200B\\rfoo\u0027) still returns true even if the isNextCrlf check in isCommitMsgReviewerZwsp() is broken and wrongly exempts \\u200B. Asserting the returned run from findInvisibleCharRuns(\u0027R\u003d\\u200B\\rfoo\u0027) (utf16Start: 2, utf16End: 4, label: \u0027U+200B + 1 more\u0027) ensures both characters are actually caught.",
+      "range": {
+        "startLine": 67,
+        "startChar": 0,
+        "endLine": 67,
+        "endChar": 9999
+      },
+      "isAi": true,
+      "revId": "818d46c29a7c2558b9e861bfd172ffa20c37022e",
+      "serverId": "173816e5-2b9a-37c3-8a2e-48639d4f1153"
+    },
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "fc94d314_ce09ec36",
+        "filename": "polygerrit-ui/app/elements/shared/gr-user-suggestion-fix/gr-user-suggestion-fix.ts",
+        "patchSetId": 2
+      },
+      "lineNbr": 226,
+      "author": {
+        "id": 1030207
+      },
+      "writtenOn": "2026-12-03T22:22:21Z",
+      "side": 1,
+      "message": "Outside gr-comment (the only production provider of commentModelToken), eight other \u003cgr-formatted-text .markdown\u003d${true}\u003e callers like gr-message, gr-checks-results, and gr-change-view do not provide commentModelToken. Because line 70 resolves commentModelToken unconditionally, rendering a suggestion block in any of those callers throws an uncaught DependencyError in connectedCallback() and aborts the remaining controllers before this fallback can work cleanly. Either only convert suggestion blocks to gr-user-suggestion-fix when comment context is available, or make commentModelToken resolution optional here.",
+      "range": {
+        "startLine": 221,
+        "startChar": 0,
+        "endLine": 226,
+        "endChar": 9999
+      },
+      "isAi": true,
+      "revId": "818d46c29a7c2558b9e861bfd172ffa20c37022e",
+      "serverId": "173816e5-2b9a-37c3-8a2e-48639d4f1153"
+    }
+  ]
+}

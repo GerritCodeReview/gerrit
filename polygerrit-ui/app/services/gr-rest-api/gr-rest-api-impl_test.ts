@@ -1420,6 +1420,13 @@ suite('gr-rest-api-service-impl tests', () => {
     });
   });
 
+  test('literal group names containing colons are not indexed queries', () => {
+    assert.equal(
+      element._getGroupsUrl('ldap:reviewers', 25),
+      '/groups/?n=26&S=0&m=ldap%3Areviewers'
+    );
+  });
+
   test('_getGroupsUrl normal use', () => {
     assert.equal(element._getGroupsUrl('test', 25), '/groups/?n=26&S=0&m=test');
 

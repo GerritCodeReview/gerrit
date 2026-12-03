@@ -113,6 +113,8 @@ declare global {
   }
   interface HTMLElementEventMap {
     'create-clicked': CustomEvent<{}>;
+    'local-filter-changed': CustomEvent<string>;
+    'local-page-changed': CustomEvent<number>;
   }
 }
 @customElement('gr-list-view')
@@ -148,6 +150,13 @@ export class GrListView extends LitElement {
   @property({attribute: false}) emptyFilterUrl?: string;
 
   @property({attribute: false}) filterCodec?: ListFilterCodec;
+
+  @property({type: Boolean, reflect: true, attribute: 'local-filter'})
+  localFilter = false;
+
+  /** The caller supplies all filtered items and renders the current slice. */
+  @property({type: Boolean, reflect: true, attribute: 'local-pagination'})
+  localPagination = false;
 
   private reloadTask?: DelayedTask;
 
@@ -472,6 +481,9 @@ export class GrListView extends LitElement {
           min-width: 36px;
           padding-inline: var(--spacing-s);
         }
+        :host([modern-layout][local-filter]:not([local-pagination])) nav {
+          display: none;
+        }
 
         :host([modern-layout][desktop-layout]) {
           --list-button-height: 40px;
@@ -719,7 +731,9 @@ export class GrListView extends LitElement {
       ${this.renderFilter()}
       <div class="listSurface">
         <div class="listContent"><slot></slot></div>
-        ${this.renderPagination()}
+        ${this.localFilter && !this.localPagination
+          ? nothing
+          : this.renderPagination()}
       </div>
     `;
   }
@@ -797,10 +811,25 @@ export class GrListView extends LitElement {
     const previousDisabled = !!this.loading || Number(this.offset) <= 0;
     const nextDisabled = this.hideNextArrow();
     return html`<nav class="pagination" aria-label="Pagination">
+      ${this.localPagination
+        ? html`<md-icon-button
+            id="firstArrow"
+            class="paginationJump"
+            aria-label="First page"
+            title="First page"
+            touch-target="none"
+            ?disabled=${previousDisabled}
+            @click=${() => this.changeLocalPage('first')}
+            ><gr-icon icon="first_page" aria-hidden="true"></gr-icon
+          ></md-icon-button>`
+        : nothing}
       <md-icon-button
         id="prevArrow"
         class="paginationButton"
-        .href=${previousDisabled ? '' : this.computeNavLink(-1)}
+        .href=${previousDisabled || this.localPagination
+          ? ''
+          : this.computeNavLink(-1)}
+        @click=${() => this.changeLocalPage(-1)}
         ?disabled=${previousDisabled}
         aria-label="Previous page"
         title="Previous page"
@@ -816,14 +845,55 @@ export class GrListView extends LitElement {
       <md-icon-button
         id="nextArrow"
         class="paginationButton"
-        .href=${nextDisabled ? '' : this.computeNavLink(1)}
+        .href=${nextDisabled || this.localPagination
+          ? ''
+          : this.computeNavLink(1)}
+        @click=${() => this.changeLocalPage(1)}
         ?disabled=${nextDisabled}
         aria-label="Next page"
         title="Next page"
         touch-target="none"
         ><gr-icon icon="chevron_right" aria-hidden="true"></gr-icon
       ></md-icon-button>
+      ${this.localPagination
+        ? html`<md-icon-button
+            id="lastArrow"
+            class="paginationJump"
+            aria-label="Last page"
+            title="Last page"
+            touch-target="none"
+            ?disabled=${nextDisabled}
+            @click=${() => this.changeLocalPage('last')}
+            ><gr-icon icon="last_page" aria-hidden="true"></gr-icon
+          ></md-icon-button>`
+        : nothing}
     </nav>`;
+  }
+
+  private changeLocalPage(direction: -1 | 1 | 'first' | 'last') {
+    if (!this.localPagination || this.loading) return;
+    const maxOffset =
+      Math.max(
+        0,
+        Math.ceil((this.items?.length ?? 0) / this.itemsPerPage) - 1
+      ) * this.itemsPerPage;
+    const offset =
+      direction === 'first'
+        ? 0
+        : direction === 'last'
+        ? maxOffset
+        : Math.min(
+            maxOffset,
+            Math.max(0, this.offset + direction * this.itemsPerPage)
+          );
+    if (offset === this.offset) return;
+    this.dispatchEvent(
+      new CustomEvent<number>('local-page-changed', {
+        detail: offset,
+        bubbles: true,
+        composed: true,
+      })
+    );
   }
 
   private handleFilterInput(e: Event) {
@@ -868,6 +938,18 @@ export class GrListView extends LitElement {
   }
 
   private updateFilter(filter: string, immediate = false) {
+    if (this.localFilter) {
+      this.reloadTask?.cancel();
+      this.filter = filter;
+      this.dispatchEvent(
+        new CustomEvent<string>('local-filter-changed', {
+          detail: filter,
+          bubbles: true,
+          composed: true,
+        })
+      );
+      return;
+    }
     if (this.filter === filter) return;
     this.filter = filter;
     if (immediate) this.handleApplyFilter();
@@ -876,6 +958,7 @@ export class GrListView extends LitElement {
 
   private handleApplyFilter() {
     this.reloadTask?.cancel();
+    if (this.localFilter) return;
     this.navigateToFilter(this.filter);
   }
 
@@ -889,10 +972,17 @@ export class GrListView extends LitElement {
       }
       return;
     }
+    if (changedProperties.has('localFilter') && this.localFilter)
+      this.reloadTask?.cancel();
   }
 
   private navigateToFilter(filter?: string) {
-    if (!this.isConnected || !this.path) return;
+    if (
+      (this.modernLayout && this.localFilter) ||
+      !this.isConnected ||
+      !this.path
+    )
+      return;
     this.getNavigation().setUrl(
       filter
         ? `${this.path}/q/filter:${encodeURL(filter)}`
@@ -902,6 +992,7 @@ export class GrListView extends LitElement {
 
   // Private but used in test.
   debounceReload(filter?: string) {
+    if (this.modernLayout && this.localFilter) return;
     this.reloadTask = debounce(
       this.reloadTask,
       () => this.navigateToFilter(filter),
@@ -926,6 +1017,8 @@ export class GrListView extends LitElement {
   // Private but used in test.
   hideNextArrow() {
     if (this.loading || !this.items?.length) return true;
+    if (this.modernLayout && this.localPagination)
+      return this.offset + this.itemsPerPage >= this.items.length;
     return this.items.length < this.itemsPerPage + 1;
   }
 

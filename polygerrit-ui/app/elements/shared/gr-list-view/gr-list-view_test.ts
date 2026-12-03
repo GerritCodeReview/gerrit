@@ -351,6 +351,85 @@ suite('gr-list-view modern tests', () => {
     assert.isFalse(pageButton('#prevArrow').disabled);
   });
 
+  test('first and last buttons require local pagination', async () => {
+    assert.isNull(element.shadowRoot!.querySelector('#firstArrow'));
+    assert.isNull(element.shadowRoot!.querySelector('#lastArrow'));
+    element.localFilter = true;
+    await element.updateComplete;
+    assert.isNull(element.shadowRoot!.querySelector('nav.pagination'));
+    element.localPagination = true;
+    await element.updateComplete;
+    assert.exists(element.shadowRoot!.querySelector('#firstArrow'));
+    assert.exists(element.shadowRoot!.querySelector('#lastArrow'));
+  });
+
+  test('jumps to the first and last locally paginated offsets', async () => {
+    const setUrl = sinon.stub(testResolver(navigationToken), 'setUrl');
+    const changed = sinon.spy();
+    element.addEventListener('local-page-changed', changed);
+    element.localPagination = true;
+    element.itemsPerPage = 30;
+    element.items = Array.from({length: 63});
+    element.offset = 30;
+    await element.updateComplete;
+    const first = queryAndAssert<MdIconButton>(element, '#firstArrow');
+    const last = queryAndAssert<MdIconButton>(element, '#lastArrow');
+    await Promise.all([first.updateComplete, last.updateComplete]);
+    assert.isFalse(first.disabled);
+    assert.isFalse(last.disabled);
+
+    last.click();
+    assert.equal(changed.lastCall.args[0].detail, 60);
+    // The caller owns the offset and updates it in response to the event.
+    element.offset = 60;
+    await element.updateComplete;
+    await last.updateComplete;
+    assert.isTrue(last.disabled);
+    last.click();
+    assert.isTrue(changed.calledOnce);
+
+    first.click();
+    assert.equal(changed.lastCall.args[0].detail, 0);
+    element.offset = 0;
+    await element.updateComplete;
+    await first.updateComplete;
+    assert.isTrue(first.disabled);
+    first.click();
+    assert.equal(changed.callCount, 2);
+    assert.isFalse(setUrl.called);
+  });
+
+  test('local jump buttons respect loading and filtered item count', async () => {
+    element.localPagination = true;
+    element.itemsPerPage = 30;
+    element.items = Array.from({length: 60});
+    await element.updateComplete;
+    const first = queryAndAssert<MdIconButton>(element, '#firstArrow');
+    const last = queryAndAssert<MdIconButton>(element, '#lastArrow');
+    const changed = sinon.spy();
+    element.addEventListener('local-page-changed', changed);
+    await last.updateComplete;
+    last.click();
+    assert.equal(changed.lastCall.args[0].detail, 30);
+    element.offset = 30;
+    element.loading = true;
+    await element.updateComplete;
+    await Promise.all([first.updateComplete, last.updateComplete]);
+    assert.isTrue(first.disabled);
+    assert.isTrue(last.disabled);
+    first.click();
+    assert.isTrue(changed.calledOnce);
+
+    element.loading = false;
+    element.offset = 0;
+    for (const length of [0, 1, 30]) {
+      element.items = Array.from({length});
+      await element.updateComplete;
+      assert.isTrue(first.disabled);
+      assert.isTrue(last.disabled);
+    }
+  });
+
   test('createNew button appears correctly', async () => {
     const button = queryAndAssert<MdFilledButton>(element, '#createNew');
     assert.isTrue(button.hidden);

@@ -101,9 +101,11 @@ import com.google.gerrit.extensions.restapi.AuthException;
 import com.google.gerrit.extensions.restapi.BadRequestException;
 import com.google.gerrit.extensions.restapi.RestApiException;
 import com.google.gerrit.httpd.raw.IndexPreloadingUtil;
+import com.google.gerrit.index.FullTextMatcher;
 import com.google.gerrit.index.IndexConfig;
 import com.google.gerrit.index.PaginationType;
 import com.google.gerrit.index.Schema;
+import com.google.gerrit.index.query.FullTextPredicate;
 import com.google.gerrit.index.query.IndexPredicate;
 import com.google.gerrit.index.query.PostFilterPredicate;
 import com.google.gerrit.index.query.Predicate;
@@ -1222,6 +1224,73 @@ public abstract class AbstractQueryChangesTest extends GerritServerTests {
     assertQuery(searchOperator + "one", change1);
     assertQuery(searchOperator + "two", change2);
     assertQuery(searchOperator + "\"great \\\"fix\\\" to\"", change3);
+  }
+
+  @Test
+  public void fullTextMatcherAgreesWithIndex() throws Exception {
+    Optional<FullTextMatcher> matcher = indexes.getSearchIndex().getFullTextMatcher();
+    assume().that(matcher).isPresent();
+    Project.NameKey project = Project.nameKey("repo");
+    repo = createAndOpenProject(project);
+    RevCommit commit1 =
+        repo.parseBody(
+            repo.commit().message("[A:B] fix wifi\n\nRun Test_Suite.Name for WiFi-6E").create());
+    Change change1 = insert(project, newChangeForCommit(repo, commit1));
+    RevCommit commit2 = repo.parseBody(repo.commit().message("A B fix wifi").create());
+    insert(project, newChangeForCommit(repo, commit2));
+    RevCommit commit3 =
+        repo.parseBody(repo.commit().message("See https://gerrit.local for 1,000 items").create());
+    insert(project, newChangeForCommit(repo, commit3));
+    RevCommit commit4 = repo.parseBody(repo.commit().message("Grüße aus Straße").create());
+    insert(project, newChangeForCommit(repo, commit4));
+    addHashtags(change1, "spanleft", "spanright");
+
+    for (String query :
+        ImmutableList.of(
+            "message:A:B",
+            "message:\"a b\"",
+            "message:test_suite",
+            "message:\"suite name\"",
+            "message:\"name suite\"",
+            "message:wifi-6e",
+            "message:WIFI",
+            "message:wif",
+            "message:\"fix wifi\"",
+            "message:\"wifi fix\"",
+            "message:gerrit.local",
+            "message:https",
+            "message:1,000",
+            "message:1",
+            "message:STRASSE",
+            "message:straße",
+            "message:fix -message:A:B",
+            "message:\"!!!\"",
+            "inhashtag:\"spanleft spanright\" OR inhashtag:\"spanright spanleft\"")) {
+      Predicate<ChangeData> parsedPredicate = queryBuilderProvider.get().parse(query);
+      ImmutableSet<Change.Id> indexedIds;
+      try {
+        indexedIds = ImmutableSet.copyOf(ids(newQuery(query).get()));
+      } catch (BadRequestException indexRejection) {
+        // Indexes differ in which values they reject. The matcher must reject the same ones.
+        QueryParseException matcherRejection =
+            assertThrows(
+                QueryParseException.class,
+                () -> FullTextPredicate.rewrite(parsedPredicate, matcher.get()));
+        assertWithMessage(query)
+            .that(matcherRejection)
+            .hasMessageThat()
+            .isEqualTo(indexRejection.getMessage());
+        continue;
+      }
+      Predicate<ChangeData> predicate = FullTextPredicate.rewrite(parsedPredicate, matcher.get());
+      ImmutableSet.Builder<Change.Id> matchedIds = ImmutableSet.builder();
+      for (ChangeData change : queryProvider.get().byProject(project)) {
+        if (predicate.asMatchable().match(change)) {
+          matchedIds.add(change.getId());
+        }
+      }
+      assertWithMessage(query).that(matchedIds.build()).isEqualTo(indexedIds);
+    }
   }
 
   @Test

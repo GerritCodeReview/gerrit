@@ -114,6 +114,8 @@ declare global {
   }
   interface HTMLElementEventMap {
     'create-clicked': CustomEvent<{}>;
+    'local-filter-changed': CustomEvent<string>;
+    'local-page-changed': CustomEvent<number>;
   }
 }
 @customElement('gr-list-view')
@@ -149,6 +151,13 @@ export class GrListView extends LitElement {
   @property({attribute: false}) emptyFilterUrl?: string;
 
   @property({attribute: false}) filterCodec?: ListFilterCodec;
+
+  @property({type: Boolean, reflect: true, attribute: 'local-filter'})
+  localFilter = false;
+
+  /** The caller supplies all filtered items and renders the current slice. */
+  @property({type: Boolean, reflect: true, attribute: 'local-pagination'})
+  localPagination = false;
 
   private reloadTask?: DelayedTask;
 
@@ -340,7 +349,7 @@ export class GrListView extends LitElement {
           min-width: 0;
           width: 100%;
         }
-        :host([modern-layout]) slot[name='filter-controls'] {
+        :host([modern-layout]) slot[name="filter-controls"] {
           display: contents;
         }
         :host([modern-layout]) md-outlined-text-field {
@@ -380,9 +389,7 @@ export class GrListView extends LitElement {
           min-width: 0;
           width: 100%;
         }
-        :host([modern-layout])
-          md-outlined-text-field
-          > gr-icon[slot='leading-icon'] {
+        :host([modern-layout]) md-outlined-text-field > gr-icon[slot='leading-icon'] {
           --gr-icon-size: 22px;
           color: var(--primary-text-color);
         }
@@ -465,6 +472,21 @@ export class GrListView extends LitElement {
           --gr-icon-size: 18px;
           color: inherit;
         }
+        :host([modern-layout]) .paginationJump {
+          --md-icon-button-icon-size: 18px;
+          --md-icon-button-icon-color: var(--list-accent);
+          --md-icon-button-state-layer-size: 36px;
+          background-color: var(--list-surface);
+          border: 1px solid var(--border-color);
+          border-radius: 9px;
+          box-sizing: border-box;
+          flex: none;
+          height: 38px;
+          width: 38px;
+        }
+        :host([modern-layout]) .paginationJump gr-icon {
+          --gr-icon-size: 18px;
+        }
         :host([modern-layout]) .currentPage {
           align-items: center;
           background-color: var(--list-selected-surface);
@@ -478,6 +500,9 @@ export class GrListView extends LitElement {
           min-height: 38px;
           min-width: 38px;
           padding-inline: var(--spacing-m);
+        }
+        :host([modern-layout][local-filter]:not([local-pagination])) nav {
+          display: none;
         }
 
         :host([modern-layout][desktop-layout]) {
@@ -495,6 +520,11 @@ export class GrListView extends LitElement {
         }
         :host([modern-layout][desktop-layout]) .paginationButton {
           --md-outlined-button-container-height: 34px;
+        }
+        :host([modern-layout][desktop-layout]) .paginationJump {
+          --md-icon-button-state-layer-size: 32px;
+          height: 34px;
+          width: 34px;
         }
         :host([modern-layout][desktop-layout]) .currentPage {
           min-height: 34px;
@@ -586,16 +616,14 @@ export class GrListView extends LitElement {
         :host([modern-layout]:not([desktop-layout])) #createNew gr-icon {
           --gr-icon-size: 18px;
         }
-        :host([modern-layout]:not([desktop-layout]))
-          ::slotted([slot='createNewContainerTop']),
+        :host([modern-layout]:not([desktop-layout])) ::slotted([slot='createNewContainerTop']),
         :host([modern-layout]:not([desktop-layout]))
           ::slotted([slot='createNewContainerBottom']) {
           flex: 0 0 auto;
         }
         /* Add spacing only to actual actions, not to an empty action row. */
         :host([modern-layout]:not([desktop-layout])) #createNew,
-        :host([modern-layout]:not([desktop-layout]))
-          ::slotted([slot='createNewContainerTop']),
+        :host([modern-layout]:not([desktop-layout])) ::slotted([slot='createNewContainerTop']),
         :host([modern-layout]:not([desktop-layout]))
           ::slotted([slot='createNewContainerBottom']) {
           margin-block-start: var(--admin-list-action-top-spacing, 0px);
@@ -643,6 +671,10 @@ export class GrListView extends LitElement {
           --md-outlined-button-trailing-space: 12px;
           min-width: 96px;
         }
+        :host([modern-layout]:not([desktop-layout])) .paginationJump {
+          height: 36px;
+          width: 36px;
+        }
         :host([modern-layout]:not([desktop-layout])) .currentPage {
           font-size: 12px;
           min-height: 36px;
@@ -658,6 +690,14 @@ export class GrListView extends LitElement {
           --md-outlined-button-leading-space: 8px;
           --md-outlined-button-trailing-space: 8px;
           min-width: 84px;
+        }
+        :host([modern-layout][narrow-layout][local-pagination]) nav.pagination {
+          gap: 4px;
+          flex-wrap: wrap;
+        }
+        :host([modern-layout][narrow-layout]) .paginationJump {
+          --md-icon-button-state-layer-size: 32px;
+          width: 32px;
         }
         :host([modern-layout][very-narrow-layout]) .filterContainer {
           align-items: stretch;
@@ -736,7 +776,9 @@ export class GrListView extends LitElement {
       ${this.renderFilter()}
       <div class="listSurface">
         <div class="listContent"><slot></slot></div>
-        ${this.renderPagination()}
+        ${this.localFilter && !this.localPagination
+          ? nothing
+          : this.renderPagination()}
       </div>
     `;
   }
@@ -773,18 +815,18 @@ export class GrListView extends LitElement {
                 ><gr-icon icon="close" aria-hidden="true"></gr-icon
               ></md-icon-button>`
             : this.filterHelpUrl
-            ? html`<md-icon-button
-                class="filterHelpLink"
-                slot="trailing-icon"
-                touch-target="none"
-                href=${this.filterHelpUrl}
-                target="_blank"
-                aria-label="Search help (opens in a new tab)"
-                title="Search help"
-              >
-                <gr-icon icon="help" aria-hidden="true"></gr-icon>
-              </md-icon-button>`
-            : nothing}
+              ? html`<md-icon-button
+                  class="filterHelpLink"
+                  slot="trailing-icon"
+                  touch-target="none"
+                  href=${this.filterHelpUrl}
+                  target="_blank"
+                  aria-label="Search help (opens in a new tab)"
+                  title="Search help"
+                >
+                  <gr-icon icon="help" aria-hidden="true"></gr-icon>
+                </md-icon-button>`
+              : nothing}
         </md-outlined-text-field>
         <slot name="filter-controls"></slot>
       </div>
@@ -814,10 +856,24 @@ export class GrListView extends LitElement {
     const previousDisabled = !!this.loading || Number(this.offset) <= 0;
     const nextDisabled = this.hideNextArrow();
     return html`<nav class="pagination" aria-label="Pagination">
+      ${this.localPagination
+        ? html`<md-icon-button
+            id="firstArrow"
+            class="paginationJump"
+            aria-label="First page"
+            title="First page"
+            ?disabled=${previousDisabled}
+            @click=${() => this.changeLocalPage('first')}
+            ><gr-icon icon="first_page" aria-hidden="true"></gr-icon
+          ></md-icon-button>`
+        : nothing}
       <md-outlined-button
         id="prevArrow"
         class="paginationButton"
-        .href=${previousDisabled ? '' : this.computeNavLink(-1)}
+        .href=${previousDisabled || this.localPagination
+          ? ''
+          : this.computeNavLink(-1)}
+        @click=${() => this.changeLocalPage(-1)}
         ?disabled=${previousDisabled}
         aria-label="Previous page"
         ><gr-icon slot="icon" icon="chevron_left" aria-hidden="true"></gr-icon
@@ -832,7 +888,10 @@ export class GrListView extends LitElement {
       <md-outlined-button
         id="nextArrow"
         class="paginationButton"
-        .href=${nextDisabled ? '' : this.computeNavLink(1)}
+        .href=${nextDisabled || this.localPagination
+          ? ''
+          : this.computeNavLink(1)}
+        @click=${() => this.changeLocalPage(1)}
         ?disabled=${nextDisabled}
         trailing-icon
         aria-label="Next page"
@@ -842,7 +901,44 @@ export class GrListView extends LitElement {
           aria-hidden="true"
         ></gr-icon
       ></md-outlined-button>
+      ${this.localPagination
+        ? html`<md-icon-button
+            id="lastArrow"
+            class="paginationJump"
+            aria-label="Last page"
+            title="Last page"
+            ?disabled=${nextDisabled}
+            @click=${() => this.changeLocalPage('last')}
+            ><gr-icon icon="last_page" aria-hidden="true"></gr-icon
+          ></md-icon-button>`
+        : nothing}
     </nav>`;
+  }
+
+  private changeLocalPage(direction: -1 | 1 | 'first' | 'last') {
+    if (!this.localPagination || this.loading) return;
+    const maxOffset =
+      Math.max(
+        0,
+        Math.ceil((this.items?.length ?? 0) / this.itemsPerPage) - 1
+      ) * this.itemsPerPage;
+    const offset =
+      direction === 'first'
+        ? 0
+        : direction === 'last'
+        ? maxOffset
+        : Math.min(
+            maxOffset,
+            Math.max(0, this.offset + direction * this.itemsPerPage)
+          );
+    if (offset === this.offset) return;
+    this.dispatchEvent(
+      new CustomEvent<number>('local-page-changed', {
+        detail: offset,
+        bubbles: true,
+        composed: true,
+      })
+    );
   }
 
   private handleFilterInput(e: Event) {
@@ -887,6 +983,18 @@ export class GrListView extends LitElement {
   }
 
   private updateFilter(filter: string, immediate = false) {
+    if (this.localFilter) {
+      this.reloadTask?.cancel();
+      this.filter = filter;
+      this.dispatchEvent(
+        new CustomEvent<string>('local-filter-changed', {
+          detail: filter,
+          bubbles: true,
+          composed: true,
+        })
+      );
+      return;
+    }
     if (this.filter === filter) return;
     this.filter = filter;
     if (immediate) this.handleApplyFilter();
@@ -895,6 +1003,7 @@ export class GrListView extends LitElement {
 
   private handleApplyFilter() {
     this.reloadTask?.cancel();
+    if (this.localFilter) return;
     this.navigateToFilter(this.filter);
   }
 
@@ -908,19 +1017,22 @@ export class GrListView extends LitElement {
       }
       return;
     }
+    if (changedProperties.has('localFilter') && this.localFilter)
+      this.reloadTask?.cancel();
   }
 
   private navigateToFilter(filter?: string) {
-    if (!this.isConnected || !this.path) return;
+    if ((this.modernLayout && this.localFilter) || !this.isConnected || !this.path) return;
     this.getNavigation().setUrl(
       filter
         ? `${this.path}/q/filter:${encodeURL(filter)}`
-        : (this.modernLayout ? this.emptyFilterUrl : undefined) ?? this.path
+        : ((this.modernLayout ? this.emptyFilterUrl : undefined) ?? this.path)
     );
   }
 
   // Private but used in test.
   debounceReload(filter?: string) {
+    if (this.modernLayout && this.localFilter) return;
     this.reloadTask = debounce(
       this.reloadTask,
       () => this.navigateToFilter(filter),
@@ -945,6 +1057,8 @@ export class GrListView extends LitElement {
   // Private but used in test.
   hideNextArrow() {
     if (this.loading || !this.items?.length) return true;
+    if (this.modernLayout && this.localPagination)
+      return this.offset + this.itemsPerPage >= this.items.length;
     return this.items.length < this.itemsPerPage + 1;
   }
 

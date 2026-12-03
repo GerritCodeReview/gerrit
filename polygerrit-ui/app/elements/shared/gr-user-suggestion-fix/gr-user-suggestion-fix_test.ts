@@ -14,6 +14,7 @@ import {
 import {wrapInProvider} from '../../../models/di-provider-element';
 import {createComment} from '../../../test/test-data-generators';
 import {getAppContext} from '../../../services/app-context';
+import {queryAndAssert} from '../../../test/test-utils';
 
 suite('gr-user-suggestion-fix tests', () => {
   let element: GrUserSuggestionsFix;
@@ -84,5 +85,59 @@ suite('gr-user-suggestion-fix tests', () => {
         </div>
         <gr-suggestion-diff-preview></gr-suggestion-diff-preview>`
     );
+  });
+
+  test('renders fallback code block when commentedText is missing', async () => {
+    const commentModel = new CommentModel(getAppContext().restApiService);
+    commentModel.updateState({
+      comment: createComment(),
+      commentedText: undefined,
+    });
+    const fallbackEl = (
+      await fixture<GrUserSuggestionsFix>(
+        wrapInProvider(
+          html`<gr-user-suggestion-fix
+            >const hidden = 1;</gr-user-suggestion-fix
+          >`,
+          commentModelToken,
+          commentModel
+        )
+      )
+    ).querySelector<GrUserSuggestionsFix>('gr-user-suggestion-fix')!;
+    await fallbackEl.updateComplete;
+
+    assert.shadowDom.equal(
+      fallbackEl,
+      /* HTML */ `<figure class="fallback-code">
+        <figcaption>suggestion</figcaption>
+        <pre><code>const hidden = 1;</code></pre>
+      </figure>`
+    );
+  });
+
+  test('renders inline invisible character preview alongside diff preview', async () => {
+    const commentModel = new CommentModel(getAppContext().restApiService);
+    commentModel.updateState({
+      comment: createComment(),
+      commentedText: 'Hello World',
+    });
+    const code = 'Hello\u200BWorld';
+    const suggestionEl = (
+      await fixture<GrUserSuggestionsFix>(
+        wrapInProvider(
+          html`<gr-user-suggestion-fix>${code}</gr-user-suggestion-fix>`,
+          commentModelToken,
+          commentModel
+        )
+      )
+    ).querySelector<GrUserSuggestionsFix>('gr-user-suggestion-fix')!;
+    await suggestionEl.updateComplete;
+
+    const badge = queryAndAssert<HTMLElement>(
+      suggestionEl,
+      '.invisible-char-preview .invisible-char-badge'
+    );
+    assert.equal(badge.textContent, 'U+200B');
+    queryAndAssert(suggestionEl, 'gr-suggestion-diff-preview');
   });
 });

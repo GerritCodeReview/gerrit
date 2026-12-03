@@ -53,6 +53,7 @@ import {ResponseCode} from '../../../api/suggestions';
 import {suggestionsServiceToken} from '../../../services/suggestions/suggestions-service';
 import {AutocompletionContext} from '../../../utils/autocomplete-cache';
 import {FixSuggestionInfo} from '../../../api/rest-api';
+import {GrFormattedText} from '../gr-formatted-text/gr-formatted-text';
 import {GrSuggestionTextarea} from '../gr-suggestion-textarea/gr-suggestion-textarea';
 
 suite('gr-comment tests', () => {
@@ -154,6 +155,19 @@ suite('gr-comment tests', () => {
                   <gr-account-label deselected=""> </gr-account-label>
                 </div>
                 <div class="headerMiddle"></div>
+                <gr-button
+                  aria-disabled="false"
+                  aria-label="View raw markdown"
+                  aria-pressed="false"
+                  class="action rawMarkdownToggle"
+                  id="rawMarkdownBtn"
+                  link=""
+                  role="button"
+                  tabindex="0"
+                  title="View raw markdown"
+                >
+                  <gr-icon icon="notes" small=""></gr-icon>
+                </gr-button>
                 <span class="patchset-text"> Patchset 1 </span>
                 <span class="separator"> </span>
                 <span class="date" tabindex="0">
@@ -177,6 +191,28 @@ suite('gr-comment tests', () => {
             </gr-confirm-delete-comment-dialog>
           </dialog>
         `
+      );
+      const rawBtn = queryAndAssert<HTMLElement>(element, '#rawMarkdownBtn');
+      const formattedText = queryAndAssert<GrFormattedText>(
+        element,
+        'gr-formatted-text'
+      );
+      assert.isFalse(formattedText.showRawMarkdown);
+      rawBtn.click();
+      await element.updateComplete;
+      assert.isTrue(formattedText.showRawMarkdown);
+      assert.equal(rawBtn.getAttribute('aria-label'), 'View raw markdown');
+      assert.equal(rawBtn.getAttribute('aria-pressed'), 'true');
+      assert.equal(rawBtn.getAttribute('title'), 'Render comment as markdown');
+
+      // Collapsing and re-expanding preserves raw markdown mode.
+      element.collapsed = true;
+      await element.updateComplete;
+      element.collapsed = false;
+      await element.updateComplete;
+      assert.isTrue(
+        queryAndAssert<GrFormattedText>(element, 'gr-formatted-text')
+          .showRawMarkdown
       );
     });
 
@@ -285,6 +321,7 @@ suite('gr-comment tests', () => {
           </dialog>
         `
       );
+      assert.isUndefined(query(element, '#rawMarkdownBtn'));
     });
 
     test('renders draft in editing mode', async () => {

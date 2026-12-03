@@ -3,6 +3,7 @@
  * Copyright 2019 Google LLC
  * SPDX-License-Identifier: Apache-2.0
  */
+import {ViewportLayoutController} from './lit/viewport-layout-controller';
 import '../styles/themes/app-theme';
 import '../styles/themes/dark-theme';
 import {
@@ -162,6 +163,7 @@ export class GrAppElement extends LitElement {
 
   constructor() {
     super();
+    new ViewportLayoutController(this);
 
     document.addEventListener('page-error', e => {
       this.handlePageError(e);

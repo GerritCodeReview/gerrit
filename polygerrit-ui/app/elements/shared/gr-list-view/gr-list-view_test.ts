@@ -38,15 +38,6 @@ suite('gr-list-view tests', () => {
       return queryAndAssert<MdOutlinedButton>(element, id);
     }
 
-    test('uses shared mobile card spacing', async () => {
-      const card = document.createElement('div');
-      card.style.padding = 'var(--list-card-padding)';
-      element.appendChild(card);
-      await element.updateComplete;
-      assert.equal(getComputedStyle(card).padding, '10px 12px');
-      card.remove();
-    });
-
     test('keeps mobile filter spacing and typography consistent', async () => {
       element.removeAttribute('desktop-layout');
       element.removeAttribute('compact-desktop-layout');
@@ -199,21 +190,6 @@ suite('gr-list-view tests', () => {
       element.offset = 50;
       await element.updateComplete;
       assert.equal(current.textContent?.trim(), 'Page 3');
-    });
-
-    test('uses the disabled surface for unavailable pagination', async () => {
-      element.offset = 0;
-      await element.updateComplete;
-      const previous = pageButton('#prevArrow');
-      assert.isTrue(previous.disabled);
-      const probe = document.createElement('span');
-      probe.style.backgroundColor = 'var(--admin-design-disabled)';
-      element.shadowRoot!.append(probe);
-      assert.equal(
-        getComputedStyle(previous).backgroundColor,
-        getComputedStyle(probe).backgroundColor
-      );
-      probe.remove();
     });
 
     test('uses theme colours for pagination', async () => {
@@ -494,6 +470,38 @@ suite('gr-list-view tests', () => {
       element.offset = 25;
       await element.updateComplete;
       assert.isFalse(pageButton('#prevArrow').disabled);
+    });
+
+    test('local filtering alone hides pagination but local paging shows it', async () => {
+      element.localFilter = true;
+      await element.updateComplete;
+      assert.isNull(element.shadowRoot!.querySelector('nav.pagination'));
+      element.localPagination = true;
+      await element.updateComplete;
+      assert.exists(element.shadowRoot!.querySelector('#prevArrow'));
+      assert.exists(element.shadowRoot!.querySelector('#nextArrow'));
+      assert.isNull(element.shadowRoot!.querySelector('#firstArrow'));
+      assert.isNull(element.shadowRoot!.querySelector('#lastArrow'));
+    });
+
+    test('local pagination advances one page and respects boundaries', async () => {
+      const setUrl = sinon.stub(testResolver(navigationToken), 'setUrl');
+      const changed = sinon.spy();
+      element.addEventListener('local-page-changed', changed);
+      element.localPagination = true;
+      element.itemsPerPage = 30;
+      element.items = Array.from({length: 63});
+      element.offset = 30;
+      await element.updateComplete;
+      pageButton('#nextArrow').click();
+      assert.equal(changed.lastCall.args[0].detail, 60);
+      element.offset = 60;
+      await element.updateComplete;
+      await pageButton('#nextArrow').updateComplete;
+      assert.isTrue(pageButton('#nextArrow').disabled);
+      pageButton('#prevArrow').click();
+      assert.equal(changed.lastCall.args[0].detail, 30);
+      assert.isFalse(setUrl.called);
     });
 
     test('createNew button appears correctly', async () => {

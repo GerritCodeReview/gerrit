@@ -47,6 +47,7 @@ public class ProjectQueryProcessor extends QueryProcessor<ProjectData> {
   private final PermissionBackend permissionBackend;
   private final Provider<CurrentUser> userProvider;
   private final IndexConfig indexConfig;
+  private CurrentUser visibilityUser;
 
   @Singleton
   protected static class ProjectQueryMetrics extends QueryProcessor.Metrics {
@@ -85,11 +86,18 @@ public class ProjectQueryProcessor extends QueryProcessor<ProjectData> {
     this.indexConfig = indexConfig;
   }
 
+  /** Overrides visibility filtering without changing the caller's query limits. */
+  public void setVisibilityUser(CurrentUser user) {
+    visibilityUser = user;
+  }
+
   @Override
   protected Predicate<ProjectData> enforceVisibility(Predicate<ProjectData> pred) {
     return new AndSource<>(
         ImmutableList.of(
-            pred, new ProjectIsVisibleToPredicate(permissionBackend, userProvider.get())),
+            pred,
+            new ProjectIsVisibleToPredicate(
+                permissionBackend, visibilityUser != null ? visibilityUser : userProvider.get())),
         start,
         indexConfig);
   }

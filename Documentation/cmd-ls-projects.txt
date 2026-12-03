@@ -7,6 +7,7 @@ gerrit ls-projects - List projects visible to caller.
 [verse]
 --
 _ssh_ -p <port> <host> _gerrit ls-projects_
+  [--read-as <ACCOUNT>]
   [--show-branch <BRANCH> ...]
   [--description | -d]
   [--tree | -t]
@@ -36,6 +37,17 @@ Any user who has SSH access to Gerrit.
 This command is intended to be used in scripts.
 
 == OPTIONS
+--read-as::
+	List projects visible to the specified account instead of the caller.
+	Requires the link:access-control.html#capability_readAs[Read As] capability.
+	When listing from the project index (see
+	link:config-gerrit.html#gerrit.listProjectsFromIndex[`gerrit.listProjectsFromIndex`]),
+	the caller's query limits remain in effect.
+	Results are not restricted to projects visible to the caller and can
+	disclose otherwise inaccessible project names, descriptions and readable
+	branch SHAs. See the link:access-control.html#capability_readAs[Read As
+	capability] for the security implications.
+
 --show-branch::
 -b::
 	Branch for which the command will display the sha of each project.

@@ -22,6 +22,7 @@ import com.google.gerrit.extensions.common.ProjectInfo;
 import com.google.gerrit.extensions.restapi.BadRequestException;
 import com.google.gerrit.extensions.restapi.MethodNotAllowedException;
 import com.google.gerrit.extensions.restapi.Response;
+import com.google.gerrit.extensions.restapi.RestApiException;
 import com.google.gerrit.extensions.restapi.RestReadView;
 import com.google.gerrit.extensions.restapi.TopLevelResource;
 import com.google.gerrit.index.project.ProjectData;
@@ -30,6 +31,8 @@ import com.google.gerrit.index.project.ProjectIndexCollection;
 import com.google.gerrit.index.query.Predicate;
 import com.google.gerrit.index.query.QueryParseException;
 import com.google.gerrit.index.query.QueryResult;
+import com.google.gerrit.server.CurrentUser;
+import com.google.gerrit.server.permissions.PermissionBackendException;
 import com.google.gerrit.server.project.ProjectJson;
 import com.google.gerrit.server.query.project.ProjectQueryBuilder;
 import com.google.gerrit.server.query.project.ProjectQueryProcessor;
@@ -45,6 +48,21 @@ public class QueryProjects implements RestReadView<TopLevelResource> {
   private final ProjectQueryBuilder queryBuilder;
   private final Provider<ProjectQueryProcessor> queryProcessorProvider;
   private final ProjectJson json;
+
+  private final ProjectReadAs readAsResolver;
+  private String readAs;
+  private CurrentUser visibilityUser;
+
+  @Option(name = "--read-as", metaVar = "ACCOUNT", usage = "list projects visible to this account")
+  public void setReadAs(String account) {
+    readAs = account;
+  }
+
+  @CanIgnoreReturnValue
+  QueryProjects withVisibilityUser(CurrentUser user) {
+    visibilityUser = user;
+    return this;
+  }
 
   private String query;
   private int limit;
@@ -87,26 +105,34 @@ public class QueryProjects implements RestReadView<TopLevelResource> {
       ProjectIndexCollection indexes,
       ProjectQueryBuilder queryBuilder,
       Provider<ProjectQueryProcessor> queryProcessorProvider,
-      ProjectJson json) {
+      ProjectJson json,
+      ProjectReadAs readAsResolver) {
     this.indexes = indexes;
     this.queryBuilder = queryBuilder;
     this.queryProcessorProvider = queryProcessorProvider;
     this.json = json;
+    this.readAsResolver = readAsResolver;
   }
 
   @Override
   public Response<List<ProjectInfo>> apply(TopLevelResource resource)
-      throws BadRequestException, MethodNotAllowedException {
+      throws RestApiException, PermissionBackendException {
     return Response.ok(apply());
   }
 
-  public List<ProjectInfo> apply() throws BadRequestException, MethodNotAllowedException {
+  public List<ProjectInfo> apply() throws RestApiException, PermissionBackendException {
+    if (readAs != null) {
+      visibilityUser = readAsResolver.resolve(readAs);
+    }
     ProjectIndex searchIndex = indexes.getSearchIndex();
     if (searchIndex == null) {
       throw new MethodNotAllowedException("no project index");
     }
 
     ProjectQueryProcessor queryProcessor = queryProcessorProvider.get();
+    if (visibilityUser != null) {
+      queryProcessor.setVisibilityUser(visibilityUser);
+    }
 
     if (start < 0) {
       throw new BadRequestException("'start' parameter cannot be less than zero");

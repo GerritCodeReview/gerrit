@@ -16,6 +16,7 @@ package com.google.gerrit.sshd.commands;
 
 import static com.google.gerrit.sshd.CommandMetaData.Mode.MASTER_OR_SLAVE;
 
+import com.google.gerrit.extensions.restapi.RestApiException;
 import com.google.gerrit.server.restapi.project.ListProjectsImpl;
 import com.google.gerrit.sshd.CommandMetaData;
 import com.google.gerrit.sshd.SshCommand;
@@ -47,6 +48,10 @@ public class ListProjectsCommand extends SshCommand {
         throw die("--tree and --description options are not compatible.");
       }
     }
-    impl.displayToStream(out);
+    try {
+      impl.displayToStream(out);
+    } catch (RestApiException e) {
+      throw die(e.getMessage());
+    }
   }
 }

@@ -1992,6 +1992,53 @@ link:#change.cumulativeCommentSizeLimit[cumulative comment size limit].
 +
 By default `false`.
 
+[[attachments.enabled]]attachments.enabled::
++
+Enables attachment uploads on changes through the REST API. Uploads require a
+signed-in user who can read the change and has the
+link:access-control.html#category_upload_attachment[Upload Attachment] permission
+on its destination ref. By default only PNG, JPEG, GIF and WebP images are
+accepted; link:#attachments.allowedType[attachments.allowedType] controls the
+permitted MIME types. A change can hold at most 20 distinct attachments. Bytes
+are stored in the project's Git repository. By default uploads are disabled.
+
+[[attachments.maxSize]]attachments.maxSize::
++
+Maximum size of each uploaded attachment. Set by the site administrator in
+`gerrit.config`; project owners cannot override it. By default `5m`.
++
+[[attachments.allowedType]]attachments.allowedType::
++
+MIME types accepted for uploads. Repeat to allow multiple types. When unset,
+only `image/png`, `image/jpeg`, `image/gif`, and `image/webp` are allowed. When
+set, the listed types replace those defaults; include the image types if clients
+should still be able to upload images. Values must be lowercase exact
+MIME types without parameters or wildcards. The request's `Content-Type` must
+match an allowed type (parameters such as `charset` are ignored). PNG, JPEG,
+GIF, and WebP bytes must match the declared type; other types rely on the
+client-supplied MIME type. Non-image uploads require an HTTP client that sends
+the desired `Content-Type`. By default not set.
++
+----
+[attachments]
+  allowedType = image/png
+  allowedType = application/pdf
+----
++
+[[attachments.allowedGroup]]attachments.allowedGroup::
++
+Group whose members may upload attachments. This key may be repeated to allow
+multiple groups. If no group is configured, any signed-in user who can read
+the change may upload attachments if the project ACL grants Upload Attachment.
+An unknown group denies uploads rather than grants access.
++
+----
+[attachments]
+  enabled = true
+  maxSize = 5m
+  allowedGroup = Committers
+----
+
 [[change.allowMarkdownImagesInComments]]change.allowMarkdownImagesInComments::
 +
 Allows images to be rendered in Gerrit comments when written with Markdown

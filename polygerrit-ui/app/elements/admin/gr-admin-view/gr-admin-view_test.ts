@@ -11,10 +11,21 @@ import {stubElement, stubRestApi} from '../../../test/test-utils';
 import {GerritView} from '../../../services/router/router-model';
 import {query, queryAll, queryAndAssert} from '../../../test/test-utils';
 import {GrRepoList} from '../gr-repo-list/gr-repo-list';
-import {GroupId, GroupName, RepoName, Timestamp} from '../../../types/common';
-import {GrDropdownList} from '../../shared/gr-dropdown-list/gr-dropdown-list';
+import {
+  GroupId,
+  GroupName,
+  RepoName,
+  Timestamp,
+  UrlEncodedRepoName,
+} from '../../../types/common';
+import {GrButton} from '../../shared/gr-button/gr-button';
+import {MdTabs} from '@material/web/tabs/tabs';
+import {MdMenu} from '@material/web/menu/menu';
+import {setViewport} from '@web/test-runner-commands';
+import {createSearchUrl} from '../../../models/views/search';
+import {GrRepoAccess} from '../gr-repo-access/gr-repo-access';
 import {GrGroup} from '../gr-group/gr-group';
-import {assert, fixture, html} from '@open-wc/testing';
+import {assert, fixture, html, waitUntil} from '@open-wc/testing';
 import {AdminChildView} from '../../../models/views/admin';
 import {GroupDetailView} from '../../../models/views/group';
 import {RepoDetailView} from '../../../models/views/repo';
@@ -37,20 +48,47 @@ suite('gr-admin-view tests', () => {
   let element: GrAdminView;
   let pluginLoader: PluginLoader;
 
-  setup(async () => {
-    element = await fixture(html`<gr-admin-view></gr-admin-view>`);
-    stubRestApi('getProjectConfig').returns(Promise.resolve(undefined));
-    const pluginsLoaded = Promise.resolve();
-    pluginLoader = testResolver(pluginLoaderToken);
-    sinon.stub(pluginLoader, 'awaitPluginsLoaded').returns(pluginsLoaded);
-    await pluginsLoaded;
+  let previousViewport: {width: number; height: number};
+
+  async function settle() {
     await element.updateComplete;
+    const tabs = query<MdTabs>(element, 'md-tabs.mobileTabs');
+    if (tabs) {
+      await tabs.updateComplete;
+      await Promise.all(tabs.tabs.map(tab => tab.updateComplete));
+    }
+    await Promise.all(
+      Array.from(
+        queryAll<GrButton>(element, 'gr-button'),
+        button => button.updateComplete
+      )
+    );
+    await element.updateComplete;
+  }
+
+  setup(async () => {
+    previousViewport = {width: window.innerWidth, height: window.innerHeight};
+    await setViewport({width: 1280, height: 800});
+    stubRestApi('getProjectConfig').returns(Promise.resolve(undefined));
+    pluginLoader = testResolver(pluginLoaderToken);
+    sinon.stub(pluginLoader, 'awaitPluginsLoaded').resolves();
+    element = await fixture(html`<gr-admin-view></gr-admin-view>`);
+    await waitUntil(() => element.filteredLinks !== undefined);
+    await settle();
+  });
+
+  teardown(async () => {
+    await setViewport(previousViewport);
   });
 
   test('link URLs', () => {
     assert.equal(element.computeLinkURL({name: '', url: '/test'}), '/test');
     assert.equal(element.computeLinkURL({name: '', url: ''}), '');
     assert.equal(element.computeLinkURL(undefined), '');
+    assert.equal(
+      element.computeLinkURL({name: 'Unsafe', url: 'javascript:void(0)'}),
+      ''
+    );
   });
 
   test('current page gets selected and is displayed', async () => {
@@ -125,8 +163,10 @@ suite('gr-admin-view tests', () => {
       {
         capability: null,
         text: 'external link text',
-        url: 'http://external/link/url',
+        url: '  http://external/link/url  ',
       },
+      {capability: null, text: 'Unsafe', url: 'javascript:void(0)'},
+      {capability: null, text: 'Blank', url: '   '},
     ]);
     return element.reload().then(() => {
       assert.equal(element.filteredLinks!.length, 3);
@@ -152,6 +192,7 @@ suite('gr-admin-view tests', () => {
   test('Repo shows up in nav', async () => {
     element.view = GerritView.REPO;
     element.repoName = 'Test Repo' as RepoName;
+    element.repoViewState = {view: GerritView.REPO, repo: element.repoName};
     stubRestApi('getAccount').returns(
       Promise.resolve({
         name: 'test-user',
@@ -165,16 +206,20 @@ suite('gr-admin-view tests', () => {
     await element.updateComplete;
     assert.equal(queryAll<HTMLLIElement>(element, '.sectionTitle').length, 4);
     assert.equal(
-      queryAndAssert<HTMLSpanElement>(element, '.breadcrumbText').innerText,
+      queryAndAssert<HTMLSpanElement>(
+        element,
+        '.breadcrumbName'
+      ).textContent?.trim(),
       'Test Repo'
     );
     assert.equal(
-      queryAndAssert<GrDropdownList>(element, '#pageSelect').items!.length,
-      9
+      queryAll(element, 'md-tabs.mobileTabs md-primary-tab').length,
+      8
     );
   });
 
   test('Group shows up in nav', async () => {
+    sinon.stub(element, 'computeGroupName').resolves();
     element.groupId = 'a15262' as GroupId;
     element.groupName = 'my-group' as GroupName;
     element.groupIsInternal = true;
@@ -223,7 +268,7 @@ suite('gr-admin-view tests', () => {
   });
 
   test('Needs reload when group changes', async () => {
-    sinon.stub(element, 'computeGroupName');
+    sinon.stub(element, 'computeGroupName').resolves();
     stubRestApi('getAccountCapabilities').returns(
       Promise.resolve(createAdminCapabilities())
     );
@@ -253,26 +298,27 @@ suite('gr-admin-view tests', () => {
     await element.reload();
     await element.updateComplete;
 
-    sinon.stub(element, 'computeGroupName');
+    sinon.stub(element, 'computeGroupName').resolves();
     const groupId = '1' as GroupId;
     element.view = GerritView.GROUP;
     element.groupViewState = {groupId, view: GerritView.GROUP};
     // Check for reload before update. This would normally be done as part of
     // subscribe method that updates the view/viewState.
     assert.isTrue(element.needsReload());
-    element.reload();
+    await element.reload();
     await element.updateComplete;
 
     assert.equal(element.groupId, groupId);
+    assert.isUndefined(element.repoName);
   });
 
   test('Needs reload when group name changes', async () => {
     const newName = 'newName' as GroupName;
-    sinon.stub(element, 'computeGroupName');
+    sinon.stub(element, 'computeGroupName').resolves();
     element.view = GerritView.GROUP;
     element.groupViewState = {groupId: '1' as GroupId, view: GerritView.GROUP};
-    element.groupName = 'oldName' as GroupName;
     assert.isTrue(element.needsReload());
+    element.groupName = 'oldName' as GroupName;
     await element.reload();
     await element.updateComplete;
 
@@ -286,26 +332,43 @@ suite('gr-admin-view tests', () => {
     assert.equal(element.groupName, newName);
   });
 
-  test('dropdown displays if there is a subsection', async () => {
+  test('breadcrumb displays if there is a subsection', async () => {
     element.view = GerritView.REPO;
+    element.repoName = 'my-repo' as RepoName;
+    element.repoViewState = {view: GerritView.REPO, repo: element.repoName};
+    element.filteredLinks = [
+      {
+        name: 'Repositories',
+        url: '/admin/repos',
+        subsection: {name: 'my-repo', view: GerritView.REPO},
+      },
+    ];
+    element.subsectionLinks = undefined;
+    await element.updateComplete;
     assert.isNotOk(query(element, '.mainHeader'));
     element.subsectionLinks = [
       {
-        text: 'Home',
-        value: 'repo',
+        text: 'General',
+        value: 'repogeneral',
         view: GerritView.REPO,
-        parent: 'my-repo' as RepoName,
-        detailType: undefined,
+        parent: element.repoName,
+        detailType: RepoDetailView.GENERAL,
+        url: '/admin/repos/my-repo,general',
       },
     ];
     await element.updateComplete;
     assert.isOk(query(element, '.mainHeader'));
+    assert.equal(
+      queryAndAssert(element, '#adminMenuTrigger span').textContent?.trim(),
+      'Repositories'
+    );
     element.subsectionLinks = undefined;
     await element.updateComplete;
     assert.isNotOk(query(element, '.mainHeader'));
   });
 
-  test('Dropdown only triggers navigation on explicit select', async () => {
+  test('Tabs only trigger navigation on explicit selection', async () => {
+    await setViewport({width: 390, height: 844});
     element.repoName = 'my-repo' as RepoName;
     element.view = GerritView.REPO;
     element.repoViewState = {
@@ -480,29 +543,31 @@ suite('gr-admin-view tests', () => {
       },
     ];
     const setUrlStub = sinon.stub(testResolver(navigationToken), 'setUrl');
-    const selectedIsCurrentPageSpy = sinon.spy(
-      element,
-      'selectedIsCurrentPage'
-    );
-    sinon.spy(element, 'handleSubsectionChange');
     await element.reload();
-    await element.updateComplete;
+    await settle();
     assert.deepEqual(element.filteredLinks, expectedFilteredLinks);
     assert.deepEqual(element.subsectionLinks, expectedSubsectionLinks);
+    const tabs = queryAndAssert<MdTabs>(element, 'md-tabs.mobileTabs');
+    assert.lengthOf(tabs.tabs, 8);
+    assert.equal(tabs.activeTabIndex, 1);
     assert.equal(
-      queryAndAssert<GrDropdownList>(element, '#pageSelect').value,
-      'repoaccess'
+      queryAndAssert(element, 'md-primary-tab.currentTab').textContent?.trim(),
+      'Access'
     );
-    assert.equal(selectedIsCurrentPageSpy.callCount, 1);
-    // Doesn't trigger navigation from the page select menu.
     assert.isFalse(setUrlStub.called);
 
-    // When explicitly changed, navigation is called
-    queryAndAssert<GrDropdownList>(element, '#pageSelect').value =
-      'repogeneral';
-    await queryAndAssert<GrDropdownList>(element, '#pageSelect').updateComplete;
-    assert.equal(selectedIsCurrentPageSpy.callCount, 2);
-    assert.isTrue(setUrlStub.calledOnce);
+    // Clicking the already active tab must not navigate.
+    tabs.tabs[1].click();
+    await settle();
+    assert.isFalse(setUrlStub.called);
+
+    // Let Material handle selection and emit its own change event. Setting
+    // activeTabIndex and dispatching another change can notify twice.
+    tabs.tabs[0].click();
+    await waitUntil(() => setUrlStub.called);
+    await settle();
+    assert.equal(tabs.activeTabIndex, 0);
+    assert.deepEqual(setUrlStub.args, [['/admin/repos/my-repo,general']]);
   });
 
   test('selectedIsCurrentPage', () => {
@@ -515,13 +580,15 @@ suite('gr-admin-view tests', () => {
     const selected = {
       view: GerritView.REPO,
       parent: 'my-repo' as RepoName,
-      value: '',
-      text: '',
+      value: 'repogeneral',
+      text: 'General',
+      detailType: RepoDetailView.GENERAL,
     } as AdminSubsectionLink;
     assert.isTrue(element.selectedIsCurrentPage(selected));
     selected.parent = 'my-second-repo' as RepoName;
     assert.isFalse(element.selectedIsCurrentPage(selected));
-    selected.detailType = RepoDetailView.GENERAL;
+    selected.parent = 'my-repo' as RepoName;
+    selected.detailType = RepoDetailView.ACCESS;
     assert.isFalse(element.selectedIsCurrentPage(selected));
   });
 
@@ -546,36 +613,64 @@ suite('gr-admin-view tests', () => {
         adminView: AdminChildView.REPOS,
         openCreateModal: false,
       };
-      await element.updateComplete;
+      await settle();
+      const repoList = queryAndAssert<GrRepoList>(element, 'gr-repo-list');
+      await repoList.updateComplete;
+      await waitUntil(() => repoList.hasAttribute('desktop-layout'));
+      // prettier-ignore
       assert.shadowDom.equal(
         element,
         /* HTML */ `
-          <gr-page-nav class="navStyles">
-            <ul class="sectionContent">
-              <li class="sectionTitle selected">
-                <a class="title" href="/admin/repos" rel="noopener">
-                  Repositories
-                </a>
-              </li>
-              <li class="sectionTitle">
-                <a class="title" href="/admin/groups" rel="noopener">
-                  Groups
-                </a>
-              </li>
-              <li class="sectionTitle">
-                <a class="title" href="/admin/plugins" rel="noopener">
-                  Plugins
-                </a>
-              </li>
-              <li class="sectionTitle">
-                <a class="title" href="/admin/server-info" rel="noopener">
-                  Server Info
-                </a>
-              </li>
-            </ul>
-          </gr-page-nav>
-          <div class="main table">
-            <gr-repo-list class="table"></gr-repo-list>
+          <div class="adminLayout">
+            <nav class="navStyles" aria-label="Administration">
+              <ul class="sectionContent">
+                <li class="sectionTitle selected">
+                  <a class="title" href="/admin/repos" rel="noopener" aria-current="page">
+                    <span class="navLabel">Repositories</span>
+                  </a>
+                </li>
+                <li class="sectionTitle">
+                  <a class="title" href="/admin/groups" rel="noopener">
+                    <span class="navLabel">Groups</span>
+                  </a>
+                </li>
+                <li class="sectionTitle">
+                  <a class="title" href="/admin/plugins" rel="noopener">
+                    <span class="navLabel">Plugins</span>
+                  </a>
+                </li>
+                <li class="sectionTitle">
+                  <a class="title" href="/admin/server-info" rel="noopener">
+                    <span class="navLabel">Server Info</span>
+                  </a>
+                </li>
+              </ul>
+            </nav>
+            <div class="adminContent">
+              <div id="adminTabHome">
+                <div id="adminTabBar">
+                  <div class="mobileTabBar">
+                    <gr-button class="tabScrollButton" flatten="" touch-target="none" aria-label="Scroll tabs left" aria-controls="adminTabViewport" disabled="" aria-disabled="true" role="button" tabindex="-1">
+                      <gr-icon icon="chevron_left" aria-hidden="true"></gr-icon>
+                    </gr-button>
+                    <div id="adminTabViewport" class="tabViewport">
+                      <nav class="mobileTabs adminTabs" aria-label="Administration">
+                        <a class="active" href="/admin/repos" rel="noopener" aria-current="page">Repositories</a>
+                        <a class="" href="/admin/groups" rel="noopener">Groups</a>
+                        <a class="" href="/admin/plugins" rel="noopener">Plugins</a>
+                        <a class="" href="/admin/server-info" rel="noopener">Server Info</a>
+                      </nav>
+                    </div>
+                    <gr-button class="tabScrollButton" flatten="" touch-target="none" aria-label="Scroll tabs right" aria-controls="adminTabViewport" disabled="" aria-disabled="true" role="button" tabindex="-1">
+                      <gr-icon icon="chevron_right" aria-hidden="true"></gr-icon>
+                    </gr-button>
+                  </div>
+                </div>
+              </div>
+              <div class="main table" data-admin-list="">
+                <gr-repo-list class="table" desktop-layout=""></gr-repo-list>
+              </div>
+            </div>
           </div>
         `
       );
@@ -596,7 +691,7 @@ suite('gr-admin-view tests', () => {
           openCreateModal: false,
         };
         await element.updateComplete;
-        const selected = queryAndAssert(element, 'gr-page-nav .selected');
+        const selected = queryAndAssert(element, '.navStyles .selected');
         assert.isOk(selected);
         assert.equal(selected.textContent.trim(), 'Repositories');
       });
@@ -610,9 +705,15 @@ suite('gr-admin-view tests', () => {
         element.repoName = 'foo' as RepoName;
         await element.reload();
         await element.updateComplete;
-        const selected = queryAndAssert(element, 'gr-page-nav .selected');
+        const selected = queryAndAssert(element, '.navStyles .selected');
         assert.isOk(selected);
-        assert.equal(selected.textContent.trim(), 'foo');
+        assert.equal(selected.textContent.trim(), 'General');
+        assert.isNotOk(query(element, '.sectionTitle.selected'));
+        assert.equal(queryAll(element, '.navStyles .selected').length, 1);
+        assert.equal(
+          selected.querySelector('a')?.getAttribute('aria-current'),
+          'page'
+        );
       });
 
       test('repo access', async () => {
@@ -625,7 +726,7 @@ suite('gr-admin-view tests', () => {
         element.repoName = 'foo' as RepoName;
         await element.reload();
         await element.updateComplete;
-        const selected = queryAndAssert(element, 'gr-page-nav .selected');
+        const selected = queryAndAssert(element, '.navStyles .selected');
         assert.isOk(selected);
         assert.equal(selected.textContent.trim(), 'Access');
       });
@@ -640,7 +741,7 @@ suite('gr-admin-view tests', () => {
         element.repoName = 'foo' as RepoName;
         await element.reload();
         await element.updateComplete;
-        const selected = queryAndAssert(element, 'gr-page-nav .selected');
+        const selected = queryAndAssert(element, '.navStyles .selected');
         assert.isOk(selected);
         assert.equal(selected.textContent.trim(), 'Dashboards');
       });
@@ -674,7 +775,7 @@ suite('gr-admin-view tests', () => {
           openCreateModal: false,
         };
         await element.updateComplete;
-        const selected = queryAndAssert(element, 'gr-page-nav .selected');
+        const selected = queryAndAssert(element, '.navStyles .selected');
         assert.isOk(selected);
         assert.equal(selected.textContent.trim(), 'Groups');
       });
@@ -685,16 +786,18 @@ suite('gr-admin-view tests', () => {
           view: GerritView.GROUP,
           groupId: '1234' as GroupId,
         };
-        element.groupName = 'foo' as GroupName;
-        if (element.needsReload()) await element.reload();
+        const nameLookup = sinon.spy(element, 'computeGroupName');
+        element.needsReload();
         await element.updateComplete;
+        await nameLookup.firstCall.returnValue;
+        await settle();
         const subsectionItems = queryAll<HTMLLIElement>(
           element,
           '.subsectionItem'
         );
         assert.equal(subsectionItems.length, 2);
         assert.isTrue(element.groupIsInternal);
-        const selected = queryAndAssert(element, 'gr-page-nav .selected');
+        const selected = queryAndAssert(element, '.navStyles .selected');
         assert.isOk(selected);
         assert.equal(selected.textContent.trim(), 'foo');
       });
@@ -711,16 +814,18 @@ suite('gr-admin-view tests', () => {
           view: GerritView.GROUP,
           groupId: '1234' as GroupId,
         };
-        element.groupName = 'foo' as GroupName;
-        if (element.needsReload()) await element.reload();
+        const nameLookup = sinon.spy(element, 'computeGroupName');
+        element.needsReload();
         await element.updateComplete;
+        await nameLookup.firstCall.returnValue;
+        await settle();
         const subsectionItems = queryAll<HTMLLIElement>(
           element,
           '.subsectionItem'
         );
         assert.equal(subsectionItems.length, 0);
         assert.isFalse(element.groupIsInternal);
-        const selected = queryAndAssert(element, 'gr-page-nav .selected');
+        const selected = queryAndAssert(element, '.navStyles .selected');
         assert.isOk(selected);
         assert.equal(selected.textContent.trim(), 'foo');
       });
@@ -732,13 +837,261 @@ suite('gr-admin-view tests', () => {
           detail: GroupDetailView.MEMBERS,
           groupId: '1234' as GroupId,
         };
-        element.groupName = 'foo' as GroupName;
-        if (element.needsReload()) await element.reload();
+        const nameLookup = sinon.spy(element, 'computeGroupName');
+        element.needsReload();
         await element.updateComplete;
-        const selected = queryAndAssert(element, 'gr-page-nav .selected');
+        await nameLookup.firstCall.returnValue;
+        await settle();
+        const selected = queryAndAssert(element, '.navStyles .selected');
         assert.isOk(selected);
         assert.equal(selected.textContent.trim(), 'Members');
       });
+    });
+  });
+
+  suite('responsive navigation', () => {
+    const repo = 'my-repo' as RepoName;
+
+    setup(async () => {
+      stubRestApi('getLoggedIn').resolves(false);
+      stubRestApi('getAccountCapabilities').resolves(createAdminCapabilities());
+      stubRestApi('getAccount').resolves({
+        name: 'test-user',
+        registered_on: '2015-03-12 18:32:08.000000000' as Timestamp,
+      });
+      stubElement('gr-repo-access', '_repoChanged').callsFake(() =>
+        Promise.resolve()
+      );
+      element.view = GerritView.REPO;
+      element.repoViewState = {view: GerritView.REPO, repo};
+      element.needsReload();
+      await element.reload();
+      await settle();
+    });
+
+    test('desktop layout reserves a separate column for the sidebar', () => {
+      const layout = queryAndAssert<HTMLElement>(element, '.adminLayout');
+      const sidebar = queryAndAssert<HTMLElement>(element, 'nav.navStyles');
+      const content = queryAndAssert<HTMLElement>(element, '.adminContent');
+      assert.equal(getComputedStyle(layout).display, 'grid');
+      assert.equal(getComputedStyle(sidebar).position, 'fixed');
+      assert.equal(getComputedStyle(sidebar).overflowY, 'auto');
+      const sidebarBounds = sidebar.getBoundingClientRect();
+      const contentBounds = content.getBoundingClientRect();
+      assert.closeTo(sidebarBounds.width, 248, 0.5);
+      assert.closeTo(sidebarBounds.right, contentBounds.left, 0.5);
+    });
+
+    test('desktop sidebar remains pinned when scrolling to the footer', async () => {
+      const sidebar = queryAndAssert<HTMLElement>(element, 'nav.navStyles');
+      const content = queryAndAssert<HTMLElement>(element, '.adminContent');
+      const originalScroll = window.scrollY;
+      const originalMinHeight = content.style.minHeight;
+      const footer = document.createElement('div');
+      footer.style.height = '100px';
+      content.style.minHeight = '200vh';
+      element.after(footer);
+      try {
+        window.scrollTo({top: 0, behavior: 'instant'});
+        const initialBounds = sidebar.getBoundingClientRect();
+        window.scrollTo({
+          top: document.documentElement.scrollHeight,
+          behavior: 'instant',
+        });
+        await waitUntil(() => window.scrollY > 0);
+        const bounds = sidebar.getBoundingClientRect();
+        assert.closeTo(bounds.top, initialBounds.top, 0.5);
+        assert.closeTo(bounds.bottom, initialBounds.bottom, 0.5);
+        assert.closeTo(bounds.bottom, window.innerHeight, 0.5);
+      } finally {
+        footer.remove();
+        content.style.minHeight = originalMinHeight;
+        window.scrollTo({top: originalScroll, behavior: 'instant'});
+      }
+    });
+
+    test('desktop sidebar and mobile navigation use the same selected page', async () => {
+      const sidebar = queryAndAssert(element, 'nav.navStyles');
+      const bar = queryAndAssert(element, '.mobileTabBar');
+      assert.notEqual(getComputedStyle(sidebar).display, 'none');
+      assert.equal(getComputedStyle(bar).display, 'none');
+      await setViewport({width: 360, height: 740});
+      await waitUntil(() => getComputedStyle(bar).display !== 'none');
+      assert.equal(getComputedStyle(sidebar).display, 'none');
+      assert.equal(
+        queryAndAssert(
+          element,
+          'md-primary-tab.currentTab'
+        ).textContent?.trim(),
+        'General'
+      );
+      assert.equal(
+        queryAndAssert(element, '#adminDetailPanel').getAttribute('aria-label'),
+        'General'
+      );
+    });
+
+    test('breadcrumb menu lists administration links and closes', async () => {
+      const navigation = sinon.stub(testResolver(navigationToken), 'setUrl');
+      await setViewport({width: 360, height: 740});
+      const trigger = queryAndAssert<GrButton>(element, '#adminMenuTrigger');
+      const menu = queryAndAssert<MdMenu>(element, '#adminMenu');
+      await trigger.updateComplete;
+      assert.isFalse(menu.open);
+      trigger.click();
+      await settle();
+      await menu.updateComplete;
+      assert.isTrue(menu.open);
+      assert.equal(trigger.getAttribute('aria-expanded'), 'true');
+      assert.deepEqual(
+        Array.from(menu.querySelectorAll('md-menu-item'), item =>
+          item.getAttribute('href')
+        ),
+        [
+          '/admin/repos',
+          '/admin/groups',
+          '/admin/plugins',
+          '/admin/server-info',
+        ]
+      );
+      assert.equal(
+        menu.querySelector('[selected]')?.getAttribute('href'),
+        '/admin/repos'
+      );
+      menu.dispatchEvent(new Event('closing'));
+      await settle();
+      assert.isFalse(menu.open);
+      assert.equal(trigger.getAttribute('aria-expanded'), 'false');
+      assert.isFalse(navigation.called);
+    });
+
+    test('reuses the tab bar when moving it between detail pages', async () => {
+      const bar = queryAndAssert(element, '#adminTabBar');
+      assert.equal(bar.parentElement?.id, 'adminTabHome');
+      element.repoViewState = {
+        view: GerritView.REPO,
+        repo,
+        detail: RepoDetailView.ACCESS,
+      };
+      assert.isFalse(element.needsReload());
+      await settle();
+      const access = queryAndAssert<GrRepoAccess>(element, 'gr-repo-access');
+      assert.isTrue(access.sidebarReferenceIndex);
+      assert.equal(
+        bar.parentElement,
+        access.querySelector<HTMLElement>('[data-admin-tab-slot]')
+      );
+      assert.strictEqual(queryAndAssert(element, '#adminTabBar'), bar);
+      assert.equal(
+        queryAndAssert(element, '[slot="admin-heading"] h1').textContent,
+        'Repository Access'
+      );
+      assert.isTrue(
+        queryAndAssert(element, '#adminDetailPanel').hasAttribute(
+          'data-repo-list-heading'
+        )
+      );
+      element.repoViewState = {view: GerritView.REPO, repo};
+      await settle();
+      assert.strictEqual(queryAndAssert(element, '#adminTabBar'), bar);
+      assert.equal(bar.parentElement?.id, 'adminTabHome');
+      assert.isNotOk(query(element, 'gr-repo-access'));
+    });
+
+    test('reserves reference index space only on desktop', async () => {
+      element.repoViewState = {
+        view: GerritView.REPO,
+        repo,
+        detail: RepoDetailView.ACCESS,
+      };
+      await settle();
+      const access = queryAndAssert<GrRepoAccess>(element, 'gr-repo-access');
+      const content = queryAndAssert<HTMLElement>(element, '.adminContent');
+      assert.equal(getComputedStyle(content).paddingInlineStart, '0px');
+      access.setAttribute('reference-index-open', '');
+      assert.isAbove(
+        parseFloat(getComputedStyle(content).paddingInlineStart),
+        0
+      );
+      await setViewport({width: 360, height: 740});
+      assert.equal(getComputedStyle(content).paddingInlineStart, '0px');
+      await setViewport({width: 1280, height: 800});
+      access.removeAttribute('reference-index-open');
+      assert.equal(getComputedStyle(content).paddingInlineStart, '0px');
+    });
+
+    test('ignores invalid and current subsection selections', () => {
+      const navigation = sinon.stub(testResolver(navigationToken), 'setUrl');
+      element.handleSubsectionChange('missing');
+      element.handleSubsectionChange('repo');
+      element.handleSubsectionChange('repogeneral');
+      assert.isFalse(navigation.called);
+      element.handleSubsectionChange('repobranches');
+      assert.isTrue(
+        navigation.calledOnceWithExactly('/admin/repos/my-repo,branches')
+      );
+    });
+
+    test('Browse opens only a validated repository URL', async () => {
+      const repoStub = stubRestApi('getRepo');
+      repoStub.resolves({
+        id: 'safe-repo' as UrlEncodedRepoName,
+        web_links: [{name: 'gitiles', url: '  /plugins/browser/repo  '}],
+      });
+      const open = sinon.stub(window, 'open').returns(null);
+      element.repoViewState = {
+        view: GerritView.REPO,
+        repo: 'safe-repo' as RepoName,
+      };
+      element.needsReload();
+      await element.reload();
+      await settle();
+      const browse = () =>
+        queryAndAssert<GrButton>(
+          element,
+          '.repoActions gr-button[title="Browse repository"]'
+        );
+      await waitUntil(() => !browse().disabled);
+      await browse().updateComplete;
+      browse().click();
+      sinon.assert.calledOnceWithExactly(
+        open,
+        '/plugins/browser/repo',
+        '_blank',
+        'noopener,noreferrer'
+      );
+
+      repoStub.resolves({
+        id: 'unsafe-repo' as UrlEncodedRepoName,
+        web_links: [{name: 'gitiles', url: 'javascript:void(0)'}],
+      });
+      element.repoViewState = {
+        view: GerritView.REPO,
+        repo: 'unsafe-repo' as RepoName,
+      };
+      element.needsReload();
+      await element.reload();
+      await settle();
+      await waitUntil(() => browse().disabled);
+      await browse().updateComplete;
+      browse().click();
+      sinon.assert.calledOnce(open);
+    });
+
+    test('repository actions navigate to changes and disable unavailable browsing', async () => {
+      const navigation = sinon.stub(testResolver(navigationToken), 'setUrl');
+      const browse = queryAndAssert<GrButton>(
+        element,
+        '.repoActions gr-button[title="Browse repository"]'
+      );
+      const viewChanges = queryAndAssert<GrButton>(
+        element,
+        '.repoActions gr-button[primary]'
+      );
+      assert.isTrue(browse.disabled);
+      await viewChanges.updateComplete;
+      viewChanges.click();
+      assert.isTrue(navigation.calledOnceWithExactly(createSearchUrl({repo})));
     });
   });
 });

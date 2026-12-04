@@ -247,8 +247,8 @@ public class RefAdvertisementIT extends AbstractDaemonTest {
   }
 
   @Test
-  @GerritConfig(name = "auth.skipFullRefEvaluationIfAllRefsAreVisible", value = "false")
-  public void uploadPackAllRefsVisibleNoRefsMetaConfig() throws Exception {
+  public void uploadPackAllRefsVisibleNoRefsMetaConfigByDefault() throws Exception {
+    assumeSkipFullRefEvaluationDefaultValue();
     projectOperations
         .project(project)
         .forUpdate()
@@ -1375,9 +1375,8 @@ public class RefAdvertisementIT extends AbstractDaemonTest {
   }
 
   @Test
-  @GerritConfig(name = "auth.skipFullRefEvaluationIfAllRefsAreVisible", value = "false")
-  public void advertisedReferencesOmitPrivateChangesOfOtherUsersWhenShortcutDisabled()
-      throws Exception {
+  public void advertisedReferencesOmitPrivateChangesOfOtherUsersByDefault() throws Exception {
+    assumeSkipFullRefEvaluationDefaultValue();
     projectOperations
         .project(project)
         .forUpdate()
@@ -1515,6 +1514,12 @@ public class RefAdvertisementIT extends AbstractDaemonTest {
                   .filter(singleRef, repo, RefFilterOptions.defaults()));
       assertThat(filteredRefs).isEqualTo(singleRef);
     }
+  }
+
+  private void assumeSkipFullRefEvaluationDefaultValue() {
+    assume()
+        .that(baseConfig.getBoolean("auth", "skipFullRefEvaluationIfAllRefsAreVisible", false))
+        .isFalse();
   }
 
   private List<String> lsRemote(Project.NameKey p, TestAccount a) throws Exception {

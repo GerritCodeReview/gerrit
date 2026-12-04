@@ -9,7 +9,7 @@ import {GroupName} from '../../../types/common';
 import {getAppContext} from '../../../services/app-context';
 import {grFormStyles} from '../../../styles/gr-form-styles';
 import {sharedStyles} from '../../../styles/shared-styles';
-import {css, html, LitElement, PropertyValues} from 'lit';
+import {html, LitElement, PropertyValues} from 'lit';
 import {customElement, property, query, state} from 'lit/decorators.js';
 import {fire} from '../../../utils/event-util';
 import {createGroupUrl} from '../../../models/views/group';
@@ -19,6 +19,7 @@ import '@material/web/textfield/outlined-text-field';
 import {MdOutlinedTextField} from '@material/web/textfield/outlined-text-field';
 import {materialStyles} from '../../../styles/gr-material-styles';
 import '@material/web/checkbox/checkbox';
+import {createGroupDialogStyles} from './gr-create-group-dialog-styles';
 
 declare global {
   interface HTMLElementTagNameMap {
@@ -32,6 +33,9 @@ declare global {
 @customElement('gr-create-group-dialog')
 export class GrCreateGroupDialog extends LitElement {
   @query('md-outlined-text-field') private input!: MdOutlinedTextField;
+
+  @property({type: Boolean, attribute: 'admin-layout', reflect: true})
+  adminLayout = false;
 
   @property({type: String})
   name: GroupName | '' = '';
@@ -48,26 +52,7 @@ export class GrCreateGroupDialog extends LitElement {
       materialStyles,
       grFormStyles,
       sharedStyles,
-      css`
-        :host {
-          display: inline-block;
-        }
-        div.title-flex,
-        div.value-flex {
-          display: flex;
-          flex-direction: column;
-          justify-content: center;
-        }
-        div.gr-form-styles section {
-          margin: var(--spacing-m) 0;
-        }
-        div.gr-form-styles span.title {
-          width: 13em;
-        }
-        md-outlined-text-field {
-          width: 20em;
-        }
-      `,
+      createGroupDialogStyles,
     ];
   }
 
@@ -77,7 +62,9 @@ export class GrCreateGroupDialog extends LitElement {
         <div id="form">
           <section>
             <div class="title-flex">
-              <span class="title">Group name</span>
+              <span class="title"
+                >${this.adminLayout ? 'Group name *' : 'Group name'}</span
+              >
             </div>
             <div class="value-flex">
               <span class="value">

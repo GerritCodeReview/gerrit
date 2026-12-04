@@ -8,7 +8,10 @@ import {assert} from '@open-wc/testing';
 import {LitElement} from 'lit';
 import {customElement} from 'lit/decorators.js';
 import * as sinon from 'sinon';
-import {observeViewportLayout} from './viewport-layout-controller';
+import {
+  observeViewportLayout,
+  ViewportLayoutController,
+} from './viewport-layout-controller';
 
 @customElement('viewport-layout-test-host')
 class TestHost extends LitElement {}
@@ -55,6 +58,40 @@ suite('viewport layout', () => {
       );
     } finally {
       stopThird();
+    }
+  });
+
+  test('notifies reactive consumers only when desktop layout changes', () => {
+    const matchMedia = sinon.spy(window, 'matchMedia');
+    const host = new TestHost();
+    const onDesktopChange = sinon.spy();
+    const controller = new ViewportLayoutController(host, onDesktopChange);
+    controller.hostConnected();
+    try {
+      const desktopQuery = matchMedia.firstCall.returnValue;
+      const narrowQuery = matchMedia.getCall(2).returnValue;
+      const desktop = controller.isDesktop;
+      assert.isTrue(onDesktopChange.calledOnce);
+      narrowQuery.dispatchEvent(
+        new MediaQueryListEvent('change', {matches: !narrowQuery.matches})
+      );
+      assert.isTrue(onDesktopChange.calledOnce);
+      desktopQuery.dispatchEvent(
+        new MediaQueryListEvent('change', {matches: !desktop})
+      );
+      assert.equal(controller.isDesktop, !desktop);
+      assert.isTrue(onDesktopChange.calledTwice);
+      desktopQuery.dispatchEvent(
+        new MediaQueryListEvent('change', {matches: !desktop})
+      );
+      assert.isTrue(onDesktopChange.calledTwice);
+      controller.hostDisconnected();
+      desktopQuery.dispatchEvent(
+        new MediaQueryListEvent('change', {matches: desktop})
+      );
+      assert.isTrue(onDesktopChange.calledTwice);
+    } finally {
+      controller.hostDisconnected();
     }
   });
 });

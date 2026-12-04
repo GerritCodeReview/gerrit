@@ -1329,6 +1329,7 @@ public class GroupsIT extends AbstractDaemonTest {
   }
 
   @Test
+  @Sandboxed
   public void pushToDeletedGroupBranchIsRejectedForAllUsersRepo() throws Exception {
     // refs/deleted-groups is only visible with ACCESS_DATABASE
     allowAccessDatabaseGlobalCapability();
@@ -1339,6 +1340,7 @@ public class GroupsIT extends AbstractDaemonTest {
   }
 
   @Test
+  @Sandboxed
   public void pushToGroupNamesBranchIsRejectedForAllUsersRepo() throws Exception {
     // refs/meta/group-names isn't usually available for fetch, so grant ACCESS_DATABASE
     allowAccessDatabaseGlobalCapability();
@@ -1355,6 +1357,7 @@ public class GroupsIT extends AbstractDaemonTest {
   }
 
   @Test
+  @Sandboxed
   public void pushToDeletedGroupsBranchForNonAllUsersRepo() throws Exception {
     assertCreateGroupBranch(project);
     String groupRef =
@@ -1487,6 +1490,7 @@ public class GroupsIT extends AbstractDaemonTest {
 
   @Test
   @IgnoreGroupInconsistencies
+  @Sandboxed
   public void cannotCreateGroupNamesBranch() throws Exception {
     // Use ProjectResetter to restore the group names ref
     try (ProjectResetter resetter =
@@ -1538,6 +1542,7 @@ public class GroupsIT extends AbstractDaemonTest {
   }
 
   @Test
+  @Sandboxed
   public void cannotDeleteDeletedGroupBranch() throws Exception {
     // refs/deleted-groups is only visible with ACCESS_DATABASE
     allowAccessDatabaseGlobalCapability();
@@ -1547,6 +1552,7 @@ public class GroupsIT extends AbstractDaemonTest {
   }
 
   @Test
+  @Sandboxed
   public void cannotDeleteGroupNamesBranch() throws Exception {
     // refs/meta/group-names is only visible with ACCESS_DATABASE
     allowAccessDatabaseGlobalCapability();

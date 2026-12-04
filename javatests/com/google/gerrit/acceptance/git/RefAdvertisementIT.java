@@ -113,9 +113,9 @@ public class RefAdvertisementIT extends AbstractDaemonTest {
   private String metaRef4;
 
   @ConfigSuite.Config
-  public static Config enableFullRefEvaluation() {
+  public static Config disableFullRefEvaluation() {
     Config cfg = new Config();
-    cfg.setBoolean("auth", null, "skipFullRefEvaluationIfAllRefsAreVisible", false);
+    cfg.setBoolean("auth", null, "skipFullRefEvaluationIfAllRefsAreVisible", true);
     return cfg;
   }
 
@@ -1356,7 +1356,7 @@ public class RefAdvertisementIT extends AbstractDaemonTest {
   @Test
   public void advertisedReferencesIncludePrivateChangesWhenAllRefsMayBeRead() throws Exception {
     assume()
-        .that(baseConfig.getBoolean("auth", "skipFullRefEvaluationIfAllRefsAreVisible", true))
+        .that(baseConfig.getBoolean("auth", "skipFullRefEvaluationIfAllRefsAreVisible", false))
         .isTrue();
     projectOperations
         .project(project)

@@ -999,7 +999,7 @@ user has READ permission for all refs.
 The full ref filtering would filter out refs for pending edits, private changes
 and auto merge commits.
 +
-By default, `true`.
+By default, `false`.
 
 [[cache]]
 === Section cache

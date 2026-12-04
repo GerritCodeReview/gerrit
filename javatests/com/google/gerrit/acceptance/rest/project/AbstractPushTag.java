@@ -59,9 +59,9 @@ public abstract class AbstractPushTag extends AbstractDaemonTest {
   }
 
   @ConfigSuite.Config
-  public static Config skipFalse() {
+  public static Config skipTrue() {
     Config config = new Config();
-    config.setBoolean("auth", null, "skipFullRefEvaluationIfAllRefsAreVisible", false);
+    config.setBoolean("auth", null, "skipFullRefEvaluationIfAllRefsAreVisible", true);
     return config;
   }
 

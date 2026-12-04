@@ -59,9 +59,9 @@ public abstract class AbstractPushTag extends AbstractDaemonTest {
   }
 
   @ConfigSuite.Config
-  public static Config skipFalse() {
+  public static Config skipTrue() {
     Config config = new Config();
-    config.setBoolean("auth", null, "skipFullRefEvaluationIfAllRefsAreVisible", false);
+    config.setBoolean("auth", null, "skipFullRefEvaluationIfAllRefsAreVisible", true);
     return config;
   }
 
@@ -335,7 +335,7 @@ public abstract class AbstractPushTag extends AbstractDaemonTest {
     // branch, either auth.skipFullRefEvaluationIfAllRefsAreVisible in gerrit.config needs to be
     // true, or the user must have READ access for all refs in the repository.
 
-    if (cfg.getBoolean("auth", "skipFullRefEvaluationIfAllRefsAreVisible", true)) {
+    if (cfg.getBoolean("auth", "skipFullRefEvaluationIfAllRefsAreVisible", false)) {
       return;
     }
 

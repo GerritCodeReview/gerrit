@@ -1331,10 +1331,7 @@ public class GroupsIT extends AbstractDaemonTest {
   @Test
   public void pushToDeletedGroupBranchIsRejectedForAllUsersRepo() throws Exception {
     // refs/deleted-groups is only visible with ACCESS_DATABASE
-    projectOperations
-        .allProjectsForUpdate()
-        .add(allowCapability(GlobalCapability.ACCESS_DATABASE).group(REGISTERED_USERS))
-        .update();
+    allowAccessDatabaseGlobalCapability();
     String groupRef =
         RefNames.refsDeletedGroups(AccountGroup.uuid(gApi.groups().create(name("foo")).get().id));
     createBranch(allUsers, groupRef);
@@ -1344,10 +1341,7 @@ public class GroupsIT extends AbstractDaemonTest {
   @Test
   public void pushToGroupNamesBranchIsRejectedForAllUsersRepo() throws Exception {
     // refs/meta/group-names isn't usually available for fetch, so grant ACCESS_DATABASE
-    projectOperations
-        .allProjectsForUpdate()
-        .add(allowCapability(GlobalCapability.ACCESS_DATABASE).group(REGISTERED_USERS))
-        .update();
+    allowAccessDatabaseGlobalCapability();
     assertPushToGroupBranch(allUsers, RefNames.REFS_GROUPNAMES, "group update not allowed");
   }
 
@@ -1366,13 +1360,23 @@ public class GroupsIT extends AbstractDaemonTest {
     String groupRef =
         RefNames.refsDeletedGroups(AccountGroup.uuid(gApi.groups().create(name("foo")).get().id));
     createBranch(project, groupRef);
+    allowAccessDatabaseGlobalCapability();
     assertPushToGroupBranch(project, groupRef, null);
   }
 
   @Test
+  @Sandboxed
   public void pushToGroupNamesBranchForNonAllUsersRepo() throws Exception {
     createBranch(project, RefNames.REFS_GROUPNAMES);
+    allowAccessDatabaseGlobalCapability();
     assertPushToGroupBranch(project, RefNames.REFS_GROUPNAMES, null);
+  }
+
+  private void allowAccessDatabaseGlobalCapability() {
+    projectOperations
+        .allProjectsForUpdate()
+        .add(allowCapability(GlobalCapability.ACCESS_DATABASE).group(REGISTERED_USERS))
+        .update();
   }
 
   private void assertPushToGroupBranch(
@@ -1504,10 +1508,7 @@ public class GroupsIT extends AbstractDaemonTest {
       }
 
       // refs/meta/group-names is only visible with ACCESS_DATABASE
-      projectOperations
-          .allProjectsForUpdate()
-          .add(allowCapability(GlobalCapability.ACCESS_DATABASE).group(REGISTERED_USERS))
-          .update();
+      allowAccessDatabaseGlobalCapability();
 
       testCannotCreateGroupBranch(RefNames.REFS_GROUPNAMES, RefNames.REFS_GROUPNAMES);
     }
@@ -1539,10 +1540,7 @@ public class GroupsIT extends AbstractDaemonTest {
   @Test
   public void cannotDeleteDeletedGroupBranch() throws Exception {
     // refs/deleted-groups is only visible with ACCESS_DATABASE
-    projectOperations
-        .allProjectsForUpdate()
-        .add(allowCapability(GlobalCapability.ACCESS_DATABASE).group(REGISTERED_USERS))
-        .update();
+    allowAccessDatabaseGlobalCapability();
     String groupRef = RefNames.refsDeletedGroups(AccountGroup.uuid(name("foo")));
     createBranch(allUsers, groupRef);
     testCannotDeleteGroupBranch(RefNames.REFS_DELETED_GROUPS + "*", groupRef);
@@ -1551,10 +1549,7 @@ public class GroupsIT extends AbstractDaemonTest {
   @Test
   public void cannotDeleteGroupNamesBranch() throws Exception {
     // refs/meta/group-names is only visible with ACCESS_DATABASE
-    projectOperations
-        .allProjectsForUpdate()
-        .add(allowCapability(GlobalCapability.ACCESS_DATABASE).group(REGISTERED_USERS))
-        .update();
+    allowAccessDatabaseGlobalCapability();
 
     testCannotDeleteGroupBranch(RefNames.REFS_GROUPNAMES, RefNames.REFS_GROUPNAMES);
   }

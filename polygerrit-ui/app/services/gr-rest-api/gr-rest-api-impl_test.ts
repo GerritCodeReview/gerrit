@@ -1690,6 +1690,24 @@ suite('gr-rest-api-service-impl tests', () => {
     });
   });
 
+  test('literal group names containing colons are not indexed queries', () => {
+    assert.equal(
+      element._getGroupsUrl('ldap:reviewers', 25),
+      '/groups/?n=26&S=0&m=ldap%3Areviewers'
+    );
+  });
+
+  test('getGroups forwards the error callback without caching failures', async () => {
+    const response = new Response('Invalid group filter', {status: 400});
+    const fetchStub = sinon.stub(authService, 'fetch').resolves(response);
+    const errFn = sinon.stub();
+    assert.isUndefined(await element.getGroups('^test.*', 25, 10, errFn));
+    sinon.assert.calledOnceWithExactly(errFn, response);
+    fetchStub.resolves(new Response(makePrefixedJSON({})));
+    assert.deepEqual(await element.getGroups('^test.*', 25, 10, errFn), {});
+    sinon.assert.calledTwice(fetchStub);
+  });
+
   test('_getGroupsUrl normal use', () => {
     assert.equal(element._getGroupsUrl('test', 25), '/groups/?n=26&S=0&m=test');
 

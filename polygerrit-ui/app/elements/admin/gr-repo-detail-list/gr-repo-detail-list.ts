@@ -1148,7 +1148,6 @@ export class GrRepoDetailList extends LitElement {
 
     return html`
       <gr-list-view
-        modern-layout
         .createNew=${this.loggedIn && (!isBranches || this.canAdd)}
         .createNewText=${isBranches ? 'Create Branch' : 'Create Tag'}
         .createNewIcon=${'add'}

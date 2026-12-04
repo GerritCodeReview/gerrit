@@ -144,7 +144,6 @@ suite('gr-repo-labels tests', () => {
         element,
         /* HTML */ `
           <gr-list-view
-            modern-layout=""
             desktop-layout=""
             local-filter=""
             local-pagination=""
@@ -177,7 +176,6 @@ suite('gr-repo-labels tests', () => {
         element,
         /* HTML */ `
           <gr-list-view
-            modern-layout=""
             data-no-actions=""
             desktop-layout=""
             local-filter=""
@@ -342,7 +340,7 @@ suite('gr-repo-labels tests', () => {
         assert.shadowDom.equal(
           element,
           /* HTML */ `
-       <gr-list-view modern-layout=""
+       <gr-list-view
          desktop-layout=""
          local-filter="" local-pagination="" separate-cards=""
        >

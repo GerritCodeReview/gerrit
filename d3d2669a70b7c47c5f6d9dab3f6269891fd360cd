@@ -88,6 +88,30 @@
       "serverId": "173816e5-2b9a-37c3-8a2e-48639d4f1153"
     },
     {
+      "unresolved": false,
+      "key": {
+        "uuid": "b551777b_252521a1",
+        "filename": "Documentation/access-control.txt",
+        "patchSetId": 5
+      },
+      "lineNbr": 996,
+      "author": {
+        "id": 1006192
+      },
+      "writtenOn": "2026-12-04T16:16:13Z",
+      "side": 1,
+      "message": "Fix applied.",
+      "parentUuid": "1d9fc580_ec2be8da",
+      "range": {
+        "startLine": 996,
+        "startChar": 58,
+        "endLine": 996,
+        "endChar": 66
+      },
+      "revId": "d3d2669a70b7c47c5f6d9dab3f6269891fd360cd",
+      "serverId": "173816e5-2b9a-37c3-8a2e-48639d4f1153"
+    },
+    {
       "unresolved": true,
       "key": {
         "uuid": "c102a57e_7fcd7d54",

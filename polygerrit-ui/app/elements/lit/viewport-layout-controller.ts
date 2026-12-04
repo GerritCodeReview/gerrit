@@ -20,12 +20,14 @@ interface LayoutQuery {
   onChange: (event: MediaQueryListEvent) => void;
 }
 
-const hosts = new Set<LitElement>();
+const hosts = new Map<LitElement, (() => void) | undefined>();
 let queries: LayoutQuery[] = [];
 
 function updateLayout(event: MediaQueryListEvent, attribute: LayoutAttribute) {
-  for (const host of hosts) {
+  for (const [host, onDesktopChange] of hosts) {
+    const changed = host.hasAttribute(attribute) !== event.matches;
     host.toggleAttribute(attribute, event.matches);
+    if (changed && attribute === 'desktop-layout') onDesktopChange?.();
   }
 }
 
@@ -35,7 +37,10 @@ function updateLayout(event: MediaQueryListEvent, attribute: LayoutAttribute) {
  * shadow-DOM CSS selectors mirror the same state on their host, without
  * running their own media queries or depending on :host-context().
  */
-export function observeViewportLayout(host: LitElement): () => void {
+export function observeViewportLayout(
+  host: LitElement,
+  onDesktopChange?: () => void
+): () => void {
   if (!hosts.size) {
     queries = (Object.keys(layoutQueries) as LayoutAttribute[]).map(
       attribute => {
@@ -47,7 +52,7 @@ export function observeViewportLayout(host: LitElement): () => void {
       }
     );
   }
-  hosts.add(host);
+  hosts.set(host, onDesktopChange);
   for (const {attribute, query} of queries) {
     host.toggleAttribute(attribute, query.matches);
   }
@@ -66,12 +71,20 @@ export function observeViewportLayout(host: LitElement): () => void {
 export class ViewportLayoutController implements ReactiveController {
   private stopObserving?: () => void;
 
-  constructor(private readonly host: LitElement) {
+  constructor(
+    private readonly host: LitElement,
+    private readonly onDesktopChange?: () => void
+  ) {
     host.addController(this);
   }
 
+  get isDesktop() {
+    return this.host.hasAttribute('desktop-layout');
+  }
+
   hostConnected() {
-    this.stopObserving = observeViewportLayout(this.host);
+    this.stopObserving = observeViewportLayout(this.host, this.onDesktopChange);
+    this.onDesktopChange?.();
   }
 
   hostDisconnected() {

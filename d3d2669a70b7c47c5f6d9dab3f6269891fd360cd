@@ -67,6 +67,24 @@
     {
       "unresolved": true,
       "key": {
+        "uuid": "e49ebd41_742f5762",
+        "filename": "/COMMIT_MSG",
+        "patchSetId": 5
+      },
+      "lineNbr": 23,
+      "author": {
+        "id": 1006192
+      },
+      "writtenOn": "2026-12-04T17:01:56Z",
+      "side": 1,
+      "message": "It is already mentioned in `config-gerrit.txt:996`; see a copy\u0026paste of the text below:\n\n_Whether to skip the full ref visibility checks as a performance shortcut when a\nuser has READ permission for all refs._\n\nDo you believe it deserves more emphasis? We changed the default, not the behaviour.",
+      "parentUuid": "5fec52f6_85c5c9ae",
+      "revId": "d3d2669a70b7c47c5f6d9dab3f6269891fd360cd",
+      "serverId": "173816e5-2b9a-37c3-8a2e-48639d4f1153"
+    },
+    {
+      "unresolved": true,
+      "key": {
         "uuid": "1d9fc580_ec2be8da",
         "filename": "Documentation/access-control.txt",
         "patchSetId": 5
@@ -125,6 +143,30 @@
       "writtenOn": "2026-12-04T11:08:08Z",
       "side": 1,
       "message": "Do we have an explicit regression test verifying that the new default prevents unauthorized access to private changes when the configuration is absent?",
+      "range": {
+        "startLine": 116,
+        "startChar": 0,
+        "endLine": 118,
+        "endChar": 83
+      },
+      "revId": "d3d2669a70b7c47c5f6d9dab3f6269891fd360cd",
+      "serverId": "173816e5-2b9a-37c3-8a2e-48639d4f1153"
+    },
+    {
+      "unresolved": false,
+      "key": {
+        "uuid": "d0839bea_bdaab42b",
+        "filename": "javatests/com/google/gerrit/acceptance/git/RefAdvertisementIT.java",
+        "patchSetId": 5
+      },
+      "lineNbr": 118,
+      "author": {
+        "id": 1006192
+      },
+      "writtenOn": "2026-12-04T17:01:56Z",
+      "side": 1,
+      "message": "\u003e Do we have an explicit regression test verifying that the new default prevents unauthorized access to private changes when the configuration is absent?\n\nThe tests are exactly the same as before:\n- default\n- non-default\n\nThe default case was `skipFullRefEvaluationIfAllRefsAreVisible\u003dtrue`, and now it is `skipFullRefEvaluationIfAllRefsAreVisible\u003dfalse`.\n\nThe non-default case was `skipFullRefEvaluationIfAllRefsAreVisible\u003dfalse`, and now it is `skipFullRefEvaluationIfAllRefsAreVisible\u003dtrue`.\n\nNo new tests were added, and no tests were removed.",
+      "parentUuid": "c102a57e_7fcd7d54",
       "range": {
         "startLine": 116,
         "startChar": 0,

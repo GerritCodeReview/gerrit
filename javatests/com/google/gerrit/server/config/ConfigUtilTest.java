@@ -189,6 +189,25 @@ public class ConfigUtilTest {
   }
 
   @Test
+  public void timeUnitWithDifferentDefaultAndResultUnits() {
+    Config cfg = new Config();
+    assertThat(ConfigUtil.getTimeUnit(cfg, SECT, SUB, "wait", 5, MINUTES, MILLISECONDS))
+        .isEqualTo(300000L);
+
+    cfg.setString(SECT, SUB, "wait", "");
+    assertThat(ConfigUtil.getTimeUnit(cfg, SECT, SUB, "wait", 5, MINUTES, MILLISECONDS))
+        .isEqualTo(300000L);
+
+    cfg.setString(SECT, SUB, "wait", "2");
+    assertThat(ConfigUtil.getTimeUnit(cfg, SECT, SUB, "wait", 5, MINUTES, MILLISECONDS))
+        .isEqualTo(120000L);
+
+    cfg.setString(SECT, SUB, "wait", "90s");
+    assertThat(ConfigUtil.getTimeUnit(cfg, SECT, SUB, "wait", 5, MINUTES, MILLISECONDS))
+        .isEqualTo(90000L);
+  }
+
+  @Test
   public void timeUnitInvalid() {
     assertThrows(IllegalArgumentException.class, () -> parse("foo"));
     assertThrows(IllegalArgumentException.class, () -> parse("1.5"));

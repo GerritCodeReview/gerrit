@@ -72,7 +72,7 @@ suite('gr-admin-group-list tests', () => {
     assert.shadowDom.equal(
       element,
       /* HTML */ `
-        <gr-list-view modern-layout="">
+        <gr-list-view>
           <div class="pageHeading" slot="heading">
             <gr-icon icon="groups" aria-hidden="true"></gr-icon>
             <h1>Groups</h1>

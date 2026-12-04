@@ -158,7 +158,7 @@ suite('gr-repo-dashboards tests', () => {
       assert.shadowDom.equal(
         element,
         /* HTML */ `
-          <gr-list-view modern-layout="" desktop-layout="" separate-cards="">
+          <gr-list-view desktop-layout="" separate-cards="">
             <slot name="admin-heading" slot="mobile-heading"></slot>
             <slot name="admin-tabs" slot="after-heading"></slot>
             <div class="pageHeading" slot="heading">

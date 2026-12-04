@@ -731,7 +731,6 @@ export class GrAdminGroupList extends LitElement {
   override render() {
     return html`
       <gr-list-view
-        modern-layout
         .createNew=${this.createNewCapability}
         .createNewText=${'Create Group'}
         .createNewIcon=${'add'}

@@ -139,23 +139,23 @@ suite('gr-repo-submit-requirements tests', () => {
         element,
         /* HTML */ `
           <gr-list-view
-            modern-layout=""
             desktop-layout=""
             separate-cards=""
             local-filter=""
             local-pagination=""
             data-no-actions=""
           >
-            <slot name="admin-heading" slot="mobile-heading"></slot>
-            <slot name="admin-tabs" slot="after-heading"></slot>
-            <div class="pageHeading" slot="heading">
-              <gr-icon icon="rule" aria-hidden="true"></gr-icon>
-              <h1>Submit Requirements</h1>
-              <p>Manage the conditions required to submit changes.</p>
-            </div>
-            <div id="loadingContainer" class="listMessage" role="status">
-              Loading...
-            </div>
+              <slot name="admin-heading" slot="mobile-heading"></slot>
+              <slot name="admin-tabs" slot="after-heading"></slot>
+              <div class="pageHeading" slot="heading">
+                <gr-icon icon="rule" aria-hidden="true"></gr-icon>
+                <h1>Submit Requirements</h1>
+                <p>Manage the conditions required to submit changes.</p>
+              </div>
+              <div id="loadingContainer" class="listMessage" role="status">
+                Loading...
+              </div>
+            </gr-list-view>
           </gr-list-view>
         `
       );
@@ -178,79 +178,81 @@ suite('gr-repo-submit-requirements tests', () => {
         element,
         /* HTML */ `
           <gr-list-view
-            modern-layout=""
             desktop-layout=""
             separate-cards=""
             local-filter=""
             local-pagination=""
             data-no-actions=""
           >
-            <slot name="admin-heading" slot="mobile-heading"></slot>
-            <slot name="admin-tabs" slot="after-heading"></slot>
-            <div class="pageHeading" slot="heading">
-              <gr-icon icon="rule" aria-hidden="true"></gr-icon>
-              <h1>Submit Requirements</h1>
-              <p>Manage the conditions required to submit changes.</p>
-            </div>
-            <div class="configList" id="submit-requirements">
-              <article class="configCard" aria-label="Verified">
-                <header class="cardHeading">
-                  <div class="cardTitle">
-                    <gr-icon icon="rule" aria-hidden="true"></gr-icon>
-                    <div class="cardName">
-                      <h2 class="name">Verified</h2>
-                    </div>
-                  </div>
-                </header>
-                <div class="cardBody">
-                  <p class="cardDescription desc">
-                    CI result status for build and tests is passing
-                  </p>
-                  <div class="requirementExpressions">
-                    <div class="expressionField applicability" data-empty="">
-                      <div class="expressionHeading">
-                        <span class="fieldLabel">Applicability expression</span>
+              <slot name="admin-heading" slot="mobile-heading"></slot>
+              <slot name="admin-tabs" slot="after-heading"></slot>
+              <div class="pageHeading" slot="heading">
+                <gr-icon icon="rule" aria-hidden="true"></gr-icon>
+                <h1>Submit Requirements</h1>
+                <p>Manage the conditions required to submit changes.</p>
+              </div>
+              <div class="configList" id="submit-requirements">
+                <article class="configCard" aria-label="Verified">
+                  <header class="cardHeading">
+                    <div class="cardTitle">
+                      <gr-icon icon="rule" aria-hidden="true"></gr-icon>
+                      <div class="cardName">
+                        <h2 class="name">Verified</h2>
                       </div>
-                      <span class="expressionValue placeholder">Not set</span>
                     </div>
-                    <div class="expressionField submittability">
-                      <div class="expressionHeading">
-                        <span class="fieldLabel"
-                          >Submittability expression</span
+                  </header>
+                  <div class="cardBody">
+                    <p class="cardDescription desc">
+                      CI result status for build and tests is passing
+                    </p>
+                    <div class="requirementExpressions">
+                      <div class="expressionField applicability" data-empty="">
+                        <div class="expressionHeading">
+                          <span class="fieldLabel"
+                            >Applicability expression</span
+                          >
+                        </div>
+                        <span class="expressionValue placeholder">Not set</span>
+                      </div>
+                      <div class="expressionField submittability">
+                        <div class="expressionHeading">
+                          <span class="fieldLabel"
+                            >Submittability expression</span
+                          >
+                          <gr-copy-clipboard
+                            class="expressionCopy"
+                            copytargetname="Submittability expression"
+                            hideinput=""
+                          ></gr-copy-clipboard>
+                        </div>
+                        <code class="expressionValue"
+                          >label:Verified=MAX AND -label:Verified=MIN</code
                         >
-                        <gr-copy-clipboard
-                          class="expressionCopy"
-                          copytargetname="Submittability expression"
-                          hideinput=""
-                        ></gr-copy-clipboard>
                       </div>
-                      <code class="expressionValue"
-                        >label:Verified=MAX AND -label:Verified=MIN</code
-                      >
+                      <div class="expressionField override" data-empty="">
+                        <div class="expressionHeading">
+                          <span class="fieldLabel">Override expression</span>
+                        </div>
+                        <span class="expressionValue placeholder">Not set</span>
+                      </div>
                     </div>
-                    <div class="expressionField override" data-empty="">
-                      <div class="expressionHeading">
-                        <span class="fieldLabel">Override expression</span>
-                      </div>
-                      <span class="expressionValue placeholder">Not set</span>
+                    <div class="overrideSetting">
+                      <gr-tooltip-content
+                        has-tooltip=""
+                        title="Whether child projects are allowed to override this submit requirement."
+                      >
+                        <span class="fieldLabel"
+                          >Allow override in child projects</span
+                        >
+                      </gr-tooltip-content>
+                      <span class="allowOverride">
+                        <span class="booleanValue">No</span>
+                      </span>
                     </div>
                   </div>
-                  <div class="overrideSetting">
-                    <gr-tooltip-content
-                      has-tooltip=""
-                      title="Whether child projects are allowed to override this submit requirement."
-                    >
-                      <span class="fieldLabel"
-                        >Allow override in child projects</span
-                      >
-                    </gr-tooltip-content>
-                    <span class="allowOverride">
-                      <span class="booleanValue">No</span>
-                    </span>
-                  </div>
-                </div>
-              </article>
-            </div>
+                </article>
+              </div>
+            </gr-list-view>
           </gr-list-view>
         `
       );
@@ -266,7 +268,7 @@ suite('gr-repo-submit-requirements tests', () => {
         assert.shadowDom.equal(
           element,
           /* HTML */ `
-            <gr-list-view modern-layout="" desktop-layout="" separate-cards="" local-filter="" local-pagination="">
+            <gr-list-view desktop-layout="" separate-cards="" local-filter="" local-pagination="">
               <slot name="admin-heading" slot="mobile-heading"></slot>
               <slot name="admin-tabs" slot="after-heading"></slot>
               <div class="pageHeading" slot="heading">

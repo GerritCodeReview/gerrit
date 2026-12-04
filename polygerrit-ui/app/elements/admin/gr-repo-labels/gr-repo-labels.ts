@@ -1185,7 +1185,6 @@ export class GrRepoLabels extends LitElement {
 
     return html`
       <gr-list-view
-        modern-layout
         separate-cards
         local-filter
         local-pagination

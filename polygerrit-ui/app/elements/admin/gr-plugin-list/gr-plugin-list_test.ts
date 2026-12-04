@@ -79,7 +79,7 @@ suite('gr-plugin-list tests', () => {
       assert.shadowDom.equal(
         element,
         /* HTML */ `
-          <gr-list-view modern-layout="">
+          <gr-list-view>
             <div class="pageHeading" slot="heading">
               <gr-icon aria-hidden="true" icon="extension"></gr-icon>
               <h1>Plugins</h1>

@@ -404,7 +404,6 @@ export class GrRepoDashboards extends LitElement {
     const pageOffset = this.pageOffset;
     return html`
       <gr-list-view
-        modern-layout
         separate-cards
         .filterPlaceholder=${'Filter dashboards'}
         .filter=${this.filter}

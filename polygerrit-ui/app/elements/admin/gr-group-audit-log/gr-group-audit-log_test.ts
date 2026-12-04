@@ -139,12 +139,7 @@ suite('gr-group-audit-log tests', () => {
       assert.shadowDom.equal(
         element,
         /* HTML */ `
-          <gr-list-view
-            modern-layout=""
-            desktop-layout=""
-            local-filter=""
-            local-pagination=""
-          >
+          <gr-list-view desktop-layout="" local-filter="" local-pagination="">
             <header class="pageHeading" slot="heading">
               <gr-icon aria-hidden="true" icon="history"></gr-icon>
               <h1>Audit log</h1>

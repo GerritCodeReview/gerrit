@@ -134,7 +134,7 @@ suite('gr-repo-list tests', () => {
       assert.shadowDom.equal(
         element,
         /* HTML */ `
-          <gr-list-view modern-layout="">
+          <gr-list-view>
             <div class="pageHeading" slot="heading">
               <gr-icon aria-hidden="true" icon="folder"></gr-icon>
               <h1>Repositories</h1>

@@ -39,6 +39,30 @@
       },
       "revId": "006b3d47f7452802ef649856a89c296ce6946636",
       "serverId": "173816e5-2b9a-37c3-8a2e-48639d4f1153"
+    },
+    {
+      "unresolved": false,
+      "key": {
+        "uuid": "f87fe18e_e1468290",
+        "filename": "Documentation/config-gerrit.txt",
+        "patchSetId": 2
+      },
+      "lineNbr": 1251,
+      "author": {
+        "id": 1006192
+      },
+      "writtenOn": "2026-12-04T08:35:55Z",
+      "side": 1,
+      "message": "Done",
+      "parentUuid": "75f98769_8bc2067c",
+      "range": {
+        "startLine": 1250,
+        "startChar": 0,
+        "endLine": 1251,
+        "endChar": 22
+      },
+      "revId": "006b3d47f7452802ef649856a89c296ce6946636",
+      "serverId": "173816e5-2b9a-37c3-8a2e-48639d4f1153"
     }
   ]
 }

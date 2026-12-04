@@ -6,9 +6,15 @@
 import * as sinon from 'sinon';
 import '../../../test/common-test-setup';
 import './gr-repo-list';
-import {GrRepoList} from './gr-repo-list';
+import {
+  buildRepoListFilter,
+  GrRepoList,
+  parseRepoListFilter,
+} from './gr-repo-list';
 import {
   mockPromise,
+  query,
+  queryAll,
   queryAndAssert,
   stubRestApi,
 } from '../../../test/test-utils';
@@ -17,20 +23,30 @@ import {
   RepoName,
   UrlEncodedRepoName,
 } from '../../../types/common';
-import {RepoState} from '../../../api/rest-api';
+import {RepoState} from '../../../constants/constants';
+import {ErrorCallback} from '../../../api/rest';
+import {createServerInfo} from '../../../test/test-data-generators';
 import {GerritView} from '../../../services/router/router-model';
 import {GrDialog} from '../../shared/gr-dialog/gr-dialog';
 import {GrListView} from '../../shared/gr-list-view/gr-list-view';
-import {assert, fixture, html} from '@open-wc/testing';
+import {assert, fixture, html, waitUntil} from '@open-wc/testing';
+import {setViewport} from '@web/test-runner-commands';
+import type {MdAssistChip} from '@material/web/chips/assist-chip';
+import type {MdOutlinedButton} from '@material/web/button/outlined-button';
+import type {MdOutlinedSelect} from '@material/web/select/outlined-select';
+import type {MdSelectOption} from '@material/web/select/select-option';
+import type {MdOutlinedTextField} from '@material/web/textfield/outlined-text-field';
+import {encodeURL} from '../../../utils/url-util';
 import {AdminChildView, AdminViewState} from '../../../models/views/admin';
 import {testResolver} from '../../../test/common-test-setup';
 import {navigationToken} from '../../core/gr-navigation/gr-navigation';
+import {configModelToken} from '../../../models/config/config-model';
 
-function createRepo(name: string, counter: number) {
+function createRepo(name: string, counter: number): ProjectInfoWithName {
   return {
     id: `${name}${counter}` as UrlEncodedRepoName,
     name: `${name}` as RepoName,
-    state: 'ACTIVE' as RepoState,
+    state: RepoState.ACTIVE,
     web_links: [
       {
         name: 'diffusion',
@@ -51,376 +67,531 @@ function createRepoList(name: string, n: number) {
 suite('gr-repo-list tests', () => {
   let element: GrRepoList;
   let repos: ProjectInfoWithName[];
+  let setUrl: sinon.SinonStub;
+
+  const params: AdminViewState = {
+    view: GerritView.ADMIN,
+    adminView: AdminChildView.REPOS,
+  };
+
+  async function search(filter: string, offset = 0) {
+    element.params = {...params, filter, offset};
+    await element.updateComplete;
+    await waitUntil(() => !element.loading);
+    await element.updateComplete;
+  }
 
   setup(async () => {
-    sinon.stub(testResolver(navigationToken), 'setUrl');
+    setUrl = sinon.stub(testResolver(navigationToken), 'setUrl');
     element = await fixture(html`<gr-repo-list></gr-repo-list>`);
+    const config = createServerInfo();
+    testResolver(configModelToken).updateState({
+      serverConfig: {
+        ...config,
+        gerrit: {...config.gerrit, project_state_predicate_enabled: true},
+      },
+    });
+    await element.updateComplete;
   });
 
-  suite('list with repos', () => {
+  suite('rendering', () => {
+    let previousViewport: {width: number; height: number};
+
     setup(async () => {
-      repos = createRepoList('test', 26);
-      stubRestApi('getRepos').returns(Promise.resolve(repos));
+      previousViewport = {width: window.innerWidth, height: window.innerHeight};
+      await setViewport({width: 1280, height: 800});
+      await waitUntil(() => element.hasAttribute('desktop-layout'));
+      stubRestApi('getRepos').resolves([
+        createRepo('test', 0),
+        {
+          ...createRepo('readonly', 1),
+          state: RepoState.READ_ONLY,
+          description: 'A read-only repository',
+          web_links: [],
+        },
+      ]);
       await element._paramsChanged();
       await element.updateComplete;
     });
 
-    test('render', () => {
+    teardown(async () => {
+      await setViewport(previousViewport);
+    });
+
+    test('render', async () => {
+      const select = queryAndAssert<MdOutlinedSelect>(
+        element,
+        '#repositoryStateFilter'
+      );
+      await select.updateComplete;
+      await Promise.all(
+        Array.from(
+          select.querySelectorAll<MdSelectOption>('md-select-option')
+        ).map(option => option.updateComplete)
+      );
+      await select.updateComplete;
+      // prettier-ignore
       assert.shadowDom.equal(
         element,
         /* HTML */ `
-          <gr-list-view>
-            <gr-button
-              aria-disabled="false"
+          <gr-list-view modern-layout="">
+            <div class="pageHeading" slot="heading">
+              <gr-icon aria-hidden="true" icon="folder"></gr-icon>
+              <h1>Repositories</h1>
+              <p>Browse and manage repositories.</p>
+            </div>
+            <md-outlined-button
               id="createChangeButton"
-              link=""
-              primary=""
-              role="button"
               slot="createNewContainerTop"
-              tabindex="0"
+              value=""
             >
+              <svg
+                aria-hidden="true"
+                class="branchIcon"
+                fill="none"
+                focusable="false"
+                slot="icon"
+                stroke="currentColor"
+                stroke-linecap="round"
+                stroke-linejoin="round"
+                stroke-width="2"
+                viewBox="0 0 24 24"
+              >
+                <circle cx="6" cy="5" r="3"></circle>
+                <circle cx="18" cy="6" r="3"></circle>
+                <circle cx="6" cy="19" r="3"></circle>
+                <path d="M6 8v8"></path>
+                <path d="M18 9c0 5-5 7-9 7H6"></path>
+              </svg>
               Create Change
-            </gr-button>
-            <table class="genericList" id="list">
-              <tbody>
-                <tr class="headerRow">
-                  <th class="name topHeader">Repository Name</th>
-                  <th class="repositoryBrowser topHeader">
-                    Repository Browser
+            </md-outlined-button>
+            <slot name="admin-tabs" slot="after-heading"></slot>
+            <md-outlined-select
+              class="statusFilter"
+              data-aria-label="Filter by repository status"
+              id="repositoryStateFilter"
+              menu-align="end"
+              menu-positioning="fixed"
+              slot="filter-controls"
+            >
+              <md-select-option
+                data-aria-selected="true"
+                md-menu-item=""
+                selected=""
+                tabindex="0"
+              >
+                <div class="statusOption" slot="headline">
+                  <span aria-hidden="true" class="statusDot nonHidden"></span>Non-hidden
+                </div>
+              </md-select-option>
+              <md-select-option md-menu-item="" tabindex="-1">
+                <div class="statusOption" slot="headline">
+                  <span aria-hidden="true" class="statusDot active"></span>Active
+                </div>
+              </md-select-option>
+              <md-select-option md-menu-item="" tabindex="-1">
+                <div class="statusOption" slot="headline">
+                  <span aria-hidden="true" class="statusDot readOnly"></span>Read only
+                </div>
+              </md-select-option>
+              <md-select-option md-menu-item="" tabindex="-1">
+                <div class="statusOption" slot="headline">
+                  <span aria-hidden="true" class="statusDot hidden"></span>Hidden
+                </div>
+              </md-select-option>
+            </md-outlined-select>
+            <table
+              aria-busy="false"
+              aria-label="Repositories"
+              class="genericList"
+              id="list"
+              role="table"
+            >
+              <thead role="rowgroup">
+                <tr class="headerRow" role="row">
+                  <th class="name topHeader" role="columnheader" scope="col">
+                    Repository name
                   </th>
-                  <th class="changesLink topHeader">Changes</th>
-                  <th class="readOnly topHeader">Read only</th>
-                  <th class="description topHeader">Repository Description</th>
+                  <th class="status topHeader" role="columnheader" scope="col">
+                    Status
+                  </th>
+                  <th
+                    class="repositoryBrowser topHeader"
+                    role="columnheader"
+                    scope="col"
+                  >
+                    Repository browser
+                  </th>
+                  <th
+                    class="changesLink topHeader"
+                    role="columnheader"
+                    scope="col"
+                  >
+                    Changes
+                  </th>
+                  <th
+                    class="description topHeader"
+                    role="columnheader"
+                    scope="col"
+                  >
+                    Description
+                  </th>
+                  <th
+                    aria-label="Actions"
+                    class="actions topHeader"
+                    role="columnheader"
+                    scope="col"
+                  ></th>
                 </tr>
-                <tr class="loadingMsg" id="loading">
-                  <td>Loading...</td>
+              </thead>
+              <tbody role="rowgroup">
+                <tr class="loadingMsg" id="loading" role="row">
+                  <td colspan="6" role="cell">Loading...</td>
                 </tr>
               </tbody>
-              <tbody>
-                <tr class="table">
-                  <td class="name">
-                    <a href="/admin/repos/test"> test </a>
+              <tbody class="" role="rowgroup">
+                <tr class="table" role="row">
+                  <td class="name" role="cell">
+                    <div class="repoNameContent">
+                      <gr-icon aria-hidden="true" icon="folder"></gr-icon>
+                      <div class="repoNameDetails">
+                        <a class="repoNameLink" href="/admin/repos/test">
+                          <span>test</span>
+                          <gr-icon
+                            aria-hidden="true"
+                            class="repoChevron"
+                            icon="chevron_right"
+                          ></gr-icon>
+                        </a>
+                      </div>
+                    </div>
                   </td>
-                  <td class="repositoryBrowser">
-                    <gr-weblink imageandtext=""> </gr-weblink>
+                  <td class="status" role="cell">
+                    <span class="repoStatus active">Active</span>
                   </td>
-                  <td class="changesLink">
-                    <a href="/q/project:test"> view all </a>
+                  <td class="repositoryBrowser" role="cell">
+                    <div class="desktopBrowserLinks">
+                      <md-chip-set
+                        aria-label="Repository browsers for test"
+                        class="repositoryChips"
+                      >
+                        <md-assist-chip
+                          aria-label="diffusion (opens in a new tab)"
+                          class="repositoryChip"
+                          rel="noopener noreferrer"
+                          target="_blank"
+                          title="diffusion"
+                          touch-target="none"
+                        >
+                          <gr-icon
+                            aria-hidden="true"
+                            icon="open_in_new"
+                            slot="icon"
+                          ></gr-icon>
+                        </md-assist-chip>
+                      </md-chip-set>
+                    </div>
+                    <div class="mobileActionRow">
+                      <md-chip-set
+                        aria-label="Repository browsers for test"
+                        class="mobileRepositoryChips repositoryChips"
+                      >
+                        <md-assist-chip
+                          aria-label="diffusion (opens in a new tab)"
+                          class="repositoryChip"
+                          rel="noopener noreferrer"
+                          target="_blank"
+                          title="diffusion"
+                          touch-target="none"
+                        >
+                          <gr-icon
+                            aria-hidden="true"
+                            icon="open_in_new"
+                            slot="icon"
+                          ></gr-icon>
+                        </md-assist-chip>
+                      </md-chip-set>
+                      <div class="mobileChangeActions">
+                        <md-assist-chip
+                          aria-label="View all changes for test"
+                          class="repositoryChip"
+                          label="View All"
+                          title="View all changes for test"
+                          touch-target="none"
+                        >
+                          <svg
+                            aria-hidden="true"
+                            class="branchIcon"
+                            fill="none"
+                            focusable="false"
+                            slot="icon"
+                            stroke="currentColor"
+                            stroke-linecap="round"
+                            stroke-linejoin="round"
+                            stroke-width="2"
+                            viewBox="0 0 24 24"
+                          >
+                            <circle cx="6" cy="5" r="3"></circle>
+                            <circle cx="18" cy="6" r="3"></circle>
+                            <circle cx="6" cy="19" r="3"></circle>
+                            <path d="M6 8v8"></path>
+                            <path d="M18 9c0 5-5 7-9 7H6"></path>
+                          </svg>
+                        </md-assist-chip>
+                        <span class="createChangeAction">
+                          <md-outlined-button
+                            aria-label="Create change for test"
+                            class="createChangeButton"
+                            touch-target="none"
+                            value=""
+                          >
+                            <svg
+                              aria-hidden="true"
+                              class="branchIcon"
+                              fill="none"
+                              focusable="false"
+                              slot="icon"
+                              stroke="currentColor"
+                              stroke-linecap="round"
+                              stroke-linejoin="round"
+                              stroke-width="2"
+                              viewBox="0 0 24 24"
+                            >
+                              <circle cx="6" cy="5" r="3"></circle>
+                              <circle cx="18" cy="6" r="3"></circle>
+                              <circle cx="6" cy="19" r="3"></circle>
+                              <path d="M6 8v8"></path>
+                              <path d="M18 9c0 5-5 7-9 7H6"></path>
+                            </svg>
+                            Create Change
+                          </md-outlined-button>
+                        </span>
+                      </div>
+                    </div>
                   </td>
-                  <td class="readOnly"></td>
-                  <td class="description"></td>
+                  <td class="changesLink" role="cell">
+                    <md-chip-set
+                      aria-label="Changes for test"
+                      class="repositoryChips"
+                    >
+                      <md-assist-chip
+                        aria-label="View all changes for test"
+                        class="repositoryChip"
+                        label="View All"
+                        title="View all changes for test"
+                        touch-target="none"
+                      >
+                        <svg
+                          aria-hidden="true"
+                          class="branchIcon"
+                          fill="none"
+                          focusable="false"
+                          slot="icon"
+                          stroke="currentColor"
+                          stroke-linecap="round"
+                          stroke-linejoin="round"
+                          stroke-width="2"
+                          viewBox="0 0 24 24"
+                        >
+                          <circle cx="6" cy="5" r="3"></circle>
+                          <circle cx="18" cy="6" r="3"></circle>
+                          <circle cx="6" cy="19" r="3"></circle>
+                          <path d="M6 8v8"></path>
+                          <path d="M18 9c0 5-5 7-9 7H6"></path>
+                        </svg>
+                      </md-assist-chip>
+                    </md-chip-set>
+                  </td>
+                  <td class="description" data-empty="" role="cell">
+                    <span class="emptyValue">—</span>
+                  </td>
+                  <td class="actions" role="cell">
+                    <span class="createChangeAction">
+                      <md-outlined-button
+                        aria-label="Create change for test"
+                        class="createChangeButton"
+                        touch-target="none"
+                        value=""
+                      >
+                        <svg
+                          aria-hidden="true"
+                          class="branchIcon"
+                          fill="none"
+                          focusable="false"
+                          slot="icon"
+                          stroke="currentColor"
+                          stroke-linecap="round"
+                          stroke-linejoin="round"
+                          stroke-width="2"
+                          viewBox="0 0 24 24"
+                        >
+                          <circle cx="6" cy="5" r="3"></circle>
+                          <circle cx="18" cy="6" r="3"></circle>
+                          <circle cx="6" cy="19" r="3"></circle>
+                          <path d="M6 8v8"></path>
+                          <path d="M18 9c0 5-5 7-9 7H6"></path>
+                        </svg>
+                        Create Change
+                      </md-outlined-button>
+                    </span>
+                  </td>
                 </tr>
-                <tr class="table">
-                  <td class="name">
-                    <a href="/admin/repos/test"> test </a>
+                <tr class="table" role="row">
+                  <td class="name" role="cell">
+                    <div class="repoNameContent">
+                      <gr-icon aria-hidden="true" icon="folder"></gr-icon>
+                      <div class="repoNameDetails">
+                        <a class="repoNameLink" href="/admin/repos/readonly">
+                          <span>readonly</span>
+                          <gr-icon
+                            aria-hidden="true"
+                            class="repoChevron"
+                            icon="chevron_right"
+                          ></gr-icon>
+                        </a>
+                      </div>
+                    </div>
+                  </td>
+                  <td class="status" role="cell">
+                    <span class="repoStatus readOnly">Read only</span>
+                  </td>
+                  <td class="repositoryBrowser" role="cell">
+                    <div class="desktopBrowserLinks">
+                      <span class="emptyValue">—</span>
+                    </div>
+                    <div class="mobileActionRow">
+                      <div class="mobileChangeActions">
+                        <md-assist-chip
+                          aria-label="View all changes for readonly"
+                          class="repositoryChip"
+                          label="View All"
+                          title="View all changes for readonly"
+                          touch-target="none"
+                        >
+                          <svg
+                            aria-hidden="true"
+                            class="branchIcon"
+                            fill="none"
+                            focusable="false"
+                            slot="icon"
+                            stroke="currentColor"
+                            stroke-linecap="round"
+                            stroke-linejoin="round"
+                            stroke-width="2"
+                            viewBox="0 0 24 24"
+                          >
+                            <circle cx="6" cy="5" r="3"></circle>
+                            <circle cx="18" cy="6" r="3"></circle>
+                            <circle cx="6" cy="19" r="3"></circle>
+                            <path d="M6 8v8"></path>
+                            <path d="M18 9c0 5-5 7-9 7H6"></path>
+                          </svg>
+                        </md-assist-chip>
+                        <span
+                          class="createChangeAction"
+                          title="This repository is read only"
+                        >
+                          <md-outlined-button
+                            aria-label="Create change for readonly"
+                            class="createChangeButton"
+                            disabled=""
+                            touch-target="none"
+                            value=""
+                          >
+                            <svg
+                              aria-hidden="true"
+                              class="branchIcon"
+                              fill="none"
+                              focusable="false"
+                              slot="icon"
+                              stroke="currentColor"
+                              stroke-linecap="round"
+                              stroke-linejoin="round"
+                              stroke-width="2"
+                              viewBox="0 0 24 24"
+                            >
+                              <circle cx="6" cy="5" r="3"></circle>
+                              <circle cx="18" cy="6" r="3"></circle>
+                              <circle cx="6" cy="19" r="3"></circle>
+                              <path d="M6 8v8"></path>
+                              <path d="M18 9c0 5-5 7-9 7H6"></path>
+                            </svg>
+                            Create Change
+                          </md-outlined-button>
+                        </span>
+                      </div>
+                    </div>
+                  </td>
+                  <td class="changesLink" role="cell">
+                    <md-chip-set
+                      aria-label="Changes for readonly"
+                      class="repositoryChips"
+                    >
+                      <md-assist-chip
+                        aria-label="View all changes for readonly"
+                        class="repositoryChip"
+                        label="View All"
+                        title="View all changes for readonly"
+                        touch-target="none"
+                      >
+                        <svg
+                          aria-hidden="true"
+                          class="branchIcon"
+                          fill="none"
+                          focusable="false"
+                          slot="icon"
+                          stroke="currentColor"
+                          stroke-linecap="round"
+                          stroke-linejoin="round"
+                          stroke-width="2"
+                          viewBox="0 0 24 24"
+                        >
+                          <circle cx="6" cy="5" r="3"></circle>
+                          <circle cx="18" cy="6" r="3"></circle>
+                          <circle cx="6" cy="19" r="3"></circle>
+                          <path d="M6 8v8"></path>
+                          <path d="M18 9c0 5-5 7-9 7H6"></path>
+                        </svg>
+                      </md-assist-chip>
+                    </md-chip-set>
+                  </td>
+                  <td class="description" role="cell">
+                    A read-only repository
+                  </td>
+                  <td class="actions" role="cell">
+                    <span
+                      class="createChangeAction"
+                      title="This repository is read only"
+                    >
+                      <md-outlined-button
+                        aria-label="Create change for readonly"
+                        class="createChangeButton"
+                        disabled=""
+                        touch-target="none"
+                        value=""
+                      >
+                        <svg
+                          aria-hidden="true"
+                          class="branchIcon"
+                          fill="none"
+                          focusable="false"
+                          slot="icon"
+                          stroke="currentColor"
+                          stroke-linecap="round"
+                          stroke-linejoin="round"
+                          stroke-width="2"
+                          viewBox="0 0 24 24"
+                        >
+                          <circle cx="6" cy="5" r="3"></circle>
+                          <circle cx="18" cy="6" r="3"></circle>
+                          <circle cx="6" cy="19" r="3"></circle>
+                          <path d="M6 8v8"></path>
+                          <path d="M18 9c0 5-5 7-9 7H6"></path>
+                        </svg>
+                        Create Change
+                      </md-outlined-button>
+                    </span>
                   </td>
-                  <td class="repositoryBrowser">
-                    <gr-weblink imageandtext=""> </gr-weblink>
-                  </td>
-                  <td class="changesLink">
-                    <a href="/q/project:test"> view all </a>
-                  </td>
-                  <td class="readOnly"></td>
-                  <td class="description"></td>
-                </tr>
-                <tr class="table">
-                  <td class="name">
-                    <a href="/admin/repos/test"> test </a>
-                  </td>
-                  <td class="repositoryBrowser">
-                    <gr-weblink imageandtext=""> </gr-weblink>
-                  </td>
-                  <td class="changesLink">
-                    <a href="/q/project:test"> view all </a>
-                  </td>
-                  <td class="readOnly"></td>
-                  <td class="description"></td>
-                </tr>
-                <tr class="table">
-                  <td class="name">
-                    <a href="/admin/repos/test"> test </a>
-                  </td>
-                  <td class="repositoryBrowser">
-                    <gr-weblink imageandtext=""> </gr-weblink>
-                  </td>
-                  <td class="changesLink">
-                    <a href="/q/project:test"> view all </a>
-                  </td>
-                  <td class="readOnly"></td>
-                  <td class="description"></td>
-                </tr>
-                <tr class="table">
-                  <td class="name">
-                    <a href="/admin/repos/test"> test </a>
-                  </td>
-                  <td class="repositoryBrowser">
-                    <gr-weblink imageandtext=""> </gr-weblink>
-                  </td>
-                  <td class="changesLink">
-                    <a href="/q/project:test"> view all </a>
-                  </td>
-                  <td class="readOnly"></td>
-                  <td class="description"></td>
-                </tr>
-                <tr class="table">
-                  <td class="name">
-                    <a href="/admin/repos/test"> test </a>
-                  </td>
-                  <td class="repositoryBrowser">
-                    <gr-weblink imageandtext=""> </gr-weblink>
-                  </td>
-                  <td class="changesLink">
-                    <a href="/q/project:test"> view all </a>
-                  </td>
-                  <td class="readOnly"></td>
-                  <td class="description"></td>
-                </tr>
-                <tr class="table">
-                  <td class="name">
-                    <a href="/admin/repos/test"> test </a>
-                  </td>
-                  <td class="repositoryBrowser">
-                    <gr-weblink imageandtext=""> </gr-weblink>
-                  </td>
-                  <td class="changesLink">
-                    <a href="/q/project:test"> view all </a>
-                  </td>
-                  <td class="readOnly"></td>
-                  <td class="description"></td>
-                </tr>
-                <tr class="table">
-                  <td class="name">
-                    <a href="/admin/repos/test"> test </a>
-                  </td>
-                  <td class="repositoryBrowser">
-                    <gr-weblink imageandtext=""> </gr-weblink>
-                  </td>
-                  <td class="changesLink">
-                    <a href="/q/project:test"> view all </a>
-                  </td>
-                  <td class="readOnly"></td>
-                  <td class="description"></td>
-                </tr>
-                <tr class="table">
-                  <td class="name">
-                    <a href="/admin/repos/test"> test </a>
-                  </td>
-                  <td class="repositoryBrowser">
-                    <gr-weblink imageandtext=""> </gr-weblink>
-                  </td>
-                  <td class="changesLink">
-                    <a href="/q/project:test"> view all </a>
-                  </td>
-                  <td class="readOnly"></td>
-                  <td class="description"></td>
-                </tr>
-                <tr class="table">
-                  <td class="name">
-                    <a href="/admin/repos/test"> test </a>
-                  </td>
-                  <td class="repositoryBrowser">
-                    <gr-weblink imageandtext=""> </gr-weblink>
-                  </td>
-                  <td class="changesLink">
-                    <a href="/q/project:test"> view all </a>
-                  </td>
-                  <td class="readOnly"></td>
-                  <td class="description"></td>
-                </tr>
-                <tr class="table">
-                  <td class="name">
-                    <a href="/admin/repos/test"> test </a>
-                  </td>
-                  <td class="repositoryBrowser">
-                    <gr-weblink imageandtext=""> </gr-weblink>
-                  </td>
-                  <td class="changesLink">
-                    <a href="/q/project:test"> view all </a>
-                  </td>
-                  <td class="readOnly"></td>
-                  <td class="description"></td>
-                </tr>
-                <tr class="table">
-                  <td class="name">
-                    <a href="/admin/repos/test"> test </a>
-                  </td>
-                  <td class="repositoryBrowser">
-                    <gr-weblink imageandtext=""> </gr-weblink>
-                  </td>
-                  <td class="changesLink">
-                    <a href="/q/project:test"> view all </a>
-                  </td>
-                  <td class="readOnly"></td>
-                  <td class="description"></td>
-                </tr>
-                <tr class="table">
-                  <td class="name">
-                    <a href="/admin/repos/test"> test </a>
-                  </td>
-                  <td class="repositoryBrowser">
-                    <gr-weblink imageandtext=""> </gr-weblink>
-                  </td>
-                  <td class="changesLink">
-                    <a href="/q/project:test"> view all </a>
-                  </td>
-                  <td class="readOnly"></td>
-                  <td class="description"></td>
-                </tr>
-                <tr class="table">
-                  <td class="name">
-                    <a href="/admin/repos/test"> test </a>
-                  </td>
-                  <td class="repositoryBrowser">
-                    <gr-weblink imageandtext=""> </gr-weblink>
-                  </td>
-                  <td class="changesLink">
-                    <a href="/q/project:test"> view all </a>
-                  </td>
-                  <td class="readOnly"></td>
-                  <td class="description"></td>
-                </tr>
-                <tr class="table">
-                  <td class="name">
-                    <a href="/admin/repos/test"> test </a>
-                  </td>
-                  <td class="repositoryBrowser">
-                    <gr-weblink imageandtext=""> </gr-weblink>
-                  </td>
-                  <td class="changesLink">
-                    <a href="/q/project:test"> view all </a>
-                  </td>
-                  <td class="readOnly"></td>
-                  <td class="description"></td>
-                </tr>
-                <tr class="table">
-                  <td class="name">
-                    <a href="/admin/repos/test"> test </a>
-                  </td>
-                  <td class="repositoryBrowser">
-                    <gr-weblink imageandtext=""> </gr-weblink>
-                  </td>
-                  <td class="changesLink">
-                    <a href="/q/project:test"> view all </a>
-                  </td>
-                  <td class="readOnly"></td>
-                  <td class="description"></td>
-                </tr>
-                <tr class="table">
-                  <td class="name">
-                    <a href="/admin/repos/test"> test </a>
-                  </td>
-                  <td class="repositoryBrowser">
-                    <gr-weblink imageandtext=""> </gr-weblink>
-                  </td>
-                  <td class="changesLink">
-                    <a href="/q/project:test"> view all </a>
-                  </td>
-                  <td class="readOnly"></td>
-                  <td class="description"></td>
-                </tr>
-                <tr class="table">
-                  <td class="name">
-                    <a href="/admin/repos/test"> test </a>
-                  </td>
-                  <td class="repositoryBrowser">
-                    <gr-weblink imageandtext=""> </gr-weblink>
-                  </td>
-                  <td class="changesLink">
-                    <a href="/q/project:test"> view all </a>
-                  </td>
-                  <td class="readOnly"></td>
-                  <td class="description"></td>
-                </tr>
-                <tr class="table">
-                  <td class="name">
-                    <a href="/admin/repos/test"> test </a>
-                  </td>
-                  <td class="repositoryBrowser">
-                    <gr-weblink imageandtext=""> </gr-weblink>
-                  </td>
-                  <td class="changesLink">
-                    <a href="/q/project:test"> view all </a>
-                  </td>
-                  <td class="readOnly"></td>
-                  <td class="description"></td>
-                </tr>
-                <tr class="table">
-                  <td class="name">
-                    <a href="/admin/repos/test"> test </a>
-                  </td>
-                  <td class="repositoryBrowser">
-                    <gr-weblink imageandtext=""> </gr-weblink>
-                  </td>
-                  <td class="changesLink">
-                    <a href="/q/project:test"> view all </a>
-                  </td>
-                  <td class="readOnly"></td>
-                  <td class="description"></td>
-                </tr>
-                <tr class="table">
-                  <td class="name">
-                    <a href="/admin/repos/test"> test </a>
-                  </td>
-                  <td class="repositoryBrowser">
-                    <gr-weblink imageandtext=""> </gr-weblink>
-                  </td>
-                  <td class="changesLink">
-                    <a href="/q/project:test"> view all </a>
-                  </td>
-                  <td class="readOnly"></td>
-                  <td class="description"></td>
-                </tr>
-                <tr class="table">
-                  <td class="name">
-                    <a href="/admin/repos/test"> test </a>
-                  </td>
-                  <td class="repositoryBrowser">
-                    <gr-weblink imageandtext=""> </gr-weblink>
-                  </td>
-                  <td class="changesLink">
-                    <a href="/q/project:test"> view all </a>
-                  </td>
-                  <td class="readOnly"></td>
-                  <td class="description"></td>
-                </tr>
-                <tr class="table">
-                  <td class="name">
-                    <a href="/admin/repos/test"> test </a>
-                  </td>
-                  <td class="repositoryBrowser">
-                    <gr-weblink imageandtext=""> </gr-weblink>
-                  </td>
-                  <td class="changesLink">
-                    <a href="/q/project:test"> view all </a>
-                  </td>
-                  <td class="readOnly"></td>
-                  <td class="description"></td>
-                </tr>
-                <tr class="table">
-                  <td class="name">
-                    <a href="/admin/repos/test"> test </a>
-                  </td>
-                  <td class="repositoryBrowser">
-                    <gr-weblink imageandtext=""> </gr-weblink>
-                  </td>
-                  <td class="changesLink">
-                    <a href="/q/project:test"> view all </a>
-                  </td>
-                  <td class="readOnly"></td>
-                  <td class="description"></td>
-                </tr>
-                <tr class="table">
-                  <td class="name">
-                    <a href="/admin/repos/test"> test </a>
-                  </td>
-                  <td class="repositoryBrowser">
-                    <gr-weblink imageandtext=""> </gr-weblink>
-                  </td>
-                  <td class="changesLink">
-                    <a href="/q/project:test"> view all </a>
-                  </td>
-                  <td class="readOnly"></td>
-                  <td class="description"></td>
                 </tr>
               </tbody>
             </table>
@@ -447,7 +618,7 @@ suite('gr-repo-list tests', () => {
               id="repoBranchPicker"
               role="dialog"
             >
-              <div class="header" slot="header">Create change</div>
+              <div class="header" slot="header">Create Change</div>
               <div class="main" slot="main">
                 <gr-repo-branch-picker> </gr-repo-branch-picker>
               </div>
@@ -467,8 +638,249 @@ suite('gr-repo-list tests', () => {
               </div>
             </gr-dialog>
           </dialog>
-        `
+        `,
+        {
+          ignoreAttributes: [
+            'desktop-layout',
+            'compact-desktop-layout',
+            'narrow-layout',
+            'very-narrow-layout',
+            // Material Web reflects internal state and manages chip focus.
+            {
+              tags: ['md-outlined-button', 'md-assist-chip', 'md-chip-set'],
+              attributes: ['has-icon', 'tabindex', 'role', 'aria-disabled'],
+            },
+            // These properties are bound in Lit and checked separately below.
+            {tags: ['md-assist-chip'], attributes: ['label', 'href']},
+          ],
+        }
       );
+    });
+
+    test('renders search help inside the filter field', async () => {
+      const list = queryAndAssert<GrListView>(element, 'gr-list-view');
+      await list.updateComplete;
+      const field = queryAndAssert<MdOutlinedTextField>(list, '#filterInput');
+      const help = field.querySelector('[slot="trailing-icon"].filterHelpLink');
+      assert.isNotNull(help);
+      assert.include(
+        list.filterHelpUrl ?? '',
+        'user-search-projects.html#search-operators'
+      );
+      assert.isNull(element.renderRoot.querySelector('.searchHelp'));
+    });
+
+    test('renders repository browser and change links', () => {
+      const chip = queryAndAssert<MdAssistChip>(
+        element,
+        '.desktopBrowserLinks md-assist-chip'
+      );
+      assert.equal(chip.label, 'diffusion');
+      assert.equal(
+        chip.href,
+        'https://phabricator.example.org/r/project/test0'
+      );
+      const changes = queryAndAssert<MdAssistChip>(
+        element,
+        'td.changesLink md-assist-chip'
+      );
+      assert.equal(changes.label, 'View All');
+      assert.equal(changes.href, '/q/project:test');
+    });
+
+    test('omits unsafe browser URLs and uses safe image URLs', async () => {
+      element.repos = [
+        {
+          ...createRepo('test', 0),
+          web_links: [
+            {name: 'Unsafe', url: 'javascript:void(0)'},
+            {name: 'Blank', url: '   '},
+            {
+              name: 'Safe',
+              url: '  /plugins/browser/repo  ',
+              image_url: 'javascript:void(0)',
+            },
+            {
+              name: 'Image',
+              url: 'https://example.com/repo',
+              image_url: '  /plugins/browser/icon.svg  ',
+            },
+          ],
+        },
+      ];
+      await element.updateComplete;
+      const chips = queryAll<MdAssistChip>(
+        element,
+        '.desktopBrowserLinks md-assist-chip'
+      );
+      assert.lengthOf(chips, 2);
+      assert.equal(chips[0].href, '/plugins/browser/repo');
+      assert.isNull(chips[0].querySelector('img'));
+      assert.equal(
+        chips[0].querySelector('gr-icon')?.getAttribute('icon'),
+        'open_in_new'
+      );
+      assert.equal(
+        chips[1].querySelector('img')?.getAttribute('src'),
+        '/plugins/browser/icon.svg'
+      );
+    });
+
+    test('shows the browser placeholder when all links are invalid', async () => {
+      element.repos = [
+        {
+          ...createRepo('test', 0),
+          web_links: [
+            {name: 'Unsafe', url: 'javascript:void(0)'},
+            {name: 'Blank', url: '   '},
+            {name: 'Malformed', url: 'https://['},
+            {name: '', url: 'https://example.com/repo'},
+          ],
+        },
+      ];
+      await element.updateComplete;
+      const row = queryAndAssert(element, 'tr.table');
+      const desktop = queryAndAssert(
+        row,
+        'td.repositoryBrowser .desktopBrowserLinks'
+      );
+      assert.isNull(desktop.querySelector('md-chip-set'));
+      assert.equal(desktop.querySelector('.emptyValue')?.textContent, '—');
+      const mobile = queryAll<MdAssistChip>(
+        row,
+        '.mobileChangeActions md-assist-chip'
+      );
+      assert.isNull(row.querySelector('.mobileRepositoryChips'));
+      assert.lengthOf(mobile, 1);
+      assert.equal(mobile[0].label, 'View All');
+    });
+
+    test('disables change creation for read-only and hidden repositories', async () => {
+      element.repos = [
+        createRepo('active', 0),
+        {...createRepo('readonly', 1), state: RepoState.READ_ONLY},
+        {...createRepo('hidden', 2), state: RepoState.HIDDEN},
+      ];
+      await element.updateComplete;
+      for (const selector of [
+        'td.actions .createChangeButton',
+        '.mobileActionRow .createChangeButton',
+      ]) {
+        const buttons = queryAll<MdOutlinedButton>(element, selector);
+        assert.lengthOf(buttons, 3);
+        assert.isFalse(buttons[0].disabled);
+        assert.isTrue(buttons[1].disabled);
+        assert.isTrue(buttons[2].disabled);
+      }
+      assert.lengthOf(queryAll(element, '.repoStatus.active'), 1);
+      assert.lengthOf(queryAll(element, '.repoStatus.readOnly'), 1);
+      assert.lengthOf(queryAll(element, '.repoStatus.hidden'), 1);
+    });
+
+    test('keeps the desktop Create Change label at its intrinsic width', async () => {
+      await setViewport({width: 1280, height: 800});
+      await waitUntil(() => element.hasAttribute('desktop-layout'));
+      const row = queryAndAssert<HTMLElement>(element, 'tr.table');
+      const button = queryAndAssert<MdOutlinedButton>(
+        row,
+        'td.actions .createChangeButton'
+      );
+      await button.updateComplete;
+      const cell = queryAndAssert<HTMLElement>(row, 'td.actions');
+      assert.equal(getComputedStyle(button).minWidth, 'max-content');
+      assert.isAtMost(
+        button.getBoundingClientRect().right,
+        cell.getBoundingClientRect().right + 1
+      );
+      assert.equal(getComputedStyle(cell).paddingTop, '4px');
+      assert.exists(button.querySelector('svg.branchIcon'));
+    });
+
+    test('wraps multiple browser links without removing action icons', async () => {
+      await setViewport({width: 360, height: 740});
+      await waitUntil(() => !element.hasAttribute('desktop-layout'));
+      element.repos = [
+        {
+          ...createRepo('test', 0),
+          description: '',
+          web_links: [
+            {name: 'Gitiles', url: '/gitiles', image_url: '/gitiles.svg'},
+            {name: 'GitHub', url: 'https://example.com/github'},
+            {name: 'GitLab', url: 'https://example.com/gitlab'},
+            {name: 'GitWeb', url: 'https://example.com/gitweb'},
+          ],
+        },
+      ];
+      await element.updateComplete;
+      const row = queryAndAssert<HTMLElement>(element, 'tr.table');
+      const browsers = queryAndAssert<HTMLElement>(
+        row,
+        '.mobileRepositoryChips'
+      );
+      const actions = queryAndAssert<HTMLElement>(row, '.mobileChangeActions');
+      const chips = Array.from(
+        queryAll<MdAssistChip>(browsers, 'md-assist-chip')
+      );
+      await Promise.all(chips.map(chip => chip.updateComplete));
+      assert.deepEqual(
+        chips.map(chip => chip.label),
+        ['Gitiles', 'GitHub', 'GitLab', 'GitWeb']
+      );
+      assert.equal(getComputedStyle(browsers).flexWrap, 'wrap');
+      assert.exists(chips[0].querySelector('img[slot="icon"]'));
+      for (const chip of chips.slice(1)) {
+        assert.exists(chip.querySelector('gr-icon[slot="icon"]'));
+      }
+      assert.exists(actions.querySelector('md-assist-chip svg.branchIcon'));
+      assert.exists(actions.querySelector('md-outlined-button svg.branchIcon'));
+      const folder = queryAndAssert<HTMLElement>(
+        row,
+        '.repoNameContent > gr-icon'
+      );
+      const actionRow = queryAndAssert<HTMLElement>(row, '.mobileActionRow');
+      assert.isAtLeast(
+        actionRow.getBoundingClientRect().top,
+        folder.getBoundingClientRect().bottom - 1
+      );
+      const bounds = row.getBoundingClientRect();
+      for (const control of [...chips, actions]) {
+        const rect = control.getBoundingClientRect();
+        assert.isAtLeast(rect.left, bounds.left - 1);
+        assert.isAtMost(rect.right, bounds.right + 1);
+      }
+      assert.isAtMost(row.scrollWidth, row.clientWidth + 1);
+    });
+
+    test('renders repository actions inside mobile cards', async () => {
+      await setViewport({width: 360, height: 740});
+      await waitUntil(() => !element.hasAttribute('desktop-layout'));
+      await element.updateComplete;
+      const rows = queryAll<HTMLTableRowElement>(element, 'tr.table');
+      assert.lengthOf(rows, 2);
+      for (const row of rows) {
+        assert.equal(
+          getComputedStyle(queryAndAssert(row, 'td.actions')).display,
+          'none'
+        );
+        assert.equal(
+          getComputedStyle(queryAndAssert(row, '.desktopBrowserLinks')).display,
+          'none'
+        );
+        assert.equal(
+          getComputedStyle(queryAndAssert(row, '.mobileActionRow')).display,
+          'flex'
+        );
+        assert.exists(query(row, '.mobileActionRow .createChangeButton'));
+      }
+    });
+  });
+
+  suite('list with repos', () => {
+    setup(async () => {
+      repos = createRepoList('test', 26);
+      stubRestApi('getRepos').returns(Promise.resolve(repos));
+      await element._paramsChanged();
+      await element.updateComplete;
     });
 
     test('test for test repo in the list', async () => {
@@ -503,7 +915,7 @@ suite('gr-repo-list tests', () => {
     });
   });
 
-  suite('list with less than 25 repos', () => {
+  suite('list with 25 repos', () => {
     setup(async () => {
       repos = createRepoList('test', 25);
       stubRestApi('getRepos').returns(Promise.resolve(repos));
@@ -529,31 +941,92 @@ suite('gr-repo-list tests', () => {
     test('_paramsChanged', async () => {
       const repoStub = stubRestApi('getRepos');
       repoStub.returns(Promise.resolve(repos));
-      element.params = {
-        view: GerritView.ADMIN,
-        adminView: AdminChildView.REPOS,
-        filter: 'test',
-        offset: 25,
-      };
-      await element._paramsChanged();
-      assert.isTrue(repoStub.lastCall.calledWithExactly('test', 25, 25));
+      await search('test', 25);
+      assert.isTrue(repoStub.calledOnceWith('test', 25, 25));
+      const args: readonly unknown[] = repoStub.firstCall.args;
+      sinon.assert.match(args, [
+        'test',
+        25,
+        25,
+        sinon.match.func,
+        undefined,
+        null,
+      ]);
+    });
+
+    test('unfiltered repository list requests non-hidden repositories', async () => {
+      const repoStub = stubRestApi('getRepos').resolves([]);
+      await search('');
+      assert.isTrue(repoStub.calledOnce);
+      sinon.assert.match(repoStub.firstCall.args, [
+        '',
+        25,
+        0,
+        sinon.match.func,
+        undefined,
+        null,
+      ]);
+    });
+
+    test('network failure stays in the list and clears loading', async () => {
+      stubRestApi('getRepos').rejects(new Error('Network unavailable'));
+      await search('test');
+      assert.isFalse(element.loading);
+      assert.include(
+        queryAndAssert(element, '[role="alert"]').textContent ?? '',
+        'Network unavailable'
+      );
+    });
+
+    test('getRepos returns undefined on network failure', async () => {
+      stubRestApi('getRepos').rejects(new Error('Network unavailable'));
+      element.filter = 'test';
+      assert.isUndefined(await element.getRepos());
+      assert.isFalse(element.loading);
     });
 
     test('latest repos requested are always set', async () => {
       const repoStub = stubRestApi('getRepos');
-      const promise = mockPromise<ProjectInfoWithName[]>();
-      repoStub.withArgs('filter', 25).returns(promise);
+      const first = mockPromise<ProjectInfoWithName[]>();
+      const second = mockPromise<ProjectInfoWithName[]>();
+      repoStub.onFirstCall().returns(first);
+      repoStub.onSecondCall().returns(second);
 
       element.filter = 'test';
-      element.reposPerPage = 25;
-      element.offset = 0;
-
-      // Repos are not set because the element.filter differs.
-      const p = element.getRepos();
+      const oldRequest = element.getRepos();
       element.filter = 'filter';
-      promise.resolve(reposFiltered);
-      await p;
-      assert.deepEqual(element.repos, []);
+      const newRequest = element.getRepos();
+
+      second.resolve(reposFiltered);
+      assert.deepEqual(await newRequest, reposFiltered);
+      first.resolve(repos);
+      assert.isUndefined(await oldRequest);
+
+      assert.deepEqual(element.repos, reposFiltered);
+      assert.isFalse(element.loading);
+    });
+
+    test('ignores outdated responses when only the page changes', async () => {
+      const repoStub = stubRestApi('getRepos');
+      const first = mockPromise<ProjectInfoWithName[]>();
+      const second = mockPromise<ProjectInfoWithName[]>();
+      repoStub.onFirstCall().returns(first);
+      repoStub.onSecondCall().returns(second);
+
+      element.filter = 'test';
+      element.offset = 0;
+      const oldRequest = element.getRepos();
+      element.offset = 25;
+      const newRequest = element.getRepos();
+
+      second.resolve(reposFiltered);
+      assert.deepEqual(await newRequest, reposFiltered);
+      first.resolve(repos);
+      assert.isUndefined(await oldRequest);
+
+      assert.deepEqual(element.repos, reposFiltered);
+      assert.equal(element.offset, 25);
+      assert.isFalse(element.loading);
     });
 
     test('filter is case insensitive', async () => {
@@ -581,15 +1054,782 @@ suite('gr-repo-list tests', () => {
     });
   });
 
+  suite('repository search errors and status filters', () => {
+    let configStub: sinon.SinonStub;
+
+    setup(() => {
+      const config = createServerInfo();
+      configStub = stubRestApi('getConfig').resolves({
+        ...config,
+        gerrit: {...config.gerrit, project_state_predicate_enabled: true},
+      });
+    });
+
+    function disableStatePredicate() {
+      const config = createServerInfo();
+      const serverConfig = {
+        ...config,
+        gerrit: {...config.gerrit, project_state_predicate_enabled: false},
+      };
+      configStub.resolves(serverConfig);
+      testResolver(configModelToken).updateState({serverConfig});
+    }
+
+    test('hides only the status filter when the state predicate is disabled', async () => {
+      const repoStub = stubRestApi('getRepos').resolves([
+        createRepo('test', 0),
+        {...createRepo('readonly', 1), state: RepoState.READ_ONLY},
+      ]);
+      assert.isOk(query(element, '#repositoryStateFilter'));
+      disableStatePredicate();
+      await search('test');
+      assert.isNotOk(query(element, '#repositoryStateFilter'));
+      assert.equal(
+        queryAndAssert(element, 'th.status').textContent?.trim(),
+        'Status'
+      );
+      assert.deepEqual(
+        Array.from(queryAll(element, 'td.status .repoStatus')).map(status =>
+          status.textContent?.trim()
+        ),
+        ['Active', 'Read only']
+      );
+      const list = queryAndAssert<GrListView>(element, 'gr-list-view');
+      await list.updateComplete;
+      assert.isOk(query(list, 'md-outlined-text-field'));
+      assert.equal(repoStub.lastCall.args[0], 'test');
+      assert.isNull(repoStub.lastCall.args[5]);
+      assert.isNotOk(query(element, '[role="alert"]'));
+
+      const config = createServerInfo();
+      testResolver(configModelToken).updateState({
+        serverConfig: {
+          ...config,
+          gerrit: {...config.gerrit, project_state_predicate_enabled: true},
+        },
+      });
+      await element.updateComplete;
+      assert.isOk(query(element, '#repositoryStateFilter'));
+    });
+
+    test('keeps the status filter when server configuration is unavailable', async () => {
+      testResolver(configModelToken).updateState({serverConfig: undefined});
+      await element.updateComplete;
+      assert.isOk(query(element, '#repositoryStateFilter'));
+    });
+
+    test('defaults to Non-hidden and offers the four status options', async () => {
+      stubRestApi('getRepos').resolves([]);
+      await search('');
+      const select = queryAndAssert<MdOutlinedSelect>(
+        element,
+        '#repositoryStateFilter'
+      );
+      await select.updateComplete;
+      assert.equal(select.value, '');
+      assert.deepEqual(
+        Array.from(
+          select.querySelectorAll<MdSelectOption>('md-select-option')
+        ).map(option => option.value),
+        ['', RepoState.ACTIVE, RepoState.READ_ONLY, RepoState.HIDDEN]
+      );
+      assert.deepEqual(parseRepoListFilter(), {
+        name: '',
+        status: null,
+      });
+      assert.deepEqual(parseRepoListFilter('test'), {
+        name: 'test',
+        status: null,
+      });
+    });
+
+    test('round-trips repository state filters', () => {
+      for (const status of [
+        null,
+        RepoState.ACTIVE,
+        RepoState.READ_ONLY,
+        RepoState.HIDDEN,
+      ]) {
+        for (const name of [
+          '',
+          'test',
+          'prefix:test',
+          'repo-status:HIDDEN:test',
+        ]) {
+          assert.deepEqual(
+            parseRepoListFilter(buildRepoListFilter(name, status)),
+            {name, status}
+          );
+        }
+      }
+    });
+
+    test('encodes explicit Active filters and restores the default filter', () => {
+      assert.equal(
+        buildRepoListFilter('test', RepoState.ACTIVE),
+        'repo-status:ACTIVE:test'
+      );
+      assert.equal(buildRepoListFilter('test', null), 'test');
+      assert.deepEqual(parseRepoListFilter('repo-status::test'), {
+        name: 'test',
+        status: null,
+      });
+    });
+
+    test('changing status preserves pending search text and resets pagination', async () => {
+      stubRestApi('getRepos').resolves([]);
+      await search('test', 25);
+      const list = queryAndAssert<GrListView>(element, 'gr-list-view');
+      await list.updateComplete;
+      const select = queryAndAssert<MdOutlinedSelect>(
+        element,
+        '#repositoryStateFilter'
+      );
+      await select.updateComplete;
+      const input = queryAndAssert<MdOutlinedTextField>(list, '#filterInput');
+      await input.updateComplete;
+      input.value = 'pending';
+      input.dispatchEvent(new Event('input', {bubbles: true, composed: true}));
+      select.value = RepoState.HIDDEN;
+      select.dispatchEvent(
+        new Event('change', {bubbles: true, composed: true})
+      );
+      const filter = buildRepoListFilter('pending', RepoState.HIDDEN);
+      assert.equal(list.filter, filter);
+      assert.isTrue(setUrl.calledOnce);
+      assert.equal(
+        setUrl.lastCall.args[0],
+        `${list.path}/q/filter:${encodeURL(filter)}`
+      );
+      assert.equal(
+        list.computeNavLink(1),
+        `${list.path}/q/filter:${encodeURL(filter)},50`
+      );
+      await search(filter);
+      await list.updateComplete;
+      await select.updateComplete;
+      await input.updateComplete;
+      assert.equal(select.value, RepoState.HIDDEN);
+      assert.equal(input.value, 'pending');
+      setUrl.resetHistory();
+      queryAndAssert(list, '.clearFilterButton').dispatchEvent(
+        new MouseEvent('click', {bubbles: true, composed: true})
+      );
+      assert.equal(list.filter, 'repo-status:HIDDEN:');
+      assert.isTrue(setUrl.calledOnce);
+      assert.equal(
+        setUrl.lastCall.args[0],
+        `${list.path}/q/filter:${encodeURL('repo-status:HIDDEN:')}`
+      );
+    });
+
+    test('clearing the status restores the default repository search', async () => {
+      const repoStub = stubRestApi('getRepos').resolves([]);
+      await search('repo-status:HIDDEN:test', 25);
+      const list = queryAndAssert<GrListView>(element, 'gr-list-view');
+      const select = queryAndAssert<MdOutlinedSelect>(
+        element,
+        '#repositoryStateFilter'
+      );
+      await list.updateComplete;
+      await select.updateComplete;
+      assert.equal(select.value, RepoState.HIDDEN);
+      select.value = '';
+      select.dispatchEvent(
+        new Event('change', {bubbles: true, composed: true})
+      );
+      assert.equal(list.filter, 'test');
+      await search('test');
+      assert.isNull(repoStub.lastCall.args[5]);
+      assert.equal(select.value, '');
+    });
+
+    test('passes the selected status and repository name separately', async () => {
+      const repoStub = stubRestApi('getRepos').resolves(
+        createRepoList('test', 1)
+      );
+      await search('repo-status:READ_ONLY:test', 25);
+      assert.isTrue(repoStub.calledOnce);
+      const args: readonly unknown[] = repoStub.firstCall.args;
+      sinon.assert.match(args, [
+        'test',
+        25,
+        25,
+        sinon.match.func,
+        undefined,
+        RepoState.READ_ONLY,
+      ]);
+    });
+
+    test('displays unsupported Hidden filter errors inline', async () => {
+      const repoStub = stubRestApi('getRepos');
+      repoStub
+        .onFirstCall()
+        .rejects(
+          new Error('This filter is not supported for hidden repositories.')
+        );
+      repoStub.onSecondCall().resolves(createRepoList('test', 1));
+      await search('repo-status:HIDDEN:description:t');
+      assert.equal(repoStub.firstCall.args[0], 'description:t');
+      assert.equal(repoStub.firstCall.args[5], RepoState.HIDDEN);
+      assert.isFalse(element.loading);
+      assert.lengthOf(element.repos, 0);
+      assert.include(
+        queryAndAssert(element, '[role="alert"]').textContent ?? '',
+        'This filter is not supported for hidden repositories.'
+      );
+      assert.isNotOk(query(element, '.queryErrorDetails'));
+      await search('repo-status:HIDDEN:prefix:g');
+      assert.equal(repoStub.lastCall.args[0], 'prefix:g');
+      assert.equal(repoStub.lastCall.args[5], RepoState.HIDDEN);
+      assert.lengthOf(element.repos, 1);
+      assert.equal(repoStub.callCount, 2);
+      assert.isNotOk(query(element, '[role="alert"]'));
+    });
+
+    test('forwards compound state queries and accepts results for every state', async () => {
+      const repoStub = stubRestApi('getRepos').resolves(createRepoList('g', 1));
+      for (const state of ['active', 'read-only', 'hidden']) {
+        const filter = `prefix:g state:${state}`;
+        await search(filter);
+        assert.isTrue(repoStub.lastCall.calledWith(filter, 25, 0));
+        assert.equal(repoStub.lastCall.args[5], null);
+        assert.lengthOf(element.repos, 1);
+        assert.isNotOk(query(element, '[role="alert"]'));
+      }
+      assert.equal(repoStub.callCount, 3);
+    });
+
+    test('forwards state-only queries to the REST API', async () => {
+      const repoStub = stubRestApi('getRepos').resolves([]);
+      for (const filter of [
+        'state:active',
+        'state:read-only',
+        'state:hidden',
+      ]) {
+        await search(`repo-status:HIDDEN:${filter}`);
+        assert.isTrue(repoStub.lastCall.calledWith(filter, 25, 0));
+        assert.isNotOk(query(element, '[role="alert"]'));
+      }
+      assert.equal(repoStub.callCount, 3);
+      // The REST API implementation, not this component, resolves state precedence.
+    });
+
+    test('passes custom query operators through to the server', async () => {
+      const repoStub = stubRestApi('getRepos').resolves(
+        createRepoList('test', 1)
+      );
+      await search('custom:test');
+      assert.isTrue(repoStub.calledWith('custom:test', 25, 0));
+      assert.isFalse(element.loading);
+      assert.lengthOf(element.repos, 1);
+      assert.isNotOk(query(element, '[role="alert"]'));
+    });
+
+    test('displays a server-side query error', async () => {
+      stubRestApi('getRepos').callsFake(
+        (
+          _filter: string | undefined,
+          _reposPerPage: number,
+          _offset?: number,
+          errFn?: ErrorCallback
+        ) => {
+          errFn?.(new Response('Invalid project query', {status: 400}));
+          return Promise.resolve(undefined);
+        }
+      );
+      await search('name:test');
+      assert.include(
+        queryAndAssert(element, '[role="alert"]').textContent ?? '',
+        'Invalid repository search query.'
+      );
+      assert.equal(
+        queryAndAssert(element, '.queryErrorDetails').textContent?.trim(),
+        'Invalid project query'
+      );
+      assert.lengthOf(element.repos, 0);
+    });
+
+    test('identifies unsupported operators from the server response', async () => {
+      const repoStub = stubRestApi('getRepos');
+      repoStub.onFirstCall().callsFake((_filter, _limit, _offset, errFn) => {
+        errFn?.(new Response('Unsupported operator test:help', {status: 400}));
+        return Promise.resolve(undefined);
+      });
+      repoStub.onSecondCall().callsFake((_filter, _limit, _offset, errFn) => {
+        errFn?.(
+          new Response('Unsupported operator unknown_plugin:value', {
+            status: 400,
+          })
+        );
+        return Promise.resolve(undefined);
+      });
+      repoStub.onThirdCall().resolves(createRepoList('test', 1));
+      await search('test:help');
+      assert.equal(repoStub.firstCall.args[0], 'test:help');
+      assert.include(
+        queryAndAssert(element, '[role="alert"]').textContent ?? '',
+        'Unsupported project search operator: test.'
+      );
+      await search('name:test unknown_plugin:value');
+      assert.equal(
+        repoStub.secondCall.args[0],
+        'name:test unknown_plugin:value'
+      );
+      assert.include(
+        queryAndAssert(element, '[role="alert"]').textContent ?? '',
+        'Unsupported project search operator: unknown_plugin.'
+      );
+      assert.isFalse(element.loading);
+      await search('custom_plugin:value');
+      assert.lengthOf(element.repos, 1);
+      assert.isNotOk(query(element, '[role="alert"]'));
+    });
+
+    test('formats unsupported operators from rejected promises', async () => {
+      const repoStub = stubRestApi('getRepos');
+      repoStub
+        .onFirstCall()
+        .rejects(new Error('Unsupported operator test:test'));
+      repoStub
+        .onSecondCall()
+        .rejects(new Error('Error 400: Unsupported operator another:value'));
+      repoStub.onThirdCall().resolves([]);
+      await search('test:test');
+      assert.equal(
+        queryAndAssert(element, '.queryErrorMessage').textContent?.trim(),
+        'Unsupported project search operator: test.'
+      );
+      await search('another:value');
+      assert.equal(
+        queryAndAssert(element, '.queryErrorMessage').textContent?.trim(),
+        'Unsupported project search operator: another.'
+      );
+      await search('test:test');
+      assert.isNotOk(query(element, '[role="alert"]'));
+      assert.equal(
+        queryAndAssert(element, '.emptyRow td').textContent?.trim(),
+        'No matching repositories found.'
+      );
+    });
+
+    test('uses the backend response even when the request rejects', async () => {
+      stubRestApi('getRepos').callsFake((_filter, _limit, _offset, errFn) => {
+        errFn?.(new Response('Unsupported operator test:test', {status: 400}));
+        return Promise.reject(new Error('Request failed'));
+      });
+      await search('test:test');
+      assert.equal(
+        queryAndAssert(element, '.queryErrorMessage').textContent?.trim(),
+        'Unsupported project search operator: test.'
+      );
+      assert.isFalse(element.loading);
+    });
+
+    test('does not infer unsupported operators from a generic bad request', async () => {
+      stubRestApi('getRepos').callsFake((_filter, _limit, _offset, errFn) => {
+        errFn?.(new Response('', {status: 400}));
+        return Promise.resolve(undefined);
+      });
+      await search('custom:value');
+      assert.equal(
+        queryAndAssert(element, '.queryErrorMessage').textContent?.trim(),
+        'Invalid repository search query.'
+      );
+    });
+
+    test('explains disabled native regex searches from the server response', async () => {
+      const repoStub = stubRestApi('getRepos');
+      repoStub.callsFake((_filter, _limit, _offset, errFn) => {
+        errFn?.(new Response('r option is disabled\n', {status: 405}));
+        return Promise.resolve(undefined);
+      });
+      for (const filter of [
+        'regex:test',
+        'regex:test.* state:hidden',
+        'state:hidden regex:test.*',
+        'repo-status:HIDDEN:name:test',
+      ]) {
+        await search(filter);
+        assert.equal(
+          queryAndAssert(element, '.queryErrorMessage').textContent?.trim(),
+          'Searching with regex: is disabled on this Gerrit server.'
+        );
+        assert.equal(
+          queryAndAssert(element, '.queryErrorDetails').textContent?.trim(),
+          'Use a repository name or prefix search instead.'
+        );
+        assert.lengthOf(element.repos, 0);
+        assert.isFalse(element.loading);
+      }
+      sinon.assert.callCount(repoStub, 4);
+      assert.equal(repoStub.lastCall.args[0], 'name:test');
+      assert.equal(repoStub.lastCall.args[5], RepoState.HIDDEN);
+      assert.isOk(query(element, '#repositoryStateFilter'));
+
+      repoStub.resolves(createRepoList('test', 1));
+      await search('test');
+      assert.isNotOk(query(element, '[role="alert"]'));
+      assert.lengthOf(element.repos, 1);
+      // The response is not a persistent frontend capability flag.
+      await search('regex:test.*');
+      assert.equal(repoStub.lastCall.args[0], 'regex:test.*');
+      assert.isNotOk(query(element, '[role="alert"]'));
+    });
+
+    test('explains disabled regex searches when the request rejects', async () => {
+      const repoStub = stubRestApi('getRepos');
+      repoStub
+        .onFirstCall()
+        .rejects(new Error('Error 405: r option is disabled'));
+      repoStub.onSecondCall().callsFake((_filter, _limit, _offset, errFn) => {
+        errFn?.(new Response('r option is disabled', {status: 400}));
+        return Promise.reject(new Error('Request failed'));
+      });
+      repoStub.onThirdCall().callsFake((_filter, _limit, _offset, errFn) => {
+        errFn?.(new Response('r option is disabled', {status: 405}));
+        return Promise.reject(new Error('Request failed'));
+      });
+      for (const filter of ['regex:test.*', 'regex:other.*', 'regex:third.*']) {
+        await search(filter);
+        assert.equal(
+          queryAndAssert(element, '.queryErrorMessage').textContent?.trim(),
+          'Searching with regex: is disabled on this Gerrit server.'
+        );
+        assert.isFalse(element.loading);
+      }
+    });
+
+    test('does not treat unrelated HTTP 405 errors as disabled regex searches', async () => {
+      const repoStub = stubRestApi('getRepos');
+      repoStub.onFirstCall().callsFake((_filter, _limit, _offset, errFn) => {
+        errFn?.(new Response('Method Not Allowed', {status: 405}));
+        return Promise.resolve(undefined);
+      });
+      repoStub
+        .onSecondCall()
+        .rejects(new Error('HTTP 405: Method Not Allowed'));
+      for (const filter of ['regex:test', 'regex:other']) {
+        await search(filter);
+        assert.equal(
+          queryAndAssert(element, '.queryErrorMessage').textContent?.trim(),
+          'Unable to load repositories. Please try again.'
+        );
+        assert.isFalse(element.loading);
+      }
+    });
+
+    test('distinguishes invalid regex syntax from a disabled regex option', async () => {
+      stubRestApi('getRepos').callsFake((_filter, _limit, _offset, errFn) => {
+        errFn?.(new Response('Invalid regular expression', {status: 400}));
+        return Promise.resolve(undefined);
+      });
+      await search('regex:[');
+      assert.equal(
+        queryAndAssert(element, '.queryErrorMessage').textContent?.trim(),
+        'Invalid repository search query.'
+      );
+      assert.equal(
+        queryAndAssert(element, '.queryErrorDetails').textContent?.trim(),
+        'Invalid regular expression'
+      );
+    });
+
+    test('explains disabled state queries without sending a project request', async () => {
+      disableStatePredicate();
+      const repoStub = stubRestApi('getRepos').resolves([]);
+      for (const filter of [
+        'state:active',
+        'name:test state:read-only',
+        'prefix:g state:hidden',
+      ]) {
+        await search(filter);
+        assert.include(
+          queryAndAssert(element, '[role="alert"]').textContent ?? '',
+          'Searching with state: is disabled on this Gerrit server.'
+        );
+        assert.include(
+          queryAndAssert(element, '[role="alert"]').textContent ?? '',
+          'Remove state: from the search and try again.'
+        );
+        assert.isNotOk(query(element, '#repositoryStateFilter'));
+        assert.isFalse(element.loading);
+      }
+      sinon.assert.notCalled(repoStub);
+      await search('custom:test');
+      sinon.assert.calledOnce(repoStub);
+      assert.isNotOk(query(element, '[role="alert"]'));
+    });
+
+    test('allows regex patterns even when state queries are disabled', async () => {
+      disableStatePredicate();
+      const repoStub = stubRestApi('getRepos').resolves([]);
+      await search('repo-status:HIDDEN:regex:(?:state:active|test).*');
+      assert.equal(repoStub.lastCall.args[0], 'regex:(?:state:active|test).*');
+      assert.equal(repoStub.lastCall.args[5], RepoState.HIDDEN);
+      assert.isNotOk(query(element, '[role="alert"]'));
+      repoStub.rejects(new Error('Enter a value after the colon.'));
+      await search('regex:');
+      sinon.assert.calledTwice(repoStub);
+      assert.equal(
+        queryAndAssert(element, '.queryErrorMessage').textContent?.trim(),
+        'Enter a value after the colon.'
+      );
+      assert.isFalse(element.loading);
+    });
+
+    test('keeps a regex search when selecting Hidden', async () => {
+      const repoStub = stubRestApi('getRepos').resolves([]);
+      await search('regex:test.*');
+      const list = queryAndAssert<GrListView>(element, 'gr-list-view');
+      const select = queryAndAssert<MdOutlinedSelect>(
+        element,
+        '#repositoryStateFilter'
+      );
+      await list.updateComplete;
+      await select.updateComplete;
+      select.value = RepoState.HIDDEN;
+      select.dispatchEvent(
+        new Event('change', {bubbles: true, composed: true})
+      );
+      assert.equal(list.filter, 'repo-status:HIDDEN:regex:test.*');
+      await search(list.filter ?? '');
+      assert.equal(repoStub.lastCall.args[0], 'regex:test.*');
+      assert.equal(repoStub.lastCall.args[5], RepoState.HIDDEN);
+      assert.isNotOk(query(element, '[role="alert"]'));
+    });
+
+    test('forwards regex searches with a typed state', async () => {
+      const repoStub = stubRestApi('getRepos').resolves([]);
+      for (const filter of [
+        'regex:test.* state:hidden',
+        'state:hidden regex:test.*',
+      ]) {
+        await search(filter);
+        assert.equal(repoStub.lastCall.args[0], filter);
+        assert.isNull(repoStub.lastCall.args[5]);
+        assert.isNotOk(query(element, '[role="alert"]'));
+      }
+    });
+
+    test('rejects typed regex states when the state predicate is disabled', async () => {
+      disableStatePredicate();
+      const repoStub = stubRestApi('getRepos').resolves([]);
+      for (const filter of [
+        'regex:test.* state:hidden',
+        'state:hidden regex:test.*',
+      ]) {
+        await search(filter);
+        assert.include(
+          queryAndAssert(element, '[role="alert"]').textContent ?? '',
+          'Searching with state: is disabled on this Gerrit server.'
+        );
+      }
+      sinon.assert.notCalled(repoStub);
+    });
+
+    test('keeps unsupported operator and hidden state errors distinct', async () => {
+      const repoStub = stubRestApi('getRepos');
+      repoStub
+        .onFirstCall()
+        .rejects(new Error('Unsupported operator test:test'));
+      repoStub
+        .onSecondCall()
+        .rejects(
+          new Error('This filter is not supported for hidden repositories.')
+        );
+      repoStub.onThirdCall().resolves([]);
+      await search('test:test');
+      assert.equal(
+        queryAndAssert(element, '.queryErrorMessage').textContent?.trim(),
+        'Unsupported project search operator: test.'
+      );
+      await search('repo-status:HIDDEN:description:test');
+      assert.equal(
+        queryAndAssert(element, '.queryErrorMessage').textContent?.trim(),
+        'This filter is not supported for hidden repositories.'
+      );
+      await search('repo-status:HIDDEN:regex:test.*');
+      assert.isNotOk(query(element, '[role="alert"]'));
+      assert.equal(
+        queryAndAssert(element, '.emptyRow td').textContent?.trim(),
+        'No matching repositories found.'
+      );
+    });
+
+    test('allows literal state text inside a quoted query', async () => {
+      disableStatePredicate();
+      const repoStub = stubRestApi('getRepos').resolves([]);
+      await search('description:"contains state:active"');
+      sinon.assert.calledOnce(repoStub);
+      assert.isNotOk(query(element, '[role="alert"]'));
+    });
+
+    test('allows name status filters when the indexed predicate is disabled', async () => {
+      disableStatePredicate();
+      const repoStub = stubRestApi('getRepos');
+      repoStub.onFirstCall().resolves([]);
+      repoStub.onSecondCall().resolves(createRepoList('g', 1));
+      repoStub.onThirdCall().callsFake((_filter, _limit, _offset, errFn) => {
+        errFn?.(new Response('state operator is disabled', {status: 400}));
+        return Promise.resolve(undefined);
+      });
+      await search('repo-status:READ_ONLY:test');
+      await search('repo-status:HIDDEN:prefix:g');
+      assert.equal(repoStub.lastCall.args[0], 'prefix:g');
+      assert.equal(repoStub.lastCall.args[5], RepoState.HIDDEN);
+      assert.lengthOf(element.repos, 1);
+      assert.equal(repoStub.callCount, 2);
+      assert.isNotOk(query(element, '[role="alert"]'));
+      await search('repo-status:READ_ONLY:custom:test');
+      assert.equal(repoStub.callCount, 3);
+      assert.include(
+        queryAndAssert(element, '[role="alert"]').textContent ?? '',
+        'Invalid repository search query.'
+      );
+    });
+
+    test('forwards malformed queries to Gerrit and clears errors on success', async () => {
+      const repoStub = stubRestApi('getRepos');
+      repoStub.onFirstCall().callsFake((_filter, _limit, _offset, errFn) => {
+        errFn?.(
+          new Response("line 1:0 no viable alternative at input 'state'", {
+            status: 400,
+          })
+        );
+        return Promise.resolve(undefined);
+      });
+      repoStub.onSecondCall().resolves(createRepoList('test', 1));
+      await search('name:(test)');
+      assert.equal(repoStub.firstCall.args[0], 'name:(test)');
+      assert.include(
+        queryAndAssert(element, '[role="alert"]').textContent ?? '',
+        'Invalid repository search query.'
+      );
+      assert.notInclude(
+        queryAndAssert(element, '[role="alert"]').textContent ?? '',
+        'no viable alternative'
+      );
+      await search('test');
+      assert.isNotOk(query(element, '[role="alert"]'));
+      assert.lengthOf(element.repos, 1);
+    });
+
+    test('explains a missing query value without validating operator names', async () => {
+      const repoStub = stubRestApi('getRepos');
+      for (const filter of ['test:', 'example:', 'hello: ', 'custom_plugin:']) {
+        repoStub.callsFake((_filter, _limit, _offset, errFn) => {
+          errFn?.(
+            new Response('line 1:5 no viable alternative', {status: 400})
+          );
+          return Promise.resolve(undefined);
+        });
+        await search(filter);
+        assert.equal(
+          queryAndAssert(element, '.queryErrorMessage').textContent?.trim(),
+          'Enter a value after the colon.'
+        );
+        assert.isNotOk(query(element, '.queryErrorDetails'));
+        assert.equal(
+          queryAndAssert(element, '[role="alert"]').textContent?.trim(),
+          'Enter a value after the colon.'
+        );
+        assert.isFalse(element.loading);
+      }
+      assert.equal(repoStub.callCount, 4);
+      repoStub.resolves([]);
+      // Even a trailing colon may be accepted by the backend.
+      await search('custom_plugin:');
+      assert.isNotOk(query(element, '[role="alert"]'));
+      // Quoted values ending in a colon are not incomplete queries.
+      await search('custom_plugin:"test:"');
+      assert.equal(repoStub.lastCall.args[0], 'custom_plugin:"test:"');
+      await search('custom_plugin:value\\:');
+      assert.equal(repoStub.lastCall.args[0], 'custom_plugin:value\\:');
+      assert.isNotOk(query(element, '[role="alert"]'));
+    });
+
+    test('shows consistent error text styles and distinguishes invalid searches', async () => {
+      const repoStub = stubRestApi('getRepos');
+      repoStub.onFirstCall().callsFake((_filter, _limit, _offset, errFn) => {
+        errFn?.(
+          new Response("line 1:6 no viable alternative at input ')'", {
+            status: 400,
+          })
+        );
+        return Promise.resolve(undefined);
+      });
+      repoStub.onSecondCall().resolves([]);
+      await search('name:)');
+      const message = getComputedStyle(
+        queryAndAssert(element, '.queryErrorMessage')
+      );
+      const details = getComputedStyle(
+        queryAndAssert(element, '.queryErrorDetails')
+      );
+      assert.equal(message.color, details.color);
+      assert.equal(message.fontSize, details.fontSize);
+      assert.equal(message.fontWeight, details.fontWeight);
+      assert.equal(message.lineHeight, details.lineHeight);
+      assert.equal(details.whiteSpace, 'normal');
+      const errorColor = message.color;
+      const errorFontSize = message.fontSize;
+      const errorFontWeight = message.fontWeight;
+      assert.equal(
+        errorColor,
+        getComputedStyle(queryAndAssert(element, '.emptyRow td')).color
+      );
+      assert.include(
+        queryAndAssert(element, '[role="alert"]').textContent ?? '',
+        'Invalid repository search query.'
+      );
+      await search('state:hidden');
+      assert.isNotOk(query(element, '[role="alert"]'));
+      const empty = queryAndAssert(element, '.emptyRow td');
+      assert.equal(
+        empty.textContent?.trim(),
+        'No matching repositories found.'
+      );
+      const emptyStyle = getComputedStyle(empty);
+      assert.equal(errorColor, emptyStyle.color);
+      assert.equal(errorFontSize, emptyStyle.fontSize);
+      assert.equal(errorFontWeight, emptyStyle.fontWeight);
+    });
+
+    test('distinguishes a server failure from an invalid search', async () => {
+      stubRestApi('getRepos').callsFake((_filter, _limit, _offset, errFn) => {
+        errFn?.(new Response('Internal Server Error', {status: 500}));
+        return Promise.resolve(undefined);
+      });
+      await search('custom_plugin:value');
+      assert.equal(
+        queryAndAssert(element, '.queryErrorMessage').textContent?.trim(),
+        'Unable to load repositories. Please try again.'
+      );
+      assert.isFalse(element.loading);
+    });
+
+    test('renders an empty state when no repositories match', async () => {
+      stubRestApi('getRepos').resolves([]);
+      await search('missing');
+      assert.equal(
+        queryAndAssert(element, '.emptyRow td').textContent?.trim(),
+        'No matching repositories found.'
+      );
+      assert.isNotOk(query(element, '[role="alert"]'));
+    });
+  });
+
   suite('loading', () => {
     test('correct contents are displayed', async () => {
       assert.isTrue(element.loading);
       assert.equal(element.computeLoadingClass(element.loading), 'loading');
+      assert.isTrue(
+        queryAndAssert(element, '#loading').classList.contains('loading')
+      );
       assert.equal(
-        getComputedStyle(
-          queryAndAssert<HTMLTableRowElement>(element, '#loading')
-        ).display,
-        'block'
+        queryAndAssert(element, '#list').getAttribute('aria-busy'),
+        'true'
       );
 
       element.loading = false;
@@ -597,21 +1837,24 @@ suite('gr-repo-list tests', () => {
 
       await element.updateComplete;
       assert.equal(element.computeLoadingClass(element.loading), '');
+      assert.isFalse(
+        queryAndAssert(element, '#loading').classList.contains('loading')
+      );
       assert.equal(
-        getComputedStyle(
-          queryAndAssert<HTMLTableRowElement>(element, '#loading')
-        ).display,
-        'none'
+        queryAndAssert(element, '#list').getAttribute('aria-busy'),
+        'false'
       );
     });
   });
 
   suite('create new', () => {
-    test('handleCreateClicked called when create-clicked fired', () => {
+    test('handleCreateClicked called when create-clicked fired', async () => {
       const handleCreateClickedStub = sinon.stub(
         element,
         'handleCreateClicked'
       );
+      element.requestUpdate();
+      await element.updateComplete;
       queryAndAssert<GrListView>(element, 'gr-list-view').dispatchEvent(
         new CustomEvent('create-clicked', {
           composed: true,

@@ -81,6 +81,24 @@
       "parentUuid": "a9302298_7ddbb555",
       "revId": "f83a05c0604e7dc900a91ea3ee9d3e9d22ff7ef0",
       "serverId": "173816e5-2b9a-37c3-8a2e-48639d4f1153"
+    },
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "5bdd03c1_857beb4a",
+        "filename": "polygerrit-ui/app/elements/shared/gr-formatted-text/gr-formatted-text.ts",
+        "patchSetId": 4
+      },
+      "lineNbr": 394,
+      "author": {
+        "id": 1006192
+      },
+      "writtenOn": "2026-12-04T06:19:58Z",
+      "side": 1,
+      "message": "\u003e Done, for all rendered images.\n\nThe addition is made after the render completes, which means the browser could still make the request without the policy in place and leak the referrer to the backend.",
+      "parentUuid": "20ee9017_31f828d1",
+      "revId": "f83a05c0604e7dc900a91ea3ee9d3e9d22ff7ef0",
+      "serverId": "173816e5-2b9a-37c3-8a2e-48639d4f1153"
     }
   ]
 }

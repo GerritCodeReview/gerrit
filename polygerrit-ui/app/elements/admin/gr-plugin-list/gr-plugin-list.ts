@@ -3,8 +3,8 @@
  * Copyright 2017 Google LLC
  * SPDX-License-Identifier: Apache-2.0
  */
-import '../../shared/gr-list-view/gr-list-view';
 import '../../shared/gr-icon/gr-icon';
+import '../../shared/gr-list-view/gr-list-view';
 import {ListLayoutController} from '../../shared/gr-list-view/gr-list-view';
 import {PluginInfo} from '../../../types/common';
 import {firePageError, fireTitleChange} from '../../../utils/event-util';
@@ -320,10 +320,10 @@ export class GrPluginList extends LitElement {
           display: grid;
           grid-template-columns: minmax(0, 1fr) auto;
           isolation: isolate;
-          margin-block-end: 6px;
+          margin-block-end: var(--list-card-gap);
           max-width: 100%;
           min-width: 0;
-          padding: 8px;
+          padding: var(--list-card-padding);
           position: relative;
           row-gap: 2px;
           width: 100%;
@@ -501,7 +501,7 @@ export class GrPluginList extends LitElement {
 
         :host([narrow-layout]) .genericList tr.table {
           column-gap: 8px;
-          padding: 8px;
+          padding: var(--list-card-padding);
         }
 
         :host([narrow-layout]) .genericList tr.table.linked {
@@ -581,7 +581,7 @@ export class GrPluginList extends LitElement {
 
         :host([desktop-layout]) .genericList th,
         :host([desktop-layout]) .genericList td {
-          padding: 8px 12px;
+          padding: var(--list-row-padding);
           text-align: start;
           vertical-align: middle;
         }
@@ -593,7 +593,7 @@ export class GrPluginList extends LitElement {
           font-weight: var(--font-weight-medium);
           line-height: 20px;
           overflow-wrap: anywhere;
-          padding-block: 8px;
+          padding: var(--list-header-padding);
         }
 
         :host([desktop-layout]) .genericList td {

@@ -11,17 +11,17 @@ import * as sinon from 'sinon';
 import '../../../test/common-test-setup';
 import './gr-repo-list';
 import {
+  buildRepoListFilter,
   GrRepoList,
   parseRepoListFilter,
-  buildRepoListFilter,
 } from './gr-repo-list';
 import {
   mockPromise,
   query,
   queryAll,
   queryAndAssert,
-  stubRestApi,
   stubFlags as stubExperimentFlags,
+  stubRestApi,
 } from '../../../test/test-utils';
 import {
   ProjectInfoWithName,
@@ -140,7 +140,7 @@ suite('gr-repo-list tests', () => {
         await Promise.all(
           Array.from(
             select.querySelectorAll<MdSelectOption>('md-select-option')
-          ).map((option) => option.updateComplete)
+          ).map(option => option.updateComplete)
         );
         await select.updateComplete;
         // prettier-ignore
@@ -839,9 +839,9 @@ suite('gr-repo-list tests', () => {
         const chips = Array.from(
           queryAll<MdAssistChip>(browsers, 'md-assist-chip')
         );
-        await Promise.all(chips.map((chip) => chip.updateComplete));
+        await Promise.all(chips.map(chip => chip.updateComplete));
         assert.deepEqual(
-          chips.map((chip) => chip.label),
+          chips.map(chip => chip.label),
           ['Gitiles', 'GitHub', 'GitLab', 'GitWeb']
         );
         assert.equal(getComputedStyle(browsers).flexWrap, 'wrap');
@@ -1110,7 +1110,7 @@ suite('gr-repo-list tests', () => {
           'Status'
         );
         assert.deepEqual(
-          Array.from(queryAll(element, 'td.status .repoStatus')).map((status) =>
+          Array.from(queryAll(element, 'td.status .repoStatus')).map(status =>
             status.textContent?.trim()
           ),
           ['Active', 'Read only']
@@ -1151,7 +1151,7 @@ suite('gr-repo-list tests', () => {
         assert.deepEqual(
           Array.from(
             select.querySelectorAll<MdSelectOption>('md-select-option')
-          ).map((option) => option.value),
+          ).map(option => option.value),
           ['', RepoState.ACTIVE, RepoState.READ_ONLY, RepoState.HIDDEN]
         );
         assert.deepEqual(parseRepoListFilter(), {
@@ -1476,10 +1476,7 @@ suite('gr-repo-list tests', () => {
           errFn?.(new Response('r option is disabled\n', {status: 405}));
           return Promise.resolve(undefined);
         });
-        for (const filter of [
-          '^test',
-          'repo-status:HIDDEN:^test.*',
-        ]) {
+        for (const filter of ['^test', 'repo-status:HIDDEN:^test.*']) {
           await search(filter);
           assert.equal(
             queryAndAssert(element, '.queryErrorMessage').textContent?.trim(),
@@ -1520,11 +1517,7 @@ suite('gr-repo-list tests', () => {
           errFn?.(new Response('r option is disabled', {status: 405}));
           return Promise.reject(new Error('Request failed'));
         });
-        for (const filter of [
-          '^test.*',
-          '^other.*',
-          '^third.*',
-        ]) {
+        for (const filter of ['^test.*', '^other.*', '^third.*']) {
           await search(filter);
           assert.equal(
             queryAndAssert(element, '.queryErrorMessage').textContent?.trim(),
@@ -1599,13 +1592,12 @@ suite('gr-repo-list tests', () => {
         disableStatePredicate();
         const repoStub = stubRestApi('getRepos').resolves([]);
         await search('repo-status:HIDDEN:^(?:state:active|test).*');
-        assert.equal(
-          repoStub.lastCall.args[0],
-          '^(?:state:active|test).*'
-        );
+        assert.equal(repoStub.lastCall.args[0], '^(?:state:active|test).*');
         assert.equal(repoStub.lastCall.args[5], RepoState.HIDDEN);
         assert.isNotOk(query(element, '[role="alert"]'));
-        repoStub.rejects(new RepoSearchError(RepoSearchErrorCode.MISSING_REGEX));
+        repoStub.rejects(
+          new RepoSearchError(RepoSearchErrorCode.MISSING_REGEX)
+        );
         await search('^');
         sinon.assert.calledTwice(repoStub);
         assert.equal(
@@ -2533,10 +2525,7 @@ suite('gr-repo-list tests', () => {
       });
 
       test('handleCreateRepo called when confirm fired', () => {
-        const handleCreateRepoStub = sinon.stub(
-          element,
-          'handleCreateRepo'
-        );
+        const handleCreateRepoStub = sinon.stub(element, 'handleCreateRepo');
         queryAndAssert<GrDialog>(element, '#createDialog').dispatchEvent(
           new CustomEvent('confirm', {
             composed: true,

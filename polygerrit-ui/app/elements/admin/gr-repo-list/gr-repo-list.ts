@@ -3,7 +3,7 @@
  * Copyright 2017 Google LLC
  * SPDX-License-Identifier: Apache-2.0
  */
-import {repoListStyles, repoListLegacyStyles} from './gr-repo-list-styles';
+import {repoListLegacyStyles, repoListStyles} from './gr-repo-list-styles';
 import {ViewportLayoutController} from '../../lit/viewport-layout-controller';
 import {getSafeAdminWebLinkUrl} from '../../../utils/admin-web-link-util';
 import '../../shared/gr-icon/gr-icon';
@@ -613,9 +613,8 @@ export class GrRepoList extends LitElement {
               Description
             </th>
 
-            ${
-              this.loggedIn
-                ? html`
+            ${this.loggedIn
+              ? html`
                   <th
                     class="actions topHeader"
                     scope="col"
@@ -623,8 +622,7 @@ export class GrRepoList extends LitElement {
                     aria-label="Actions"
                   ></th>
                 `
-                : nothing
-            }
+              : nothing}
           </tr>
         </thead>
 
@@ -640,32 +638,26 @@ export class GrRepoList extends LitElement {
 
         <tbody class=${this.computeLoadingClass(this.loading)} role="rowgroup">
           ${this.renderRepoList()}
-          ${
-            !this.loading && !this.repos.length
-              ? html`
+          ${!this.loading && !this.repos.length
+            ? html`
                 <tr class="emptyRow" role="row">
                   <td colspan=${columnCount} role="cell">
-                    ${
-                      this.queryError
-                        ? html`<span class="queryError" role="alert">
+                    ${this.queryError
+                      ? html`<span class="queryError" role="alert">
                           <span class="queryErrorMessage">
                             ${this.queryError}
                           </span>
-                          ${
-                            this.queryErrorDetails
-                              ? html`<span class="queryErrorDetails">
+                          ${this.queryErrorDetails
+                            ? html`<span class="queryErrorDetails">
                                 ${this.queryErrorDetails}
                               </span>`
-                              : nothing
-                          }
+                            : nothing}
                         </span>`
-                        : 'No matching repositories found.'
-                    }
+                      : 'No matching repositories found.'}
                   </td>
                 </tr>
               `
-              : nothing
-          }
+            : nothing}
         </tbody>
       </table>
     `;
@@ -709,15 +701,13 @@ export class GrRepoList extends LitElement {
           ${item.description || html`<span class="emptyValue">—</span>`}
         </td>
 
-        ${
-          this.loggedIn
-            ? html`
+        ${this.loggedIn
+          ? html`
               <td class="actions" role="cell">
                 ${this.renderRepoCreateChangeButton(item, createChangeDisabled)}
               </td>
             `
-            : nothing
-        }
+          : nothing}
       </tr>
     `;
   }
@@ -786,9 +776,8 @@ export class GrRepoList extends LitElement {
 
     return html`
       <div class="desktopBrowserLinks">
-        ${
-          webLinks.length
-            ? html`
+        ${webLinks.length
+          ? html`
               <md-chip-set
                 class="repositoryChips"
                 aria-label="Repository browsers for ${item.name}"
@@ -796,13 +785,11 @@ export class GrRepoList extends LitElement {
                 ${webLinks}
               </md-chip-set>
             `
-            : html`<span class="emptyValue">—</span>`
-        }
+          : html`<span class="emptyValue">—</span>`}
       </div>
       <div class="mobileActionRow">
-        ${
-          webLinks.length
-            ? html`
+        ${webLinks.length
+          ? html`
               <md-chip-set
                 class="repositoryChips mobileRepositoryChips"
                 aria-label="Repository browsers for ${item.name}"
@@ -810,15 +797,12 @@ export class GrRepoList extends LitElement {
                 ${webLinks}
               </md-chip-set>
             `
-            : nothing
-        }
+          : nothing}
         <div class="mobileChangeActions">
           ${this.renderViewChangesLink(item.name)}
-          ${
-            this.loggedIn
-              ? this.renderRepoCreateChangeButton(item, createChangeDisabled)
-              : nothing
-          }
+          ${this.loggedIn
+            ? this.renderRepoCreateChangeButton(item, createChangeDisabled)
+            : nothing}
         </div>
       </div>
     `;
@@ -882,17 +866,15 @@ export class GrRepoList extends LitElement {
         title=${info.tooltip ?? info.name}
         touch-target="none"
       >
-        ${
-          imageUrl
-            ? html` <img slot="icon" src=${imageUrl} alt="" /> `
-            : html`
+        ${imageUrl
+          ? html` <img slot="icon" src=${imageUrl} alt="" /> `
+          : html`
               <gr-icon
                 slot="icon"
                 icon="open_in_new"
                 aria-hidden="true"
               ></gr-icon>
-            `
-        }
+            `}
       </md-assist-chip>
     `;
   }

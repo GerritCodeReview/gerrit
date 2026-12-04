@@ -74,6 +74,111 @@ export class GrRepoPluginConfig extends LitElement {
         section.section.ARRAY .title {
           padding-top: var(--spacing-m);
         }
+
+        :host {
+          display: block;
+          min-width: 0;
+
+          --view-background-color: var(--repo-card-surface);
+          --select-background-color: var(--repo-card-surface);
+        }
+
+        :host .gr-form-styles fieldset {
+          border: 0;
+          margin: 0;
+          min-width: 0;
+          padding: 0;
+        }
+
+        /*
+         * The surrounding repository card already supplies the
+         * plugin's heading.
+         */
+        :host([admin-card]) .gr-form-styles h4 {
+          display: none;
+        }
+
+        :host .gr-form-styles section.section {
+          align-items: center;
+          border-top: 1px solid var(--repo-card-border);
+          box-sizing: border-box;
+          display: grid;
+          gap: 24px;
+          grid-template-columns: minmax(0, 1fr) minmax(0, 36%);
+          margin: 0;
+          min-height: 64px;
+          min-width: 0;
+          padding: 12px;
+        }
+
+        :host .gr-form-styles section.ARRAY {
+          align-items: start;
+        }
+
+        :host .gr-form-styles section.section .title {
+          color: var(--primary-text-color);
+          font-weight: var(--font-weight-medium, 500);
+          line-height: 20px;
+          min-width: 0;
+          overflow-wrap: anywhere;
+          padding: 0;
+          width: auto;
+        }
+
+        :host .gr-form-styles .value {
+          display: flex;
+          flex-direction: column;
+          gap: 6px;
+          margin: 0;
+          min-width: 0;
+          width: 100%;
+        }
+
+        :host .inherited {
+          color: var(--deemphasized-text-color);
+          font-size: 12px;
+          line-height: 18px;
+          margin: 0;
+          overflow-wrap: anywhere;
+        }
+
+        :host :is(select, md-outlined-select, md-outlined-text-field) {
+          box-sizing: border-box;
+          max-width: 100%;
+          min-width: 0;
+          width: 100%;
+        }
+
+        :host select {
+          font: inherit;
+          min-height: 36px;
+          padding: 6px 12px;
+        }
+
+        :host md-switch {
+          align-self: flex-start;
+        }
+
+        :host gr-plugin-config-array-editor {
+          display: block;
+          min-width: 0;
+          width: 100%;
+        }
+
+        @media only screen and (max-width: 53em) {
+          :host .gr-form-styles section.section {
+            gap: 8px;
+            grid-template-columns: minmax(0, 1fr);
+            padding: 14px 0;
+          }
+
+          :host :is(select, md-outlined-select, md-outlined-text-field) {
+            --md-outlined-field-top-space: 12px;
+            --md-outlined-field-bottom-space: 12px;
+
+            min-height: 44px;
+          }
+        }
       `,
     ];
   }

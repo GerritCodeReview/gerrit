@@ -7,11 +7,16 @@ import * as sinon from 'sinon';
 import '../../../test/common-test-setup';
 import './gr-permission';
 import {GrPermission} from './gr-permission';
-import {query, stubRestApi, waitEventLoop} from '../../../test/test-utils';
+import {
+  query,
+  queryAll,
+  queryAndAssert,
+  stubRestApi,
+  waitEventLoop,
+} from '../../../test/test-utils';
 import {GitRef, GroupId, GroupName} from '../../../types/common';
 import {PermissionAction} from '../../../constants/constants';
 import {GrAutocomplete} from '../../shared/gr-autocomplete/gr-autocomplete';
-import {queryAndAssert} from '../../../test/test-utils';
 import {GrRuleEditor} from '../gr-rule-editor/gr-rule-editor';
 import {GrButton} from '../../shared/gr-button/gr-button';
 import {assert, fixture, html} from '@open-wc/testing';
@@ -338,6 +343,15 @@ suite('gr-permission tests', () => {
       element.setupValues();
       await element.updateComplete;
       await waitEventLoop();
+      await Promise.all([
+        ...Array.from(
+          queryAll<GrButton>(element, 'gr-button'),
+          button => button.updateComplete
+        ),
+        queryAndAssert<MdSwitch>(element, '#exclusiveToggle').updateComplete,
+        queryAndAssert<GrAutocomplete>(element, '#groupAutocomplete')
+          .updateComplete,
+      ]);
     });
 
     test('render', () => {
@@ -350,6 +364,7 @@ suite('gr-permission tests', () => {
                 <span class="title">
                   Priority
                   <a
+                    aria-label="Permission documentation"
                     href="/Documentation/access-control.html#category_review_labels"
                     rel="noopener noreferrer"
                     target="_blank"
@@ -358,8 +373,14 @@ suite('gr-permission tests', () => {
                   </a>
                 </span>
                 <div class="right">
-                  <md-switch disabled="" id="exclusiveToggle"> </md-switch>
-                  Not Exclusive
+                  <div class="exclusiveControl">
+                    <md-switch
+                      data-aria-label="Exclusive permission"
+                      disabled=""
+                      id="exclusiveToggle"
+                    ></md-switch>
+                    <span>Not Exclusive</span>
+                  </div>
                   <gr-button
                     aria-disabled="false"
                     id="removeBtn"
@@ -367,24 +388,32 @@ suite('gr-permission tests', () => {
                     role="button"
                     tabindex="0"
                   >
-                    Remove
+                    <span class="buttonContent">
+                      <gr-icon icon="delete" aria-hidden="true"></gr-icon>
+                      <span>Remove</span>
+                    </span>
                   </gr-button>
                 </div>
               </div>
               <div class="rules">
-                <gr-rule-editor> </gr-rule-editor>
-                <gr-rule-editor> </gr-rule-editor>
+                <gr-rule-editor compact=""></gr-rule-editor>
+                <gr-rule-editor compact=""></gr-rule-editor>
                 <div id="addRule">
-                  <gr-autocomplete
-                    id="groupAutocomplete"
-                    placeholder="Add group"
-                  >
-                  </gr-autocomplete>
+                  <div class="addGroupField">
+                    <gr-icon icon="group_add" aria-hidden="true"></gr-icon>
+                    <gr-autocomplete
+                      id="groupAutocomplete"
+                      placeholder="Add group"
+                    ></gr-autocomplete>
+                  </div>
                 </div>
               </div>
             </div>
             <div id="deletedContainer">
-              <span> Priority was deleted </span>
+              <span class="deletedPermission">
+                <gr-icon icon="delete" aria-hidden="true"></gr-icon>
+                <span> Priority was deleted </span>
+              </span>
               <gr-button
                 aria-disabled="false"
                 id="undoRemoveBtn"
@@ -392,12 +421,137 @@ suite('gr-permission tests', () => {
                 role="button"
                 tabindex="0"
               >
-                Undo
+                <span class="buttonContent">
+                  <gr-icon icon="undo" aria-hidden="true"></gr-icon>
+                  <span>Undo</span>
+                </span>
               </gr-button>
             </div>
           </section>
         `
       );
+    });
+
+    test('read-only controls and compact rule editors', async () => {
+      const toggle = queryAndAssert<MdSwitch>(element, '#exclusiveToggle');
+      assert.isTrue(toggle.disabled);
+      assert.equal(
+        getComputedStyle(queryAndAssert(element, '#addRule')).display,
+        'none'
+      );
+      assert.equal(
+        getComputedStyle(queryAndAssert(element, '#removeBtn')).display,
+        'none'
+      );
+      assert.isTrue(
+        Array.from(queryAll(element, 'gr-rule-editor')).every(editor =>
+          editor.hasAttribute('compact')
+        )
+      );
+      element.editing = true;
+      await element.updateComplete;
+      await toggle.updateComplete;
+      assert.isFalse(toggle.disabled);
+      assert.notEqual(
+        getComputedStyle(queryAndAssert(element, '#addRule')).display,
+        'none'
+      );
+      assert.notEqual(
+        getComputedStyle(queryAndAssert(element, '#removeBtn')).display,
+        'none'
+      );
+      assert.isTrue(
+        Array.from(queryAll(element, 'gr-rule-editor')).every(
+          editor => !editor.hasAttribute('compact')
+        )
+      );
+    });
+
+    test('add group autocomplete has the configured focus and offset', () => {
+      const autocomplete = queryAndAssert<GrAutocomplete>(
+        element,
+        '#groupAutocomplete'
+      );
+      assert.isTrue(autocomplete.showBlueFocusBorder);
+      assert.equal(autocomplete.verticalOffset, 37);
+    });
+
+    test('adding a duplicate encoded group leaves existing rules unchanged', async () => {
+      element.editing = true;
+      await element.updateComplete;
+      const original = structuredClone(element.permission!.value.rules);
+      const modifiedHandler = sinon.stub();
+      element.addEventListener('access-modified', modifiedHandler);
+      await element.handleAddRuleItem({
+        detail: {value: 'global%3AProject-Owners'},
+      } as CustomEvent<AutocompleteCommitEventDetail>);
+      await element.updateComplete;
+      assert.deepEqual(element.permission!.value.rules, original);
+      assert.lengthOf(element.rules!, 2);
+      assert.isFalse(modifiedHandler.called);
+    });
+
+    test('replacement rule values update the permission payload', async () => {
+      element.editing = true;
+      await element.updateComplete;
+      const previous = element.rules![0];
+      const other = element.rules![1];
+      const value = {
+        action: PermissionAction.DENY,
+        min: -1,
+        max: 1,
+        modified: true,
+      };
+      queryAndAssert<GrRuleEditor>(element, 'gr-rule-editor').dispatchEvent(
+        new CustomEvent('rule-changed', {
+          detail: {value: {id: previous.id, value}},
+          bubbles: true,
+          composed: true,
+        })
+      );
+      await element.updateComplete;
+      assert.lengthOf(element.rules!, 2);
+      assert.strictEqual(element.rules![0].value, value);
+      assert.strictEqual(element.permission!.value.rules[previous.id], value);
+      assert.strictEqual(element.rules![1], other);
+      assert.strictEqual(
+        element.permission!.value.rules[other.id],
+        other.value
+      );
+      assert.isTrue(element.groupsWithRules![previous.id]);
+    });
+
+    test('ignores a rule change without a replacement value', async () => {
+      const original = structuredClone(element.permission!.value.rules);
+      queryAndAssert<GrRuleEditor>(element, 'gr-rule-editor').dispatchEvent(
+        new CustomEvent('rule-changed', {
+          detail: {value: undefined},
+          bubbles: true,
+          composed: true,
+        })
+      );
+      await element.updateComplete;
+      assert.lengthOf(element.rules!, 2);
+      assert.deepEqual(element.permission!.value.rules, original);
+    });
+
+    test('reverting an originally exclusive permission clears modified', async () => {
+      element.permission!.value.exclusive = true;
+      element.setupValues();
+      element.editing = true;
+      await element.updateComplete;
+      const toggle = queryAndAssert<MdSwitch>(element, '#exclusiveToggle');
+      await toggle.updateComplete;
+      assert.isTrue(toggle.selected);
+      toggle.click();
+      await element.updateComplete;
+      assert.isTrue(element.permission!.value.modified);
+      assert.isFalse(element.permission!.value.exclusive);
+      await toggle.updateComplete;
+      toggle.click();
+      await element.updateComplete;
+      assert.isTrue(element.permission!.value.exclusive);
+      assert.isFalse(element.permission!.value.modified);
     });
 
     test('adding a rule', async () => {
@@ -406,6 +560,8 @@ suite('gr-permission tests', () => {
       element.groups = {};
       await element.updateComplete;
 
+      element.editing = true;
+      await element.updateComplete;
       queryAndAssert<GrAutocomplete>(element, '#groupAutocomplete').text =
         'ldap/tests te.st';
       const e = {
@@ -413,7 +569,6 @@ suite('gr-permission tests', () => {
           value: 'ldap:CN=test+te.st',
         },
       } as CustomEvent<AutocompleteCommitEventDetail>;
-      element.editing = true;
       assert.equal(element.rules!.length, 2);
       assert.equal(Object.keys(element.groupsWithRules!).length, 2);
       await element.handleAddRuleItem(e);
@@ -442,26 +597,43 @@ suite('gr-permission tests', () => {
     });
 
     test('removing an added rule', async () => {
-      element.name = 'Priority';
-      element.section = 'refs/*' as GitRef;
+      element.editing = true;
       element.groups = {};
       await element.updateComplete;
-      queryAndAssert<GrAutocomplete>(element, '#groupAutocomplete').text =
-        'new group name';
-      assert.equal(element.rules!.length, 2);
-      queryAndAssert<GrRuleEditor>(element, 'gr-rule-editor').dispatchEvent(
+      const autocomplete = queryAndAssert<GrAutocomplete>(
+        element,
+        '#groupAutocomplete'
+      );
+      autocomplete.text = 'Anonymous Users';
+      await element.handleAddRuleItem({
+        detail: {value: 'global%3AAnonymous-Users'},
+      } as CustomEvent<AutocompleteCommitEventDetail>);
+      await element.updateComplete;
+      assert.lengthOf(element.rules!, 3);
+      const groupId = 'global:Anonymous-Users';
+      const modifiedHandler = sinon.stub();
+      element.addEventListener('access-modified', modifiedHandler);
+      const rule = Array.from(
+        queryAll<GrRuleEditor>(element, 'gr-rule-editor')
+      ).find(editor => editor.groupId === groupId)!;
+      rule.dispatchEvent(
         new CustomEvent('added-rule-removed', {
           composed: true,
           bubbles: true,
         })
       );
-      await waitEventLoop();
-      assert.equal(element.rules!.length, 1);
+      await element.updateComplete;
+      assert.lengthOf(element.rules!, 2);
+      assert.notProperty(element.permission!.value.rules, groupId);
+      assert.notProperty(element.groupsWithRules!, groupId);
+      assert.isTrue(modifiedHandler.calledOnce);
     });
 
     test('removing an added permission', async () => {
       const removeStub = sinon.stub();
       element.addEventListener('added-permission-removed', removeStub);
+      const modifiedHandler = sinon.stub();
+      element.addEventListener('access-modified', modifiedHandler);
       element.editing = true;
       element.name = 'Priority';
       element.section = 'refs/*' as GitRef;
@@ -469,7 +641,11 @@ suite('gr-permission tests', () => {
       await element.updateComplete;
       queryAndAssert<GrButton>(element, '#removeBtn').click();
       await element.updateComplete;
-      assert.isTrue(removeStub.called);
+      assert.isTrue(removeStub.calledOnce);
+      assert.isTrue(element.deleted);
+      assert.isTrue(element.permission!.value.deleted);
+      assert.isTrue(modifiedHandler.calledOnce);
+      assert.isTrue(removeStub.calledBefore(modifiedHandler));
     });
 
     test('removing the permission', async () => {
@@ -480,6 +656,8 @@ suite('gr-permission tests', () => {
 
       const removeStub = sinon.stub();
       element.addEventListener('added-permission-removed', removeStub);
+      const modifiedHandler = sinon.stub();
+      element.addEventListener('access-modified', modifiedHandler);
 
       assert.isFalse(
         queryAndAssert(element, '#permission').classList.contains('deleted')
@@ -491,7 +669,11 @@ suite('gr-permission tests', () => {
         queryAndAssert(element, '#permission').classList.contains('deleted')
       );
       assert.isTrue(element.deleted);
-      queryAndAssert<GrButton>(element, '#undoRemoveBtn').click();
+      assert.isTrue(element.permission!.value.deleted);
+      assert.isTrue(modifiedHandler.calledOnce);
+      const undo = queryAndAssert<GrButton>(element, '#undoRemoveBtn');
+      await undo.updateComplete;
+      undo.click();
 
       await element.updateComplete;
       assert.isFalse(
@@ -499,6 +681,8 @@ suite('gr-permission tests', () => {
       );
       assert.isFalse(element.deleted);
       assert.isFalse(removeStub.called);
+      assert.notProperty(element.permission!.value, 'deleted');
+      assert.isTrue(modifiedHandler.calledTwice);
     });
 
     test('modify a permission', async () => {
@@ -520,6 +704,7 @@ suite('gr-permission tests', () => {
       assert.isFalse(exclusiveToggle.selected);
       assert.equal(getRightText(), 'Not Exclusive Remove');
 
+      await exclusiveToggle.updateComplete;
       exclusiveToggle.click();
       await element.updateComplete;
       assert.isTrue(element.permission!.value.exclusive);
@@ -528,12 +713,15 @@ suite('gr-permission tests', () => {
       assert.isTrue(exclusiveToggle.selected);
       assert.equal(getRightText(), 'Exclusive Remove');
 
+      await exclusiveToggle.updateComplete;
       exclusiveToggle.click();
       await element.updateComplete;
       assert.isFalse(element.permission!.value.exclusive);
+      assert.isFalse(element.permission!.value.modified);
       assert.isFalse(exclusiveToggle.selected);
       assert.equal(getRightText(), 'Not Exclusive Remove');
 
+      await exclusiveToggle.updateComplete;
       exclusiveToggle.click();
       await element.updateComplete;
       assert.isTrue(element.permission!.value.exclusive);
@@ -555,7 +743,9 @@ suite('gr-permission tests', () => {
       element.addEventListener('access-modified', modifiedHandler);
       await element.updateComplete;
       assert.isNotOk(element.permission.value.modified);
-      queryAndAssert<MdSwitch>(element, '#exclusiveToggle').click();
+      const toggle = queryAndAssert<MdSwitch>(element, '#exclusiveToggle');
+      await toggle.updateComplete;
+      toggle.click();
       await element.updateComplete;
       assert.isTrue(element.permission.value.modified);
       assert.isTrue(modifiedHandler.called);

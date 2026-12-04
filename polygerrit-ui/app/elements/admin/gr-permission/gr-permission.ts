@@ -6,6 +6,7 @@
 import '@material/web/switch/switch';
 import '../../shared/gr-autocomplete/gr-autocomplete';
 import '../../shared/gr-button/gr-button';
+import '../../shared/gr-icon/gr-icon';
 import '../gr-rule-editor/gr-rule-editor';
 import {css, html, LitElement, PropertyValues} from 'lit';
 import {
@@ -54,21 +55,16 @@ import {MdSwitch} from '@material/web/switch/switch';
 import {repeat} from 'lit/directives/repeat.js';
 
 const MAX_AUTOCOMPLETE_RESULTS = 20;
-
 const RANGE_NAMES = ['QUERY LIMIT', 'BATCH CHANGES LIMIT'];
-
 type GroupsWithRulesMap = {[ruleId: string]: boolean};
-
 interface ComputedLabelValue {
   value: number;
   text: string;
 }
-
 interface ComputedLabel {
   name: string;
   values: ComputedLabelValue[];
 }
-
 interface GroupSuggestion {
   name: string;
   value: GroupInfo;
@@ -76,54 +72,39 @@ interface GroupSuggestion {
 
 @customElement('gr-permission')
 export class GrPermission extends LitElement {
-  @property({type: String})
-  repo?: RepoName;
+  @property({type: String}) repo?: RepoName;
 
-  @property({type: Object})
-  labels?: LabelNameToLabelTypeInfoMap;
+  @property({type: Object}) labels?: LabelNameToLabelTypeInfoMap;
 
-  @property({type: String})
-  name?: string;
+  @property({type: String}) name?: string;
 
   @property({type: Object})
   permission?: PermissionArrayItem<EditablePermissionInfo>;
 
-  @property({type: Object})
-  groups?: EditableRepoAccessGroups;
+  @property({type: Object}) groups?: EditableRepoAccessGroups;
 
-  @property({type: String})
-  section?: GitRef;
+  @property({type: String}) section?: GitRef;
 
-  @property({type: Boolean})
-  editing = false;
+  @property({type: Boolean}) editing = false;
 
-  @state()
-  private label?: ComputedLabel;
+  @state() private label?: ComputedLabel;
 
-  @state()
-  private groupFilter?: string;
+  @state() private groupFilter?: string;
 
-  @state()
-  private query: AutocompleteQuery;
+  @state() private query: AutocompleteQuery;
 
-  @state()
-  rules?: PermissionArray<EditablePermissionRuleInfo | undefined>;
+  @state() rules?: PermissionArray<EditablePermissionRuleInfo | undefined>;
 
-  @state()
-  groupsWithRules?: GroupsWithRulesMap;
+  @state() groupsWithRules?: GroupsWithRulesMap;
 
-  @state()
-  deleted = false;
+  @state() deleted = false;
 
-  @state()
-  originalExclusiveValue?: boolean;
+  @state() originalExclusiveValue?: boolean;
 
   // private but used in test
-  @state()
-  docsBaseUrl = '';
+  @state() docsBaseUrl = '';
 
-  @query('#groupAutocomplete')
-  private groupAutocomplete!: GrAutocomplete;
+  @query('#groupAutocomplete') private groupAutocomplete!: GrAutocomplete;
 
   private readonly restApiService = getAppContext().restApiService;
 
@@ -147,18 +128,12 @@ export class GrPermission extends LitElement {
 
   override willUpdate(changedProperties: PropertyValues<GrPermission>): void {
     const oldEditing = changedProperties.get('editing');
-    if (oldEditing !== null && oldEditing !== undefined) {
+    if (oldEditing !== null && oldEditing !== undefined)
       this.handleEditingChanged(oldEditing);
-    }
-    if (
-      changedProperties.has('permission') ||
-      changedProperties.has('labels')
-    ) {
+    if (changedProperties.has('permission') || changedProperties.has('labels'))
       this.label = this.computeLabel();
-    }
-    if (changedProperties.has('permission')) {
+    if (changedProperties.has('permission'))
       this.sortPermission(this.permission);
-    }
   }
 
   static override get styles() {
@@ -168,191 +143,395 @@ export class GrPermission extends LitElement {
       grFormStyles,
       menuPageStyles,
       css`
-        :host {
-          display: block;
-          margin-bottom: var(--spacing-m);
-        }
         .header {
-          align-items: baseline;
           display: flex;
           justify-content: space-between;
-          margin: var(--spacing-s) var(--spacing-m);
-        }
-        .rules {
-          background: var(--table-header-background-color);
-          border: 1px solid var(--border-color);
-          border-bottom: 0;
-        }
-        .editing .rules {
-          border-bottom: 1px solid var(--border-color);
-        }
-        .title {
-          margin-bottom: var(--spacing-s);
         }
         .title a {
           display: inline-block;
           vertical-align: middle;
-          margin-left: var(--spacing-s);
           text-decoration: none;
         }
         #addRule,
-        #removeBtn {
+        #removeBtn,
+        #deletedContainer,
+        .deleted #mainContainer {
           display: none;
         }
         .right {
           display: flex;
           align-items: center;
         }
-        .editing #removeBtn {
-          display: block;
-          margin-left: var(--spacing-xl);
-        }
+        .editing #removeBtn,
         .editing #addRule {
           display: block;
-          padding: var(--spacing-m);
-        }
-        #deletedContainer,
-        .deleted #mainContainer {
-          display: none;
         }
         .deleted #deletedContainer {
-          align-items: baseline;
-          border: 1px solid var(--border-color);
           display: flex;
           justify-content: space-between;
           padding: var(--spacing-m);
+          border: 1px solid var(--border-color);
         }
         #mainContainer {
           display: block;
+        }
+        .deleted #mainContainer {
+          display: none;
+        }
+
+        :host {
+          --access-surface: var(--background-color-primary);
+          --access-divider: var(--border-color);
+          --access-control-border: color-mix(
+            in srgb,
+            var(--access-divider) 72%,
+            var(--deemphasized-text-color)
+          );
+          --access-subtle: color-mix(
+            in srgb,
+            var(--access-surface) 95%,
+            var(--primary-text-color)
+          );
+          --access-danger: var(--error-text-color, #b3261e);
+          --access-field-height: 36px;
+          box-sizing: border-box;
+          color: var(--primary-text-color);
+          display: block;
+          min-width: 0;
+          max-width: 100%;
+        }
+        md-outlined-select,
+        md-outlined-text-field,
+        gr-autocomplete {
+          --md-outlined-select-text-field-container-shape: 8px;
+          --md-outlined-text-field-container-shape: 8px;
+          --md-outlined-select-text-field-outline-color: var(--access-divider);
+          --md-outlined-text-field-outline-color: var(--access-divider);
+          --md-outlined-select-text-field-input-text-size: 13px;
+          --md-outlined-select-text-field-input-text-line-height: 20px;
+          --md-outlined-text-field-input-text-size: 13px;
+          --md-outlined-text-field-input-text-line-height: 20px;
+          --md-outlined-field-top-space: 8px;
+          --md-outlined-field-bottom-space: 8px;
+          --gr-autocomplete-height: var(--access-field-height);
+          --gr-autocomplete-text-field-border-radius: 8px;
+          --gr-autocomplete-text-field-padding: 0;
+          --view-background-color: var(--access-surface);
+          --prominent-border-color: var(--access-control-border);
+          box-sizing: border-box;
+          background: var(--access-surface);
+          max-width: 100%;
+          min-width: 0;
+        }
+        gr-button {
+          flex-shrink: 0;
+          --gr-button-padding: 4px 10px;
+          --md-text-button-container-height: 32px;
+          --md-elevated-button-container-height: 32px;
+          font-size: 13px;
+        }
+        #deleteBtn,
+        #removeBtn {
+          --gr-button-text-color: var(--access-danger);
+          --md-text-button-label-text-color: var(--access-danger);
+          --md-text-button-hover-label-text-color: var(--access-danger);
+          --md-text-button-focus-label-text-color: var(--access-danger);
+          border: 1px solid var(--access-divider);
+          border-radius: 8px;
+          background: var(--access-surface);
+          margin: 0;
+          padding: 0;
+        }
+        #deleteBtn::part(md-text-button),
+        #removeBtn::part(md-text-button) {
+          --md-text-button-container-shape: 7px;
+          --md-text-button-label-text-color: var(--access-danger);
+          --md-text-button-hover-label-text-color: var(--access-danger);
+          --md-text-button-pressed-label-text-color: var(--access-danger);
+          --md-text-button-focus-label-text-color: var(--access-danger);
+          min-height: 32px;
+        }
+
+        :host {
+          margin: 0;
+          padding: 10px 0;
+        }
+        #permission {
+          display: block;
+          min-width: 0;
+        }
+        #permission .header {
+          align-items: center;
+          flex-wrap: wrap;
+          min-height: 34px;
+          gap: 6px 8px;
+          margin: 0 0 8px;
+        }
+        #permission .title {
+          font-size: 15px;
+          font-weight: 600;
+          margin: 0;
+          flex: 1 1 160px;
+          min-width: 0;
+          overflow-wrap: anywhere;
+        }
+        #permission .title a {
+          color: var(--deemphasized-text-color);
+          margin-inline-start: 6px;
+        }
+        #permission .right {
+          flex: 0 1 auto;
+          flex-wrap: wrap;
+          gap: 8px;
+          font-size: 13px;
+          color: var(--deemphasized-text-color);
+        }
+        .exclusiveControl {
+          display: inline-flex;
+          align-items: center;
+          gap: 8px;
+          min-width: 0;
+        }
+        .exclusiveControl md-switch {
+          flex: none;
+        }
+        #permission .rules {
+          min-width: 0;
+          background: var(--access-surface);
+          border: 1px solid var(--access-divider);
+          border-radius: 8px;
+        }
+        #permission .rules > gr-rule-editor + gr-rule-editor {
+          border-top: 1px solid var(--access-divider);
+        }
+        #permission.editing #removeBtn {
+          margin: 0;
+        }
+        #permission.editing #addRule {
+          padding: 4px 8px;
+        }
+        #permission.editing .rules > gr-rule-editor + #addRule {
+          border-top: 1px solid var(--access-divider);
+        }
+        #groupAutocomplete {
+          display: block;
+          width: 100%;
+          max-width: 360px;
+        }
+        #permission #deletedContainer {
+          border-radius: 8px;
+          background: var(--access-subtle);
+          align-items: center;
+          gap: 12px;
+        }
+        .deletedPermission {
+          display: flex;
+          align-items: flex-start;
+          gap: 8px;
+          min-width: 0;
+        }
+        .deletedPermission gr-icon {
+          --gr-icon-size: 20px;
+          color: var(--access-danger);
+          flex: none;
+        }
+        .deletedPermission span {
+          min-width: 0;
+          overflow-wrap: anywhere;
+        }
+        @media screen and (width <= 53em) {
+          #permission .title {
+            flex-basis: auto;
+          }
+          #permission .right {
+            justify-content: flex-end;
+            margin-inline-start: auto;
+          }
+          #permission.editing .title {
+            width: auto;
+          }
+          #permission.editing .right {
+            flex: 1 1 max-content;
+            width: auto;
+            min-width: 0;
+            justify-content: space-between;
+            margin-inline-start: 0;
+          }
+          #permission.editing #removeBtn {
+            margin-inline-start: auto;
+          }
+          #groupAutocomplete {
+            max-width: none;
+          }
+        }
+
+        .buttonContent {
+          display: inline-flex;
+          align-items: center;
+          justify-content: center;
+          gap: 6px;
+          white-space: nowrap;
+        }
+        .buttonContent gr-icon {
+          --gr-icon-size: 18px;
+          flex: none;
+          color: inherit;
+        }
+
+        .addGroupField {
+          display: flex;
+          align-items: center;
+          gap: 8px;
+          min-width: 0;
+        }
+        .addGroupField > gr-icon {
+          --gr-icon-size: 22px;
+          color: var(--deemphasized-text-color);
+          flex: none;
+        }
+        .addGroupField #groupAutocomplete {
+          flex: 1;
+          min-width: 0;
+        }
+
+        :host([compact]) #permission .title {
+          font-size: 14px;
+        }
+        :host([compact]) #permission .right {
+          flex-basis: auto;
+        }
+        @media screen and (width <= 53em) {
+          :host([compact]) #permission .title {
+            flex-basis: 120px;
+          }
         }
       `,
     ];
   }
 
   override render() {
-    if (!this.section || !this.permission) {
-      return;
-    }
+    if (!this.section || !this.permission) return;
     const helpUrl = this.computeHelpUrl();
-    return html`
-      <section
-        id="permission"
-        class="gr-form-styles ${this.computeSectionClass(
-          this.editing,
-          this.deleted
-        )}"
-      >
-        <div id="mainContainer">
-          <div class="header">
-            <span class="title">
-              ${this.name}
-              ${when(
-                helpUrl,
-                () => html`
-                  <a
-                    href=${ifDefined(helpUrl)}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                  >
-                    <gr-icon icon="help" title="Help"></gr-icon>
-                  </a>
-                `
-              )}
-            </span>
-            <div class="right">
-              ${when(
-                !this.permissionIsOwnerOrGlobal(
-                  this.permission.id ?? '',
-                  this.section
-                ),
-                () => html`
-                  <md-switch
-                    id="exclusiveToggle"
-                    ?selected=${!!this.permission?.value.exclusive}
-                    ?disabled=${!this.editing}
-                    @change=${this.handleValueChange}
-                  ></md-switch
-                  >${this.computeExclusiveLabel(this.permission?.value)}
-                `
-              )}
-              <gr-button
-                link=""
-                id="removeBtn"
-                @click=${this.handleRemovePermission}
-                >Remove</gr-button
-              >
-            </div>
-          </div>
-          <!-- end header -->
-          <div class="rules">
-            ${repeat(
-              this.rules ?? [],
-              rule => rule.id,
-              (rule, index) => html`
-                <gr-rule-editor
-                  .hasRange=${this.computeHasRange(this.name)}
-                  .label=${this.label}
-                  .editing=${this.editing}
-                  .groupId=${rule.id}
-                  .groupName=${this.computeGroupName(this.groups, rule.id)}
-                  .permission=${this.permission!.id as AccessPermissionId}
-                  .rule=${rule}
-                  .section=${this.section}
-                  @rule-changed=${(e: CustomEvent) =>
-                    this.handleRuleChanged(e, index)}
-                  @added-rule-removed=${(_: Event) =>
-                    this.handleAddedRuleRemoved(index)}
-                ></gr-rule-editor>
-              `
+    return html` <section
+      id="permission"
+      class="gr-form-styles ${this.computeSectionClass(
+        this.editing,
+        this.deleted
+      )}"
+    >
+      <div id="mainContainer">
+        <div class="header">
+          <span class="title"
+            >${this.name}
+            ${when(
+              helpUrl,
+              () =>
+                html`<a
+                  href=${ifDefined(helpUrl)}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  aria-label="Permission documentation"
+                  ><gr-icon icon="help" title="Help"></gr-icon
+                ></a>`
             )}
-            <div id="addRule">
+          </span>
+          <div class="right">
+            ${when(
+              !this.permissionIsOwnerOrGlobal(
+                this.permission.id ?? '',
+                this.section
+              ),
+              () => html` <div class="exclusiveControl">
+                <md-switch
+                  id="exclusiveToggle"
+                  aria-label="Exclusive permission"
+                  ?selected=${!!this.permission?.value.exclusive}
+                  ?disabled=${!this.editing}
+                  @change=${this.handleValueChange}
+                ></md-switch>
+                <span
+                  >${this.computeExclusiveLabel(this.permission?.value)}</span
+                >
+              </div>`
+            )}
+            <gr-button link id="removeBtn" @click=${this.handleRemovePermission}
+              ><span class="buttonContent"
+                ><gr-icon icon="delete" aria-hidden="true"></gr-icon
+                ><span>Remove</span></span
+              ></gr-button
+            >
+          </div>
+        </div>
+        <!-- end header -->
+        <div class="rules">
+          ${repeat(
+            this.rules ?? [],
+            rule => rule.id,
+            (rule, index) => html` <gr-rule-editor
+              ?compact=${!this.editing}
+              .hasRange=${this.computeHasRange(this.name)}
+              .label=${this.label}
+              .editing=${this.editing}
+              .groupId=${rule.id}
+              .groupName=${this.computeGroupName(this.groups, rule.id)}
+              .permission=${this.permission!.id as AccessPermissionId}
+              .rule=${rule}
+              .section=${this.section}
+              @rule-changed=${(e: CustomEvent) =>
+                this.handleRuleChanged(e, index)}
+              @added-rule-removed=${() => this.handleAddedRuleRemoved(index)}
+            ></gr-rule-editor>`
+          )}
+          <div id="addRule">
+            <div class="addGroupField">
+              <gr-icon icon="group_add" aria-hidden="true"></gr-icon>
               <gr-autocomplete
                 id="groupAutocomplete"
+                .verticalOffset=${37}
+                .showBlueFocusBorder=${true}
                 .text=${this.groupFilter ?? ''}
                 @text-changed=${(e: ValueChangedEvent) =>
                   (this.groupFilter = e.detail.value)}
                 .query=${this.query}
                 placeholder="Add group"
                 @commit=${this.handleAddRuleItem}
-              >
-              </gr-autocomplete>
+              ></gr-autocomplete>
             </div>
-            <!-- end addRule -->
           </div>
-          <!-- end rules -->
+          <!-- end addRule -->
         </div>
-        <!-- end mainContainer -->
-        <div id="deletedContainer">
+        <!-- end rules -->
+      </div>
+      <!-- end mainContainer -->
+      <div id="deletedContainer">
+        <span class="deletedPermission">
+          <gr-icon icon="delete" aria-hidden="true"></gr-icon>
           <span>${this.name} was deleted</span>
-          <gr-button link="" id="undoRemoveBtn" @click=${this.handleUndoRemove}
-            >Undo</gr-button
-          >
-        </div>
-        <!-- end deletedContainer -->
-      </section>
-    `;
+        </span>
+        <gr-button link id="undoRemoveBtn" @click=${this.handleUndoRemove}
+          ><span class="buttonContent"
+            ><gr-icon icon="undo" aria-hidden="true"></gr-icon
+            ><span>Undo</span></span
+          ></gr-button
+        >
+      </div>
+      <!-- end deletedContainer -->
+    </section>`;
   }
 
   setupValues() {
-    if (!this.permission) {
-      return;
-    }
+    if (!this.permission) return;
     this.originalExclusiveValue = !!this.permission.value.exclusive;
     this.requestUpdate();
   }
 
   // private but used in test
   computeHelpUrl(): string | undefined {
-    if (!this.permission || !this.permission.id || !this.docsBaseUrl) {
-      return undefined;
-    }
+    if (!this.permission?.id || !this.docsBaseUrl) return undefined;
     let anchor = getAccessDocsAnchor(this.permission.id);
-    if (!anchor && this.section === 'GLOBAL_CAPABILITIES') {
+    if (!anchor && this.section === 'GLOBAL_CAPABILITIES')
       anchor = `capability_${this.permission.id}`;
-    }
-    if (!anchor) {
-      return undefined;
-    }
+    if (!anchor) return undefined;
     return getDocUrl(this.docsBaseUrl, `access-control.html#${anchor}`);
   }
 
@@ -368,49 +547,38 @@ export class GrPermission extends LitElement {
 
   private handleEditingChanged(editingOld: boolean) {
     // Ignore when editing gets set initially.
-    if (!editingOld) {
-      return;
-    }
-    if (!this.permission || !this.rules) {
-      return;
-    }
-
+    if (!editingOld || !this.permission || !this.rules || this.editing) return;
     // Restore original values if no longer editing.
-    if (!this.editing) {
-      this.deleted = false;
-      delete this.permission.value.deleted;
-      this.groupFilter = '';
-      this.rules = this.rules.filter(rule => !rule.value!.added);
-      this.handleRulesChanged();
-      for (const key of Object.keys(this.permission.value.rules)) {
-        if (this.permission.value.rules[key].added) {
-          delete this.permission.value.rules[key];
-        }
-      }
-
-      // Restore exclusive bit to original.
-      this.permission.value.exclusive = this.originalExclusiveValue;
-      fire(this, 'permission-changed', {value: this.permission});
-      this.requestUpdate();
+    this.deleted = false;
+    delete this.permission.value.deleted;
+    this.groupFilter = '';
+    this.rules = this.rules.filter(rule => !rule.value?.added);
+    this.handleRulesChanged();
+    for (const key of Object.keys(this.permission.value.rules)) {
+      if (this.permission.value.rules[key].added)
+        delete this.permission.value.rules[key];
     }
+    // Restore exclusive bit to original.
+    this.permission.value.exclusive = this.originalExclusiveValue;
+    fire(this, 'permission-changed', {value: this.permission});
+    this.requestUpdate();
   }
 
   private handleAddedRuleRemoved(index: number) {
-    if (!this.rules) {
-      return;
-    }
-    this.rules = this.rules
-      .slice(0, index)
-      .concat(this.rules.slice(index + 1, this.rules.length));
+    if (!this.rules || !this.permission) return;
+    const rule = this.rules[index];
+    if (!rule) return;
+    delete this.permission.value.rules[rule.id];
+    this.rules = this.rules.slice(0, index).concat(this.rules.slice(index + 1));
     this.handleRulesChanged();
+    fire(this, 'access-modified', {});
   }
 
   handleValueChange(e: Event) {
-    if (!this.permission) {
-      return;
-    }
-    this.permission.value.modified = true;
+    if (!this.permission) return;
     this.permission.value.exclusive = (e.target as MdSwitch).selected;
+    this.permission.value.modified =
+      !!this.permission.value.exclusive !== !!this.originalExclusiveValue;
     // Allows overall access page to know a change has been made.
     fire(this, 'access-modified', {});
     this.requestUpdate();
@@ -429,11 +597,9 @@ export class GrPermission extends LitElement {
   }
 
   private handleRulesChanged() {
-    if (!this.rules) {
-      return;
-    }
     // Update the groups to exclude in the autocomplete.
-    this.groupsWithRules = this.computeGroupsWithRules(this.rules);
+    if (this.rules)
+      this.groupsWithRules = this.computeGroupsWithRules(this.rules);
   }
 
   sortPermission(permission?: PermissionArrayItem<EditablePermissionInfo>) {
@@ -442,42 +608,25 @@ export class GrPermission extends LitElement {
   }
 
   computeSectionClass(editing: boolean, deleted: boolean) {
-    const classList = [];
-    if (editing) {
-      classList.push('editing');
-    }
-    if (deleted) {
-      classList.push('deleted');
-    }
-    return classList.join(' ');
+    const classes = [];
+    if (editing) classes.push('editing');
+    if (deleted) classes.push('deleted');
+    return classes.join(' ');
   }
 
   handleUndoRemove() {
-    if (!this.permission) {
-      return;
-    }
+    if (!this.permission) return;
     this.deleted = false;
     delete this.permission.value.deleted;
+    fire(this, 'access-modified', {});
   }
 
   computeLabel(): ComputedLabel | undefined {
     const {permission, labels} = this;
-    if (
-      !labels ||
-      !permission ||
-      !permission.value ||
-      !permission.value.label
-    ) {
-      return;
-    }
-
-    const labelName = permission.value.label;
-
+    const labelName = permission?.value?.label;
     // It is possible to have a label name that is not included in the
     // 'labels' object. In this case, treat it like anything else.
-    if (!labels[labelName]) {
-      return;
-    }
+    if (!labels || !labelName || !labels[labelName]) return undefined;
     return {
       name: labelName,
       values: this.computeLabelValues(labels[labelName].values),
@@ -485,28 +634,20 @@ export class GrPermission extends LitElement {
   }
 
   computeLabelValues(values: LabelTypeInfoValues): ComputedLabelValue[] {
-    const valuesArr: ComputedLabelValue[] = [];
-    const keys = Object.keys(values).sort((a, b) => Number(a) - Number(b));
-
-    for (const key of keys) {
-      let text = values[key];
-      if (!text) {
-        text = '';
-      }
-      // The value from the server being used to choose which item is
-      // selected is in integer form, so this must be converted.
-      valuesArr.push({value: Number(key), text});
-    }
-    return valuesArr;
+    return Object.keys(values)
+      .sort((a, b) => Number(a) - Number(b))
+      .map(key => {
+        // The value from the server being used to choose which item is
+        // selected is in integer form, so this must be converted.
+        return {value: Number(key), text: values[key] || ''};
+      });
   }
 
   computeGroupsWithRules(
     rules: PermissionArray<EditablePermissionRuleInfo | undefined>
   ): GroupsWithRulesMap {
     const groups: GroupsWithRulesMap = {};
-    for (const rule of rules) {
-      groups[rule.id] = true;
-    }
+    for (const rule of rules) groups[rule.id] = true;
     return groups;
   }
 
@@ -529,75 +670,56 @@ export class GrPermission extends LitElement {
       )
       .then(response => {
         const groups: GroupSuggestion[] = [];
-        for (const [name, value] of Object.entries(response ?? {})) {
+        for (const [name, value] of Object.entries(response ?? {}))
           groups.push({name, value});
-        }
         // Does not return groups in which we already have rules for.
         return groups
           .filter(
             group =>
               this.groupsWithRules && !this.groupsWithRules[group.value.id]
           )
-          .map((group: GroupSuggestion) => {
-            const autocompleteSuggestion: AutocompleteSuggestion = {
-              name: group.name,
-              value: group.value.id,
-            };
-            return autocompleteSuggestion;
+          .map(group => {
+            return {name: group.name, value: group.value.id};
           });
       });
   }
 
   /**
-   * Handles adding a skeleton item to the dom-repeat.
+   * Handles adding a skeleton item to the list rendered by repeat().
    * gr-rule-editor handles setting the default values.
    */
   async handleAddRuleItem(e: AutocompleteCommitEvent) {
-    if (!this.permission || !this.rules) {
-      return;
-    }
-
+    if (!this.permission || !this.rules) return;
     // The group id is encoded, but have to decode in order for the access
     // API to work as expected.
     const groupId = decodeURIComponent(e.detail.value).replace(/\+/g, ' ');
+    if (this.permission.value.rules[groupId]) return;
     this.permission.value.rules[groupId] = {} as EditablePermissionRuleInfo;
-
     // Purposely don't recompute sorted array so that the newly added rule
     // is the last item of the array.
-    this.rules.push({
-      id: groupId as GitRef,
-      value: undefined,
-    });
+    this.rules.push({id: groupId as GitRef, value: undefined});
     // Wait for new rule to get value populated via gr-rule-editor, and then
     // add to permission values as well, so that the change gets propagated
-    // back to the section. Since the rule is inside a dom-repeat, a flush
-    // is needed.
+    // back to the section. Wait for the Lit update to render the new rule.
     this.requestUpdate();
     await this.updateComplete;
-
     // Add the new group name to the groups object so the name renders
     // correctly.
-    if (this.groups && !this.groups[groupId]) {
+    if (this.groups && !this.groups[groupId])
       this.groups[groupId] = {name: this.groupAutocomplete.text};
-    }
-
     // Clear the text of the auto-complete box, so that the user can add the
     // next group.
     this.groupAutocomplete.text = '';
-
-    const value = this.rules[this.rules.length - 1].value;
-    value!.added = true;
-    this.permission.value.rules[groupId] = value!;
+    const value = this.rules.find(rule => rule.id === groupId)?.value;
+    if (!value) return;
+    value.added = true;
+    this.permission.value.rules[groupId] = value;
     fire(this, 'access-modified', {});
     this.requestUpdate();
   }
 
   computeHasRange(name?: string) {
-    if (!name) {
-      return false;
-    }
-
-    return RANGE_NAMES.includes(name.toUpperCase());
+    return !!name && RANGE_NAMES.includes(name.toUpperCase());
   }
 
   private computeExclusiveLabel(permission?: EditablePermissionInfo) {
@@ -605,12 +727,16 @@ export class GrPermission extends LitElement {
   }
 
   // TODO: Do not use generic `CustomEvent`.
-  // There is something fishy going on here though.
-  // `e.detail.value` is of type `Rule`, but `splice()` expects a `number`.
-  // Did not look closer, but this seems to be broken. Should `e.detail.value`
-  // be replaced by `1` maybe??
   private handleRuleChanged(e: CustomEvent, index: number) {
-    this.rules!.splice(index, e.detail.value);
+    if (!this.rules || !this.permission) return;
+    const rule = this.rules[index];
+    const value = e.detail.value?.value as
+      | EditablePermissionRuleInfo
+      | undefined;
+    if (!rule || !value) return;
+    // Keep the REST payload tree in sync when an editor replaces its value.
+    rule.value = value;
+    this.permission.value.rules[rule.id] = value;
     this.handleRulesChanged();
     this.requestUpdate();
   }

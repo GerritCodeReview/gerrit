@@ -39,6 +39,79 @@ export const adminLinkChipStyles = css`
   }
 `;
 
+export const adminAccessButtonStyles = css`
+  :host([modern-layout]) gr-button {
+    flex-shrink: 0;
+    --gr-button-padding: 4px 10px;
+    --md-text-button-container-height: 32px;
+    --md-elevated-button-container-height: 32px;
+    font-size: 13px;
+  }
+`;
+
+export const adminAccessDeleteButtonPartStyles = css`
+  :host([modern-layout]) #deleteBtn::part(md-text-button),
+  :host([modern-layout]) #removeBtn::part(md-text-button) {
+    --md-text-button-container-shape: 7px;
+    --md-text-button-label-text-color: var(--access-danger);
+    --md-text-button-hover-label-text-color: var(--access-danger);
+    --md-text-button-pressed-label-text-color: var(--access-danger);
+    --md-text-button-focus-label-text-color: var(--access-danger);
+    min-height: 32px;
+  }
+`;
+
+export const adminAccessDeleteButtonStyles = css`
+  :host([modern-layout]) #deleteBtn,
+  :host([modern-layout]) #removeBtn {
+    --gr-button-text-color: var(--access-danger);
+    --md-text-button-label-text-color: var(--access-danger);
+    --md-text-button-hover-label-text-color: var(--access-danger);
+    --md-text-button-focus-label-text-color: var(--access-danger);
+    border: 1px solid var(--access-divider);
+    border-radius: 8px;
+    background: var(--access-surface);
+    margin: 0;
+    padding: 0;
+  }
+`;
+
+export const adminAccessFieldStyles = css`
+  :host([modern-layout]) md-outlined-select,
+  :host([modern-layout]) md-outlined-text-field,
+  :host([modern-layout]) gr-autocomplete {
+    --md-outlined-select-text-field-container-shape: 8px;
+    --md-outlined-text-field-container-shape: 8px;
+    --md-outlined-select-text-field-outline-color: var(--access-divider);
+    --md-outlined-text-field-outline-color: var(--access-divider);
+    --md-outlined-select-text-field-input-text-size: 13px;
+    --md-outlined-select-text-field-input-text-line-height: 20px;
+    --md-outlined-text-field-input-text-size: 13px;
+    --md-outlined-text-field-input-text-line-height: 20px;
+    --md-outlined-field-top-space: 8px;
+    --md-outlined-field-bottom-space: 8px;
+    --gr-autocomplete-height: var(--access-field-height);
+    --gr-autocomplete-text-field-border-radius: 8px;
+    --gr-autocomplete-text-field-padding: 0;
+    --view-background-color: var(--access-surface);
+    --prominent-border-color: var(--access-control-border);
+    box-sizing: border-box;
+    background: var(--access-surface);
+    max-width: 100%;
+    min-width: 0;
+  }
+`;
+
+export const adminActionButtonContentStyles = css`
+  :host([modern-layout]) .buttonContent {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+    white-space: nowrap;
+  }
+`;
+
 export const adminDesktopTableHeaderStyles = css`
   :host([modern-layout][desktop-layout]) .genericList th {
     background-color: var(--list-header-surface);

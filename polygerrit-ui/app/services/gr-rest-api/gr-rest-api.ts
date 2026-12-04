@@ -452,7 +452,8 @@ export interface RestApiService extends Finalizable {
   getGroups(
     filter: string,
     groupsPerPage: number,
-    offset?: number
+    offset?: number,
+    errFn?: ErrorCallback
   ): Promise<GroupNameToGroupInfoMap | undefined>;
 
   getGroupConfig(

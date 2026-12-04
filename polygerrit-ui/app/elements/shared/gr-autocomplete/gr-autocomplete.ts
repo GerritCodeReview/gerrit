@@ -3,8 +3,10 @@
  * Copyright 2016 Google LLC
  * SPDX-License-Identifier: Apache-2.0
  */
+import '@material/web/iconbutton/icon-button';
 import '../gr-autocomplete-dropdown/gr-autocomplete-dropdown';
 import '../gr-cursor-manager/gr-cursor-manager';
+import '../gr-icon/gr-icon';
 import '../../../styles/shared-styles';
 import {
   AutocompleteQueryStatus,
@@ -21,13 +23,14 @@ import {
 import {PropertyType} from '../../../types/common';
 import {modifierPressed} from '../../../utils/dom-util';
 import {sharedStyles} from '../../../styles/shared-styles';
-import {css, html, LitElement, nothing, PropertyValues} from 'lit';
+import {html, LitElement, nothing, PropertyValues} from 'lit';
 import {customElement, property, query, state} from 'lit/decorators.js';
 import {ValueChangedEvent} from '../../../types/events';
 import '@material/web/textfield/outlined-text-field';
 import {MdOutlinedTextField} from '@material/web/textfield/outlined-text-field';
 import {materialStyles} from '../../../styles/gr-material-styles';
 import {AutocompleteSuggestion} from '../../../utils/autocomplete-util';
+import {autocompleteStyles} from './gr-autocomplete-styles';
 
 const TOKENIZE_REGEX = /(?:[^\s"]+|"[^"]*")+/g;
 const DEBOUNCE_WAIT_MS = 200;
@@ -89,6 +92,16 @@ export class GrAutocomplete extends LitElement {
 
   @property({type: Boolean, attribute: 'allow-non-suggested-values'})
   allowNonSuggestedValues = false;
+
+  /** Use the styled, input-width floating suggestions popup. */
+  @property({type: Boolean, attribute: 'floating-suggestions', reflect: true})
+  floatingSuggestions = false;
+
+  /** Optional icon for the field and its floating suggestions. */
+  @property({type: String, attribute: 'suggestion-icon'})
+  suggestionIcon = '';
+
+  @state() private suggestionsOpen = false;
 
   @property({type: Boolean})
   borderless = false;
@@ -206,57 +219,39 @@ export class GrAutocomplete extends LitElement {
   }
 
   static override get styles() {
-    return [
-      materialStyles,
-      sharedStyles,
-      css`
-        md-outlined-text-field {
-          height: var(--gr-autocomplete-height);
-          width: 100%;
-          border-radius: var(
-            --gr-autocomplete-text-field-border-radius,
-            var(--border-radius)
-          );
-          --md-outlined-text-field-container-shape: var(
-            --gr-autocomplete-text-field-border-radius,
-            var(--border-radius)
-          );
-          padding: var(--gr-autocomplete-text-field-padding, 0);
-        }
-        md-outlined-text-field.borderless {
-          --md-outlined-text-field-outline-width: 0;
-          --md-outlined-text-field-hover-outline-width: 0;
-          --md-outlined-text-field-focus-outline-width: 0;
-          border: none;
-          padding: 0;
-        }
-        md-outlined-text-field.warnUncommitted {
-          --md-outlined-text-field-input-text-size: 16px;
-          --md-sys-color-primary: var(--error-text-color);
-          --md-sys-color-on-surface: var(--error-text-color);
-        }
-      `,
-    ];
+    return [materialStyles, sharedStyles, autocompleteStyles];
   }
 
   override connectedCallback() {
     super.connectedCallback();
     document.addEventListener('click', this.handleBodyClick);
+    this.addEventListener('focusout', this.handleFloatingFocusOut);
   }
 
   override disconnectedCallback() {
     document.removeEventListener('click', this.handleBodyClick);
+    this.removeEventListener('focusout', this.handleFloatingFocusOut);
     this.updateSuggestionsTask?.cancel();
     super.disconnectedCallback();
   }
 
   override willUpdate(changedProperties: PropertyValues) {
+    if (
+      this.floatingSuggestions &&
+      changedProperties.has('disabled') &&
+      this.disabled
+    ) {
+      this.activeQueryId = 0;
+      this.setFocus(false);
+      this.resetQueryOutput();
+    }
     if (changedProperties.has('text') || changedProperties.has('threshold')) {
       this.updateSuggestions();
     }
     if (
       changedProperties.has('suggestions') ||
-      changedProperties.has('queryStatus')
+      changedProperties.has('queryStatus') ||
+      changedProperties.has('floatingSuggestions')
     ) {
       this.updateDropdownVisibility();
     }
@@ -305,6 +300,13 @@ export class GrAutocomplete extends LitElement {
                 <slot name="leading-icon"></slot>
               </div>
             `
+          : this.floatingSuggestions && this.suggestionIcon
+          ? html`<gr-icon
+              slot="leading-icon"
+              class="suggestionIcon"
+              icon=${this.suggestionIcon}
+              aria-hidden="true"
+            ></gr-icon>`
           : nothing}
         ${this.hasNamedSlot('trailing-icon')
           ? html`
@@ -312,13 +314,34 @@ export class GrAutocomplete extends LitElement {
                 <slot name="trailing-icon"></slot>
               </div>
             `
+          : this.floatingSuggestions
+          ? html`<md-icon-button
+              slot="trailing-icon"
+              class="suggestionsTrigger"
+              aria-label=${`${this.suggestionsOpen ? 'Hide' : 'Show'} ${
+                this.placeholder || 'suggestions'
+              }`}
+              aria-controls="suggestions"
+              aria-expanded=${this.suggestionsOpen ? 'true' : 'false'}
+              ?disabled=${this.disabled}
+              @click=${this.toggleFloatingSuggestions}
+              @keydown=${(event: KeyboardEvent) => event.stopPropagation()}
+            >
+              <gr-icon
+                icon=${this.suggestionsOpen ? 'expand_less' : 'expand_more'}
+                aria-hidden="true"
+              ></gr-icon>
+            </md-icon-button>`
           : nothing}
       </md-outlined-text-field>
       <gr-autocomplete-dropdown
         .verticalOffset=${this.verticalOffset}
+        ?floating-layout=${this.floatingSuggestions}
+        .suggestionIcon=${this.floatingSuggestions ? this.suggestionIcon : ''}
+        .filterText=${this.floatingSuggestions ? this.text : ''}
         id="suggestions"
         @item-selected=${this.handleItemSelect}
-        @dropdown-closed=${this.focusWithoutDisplayingSuggestions}
+        @dropdown-closed=${this.handleDropdownClosed}
         .suggestions=${this.suggestions}
         .queryStatus=${this.queryStatus}
         role="listbox"
@@ -327,6 +350,37 @@ export class GrAutocomplete extends LitElement {
       </gr-autocomplete-dropdown>
     `;
   }
+
+  /** Reopen suggestions even when the input is already focused. */
+  private toggleFloatingSuggestions() {
+    if (this.disabled) return;
+    if (this.suggestionsOpen) {
+      this.cancel();
+      this.focusWithoutDisplayingSuggestions();
+    } else {
+      this.focus();
+      this.setFocus(true);
+      this.updateSuggestions();
+    }
+  }
+
+  private handleDropdownClosed() {
+    if (this.floatingSuggestions && this.shouldShowDropdown()) this.cancel();
+    this.focusWithoutDisplayingSuggestions();
+  }
+
+  private readonly handleFloatingFocusOut = (event: FocusEvent) => {
+    if (!this.floatingSuggestions) return;
+    const target = event.relatedTarget;
+    if (
+      target instanceof Node &&
+      (this.contains(target) || this.shadowRoot?.contains(target))
+    ) {
+      return;
+    }
+    this.activeQueryId = 0;
+    this.setFocus(false);
+  };
 
   get focusStart() {
     return this.input;
@@ -425,7 +479,10 @@ export class GrAutocomplete extends LitElement {
 
     // TODO(taoalpha): Also skip if text has not changed
 
-    if (this.disableDisplayingSuggestions) {
+    if (
+      this.disableDisplayingSuggestions ||
+      (this.floatingSuggestions && this.disabled)
+    ) {
       return;
     }
 
@@ -465,6 +522,7 @@ export class GrAutocomplete extends LitElement {
       try {
         suggestions = await query(text);
       } catch (e) {
+        if (this.floatingSuggestions && queryId !== this.activeQueryId) return;
         this.value = '';
         if (typeof e === 'string') {
           this.setQueryStatus({
@@ -486,7 +544,14 @@ export class GrAutocomplete extends LitElement {
       for (const suggestion of suggestions) {
         suggestion.text = suggestion?.name ?? '';
       }
-      this.setSuggestions(suggestions);
+      if (this.floatingSuggestions && suggestions.length === 0) {
+        this.setQueryStatus({
+          type: AutocompleteQueryStatusType.EMPTY,
+          message: 'No matching results',
+        });
+      } else {
+        this.setSuggestions(suggestions);
+      }
       if (this.index === -1) {
         this.value = '';
       }
@@ -500,11 +565,17 @@ export class GrAutocomplete extends LitElement {
   }
 
   private shouldShowDropdown() {
-    return (this.suggestions.length > 0 || this.queryStatus) && this.focused;
+    return (
+      (this.suggestions.length > 0 || !!this.queryStatus) &&
+      this.focused &&
+      (!this.floatingSuggestions || !this.disabled)
+    );
   }
 
   updateDropdownVisibility() {
-    if (this.shouldShowDropdown()) {
+    const open = this.shouldShowDropdown();
+    if (this.floatingSuggestions) this.suggestionsOpen = open;
+    if (open) {
       this.suggestionsDropdown?.open();
       return;
     }

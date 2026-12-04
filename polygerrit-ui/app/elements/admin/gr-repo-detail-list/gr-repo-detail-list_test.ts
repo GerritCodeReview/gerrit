@@ -346,7 +346,7 @@ suite('gr-repo-detail-list', () => {
           assert.shadowDom.equal(
             element,
             /* HTML */ `
-              <gr-list-view modern-layout="" desktop-layout="">
+              <gr-list-view desktop-layout="">
                 <slot name="admin-heading" slot="mobile-heading"></slot>
                 <slot name="admin-tabs" slot="after-heading"></slot>
                 <div class="pageHeading" slot="heading">

@@ -467,7 +467,6 @@ export class GrGroupAuditLog extends LitElement {
     const entries = matches.slice(this.offset, this.offset + ITEMS_PER_PAGE);
     return html`
       <gr-list-view
-        modern-layout
         local-filter
         local-pagination
         .filterPlaceholder=${'Filter by date, member or user'}

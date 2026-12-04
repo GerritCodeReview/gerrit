@@ -578,7 +578,6 @@ export class GrServerInfo extends LitElement {
 
     return html`
       <gr-list-view
-        modern-layout
         local-filter
         .filterPlaceholder=${'Filter server settings'}
         .filter=${this.filter}

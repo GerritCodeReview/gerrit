@@ -4,10 +4,10 @@
  * SPDX-License-Identifier: Apache-2.0
  */
 import '@material/web/switch/switch';
+import {MdSwitch} from '@material/web/switch/switch';
 import {grFormStyles} from '../../../styles/gr-form-styles';
 import {sharedStyles} from '../../../styles/shared-styles';
 import {subpageStyles} from '../../../styles/gr-subpage-styles';
-
 import '../../shared/gr-tooltip-content/gr-tooltip-content';
 import '../gr-plugin-config-array-editor/gr-plugin-config-array-editor';
 import {css, html, LitElement} from 'lit';
@@ -23,8 +23,9 @@ import {
 } from './gr-repo-plugin-config-types';
 import {materialStyles} from '../../../styles/gr-material-styles';
 import {fire} from '../../../utils/event-util';
-import {MdSwitch} from '@material/web/switch/switch';
 import '@material/web/textfield/outlined-text-field';
+import {KnownExperimentId} from '../../../services/flags/flags';
+import {getAppContext} from '../../../services/app-context';
 
 export interface ConfigChangeInfo {
   _key: string; // parameterName of PluginParameterToConfigParameterInfoMap
@@ -48,37 +49,188 @@ export class GrRepoPluginConfig extends LitElement {
    *
    * @event plugin-config-changed
    */
-
   @property({type: Object})
   pluginData?: PluginData;
 
   @property({type: Boolean, reflect: true})
   disabled = false;
 
+  private get modernLayout() {
+    return getAppContext().flagsService.isEnabled(
+      KnownExperimentId.ADMIN_MODERN_LAYOUT
+    );
+  }
+
   static override get styles() {
     return [
       materialStyles,
       sharedStyles,
       grFormStyles,
-      materialStyles,
       subpageStyles,
       css`
-        .inherited {
+        :host(:not([modern-layout])) .inherited {
           color: var(--deemphasized-text-color);
           margin-left: var(--spacing-m);
         }
-        section.section:not(.ARRAY) .title {
+        :host(:not([modern-layout])) section.section:not(.ARRAY) .title {
           align-items: center;
           display: flex;
         }
-        section.section.ARRAY .title {
+        :host(:not([modern-layout])) section.section.ARRAY .title {
           padding-top: var(--spacing-m);
+        }
+      `,
+      css`
+        :host([modern-layout]) .inherited {
+          color: var(--deemphasized-text-color);
+          margin-left: var(--spacing-m);
+        }
+        :host([modern-layout]) section.section:not(.ARRAY) .title {
+          align-items: center;
+          display: flex;
+        }
+        :host([modern-layout]) section.section.ARRAY .title {
+          padding-top: var(--spacing-m);
+        }
+
+        :host([modern-layout]) {
+          display: block;
+          min-width: 0;
+
+          --view-background-color: var(--repo-card-surface);
+          --select-background-color: var(--repo-card-surface);
+        }
+
+        :host([modern-layout]) .gr-form-styles fieldset {
+          border: 0;
+          margin: 0;
+          min-width: 0;
+          padding: 0;
+        }
+
+        /*
+         * The surrounding repository card already supplies the
+         * plugin's heading.
+         */
+        :host([modern-layout][admin-card]) .gr-form-styles h4 {
+          display: none;
+        }
+
+        :host([modern-layout]) .gr-form-styles section.section {
+          align-items: center;
+          border-top: 1px solid var(--repo-card-border);
+          box-sizing: border-box;
+          display: grid;
+          gap: 24px;
+          grid-template-columns: minmax(0, 1fr) minmax(0, 36%);
+          margin: 0;
+          min-height: 64px;
+          min-width: 0;
+          padding: 12px;
+        }
+
+        :host([modern-layout]) .gr-form-styles section.ARRAY {
+          align-items: start;
+        }
+
+        :host([modern-layout]) .gr-form-styles section.section .title {
+          color: var(--primary-text-color);
+          font-weight: var(--font-weight-medium, 500);
+          line-height: 20px;
+          min-width: 0;
+          overflow-wrap: anywhere;
+          padding: 0;
+          width: auto;
+        }
+
+        :host([modern-layout]) .gr-form-styles .value {
+          display: flex;
+          flex-direction: column;
+          gap: 6px;
+          margin: 0;
+          min-width: 0;
+          width: 100%;
+        }
+
+        :host([modern-layout]) .inherited {
+          color: var(--deemphasized-text-color);
+          font-size: 12px;
+          line-height: 18px;
+          margin: 0;
+          overflow-wrap: anywhere;
+        }
+
+        :host([modern-layout])
+          :is(select, md-outlined-select, md-outlined-text-field) {
+          box-sizing: border-box;
+          max-width: 100%;
+          min-width: 0;
+          width: 100%;
+        }
+
+        :host([modern-layout]) select {
+          font: inherit;
+          min-height: 36px;
+          padding: 6px 12px;
+        }
+
+        :host([modern-layout]) md-switch {
+          align-self: flex-start;
+        }
+
+        :host([modern-layout]) gr-plugin-config-array-editor {
+          display: block;
+          min-width: 0;
+          width: 100%;
+        }
+
+        @media only screen and (max-width: 53em) {
+          :host([modern-layout]) .gr-form-styles section.section {
+            gap: 8px;
+            grid-template-columns: minmax(0, 1fr);
+            padding: 14px 0;
+          }
+
+          :host([modern-layout])
+            :is(select, md-outlined-select, md-outlined-text-field) {
+            --md-outlined-field-top-space: 12px;
+            --md-outlined-field-bottom-space: 12px;
+
+            min-height: 44px;
+          }
         }
       `,
     ];
   }
 
+  override connectedCallback() {
+    this.toggleAttribute('modern-layout', this.modernLayout);
+    super.connectedCallback();
+  }
+
   override render() {
+    return this.modernLayout
+      ? this.renderModernLayout()
+      : this.renderLegacyLayout();
+  }
+
+  private renderModernLayout() {
+    // Render can be called prior to pluginData being updated.
+    const pluginConfigOptions = this.pluginData
+      ? this.computePluginConfigOptions(this.pluginData)
+      : [];
+
+    return html`
+      <div class="gr-form-styles">
+        <fieldset>
+          <h4>${this.pluginData?.name || ''}</h4>
+          ${pluginConfigOptions.map(option => this.renderOption(option))}
+        </fieldset>
+      </div>
+    `;
+  }
+
+  private renderLegacyLayout() {
     // Render can be called prior to pluginData being updated.
     const pluginConfigOptions = this.pluginData
       ? this.computePluginConfigOptions(this.pluginData)
@@ -223,7 +375,6 @@ export class GrRepoPluginConfig extends LitElement {
     this.handleChange(configChangeInfo);
   }
 
-  // Private but used in test
   buildConfigChangeInfo(
     value: string | null | undefined,
     _key: string
@@ -238,12 +389,10 @@ export class GrRepoPluginConfig extends LitElement {
     };
   }
 
-  // Private but used in test
   handleArrayChange(e: CustomEvent<PluginConfigOptionsChangedEventDetail>) {
     this.handleChange(e.detail);
   }
 
-  // Private but used in test
   handleChange({_key, info}: ConfigChangeInfo) {
     // If pluginData is not set, editors are not created and this method
     // can't be called

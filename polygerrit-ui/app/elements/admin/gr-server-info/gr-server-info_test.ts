@@ -4,14 +4,40 @@
  * SPDX-License-Identifier: Apache-2.0
  */
 import '../../../test/common-test-setup';
-import {fixture, html} from '@open-wc/testing';
+import {assert, fixture, html} from '@open-wc/testing';
 import './gr-server-info';
 import {GrServerInfo} from './gr-server-info';
-import {assert} from '@open-wc/testing';
+import type {GrListView} from '../../shared/gr-list-view/gr-list-view';
+import type {MdAssistChip} from '@material/web/chips/assist-chip';
+import type {MdOutlinedTextField} from '@material/web/textfield/outlined-text-field';
 import {createServerInfo} from '../../../test/test-data-generators';
+import {query, queryAll, queryAndAssert} from '../../../test/test-utils';
 
 suite('gr-server-info tests', () => {
   let element: GrServerInfo;
+
+  function getListView() {
+    return queryAndAssert<GrListView>(element, 'gr-list-view');
+  }
+
+  function getSettingNames() {
+    return Array.from(queryAll(element, '.settingName'), setting =>
+      setting.textContent?.trim()
+    );
+  }
+
+  async function setFilter(filter: string) {
+    const listView = getListView();
+    await listView.updateComplete;
+    const input = queryAndAssert<MdOutlinedTextField>(
+      listView,
+      'md-outlined-text-field'
+    );
+    input.value = filter;
+    input.dispatchEvent(new Event('input', {bubbles: true, composed: true}));
+    await element.updateComplete;
+    await listView.updateComplete;
+  }
 
   setup(async () => {
     element = await fixture<GrServerInfo>(html`
@@ -28,41 +54,297 @@ suite('gr-server-info tests', () => {
       ],
     };
     await element.updateComplete;
+    await getListView().updateComplete;
   });
 
   test('renders', () => {
     assert.shadowDom.equal(
       element,
       `
-        <main class="gr-form-styles read-only">
-          <table id="list" class="genericList">
-            <tbody>
-              <tr class="headerRow">
-                <th class="metadataName topHeader">Name</th>
-                <th class="metadataValue topHeader">Value</th>
-                <th class="metadataWebLinks topHeader">Links</th>
-                <th class="metadataDescription topHeader">Description</th>
+        <gr-list-view local-filter modern-layout>
+          <div class="pageHeading" slot="heading">
+            <gr-icon aria-hidden="true" icon="info"></gr-icon>
+            <h1>Server Info</h1>
+            <p>View server configuration and information.</p>
+          </div>
+          <slot name="admin-tabs" slot="after-heading"></slot>
+          <table
+            aria-busy="false"
+            aria-label="Server information"
+            class="genericList"
+            id="list"
+            role="table"
+          >
+            <thead role="rowgroup">
+              <tr class="headerRow" role="row">
+                <th class="metadataName topHeader" role="columnheader" scope="col">
+                  Name
+                </th>
+                <th class="metadataValue topHeader" role="columnheader" scope="col">
+                  Value
+                </th>
+                <th class="metadataWebLinks topHeader" role="columnheader" scope="col">
+                  Links
+                </th>
+                <th class="metadataDescription topHeader" role="columnheader" scope="col">
+                  Description
+                </th>
               </tr>
-            </tbody>
-            <tbody>
-              <tr class="table">
-                <td class="metadataName">accounts.visibility</td>
-                <td class="metadataValue">ALL</td>
-                <td class="metadataWebLinks"></td>
-                <td class="metadataDescription">
-                  Controls visibility of other users' dashboard pages and completion suggestions to web users.
+            </thead>
+            <tbody role="rowgroup">
+              <tr class="table" role="row">
+                <td class="metadataName" role="cell">
+                  <span class="settingName">accounts.visibility</span>
+                </td>
+                <td class="metadataValue" role="cell">
+                  <span class="fieldLabel">Value</span>
+                  <code class="settingValue">ALL</code>
+                </td>
+                <td class="metadataWebLinks" data-empty role="cell">
+                  <span class="placeholder">—</span>
+                </td>
+                <td class="metadataDescription" role="cell">
+                  <div class="descriptionText">
+                    Controls visibility of other users' dashboard pages and completion suggestions to web users.
+                  </div>
                 </td>
               </tr>
-              <tr class="table">
-                <td class="metadataName">test.name</td>
-                <td class="metadataValue">test.value</td>
-                <td class="metadataWebLinks"></td>
-                <td class="metadataDescription">test description</td>
+              <tr class="table" role="row">
+                <td class="metadataName" role="cell">
+                  <span class="settingName">test.name</span>
+                </td>
+                <td class="metadataValue" role="cell">
+                  <span class="fieldLabel">Value</span>
+                  <code class="settingValue">test.value</code>
+                </td>
+                <td class="metadataWebLinks" data-empty role="cell">
+                  <span class="placeholder">—</span>
+                </td>
+                <td class="metadataDescription" role="cell">
+                  <div class="descriptionText">test description</div>
+                </td>
               </tr>
             </tbody>
           </table>
-        </main>
-      `
+        </gr-list-view>
+      `,
+      {
+        // These attributes depend on the test runner's viewport.
+        ignoreAttributes: [
+          'desktop-layout',
+          'compact-desktop-layout',
+          'narrow-layout',
+          'very-narrow-layout',
+        ],
+      }
     );
+    const listView = getListView();
+    assert.isTrue(listView.localFilter);
+    assert.isFalse(listView.localPagination);
+    assert.isFalse(listView.loading);
+    assert.equal(listView.filterPlaceholder, 'Filter server settings');
+    assert.lengthOf(listView.items!, 2);
+  });
+
+  test('filters settings by name, value and description', async () => {
+    for (const filter of ['TEST.NAME', 'test.value', 'test description']) {
+      await setFilter(filter);
+      assert.deepEqual(getSettingNames(), ['test.name']);
+      assert.lengthOf(getListView().items!, 1);
+    }
+  });
+
+  test('matches all search terms regardless of case or order', async () => {
+    await setFilter('  DESCRIPTION  TEST.VALUE  ');
+    assert.deepEqual(getSettingNames(), ['test.name']);
+
+    await setFilter('accounts test.value');
+    assert.isEmpty(getSettingNames());
+  });
+
+  test('shows an empty state when no settings match', async () => {
+    await setFilter('no-matching-setting');
+    assert.isEmpty(getSettingNames());
+    assert.equal(
+      queryAndAssert(element, '.emptyState p').textContent?.trim(),
+      'No matching server settings found.'
+    );
+    assert.lengthOf(getListView().items!, 0);
+  });
+
+  test('clearing the filter restores all settings', async () => {
+    await setFilter('test.name');
+    assert.deepEqual(getSettingNames(), ['test.name']);
+
+    const listView = getListView();
+    queryAndAssert<HTMLElement>(listView, '.clearFilterButton').click();
+    await element.updateComplete;
+    await listView.updateComplete;
+
+    assert.equal(listView.filter, '');
+    assert.deepEqual(getSettingNames(), ['accounts.visibility', 'test.name']);
+  });
+
+  test('shows a loading state until server information is available', async () => {
+    const serverInfo = element.serverInfo;
+    element.serverInfo = undefined;
+    await element.updateComplete;
+
+    assert.equal(
+      queryAndAssert(element, '#loading').textContent?.trim(),
+      'Loading...'
+    );
+    assert.equal(
+      queryAndAssert(element, '#list').getAttribute('aria-busy'),
+      'true'
+    );
+    assert.isTrue(getListView().loading);
+    assert.isEmpty(getSettingNames());
+
+    element.serverInfo = serverInfo;
+    await element.updateComplete;
+    assert.isNotOk(query(element, '#loading'));
+    assert.equal(
+      queryAndAssert(element, '#list').getAttribute('aria-busy'),
+      'false'
+    );
+    assert.isFalse(getListView().loading);
+    assert.deepEqual(getSettingNames(), ['accounts.visibility', 'test.name']);
+  });
+
+  test('renders placeholders for missing metadata', async () => {
+    element.serverInfo = {
+      ...createServerInfo(),
+      metadata: [{name: 'empty.setting', value: ''}],
+    };
+    await setFilter('empty.setting');
+    const row = queryAndAssert<HTMLTableRowElement>(element, 'tr.table');
+    assert.lengthOf(row.querySelectorAll('.placeholder'), 3);
+    assert.equal(
+      row.querySelector('.metadataValue .placeholder')?.textContent,
+      '—'
+    );
+    assert.equal(
+      row.querySelector('.metadataWebLinks')?.hasAttribute('data-empty'),
+      true
+    );
+    assert.equal(
+      row.querySelector('.metadataDescription')?.hasAttribute('data-empty'),
+      true
+    );
+  });
+
+  test('renders valid metadata links and ignores invalid links', async () => {
+    element.serverInfo = {
+      ...createServerInfo(),
+      metadata: [
+        {
+          name: 'test.links',
+          value: 'enabled',
+          web_links: [
+            {
+              name: 'Documentation',
+              url: 'https://example.com/docs',
+              tooltip: 'Setting guide',
+            },
+            {name: 'Invalid', url: 'javascript:void(0)'},
+            {name: 'Missing URL', url: ''},
+            {name: '', url: 'https://example.com/unnamed'},
+          ],
+        },
+      ],
+    };
+    await setFilter('test.links');
+    const chips = queryAll<MdAssistChip>(element, 'md-assist-chip');
+    assert.lengthOf(chips, 1);
+    const chip = chips[0];
+    assert.equal(chip.label, 'Documentation');
+    assert.equal(chip.href, 'https://example.com/docs');
+    assert.equal(chip.getAttribute('target'), '_blank');
+    assert.equal(chip.getAttribute('rel'), 'noopener noreferrer');
+    assert.equal(chip.title, 'Setting guide');
+    assert.equal(
+      chip.querySelector('gr-icon')?.getAttribute('icon'),
+      'open_in_new'
+    );
+
+    for (const filter of [
+      'DOCUMENTATION',
+      'example.com/docs',
+      'setting guide',
+    ]) {
+      await setFilter(filter);
+      assert.deepEqual(getSettingNames(), ['test.links']);
+    }
+  });
+
+  test('uses safe, trimmed metadata link and image URLs', async () => {
+    element.serverInfo = {
+      ...createServerInfo(),
+      metadata: [
+        {
+          name: 'test.safe.links',
+          web_links: [
+            {
+              name: 'Relative link',
+              url: '  /Documentation/index.html  ',
+              image_url: '  /plugins/example/icon.svg  ',
+            },
+            {
+              name: 'Unsafe image',
+              url: 'https://example.com/docs',
+              image_url: 'javascript:void(0)',
+            },
+            {
+              name: 'Blank image',
+              url: 'https://example.com/other',
+              image_url: '   ',
+            },
+            {name: 'Blank URL', url: '   '},
+            {name: 'Malformed URL', url: 'https://['},
+          ],
+        },
+      ],
+    };
+    await setFilter('test.safe.links');
+    const chips = queryAll<MdAssistChip>(element, 'md-assist-chip');
+    assert.lengthOf(chips, 3);
+    assert.equal(chips[0].label, 'Relative link');
+    assert.equal(chips[0].href, '/Documentation/index.html');
+    assert.equal(
+      chips[0].querySelector('img')?.getAttribute('src'),
+      '/plugins/example/icon.svg'
+    );
+    for (const chip of [chips[1], chips[2]]) {
+      assert.isNull(chip.querySelector('img'));
+      assert.equal(
+        chip.querySelector('gr-icon')?.getAttribute('icon'),
+        'open_in_new'
+      );
+    }
+  });
+
+  test('shows a placeholder when all metadata links are invalid', async () => {
+    element.serverInfo = {
+      ...createServerInfo(),
+      metadata: [
+        {
+          name: 'test.invalid.links',
+          web_links: [
+            {name: 'Blank URL', url: '   '},
+            {name: 'Unsafe URL', url: 'javascript:void(0)'},
+            {name: 'Malformed URL', url: 'https://['},
+            {name: '', url: 'https://example.com/unnamed'},
+          ],
+        },
+      ],
+    };
+    await setFilter('test.invalid.links');
+    assert.deepEqual(getSettingNames(), ['test.invalid.links']);
+    const cell = queryAndAssert(element, 'tr.table .metadataWebLinks');
+    assert.lengthOf(cell.querySelectorAll('md-assist-chip'), 0);
+    assert.isNull(cell.querySelector('md-chip-set'));
+    assert.isTrue(cell.hasAttribute('data-empty'));
+    assert.equal(cell.querySelector('.placeholder')?.textContent, '—');
   });
 });

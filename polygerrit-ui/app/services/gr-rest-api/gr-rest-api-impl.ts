@@ -1722,12 +1722,18 @@ export class GrRestApiServiceImpl implements RestApiService, Finalizable {
     this._restApiHelper.invalidateFetchPromisesPrefix('/accounts/self/emails');
   }
 
-  getGroups(filter: string, groupsPerPage: number, offset?: number) {
+  getGroups(
+    filter: string,
+    groupsPerPage: number,
+    offset?: number,
+    errFn?: ErrorCallback
+  ) {
     const url = this._getGroupsUrl(filter, groupsPerPage, offset);
 
     return this._restApiHelper.fetchCacheJSON({
       url,
       anonymizedUrl: '/groups/?*',
+      errFn,
     }) as Promise<GroupNameToGroupInfoMap | undefined>;
   }
 

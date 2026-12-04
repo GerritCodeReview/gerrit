@@ -12,17 +12,21 @@ import {toSortedPermissionsArray} from '../../../utils/access-util';
 import {
   addListenerForTest,
   mockPromise,
+  query,
   queryAll,
   queryAndAssert,
   stubRestApi,
+  waitUntil,
 } from '../../../test/test-utils';
 import {
   ChangeInfo,
   GitRef,
+  GroupId,
+  GroupName,
   RepoName,
   UrlEncodedRepoName,
 } from '../../../types/common';
-import {PermissionAction} from '../../../constants/constants';
+import {PermissionAction, RepoState} from '../../../constants/constants';
 import {AutocompleteCommitEvent, PageErrorEvent} from '../../../types/events';
 import {GrButton} from '../../shared/gr-button/gr-button';
 import {GrAutocomplete} from '../../shared/gr-autocomplete/gr-autocomplete';
@@ -31,13 +35,61 @@ import {GrPermission} from '../gr-permission/gr-permission';
 import {createChange} from '../../../test/test-data-generators';
 import {assert, fixture, html} from '@open-wc/testing';
 import {testResolver} from '../../../test/common-test-setup';
+import {MdOutlinedTextField} from '@material/web/textfield/outlined-text-field';
+import {MdMenu} from '@material/web/menu/menu';
+import {setViewport} from '@web/test-runner-commands';
 
 suite('gr-repo-access tests', () => {
   let element: GrRepoAccess;
 
   let repoStub: sinon.SinonStub;
+  let previousViewport: {width: number; height: number};
+
+  function button(id: string) {
+    return queryAndAssert<GrButton>(element, id);
+  }
+
+  async function clickButton(id: string) {
+    const control = button(id);
+    await control.updateComplete;
+    control.click();
+    await element.updateComplete;
+    await Promise.all(
+      referenceEditors().map(section => section.updateComplete)
+    );
+  }
+
+  function normalizedText(el: Element) {
+    return (el.textContent ?? '').replace(/\s+/g, ' ').trim();
+  }
+
+  async function filterAccess(value: string) {
+    const field = queryAndAssert<MdOutlinedTextField>(element, '#accessFilter');
+    field.value = value;
+    field.dispatchEvent(new Event('input', {bubbles: true, composed: true}));
+    await element.updateComplete;
+  }
+
+  function referenceEditors() {
+    return Array.from(queryAll<GrAccessSection>(element, 'gr-access-section'));
+  }
+
+  function visibleReferences() {
+    return referenceEditors().filter(section => !section.hidden);
+  }
+
+  async function notifyModified() {
+    element.dispatchEvent(
+      new CustomEvent('access-modified', {
+        bubbles: true,
+        composed: true,
+      })
+    );
+    await element.updateComplete;
+  }
 
   const accessRes = {
+    revision: '1234567890123456789012345678901234567890',
     local: {
       'refs/*': {
         permissions: {
@@ -57,10 +109,12 @@ suite('gr-repo-access tests', () => {
     },
     groups: {
       Administrators: {
-        name: 'Administrators',
+        id: 'Administrators' as GroupId,
+        name: 'Administrators' as GroupName,
       },
       Maintainers: {
-        name: 'Maintainers',
+        id: 'Maintainers' as GroupId,
+        name: 'Maintainers' as GroupName,
       },
     },
     config_web_links: [
@@ -114,6 +168,8 @@ suite('gr-repo-access tests', () => {
   };
 
   setup(async () => {
+    previousViewport = {width: window.innerWidth, height: window.innerHeight};
+    await setViewport({width: 1280, height: 800});
     element = await fixture<GrRepoAccess>(html`
       <gr-repo-access></gr-repo-access>
     `);
@@ -123,62 +179,122 @@ suite('gr-repo-access tests', () => {
     element.ownerOf = [];
     element.canUpload = false;
     await element.updateComplete;
+    await waitUntil(() => element.hasAttribute('desktop-layout'));
+    await element.updateComplete;
+    await Promise.all(
+      Array.from(
+        queryAll<GrButton>(element, 'gr-button'),
+        b => b.updateComplete
+      )
+    );
+    await queryAndAssert<MdOutlinedTextField>(element, '#accessFilter')
+      .updateComplete;
+    await queryAndAssert<MdMenu>(element, '#jumpReferenceMenu').updateComplete;
+  });
+
+  teardown(async () => {
+    await setViewport(previousViewport);
   });
 
   test('render', () => {
+    // prettier-ignore
     assert.shadowDom.equal(
       element,
       /* HTML */ `
         <div class="main">
-          <div id="loading">Loading...</div>
-          <div id="loadedContent">
-            <h3 class="heading-3" id="inheritsFrom">
-              <span class="rightsText"> Rights Inherit From </span>
-              <a href="" id="inheritFromName" rel="noopener"> </a>
-              <gr-autocomplete id="editInheritFromInput"> </gr-autocomplete>
-            </h3>
-            <div class="topLevelButtons">
-              <div class="weblinks">History:</div>
-              <div>
-                <gr-button
-                  aria-disabled="false"
-                  id="editBtn"
-                  role="button"
-                  tabindex="0"
-                >
-                  Edit
-                </gr-button>
-                <gr-button
-                  aria-disabled="true"
-                  disabled=""
-                  class="invisible"
-                  id="saveBtn"
-                  primary=""
-                  role="button"
-                  tabindex="-1"
-                >
-                  Save
-                </gr-button>
-                <gr-button
-                  aria-disabled="false"
-                  class="invisible"
-                  id="saveReviewBtn"
-                  primary=""
-                  role="button"
-                  tabindex="0"
-                >
-                  Save For Review
-                </gr-button>
-              </div>
+          <header class="accessHeader">
+            <div class="pageHeading">
+              <gr-icon icon="security" aria-hidden="true"></gr-icon>
+              <h1>Repository Access</h1>
+              <p>Manage repository permissions and access rules.</p>
             </div>
-            <div class="referenceContainer">
-              <gr-button
-                aria-disabled="false"
-                id="addReferenceBtn"
-                role="button"
-                tabindex="0"
-              >
-                Add Reference
+            <slot class="sharedHeading" name="admin-heading"></slot>
+            <div class="topLevelButtons">
+              <gr-button id="editBtn" class="" primary="" hidden="" aria-disabled="false" role="button" tabindex="0">
+                <span class="buttonContent">
+                  <gr-icon icon="edit" aria-hidden="true"></gr-icon>
+                  <span>Edit</span>
+                </span>
+              </gr-button>
+              <gr-button id="discardBtn" class="secondary" flatten="" hidden="" disabled="" aria-disabled="true" role="button" tabindex="-1">
+                <span class="buttonContent">
+                  <gr-icon icon="undo" aria-hidden="true"></gr-icon>
+                  <span>Discard</span>
+                </span>
+              </gr-button>
+              <gr-button id="saveReviewBtn" class="secondary" flatten="" hidden="" disabled="" aria-disabled="true" role="button" tabindex="-1">
+                <span class="buttonContent">
+                  <gr-icon icon="description" aria-hidden="true"></gr-icon>
+                  <span>Save for Review</span>
+                </span>
+              </gr-button>
+              <gr-button id="saveBtn" primary="" hidden="" disabled="" aria-disabled="true" role="button" tabindex="-1">
+                <span class="buttonContent">
+                  <gr-icon icon="save" aria-hidden="true"></gr-icon>
+                  <span>Save</span>
+                </span>
+              </gr-button>
+            </div>
+          </header>
+          <div class="adminTabs">
+            <slot name="admin-tabs"></slot>
+          </div>
+          <div id="loading" role="status" hidden="">Loading...</div>
+          <div id="loadedContent">
+            <section class="inheritanceCard" aria-labelledby="inheritanceHeading">
+              <h2 id="inheritanceHeading">
+                <gr-icon icon="account_tree" aria-hidden="true"></gr-icon>
+                <span>Inheritance</span>
+              </h2>
+              <div id="inheritsFrom">
+                <span class="rightsText">Parent repository</span>
+                <div class="parentRepoLink" hidden="">
+                  <a id="inheritFromName" hidden="" href="" rel="noopener">
+                    <gr-icon icon="folder" aria-hidden="true"></gr-icon>
+                    <span></span>
+                  </a>
+                </div>
+                <p class="fieldHelp">No parent repository.</p>
+                <gr-autocomplete id="editInheritFromInput" hidden="" placeholder="Parent repository"></gr-autocomplete>
+                <p class="fieldHelp" hidden="">
+                  This repository inherits access rules from its parent
+                repository.
+                </p>
+              </div>
+            </section>
+            <section class="accessControls" aria-label="Access rule navigation">
+              <div class="filterRow">
+                <md-outlined-text-field id="accessFilter" data-aria-label="Filter access references, permissions or groups" placeholder="Filter access rules" autocomplete="" inputmode="" type="text">
+                  <gr-icon icon="search" slot="leading-icon" aria-hidden="true"></gr-icon>
+                </md-outlined-text-field>
+                <div class="jumpReferenceControl">
+                  <button id="jumpReference" type="button" aria-label="Jump to reference" aria-haspopup="menu" aria-controls="jumpReferenceMenu" aria-expanded="false" disabled="">
+                    <gr-icon icon="alt_route" aria-hidden="true"></gr-icon>
+                    <span>Jump to reference</span>
+                    <gr-icon icon="arrow_drop_down" aria-hidden="true"></gr-icon>
+                  </button>
+                  <md-menu id="jumpReferenceMenu" anchor="jumpReference" positioning="popover" anchor-corner="end-end" menu-corner="start-end" aria-hidden="true" aria-label="Jump to reference"></md-menu>
+                </div>
+              </div>
+              <div class="referenceTools">
+                <span class="accessCount" role="status">
+                  0 references ·
+          0 permissions · 0 rules
+                </span>
+                <div class="expandActions">
+                  <gr-button flatten="" class="secondary" disabled="" aria-disabled="true" role="button" tabindex="-1">Expand all</gr-button>
+                  <gr-button flatten="" class="secondary" disabled="" aria-disabled="true" role="button" tabindex="-1">Collapse all</gr-button>
+                </div>
+              </div>
+            </section>
+            <div class="referenceList"></div>
+            <div class="emptyState" role="status">No local access rules.</div>
+            <div class="referenceContainer" hidden="">
+              <gr-button id="addReferenceBtn" class="secondary" flatten="" aria-disabled="false" role="button" tabindex="0">
+                <span class="buttonContent">
+                  <gr-icon icon="add" aria-hidden="true"></gr-icon>
+                  <span>Add Reference</span>
+                </span>
               </gr-button>
             </div>
           </div>
@@ -217,22 +333,148 @@ suite('gr-repo-access tests', () => {
       toSortedPermissionsArray(accessRes.local)
     );
     assert.deepEqual(element.labels, repoRes.labels);
-    assert.equal(
-      getComputedStyle(queryAndAssert<HTMLDivElement>(element, '.weblinks'))
-        .display,
-      'block'
+    await element.updateComplete;
+    const history = queryAndAssert<HTMLElement>(element, '.weblinks');
+    assert.equal(getComputedStyle(history).display, 'grid');
+    assert.include(normalizedText(history), 'Access history');
+    const link = queryAndAssert<HTMLElement & {href: string}>(
+      element,
+      '.historyChip'
     );
+    assert.equal(link.getAttribute('href'), accessRes.config_web_links[0].url);
+    assert.equal(link.getAttribute('rel'), 'noopener noreferrer');
+    assert.equal(link.getAttribute('target'), '_blank');
 
     await element._repoChanged('Another New Repo' as RepoName);
     assert.deepEqual(
       element.sections,
       toSortedPermissionsArray(accessRes2.local)
     );
-    assert.equal(
-      getComputedStyle(queryAndAssert<HTMLDivElement>(element, '.weblinks'))
-        .display,
-      'none'
+    await element.updateComplete;
+    assert.lengthOf(queryAll(element, '.weblinks'), 0);
+  });
+
+  test('validates access history URLs and preserves anchor protection', async () => {
+    stubRestApi('getRepoAccessRights').resolves({
+      ...JSON.parse(JSON.stringify(accessRes)),
+      config_web_links: [
+        {name: 'Unsafe', url: 'javascript:void(0)'},
+        {name: 'Blank', url: '   '},
+        {name: 'History', url: '  /plugins/browser/history  '},
+      ],
+    });
+    await element._repoChanged('New Repo' as RepoName);
+    await element.updateComplete;
+    const links = queryAll<HTMLAnchorElement>(element, '.historyChip');
+    assert.lengthOf(links, 1);
+    assert.equal(links[0].getAttribute('href'), '/plugins/browser/history');
+    assert.equal(links[0].getAttribute('target'), '_blank');
+    assert.equal(links[0].getAttribute('rel'), 'noopener noreferrer');
+  });
+
+  test('does not render access history when all URLs are invalid', async () => {
+    stubRestApi('getRepoAccessRights').resolves({
+      ...JSON.parse(JSON.stringify(accessRes)),
+      config_web_links: [
+        {name: 'Unsafe', url: 'javascript:void(0)'},
+        {name: 'Blank', url: '   '},
+        {name: 'Malformed', url: 'https://['},
+        {name: '', url: 'https://example.com/history'},
+      ],
+    });
+    await element._repoChanged('New Repo' as RepoName);
+    await element.updateComplete;
+    assert.notExists(query(element, '.historyLinks'));
+    assert.notExists(query(element, '.weblinks'));
+  });
+
+  test('read-only repository without rules allows authorized access editing', async () => {
+    stubRestApi('getRepoAccessRights').callsFake(() =>
+      Promise.resolve({
+        ...JSON.parse(JSON.stringify(accessRes)),
+        local: {'refs/*': {permissions: {read: {rules: {}}}}},
+        owner_of: ['refs/*' as GitRef],
+      })
     );
+    stubRestApi('getCapabilities').resolves(capabilitiesRes);
+    repoStub.resolves({...repoRes, state: RepoState.READ_ONLY});
+    element.repo = 'read-only-repo' as RepoName;
+    await element.updateComplete;
+    await waitUntil(() => !element.loading);
+    await element.updateComplete;
+
+    assert.isFalse(button('#editBtn').hidden);
+    await clickButton('#editBtn');
+    assert.isTrue(element.editing);
+    assert.isFalse(button('#saveBtn').hidden);
+    assert.isFalse(button('#saveReviewBtn').hidden);
+    assert.isFalse(
+      queryAndAssert<HTMLElement>(element, '.referenceContainer').hidden
+    );
+    await clickButton('#addReferenceBtn');
+    assert.isDefined(element.local!['refs/for/*']);
+    assert.isTrue(element.modified);
+  });
+
+  test('read-only repository with existing rules allows editing and saving', async () => {
+    stubRestApi('getRepoAccessRights').callsFake(() =>
+      Promise.resolve({
+        ...JSON.parse(JSON.stringify(accessRes)),
+        owner_of: ['refs/*' as GitRef],
+      })
+    );
+    stubRestApi('getCapabilities').resolves(capabilitiesRes);
+    repoStub.resolves({...repoRes, state: RepoState.READ_ONLY});
+    const saveStub = stubRestApi('setRepoAccessRights').resolves({
+      status: 200,
+    } as Response);
+    const reviewStub = stubRestApi('setRepoAccessRightsForReview').resolves(
+      undefined
+    );
+    element.repo = 'read-only-repo' as RepoName;
+    await element.updateComplete;
+    await waitUntil(() => !element.loading);
+    await element.updateComplete;
+
+    assert.isFalse(button('#editBtn').hidden);
+    await clickButton('#editBtn');
+    assert.isTrue(element.editing);
+    assert.isFalse(button('#saveBtn').hidden);
+    assert.isFalse(button('#saveReviewBtn').hidden);
+
+    assert.isFalse(
+      queryAndAssert<HTMLElement>(element, '.referenceContainer').hidden
+    );
+    assert.isFalse(element.modified);
+
+    // Removing all existing rules must not prevent saving the removal.
+    for (const permission of Object.values(
+      element.local!['refs/*'].permissions
+    )) {
+      permission.rules = {};
+      permission.deleted = true;
+    }
+    await notifyModified();
+    assert.isTrue(element.modified);
+    await element.handleSaveForReview(new Event('click'));
+    assert.isTrue(reviewStub.calledOnce);
+    await element.handleSave(new Event('click'));
+    assert.isTrue(saveStub.calledOnce);
+  });
+
+  test('read-only repository with rules still requires editing privileges', async () => {
+    stubRestApi('getRepoAccessRights').resolves({
+      ...accessRes,
+      can_upload: false,
+      owner_of: [],
+    });
+    stubRestApi('getCapabilities').resolves(capabilitiesRes);
+    repoStub.resolves({...repoRes, state: RepoState.READ_ONLY});
+    element.repo = 'read-only-repo' as RepoName;
+    await element.updateComplete;
+    await waitUntil(() => !element.loading);
+    await element.updateComplete;
+    assert.isTrue(button('#editBtn').hidden);
   });
 
   test('_repoChanged when repo changes to undefined returns', async () => {
@@ -256,7 +498,11 @@ suite('gr-repo-access tests', () => {
   });
 
   test('computeParentHref', () => {
-    element.inheritsFrom!.name = 'test-repo' as RepoName;
+    assert.equal(element.computeParentHref(), '');
+    element.inheritsFrom = {
+      id: 'test-repo' as UrlEncodedRepoName,
+      name: 'test-repo' as RepoName,
+    };
     assert.equal(element.computeParentHref(), '/admin/repos/test-repo,access');
   });
 
@@ -276,75 +522,35 @@ suite('gr-repo-access tests', () => {
 
   test('inherit section', async () => {
     element.local = {};
-    element.ownerOf = [];
-    const computeParentHrefStub = sinon.stub(element, 'computeParentHref');
     await element.updateComplete;
-
-    // Nothing should appear when no inherit from and not in edit mode.
-    assert.equal(
-      getComputedStyle(
-        queryAndAssert<HTMLHeadingElement>(element, '#inheritsFrom')
-      ).display,
-      'none'
-    );
-    // When in edit mode, the autocomplete should appear.
-    element.editing = true;
-    // When editing, the autocomplete should still not be shown.
-    assert.equal(
-      getComputedStyle(
-        queryAndAssert<HTMLHeadingElement>(element, '#inheritsFrom')
-      ).display,
-      'none'
+    const parentLink = () =>
+      queryAndAssert<HTMLAnchorElement>(element, '#inheritFromName');
+    const autocomplete = () =>
+      queryAndAssert<GrAutocomplete>(element, '#editInheritFromInput');
+    assert.isTrue(parentLink().hidden);
+    assert.isTrue(autocomplete().hidden);
+    assert.include(
+      normalizedText(queryAndAssert(element, '#inheritsFrom')),
+      'No parent repository.'
     );
 
-    element.editing = false;
     element.inheritsFrom = {
-      id: '1234' as UrlEncodedRepoName,
+      id: 'another-repo' as UrlEncodedRepoName,
       name: 'another-repo' as RepoName,
     };
     await element.updateComplete;
-
-    // When there is a parent repo, the link should be displayed.
-    assert.notEqual(
-      getComputedStyle(
-        queryAndAssert<HTMLHeadingElement>(element, '#inheritsFrom')
-      ).display,
-      'none'
-    );
-    assert.notEqual(
-      getComputedStyle(
-        queryAndAssert<HTMLAnchorElement>(element, '#inheritFromName')
-      ).display,
-      'none'
-    );
+    assert.isFalse(parentLink().hidden);
     assert.equal(
-      getComputedStyle(
-        queryAndAssert<GrAutocomplete>(element, '#editInheritFromInput')
-      ).display,
-      'none'
+      parentLink().getAttribute('href'),
+      '/admin/repos/another-repo,access'
     );
-    assert.isTrue(computeParentHrefStub.called);
+    assert.isTrue(autocomplete().hidden);
+
     element.editing = true;
     await element.updateComplete;
-    // When editing, the autocomplete should be shown.
-    assert.notEqual(
-      getComputedStyle(
-        queryAndAssert<HTMLHeadingElement>(element, '#inheritsFrom')
-      ).display,
-      'none'
-    );
-    assert.equal(
-      getComputedStyle(
-        queryAndAssert<HTMLAnchorElement>(element, '#inheritFromName')
-      ).display,
-      'none'
-    );
-    assert.notEqual(
-      getComputedStyle(
-        queryAndAssert<GrAutocomplete>(element, '#editInheritFromInput')
-      ).display,
-      'none'
-    );
+    assert.isTrue(parentLink().hidden);
+    assert.isFalse(autocomplete().hidden);
+    assert.equal(autocomplete().verticalOffset, 37);
   });
 
   test('handleUpdateInheritFrom', async () => {
@@ -384,91 +590,45 @@ suite('gr-repo-access tests', () => {
       shouldShowSave: boolean,
       shouldShowSaveReview: boolean
     ) => {
-      // Edit button is visible and Save button is hidden.
-      assert.equal(
-        getComputedStyle(queryAndAssert<GrButton>(element, '#saveReviewBtn'))
-          .display,
-        'none'
-      );
-      assert.equal(
-        getComputedStyle(queryAndAssert<GrButton>(element, '#saveBtn')).display,
-        'none'
-      );
-      assert.notEqual(
-        getComputedStyle(queryAndAssert<GrButton>(element, '#editBtn')).display,
-        'none'
-      );
-      assert.equal(
-        queryAndAssert<GrButton>(element, '#editBtn').innerText,
-        'Edit'
-      );
-      assert.equal(
-        getComputedStyle(
-          queryAndAssert<GrAutocomplete>(element, '#editInheritFromInput')
-        ).display,
-        'none'
-      );
-      element.inheritsFrom = {
-        id: 'test-project' as UrlEncodedRepoName,
-      };
-      await element.updateComplete;
-      assert.equal(
-        getComputedStyle(
-          queryAndAssert<GrAutocomplete>(element, '#editInheritFromInput')
-        ).display,
-        'none'
+      assert.isTrue(button('#saveBtn').hidden);
+      assert.isTrue(button('#saveReviewBtn').hidden);
+      assert.isTrue(button('#discardBtn').hidden);
+      assert.isFalse(button('#editBtn').hidden);
+      assert.equal(normalizedText(button('#editBtn')), 'Edit');
+      assert.isTrue(
+        queryAndAssert<GrAutocomplete>(element, '#editInheritFromInput').hidden
       );
 
-      queryAndAssert<GrButton>(element, '#editBtn').click();
-      await element.updateComplete;
-
-      // Edit button changes to Cancel button, and Save button is visible but
-      // disabled.
-      assert.equal(
-        queryAndAssert<GrButton>(element, '#editBtn').innerText,
-        'Cancel'
-      );
-      if (shouldShowSaveReview) {
-        assert.notEqual(
-          getComputedStyle(queryAndAssert<GrButton>(element, '#saveReviewBtn'))
-            .display,
-          'none'
-        );
-        assert.isTrue(
-          queryAndAssert<GrButton>(element, '#saveReviewBtn').disabled
-        );
-      }
-      if (shouldShowSave) {
-        assert.notEqual(
-          getComputedStyle(queryAndAssert<GrButton>(element, '#saveBtn'))
-            .display,
-          'none'
-        );
-        assert.isTrue(queryAndAssert<GrButton>(element, '#saveBtn').disabled);
-      }
-      assert.notEqual(
-        getComputedStyle(
-          queryAndAssert<GrAutocomplete>(element, '#editInheritFromInput')
-        ).display,
-        'none'
+      await clickButton('#editBtn');
+      assert.isTrue(element.editing);
+      assert.equal(normalizedText(button('#editBtn')), 'Cancel');
+      assert.equal(button('#saveBtn').hidden, !shouldShowSave);
+      assert.equal(button('#saveReviewBtn').hidden, !shouldShowSaveReview);
+      assert.isTrue(button('#saveBtn').disabled);
+      assert.isTrue(button('#saveReviewBtn').disabled);
+      assert.isFalse(button('#discardBtn').hidden);
+      assert.isTrue(button('#discardBtn').disabled);
+      assert.isFalse(
+        queryAndAssert<GrAutocomplete>(element, '#editInheritFromInput').hidden
       );
 
-      // Save button should be enabled after access is modified
-      element.dispatchEvent(
-        new CustomEvent('access-modified', {
-          composed: true,
-          bubbles: true,
-        })
-      );
-      await element.updateComplete;
-      if (shouldShowSaveReview) {
-        assert.isFalse(
-          queryAndAssert<GrButton>(element, '#saveReviewBtn').disabled
-        );
-      }
-      if (shouldShowSave) {
-        assert.isFalse(queryAndAssert<GrButton>(element, '#saveBtn').disabled);
-      }
+      // A notification without a change must not enable saving.
+      await notifyModified();
+      assert.isFalse(element.modified);
+      element.local!['refs/*'].permissions.owner.rules[123].modified = true;
+      await notifyModified();
+      assert.isTrue(element.modified);
+      if (shouldShowSave) assert.isFalse(button('#saveBtn').disabled);
+      if (shouldShowSaveReview)
+        assert.isFalse(button('#saveReviewBtn').disabled);
+      assert.isFalse(button('#discardBtn').disabled);
+
+      delete element.local!['refs/*'].permissions.owner.rules[123].modified;
+      await notifyModified();
+      assert.isFalse(element.modified);
+      assert.isTrue(button('#saveBtn').disabled);
+      assert.isTrue(button('#saveReviewBtn').disabled);
+      assert.isTrue(button('#discardBtn').disabled);
     };
 
     setup(async () => {
@@ -486,20 +646,37 @@ suite('gr-repo-access tests', () => {
     });
 
     test('removing an added section', async () => {
+      element.canUpload = true;
       element.editing = true;
       await element.updateComplete;
-      assert.equal(element.sections!.length, 1);
-      queryAndAssert<GrAccessSection>(
-        element,
-        'gr-access-section'
-      ).dispatchEvent(
+      await clickButton('#addReferenceBtn');
+      assert.lengthOf(element.sections!, 2);
+      assert.isTrue(element.modified);
+      referenceEditors()[1].dispatchEvent(
         new CustomEvent('added-section-removed', {
           composed: true,
           bubbles: true,
         })
       );
       await element.updateComplete;
-      assert.equal(element.sections!.length, 0);
+      assert.lengthOf(element.sections!, 1);
+      assert.notProperty(element.local!, 'refs/for/*');
+      assert.isFalse(element.modified);
+    });
+
+    test('removing a renamed added reference clears its original map key', async () => {
+      element.canUpload = true;
+      element.editing = true;
+      await element.updateComplete;
+      await clickButton('#addReferenceBtn');
+      const added = element.sections![1];
+      added.id = 'refs/heads/new' as GitRef;
+      added.value.updatedId = 'refs/heads/new';
+      element.handleAddedSectionRemoved(1);
+      await element.updateComplete;
+      assert.notProperty(element.local!, 'refs/for/*');
+      assert.lengthOf(element.sections!, 1);
+      assert.isFalse(element.modified);
     });
 
     test('button visibility for non ref owner', async () => {
@@ -530,7 +707,7 @@ suite('gr-repo-access tests', () => {
       element.ownerOf = ['refs/for/*'] as GitRef[];
       element.canUpload = true;
       await element.updateComplete;
-      await testEditSaveCancelBtns(true, false);
+      await testEditSaveCancelBtns(true, true);
     });
 
     test('_handleAccessModified called with event fired', async () => {
@@ -549,33 +726,38 @@ suite('gr-repo-access tests', () => {
     });
 
     test('_handleAccessModified called when parent changes', async () => {
-      element.inheritsFrom = {
-        id: 'test-project' as UrlEncodedRepoName,
+      element.originalInheritsFrom = {
+        id: 'old-parent' as UrlEncodedRepoName,
+        name: 'old-parent' as RepoName,
       };
+      element.inheritsFrom = {...element.originalInheritsFrom};
+      element.inheritFromFilter = element.inheritsFrom.name;
+      element.editing = true;
       await element.updateComplete;
-      queryAndAssert<GrAutocomplete>(
+      const spy = sinon.spy(element, '_handleAccessModified');
+      const autocomplete = queryAndAssert<GrAutocomplete>(
         element,
         '#editInheritFromInput'
-      ).dispatchEvent(
-        new CustomEvent('commit', {
-          detail: {},
-          composed: true,
-          bubbles: true,
-        })
       );
-      const handleAccessModifiedSpy = sinon.spy(
-        element,
-        '_handleAccessModified'
-      );
-      element.dispatchEvent(
-        new CustomEvent('access-modified', {
-          detail: {},
-          composed: true,
-          bubbles: true,
-        })
+      autocomplete.text = 'new-parent';
+      await autocomplete.updateComplete;
+      autocomplete.dispatchEvent(
+        new CustomEvent('text-changed', {detail: {value: 'new-parent'}})
       );
       await element.updateComplete;
-      assert.isTrue(handleAccessModifiedSpy.called);
+      assert.isFalse(element.modified);
+      assert.equal(element.inheritsFrom?.id, 'old-parent');
+      autocomplete.dispatchEvent(
+        new CustomEvent('commit', {detail: {value: 'new-parent'}})
+      );
+      await element.updateComplete;
+      assert.isTrue(spy.called);
+      assert.isTrue(element.modified);
+      assert.deepEqual(element.computeAddAndRemove(), {
+        add: {},
+        remove: {},
+        parent: 'new-parent',
+      });
     });
 
     test('handleSaveForReview', async () => {
@@ -584,7 +766,7 @@ suite('gr-repo-access tests', () => {
         add: {},
         remove: {},
       });
-      element.handleSaveForReview(new Event('test'));
+      await element.handleSaveForReview(new Event('test'));
       await element.updateComplete;
       assert.isFalse(saveStub.called);
     });
@@ -977,16 +1159,14 @@ suite('gr-repo-access tests', () => {
 
     test('add and remove and re-add ref', async () => {
       // refs/for/* is added
-      queryAndAssert<GrButton>(element, '#addReferenceBtn').click();
-      await element.updateComplete;
+      await clickButton('#addReferenceBtn');
 
       // refs/for/* is removed
       element.handleAddedSectionRemoved(1);
       await element.updateComplete;
 
       // refs/for/* is re-added without extra starts
-      queryAndAssert<GrButton>(element, '#addReferenceBtn').click();
-      await element.updateComplete;
+      await clickButton('#addReferenceBtn');
 
       assert.equal(element.sections![1].id, 'refs/for/*');
     });
@@ -1004,8 +1184,7 @@ suite('gr-repo-access tests', () => {
         },
         remove: {},
       };
-      queryAndAssert<GrButton>(element, '#addReferenceBtn').click();
-      await element.updateComplete;
+      await clickButton('#addReferenceBtn');
       assert.deepEqual(element.computeAddAndRemove(), expectedInput);
 
       expectedInput = {
@@ -1255,8 +1434,7 @@ suite('gr-repo-access tests', () => {
       assert.deepEqual(element.computeAddAndRemove(), expectedInput);
 
       // Add a new section.
-      queryAndAssert<GrButton>(element, '#addReferenceBtn').click();
-      await element.updateComplete;
+      await clickButton('#addReferenceBtn');
       let newSection = queryAll<GrAccessSection>(
         element,
         'gr-access-section'
@@ -1338,8 +1516,7 @@ suite('gr-repo-access tests', () => {
       assert.deepEqual(element.computeAddAndRemove(), expectedInput);
 
       // Add a second new section.
-      queryAndAssert<GrButton>(element, '#addReferenceBtn').click();
-      await element.updateComplete;
+      await clickButton('#addReferenceBtn');
       newSection = queryAll<GrAccessSection>(element, 'gr-access-section')[2];
       newSection.handleAddPermission();
       await element.updateComplete;
@@ -1403,16 +1580,16 @@ suite('gr-repo-access tests', () => {
 
     test('Unsaved added refs are discarded when edit cancelled', async () => {
       // Unsaved changes are discarded when editing is cancelled.
-      queryAndAssert<GrButton>(element, '#editBtn').click();
+      element.ownerOf = ['refs/*'] as GitRef[];
+      await element.updateComplete;
+      await clickButton('#editBtn');
       await element.updateComplete;
       assert.equal(element.sections!.length, 1);
       assert.equal(Object.keys(element.local!).length, 1);
-      queryAndAssert<GrButton>(element, '#addReferenceBtn').click();
-      await element.updateComplete;
+      await clickButton('#addReferenceBtn');
       assert.equal(element.sections!.length, 2);
       assert.equal(Object.keys(element.local!).length, 2);
-      queryAndAssert<GrButton>(element, '#editBtn').click();
-      await element.updateComplete;
+      await clickButton('#editBtn');
       assert.equal(element.sections!.length, 1);
       assert.equal(Object.keys(element.local!).length, 1);
     });
@@ -1442,8 +1619,10 @@ suite('gr-repo-access tests', () => {
           },
         },
       };
-      stubRestApi('getRepoAccessRights').returns(
-        Promise.resolve(JSON.parse(JSON.stringify(accessRes)))
+      stubRestApi('getRepoAccessRights').callsFake(() =>
+        Promise.resolve(
+          JSON.parse(JSON.stringify({...accessRes, owner_of: ['refs/*']}))
+        )
       );
       const setUrlStub = sinon.stub(testResolver(navigationToken), 'setUrl');
       let resolver: (value: Response | PromiseLike<Response>) => void;
@@ -1453,6 +1632,9 @@ suite('gr-repo-access tests', () => {
 
       element.repo = 'test-repo' as RepoName;
       await element.updateComplete;
+      await waitUntil(() => !element.loading);
+      await element.updateComplete;
+      await clickButton('#editBtn');
       sinon.stub(element, 'computeAddAndRemove').returns(repoAccessInput);
       assert.equal(
         queryAndAssert<GrButton>(element, '#saveBtn').hasAttribute('disabled'),
@@ -1464,16 +1646,22 @@ suite('gr-repo-access tests', () => {
         queryAndAssert<GrButton>(element, '#saveBtn').hasAttribute('disabled'),
         false
       );
-      queryAndAssert<GrButton>(element, '#saveBtn').click();
-      await element.updateComplete;
+      const savingButton = button('#saveBtn');
+      await clickButton('#saveBtn');
+      await savingButton.updateComplete;
       assert.equal(
         queryAndAssert<GrButton>(element, '#saveBtn').hasAttribute('loading'),
         true
       );
       resolver!({status: 200} as Response);
+      await waitUntil(() => !savingButton.loading);
       await element.updateComplete;
+      assert.isFalse(element.editing);
+      assert.isFalse(element.modified);
       assert.isTrue(saveStub.called);
       assert.isTrue(setUrlStub.notCalled);
+      const actualArgs: unknown[] = saveStub.lastCall.args;
+      assert.deepEqual(actualArgs, ['test-repo', repoAccessInput]);
     });
 
     test('saveBtn remains disabled when require_change_for_config_update is set', async () => {
@@ -1506,6 +1694,7 @@ suite('gr-repo-access tests', () => {
           JSON.parse(
             JSON.stringify({
               ...accessRes,
+              owner_of: ['refs/*'],
               require_change_for_config_update: true,
             })
           )
@@ -1514,6 +1703,9 @@ suite('gr-repo-access tests', () => {
 
       element.repo = 'test-repo' as RepoName;
       await element.updateComplete;
+      await waitUntil(() => !element.loading);
+      await element.updateComplete;
+      await clickButton('#editBtn');
       sinon.stub(element, 'computeAddAndRemove').returns(repoAccessInput);
       assert.equal(
         queryAndAssert<GrButton>(element, '#saveBtn').hasAttribute('disabled'),
@@ -1522,6 +1714,8 @@ suite('gr-repo-access tests', () => {
       element.modified = true;
       await element.updateComplete;
       assert.equal(element.disableSaveWithoutReview, true);
+      assert.isFalse(button('#saveReviewBtn').hidden);
+      assert.isFalse(button('#saveReviewBtn').disabled);
       assert.equal(
         queryAndAssert<GrButton>(element, '#saveBtn').hasAttribute('disabled'),
         true
@@ -1553,8 +1747,10 @@ suite('gr-repo-access tests', () => {
           },
         },
       };
-      stubRestApi('getRepoAccessRights').returns(
-        Promise.resolve(JSON.parse(JSON.stringify(accessRes)))
+      stubRestApi('getRepoAccessRights').callsFake(() =>
+        Promise.resolve(
+          JSON.parse(JSON.stringify({...accessRes, owner_of: ['refs/*']}))
+        )
       );
       const setUrlStub = sinon.stub(testResolver(navigationToken), 'setUrl');
       let resolver: (value: ChangeInfo | PromiseLike<ChangeInfo>) => void;
@@ -1563,12 +1759,17 @@ suite('gr-repo-access tests', () => {
       ).returns(new Promise(r => (resolver = r)));
 
       element.repo = 'test-repo' as RepoName;
+      await element.updateComplete;
+      await waitUntil(() => !element.loading);
+      await element.updateComplete;
+      await clickButton('#editBtn');
       sinon.stub(element, 'computeAddAndRemove').returns(repoAccessInput);
 
       element.modified = true;
       await element.updateComplete;
-      queryAndAssert<GrButton>(element, '#saveReviewBtn').click();
-      await element.updateComplete;
+      const savingButton = button('#saveReviewBtn');
+      await clickButton('#saveReviewBtn');
+      await savingButton.updateComplete;
       assert.equal(
         queryAndAssert<GrButton>(element, '#saveReviewBtn').hasAttribute(
           'loading'
@@ -1576,12 +1777,259 @@ suite('gr-repo-access tests', () => {
         true
       );
       resolver!(createChange());
+      await waitUntil(() => !savingButton.loading);
       await element.updateComplete;
-      assert.isTrue(saveForReviewStub.called);
+      const actualArgs: unknown[] = saveForReviewStub.lastCall.args;
+      assert.deepEqual(actualArgs, ['test-repo', repoAccessInput]);
+      assert.isFalse(element.modified);
       assert.isTrue(setUrlStub.called);
       assert.isTrue(
         setUrlStub.lastCall.args?.[0]?.includes(`${createChange()._number}`)
       );
+    });
+  });
+
+  suite('reference navigation and editing', () => {
+    setup(async () => {
+      element.local = {
+        ...structuredClone(accessRes.local),
+        'refs/heads/main': {
+          permissions: {
+            read: {rules: {Maintainers: {action: PermissionAction.ALLOW}}},
+          },
+        },
+        ...structuredClone(accessRes2.local),
+      };
+      element.groups = JSON.parse(JSON.stringify(accessRes.groups));
+      element.capabilities = JSON.parse(JSON.stringify(capabilitiesRes));
+      element.labels = JSON.parse(JSON.stringify(repoRes.labels));
+      element.sections = toSortedPermissionsArray(element.local);
+      element.ownerOf = ['refs/*'] as GitRef[];
+      element.canUpload = true;
+      element.disableSaveWithoutReview = false;
+      await element.updateComplete;
+      await Promise.all(
+        referenceEditors().map(section => section.updateComplete)
+      );
+    });
+
+    test('filters references by ref, permission, group and action', async () => {
+      assert.lengthOf(visibleReferences(), 3);
+      await filterAccess('  MAINTAINERS allow  ');
+      assert.lengthOf(visibleReferences(), 1);
+      assert.equal(visibleReferences()[0].section!.id, 'refs/heads/main');
+      await filterAccess('global access database');
+      assert.lengthOf(visibleReferences(), 1);
+      assert.equal(visibleReferences()[0].section!.id, 'GLOBAL_CAPABILITIES');
+      await filterAccess('refs/* deny');
+      assert.lengthOf(visibleReferences(), 1);
+      assert.equal(visibleReferences()[0].section!.id, 'refs/*');
+      // Search hides cards instead of removing the editors or their rules.
+      assert.lengthOf(referenceEditors(), 3);
+      assert.lengthOf(
+        Object.keys(visibleReferences()[0].section!.value.permissions),
+        2
+      );
+    });
+
+    test('shows a no-results message and clears the filter', async () => {
+      await filterAccess('not-a-reference');
+      assert.lengthOf(visibleReferences(), 0);
+      assert.equal(
+        normalizedText(queryAndAssert(element, '.emptyState')),
+        'No matching references. Try a different filter.'
+      );
+      assert.isTrue(
+        queryAndAssert<HTMLButtonElement>(element, '#jumpReference').disabled
+      );
+      const filter = queryAndAssert<MdOutlinedTextField>(
+        element,
+        '#accessFilter'
+      );
+      const clearButton = queryAndAssert<HTMLElement>(
+        element,
+        '#accessFilter md-icon-button[slot="trailing-icon"]'
+      );
+      assert.equal(clearButton.getAttribute('aria-label'), 'Clear filter');
+      clearButton.click();
+      await element.updateComplete;
+      await filter.updateComplete;
+      assert.notExists(
+        query(element, '#accessFilter md-icon-button[slot="trailing-icon"]')
+      );
+      assert.equal(filter.value, '');
+      assert.lengthOf(visibleReferences(), 3);
+      assert.isFalse(
+        queryAndAssert<HTMLButtonElement>(element, '#jumpReference').disabled
+      );
+    });
+
+    test('collapses and expands visible references', async () => {
+      const actions = () =>
+        Array.from(queryAll<GrButton>(element, '.expandActions gr-button'));
+      assert.isTrue(actions()[0].disabled);
+      await actions()[1].updateComplete;
+      actions()[1].click();
+      await element.updateComplete;
+      assert.isTrue(referenceEditors().every(section => section.collapsed));
+      await filterAccess('refs/heads/main');
+      assert.isFalse(visibleReferences()[0].collapsed);
+      assert.isTrue(
+        referenceEditors()
+          .filter(s => s.hidden)
+          .every(s => s.collapsed)
+      );
+      await filterAccess('');
+      await actions()[0].updateComplete;
+      actions()[0].click();
+      await element.updateComplete;
+      assert.isTrue(referenceEditors().every(section => !section.collapsed));
+    });
+
+    test('keeps matching references visible while editing until filter refresh', async () => {
+      await filterAccess('refs/heads/main');
+      await clickButton('#editBtn');
+      const section = visibleReferences()[0];
+      section.section!.id = 'refs/heads/renamed' as GitRef;
+      element.requestUpdate();
+      await element.updateComplete;
+      assert.isFalse(section.hidden);
+      await filterAccess('refs/heads/main');
+      assert.isTrue(section.hidden);
+      await filterAccess('refs/heads/renamed');
+      assert.isFalse(section.hidden);
+    });
+
+    test('deleted references remain visible for undo and are excluded from counts', async () => {
+      await filterAccess('no-match');
+      await clickButton('#editBtn');
+      element.local!['refs/*'].deleted = true;
+      await notifyModified();
+      assert.lengthOf(visibleReferences(), 1);
+      assert.equal(visibleReferences()[0].section!.id, 'refs/*');
+      assert.include(
+        normalizedText(queryAndAssert(element, '.accessCount')),
+        '2 references · 2 permissions · 2 rules'
+      );
+    });
+
+    test('discard restores rules and parent without leaving edit mode', async () => {
+      element.originalInheritsFrom = {
+        id: 'original-parent' as UrlEncodedRepoName,
+        name: 'original-parent' as RepoName,
+      };
+      element.inheritsFrom = {...element.originalInheritsFrom};
+      const original = structuredClone(element.local!);
+      await clickButton('#editBtn');
+      element.local!['refs/*'].permissions.owner.rules[123].deleted = true;
+      element.inheritFromFilter = 'new-parent' as RepoName;
+      element.handleUpdateInheritFrom({
+        detail: {value: 'new-parent'},
+      } as CustomEvent);
+      await notifyModified();
+      assert.isTrue(element.modified);
+      await clickButton('#discardBtn');
+      await new Promise<void>(resolve =>
+        requestAnimationFrame(() => resolve())
+      );
+      assert.isTrue(element.editing);
+      assert.isFalse(element.modified);
+      assert.deepEqual(element.local, original);
+      assert.deepEqual(element.inheritsFrom, element.originalInheritsFrom);
+      assert.isTrue(button('#discardBtn').disabled);
+      assert.deepEqual(element.computeAddAndRemove(), {add: {}, remove: {}});
+    });
+
+    test('cancel restores modified rules and exits editing', async () => {
+      const original = structuredClone(element.local!);
+      await clickButton('#editBtn');
+      element.local!['refs/*'].permissions.owner.rules[123].modified = true;
+      await notifyModified();
+      assert.isTrue(element.modified);
+      await clickButton('#editBtn');
+      assert.isFalse(element.editing);
+      assert.isFalse(element.modified);
+      assert.deepEqual(element.local, original);
+    });
+
+    suite('desktop reference index', () => {
+      setup(async () => {
+        // Set a real repository without replacing the local navigation fixture.
+        sinon.stub(element, '_repoChanged').resolves();
+        element.repo = 'test-repo' as RepoName;
+        element.sidebarReferenceIndex = true;
+        await element.updateComplete;
+      });
+
+      test('is closed initially and can be filtered and closed', async () => {
+        const pane = queryAndAssert<HTMLElement>(
+          element,
+          '.referenceIndexPane'
+        );
+        assert.isTrue(pane.hidden);
+        await clickButton('#referenceIndexToggle');
+        assert.isTrue(element.referenceIndexOpen);
+        assert.isFalse(pane.hidden);
+        assert.lengthOf(queryAll(element, '.referenceIndexButton'), 3);
+        const filter = queryAndAssert<MdOutlinedTextField>(
+          element,
+          '#referenceIndexFilter'
+        );
+        filter.value = 'GLOBAL capabilities';
+        filter.dispatchEvent(new Event('input'));
+        await element.updateComplete;
+        assert.lengthOf(queryAll(element, '.referenceIndexButton'), 1);
+        assert.equal(
+          normalizedText(queryAndAssert(element, '.referenceIndexTotal')),
+          '1 / 3'
+        );
+        // The index filter is independent of the main access filter.
+        assert.lengthOf(visibleReferences(), 3);
+        pane.dispatchEvent(
+          new KeyboardEvent('keydown', {key: 'Escape', bubbles: true})
+        );
+        await element.updateComplete;
+        assert.isFalse(element.referenceIndexOpen);
+        assert.isTrue(pane.hidden);
+      });
+
+      test('jump reveals filtered references and scrolls to the target', async () => {
+        await clickButton('#referenceIndexToggle');
+        await filterAccess('refs/heads/main');
+        const index = element.sections!.findIndex(s => s.id === 'refs/*');
+        const target = referenceEditors()[index];
+        const scroll = sinon.stub(target, 'scrollIntoView');
+        const entry = {index, id: 'refs/*', permissions: 2, deleted: false};
+        assert.isTrue(target.hidden);
+        assert.isTrue(await element.jumpFromReferenceIndex(entry));
+        await element.updateComplete;
+        assert.isFalse(target.hidden);
+        assert.isFalse(target.collapsed);
+        assert.isTrue(scroll.calledOnce);
+        assert.isTrue(target.hasAttribute('data-index-highlight'));
+        assert.isTrue(await element.jumpFromReferenceIndex(entry));
+        assert.isTrue(scroll.calledTwice);
+        assert.isFalse(
+          await element.jumpFromReferenceIndex({
+            ...entry,
+            id: 'stale-reference',
+          })
+        );
+      });
+
+      test('mobile keeps the jump selector instead of the desktop index', async () => {
+        await setViewport({width: 360, height: 740});
+        await waitUntil(() => !element.hasAttribute('desktop-layout'));
+        await element.updateComplete;
+        assert.lengthOf(queryAll(element, '#referenceIndexToggle'), 0);
+        assert.isTrue(
+          queryAndAssert<HTMLElement>(element, '.referenceIndexPane').hidden
+        );
+        assert.equal(
+          normalizedText(queryAndAssert(element, '#jumpReference')),
+          'Jump to'
+        );
+      });
     });
   });
 });

@@ -1,6 +1,23 @@
 {
   "comments": [
     {
+      "unresolved": false,
+      "key": {
+        "uuid": "cfa50228_16720083",
+        "filename": "/PATCHSET_LEVEL",
+        "patchSetId": 2
+      },
+      "lineNbr": 0,
+      "author": {
+        "id": 1072905
+      },
+      "writtenOn": "2026-12-04T08:32:01Z",
+      "side": 1,
+      "message": "@danielesassoli@gmail.com ping?",
+      "revId": "006b3d47f7452802ef649856a89c296ce6946636",
+      "serverId": "173816e5-2b9a-37c3-8a2e-48639d4f1153"
+    },
+    {
       "unresolved": true,
       "key": {
         "uuid": "75f98769_8bc2067c",

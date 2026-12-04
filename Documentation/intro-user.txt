@@ -667,9 +667,9 @@ If private changes are used, be aware of the following pitfalls:
   using the commit ID.
 * Refs that store private changes are visible to users that have the
   link:access-control.html#category_read[Read] access right on
-  'refs/*', unless
+  'refs/*' when
   link:config-gerrit.html#auth.skipFullRefEvaluationIfAllRefsAreVisible[auth.skipFullRefEvaluationIfAllRefsAreVisible]
-  is disabled.
+  is enabled.
 
 [[inline-edit]]
 == Inline Edit

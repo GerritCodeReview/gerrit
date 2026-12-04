@@ -113,7 +113,7 @@ public class DefaultRefFilter {
     this.changesByProjectCache = changesByProjectCache;
     this.changeDataFactory = changeDataFactory;
     this.skipFullRefEvaluationIfAllRefsAreVisible =
-        config.getBoolean("auth", "skipFullRefEvaluationIfAllRefsAreVisible", true);
+        config.getBoolean("auth", "skipFullRefEvaluationIfAllRefsAreVisible", false);
     this.projectControl = projectControl;
 
     this.user = projectControl.getUser();

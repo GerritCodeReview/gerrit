@@ -354,7 +354,6 @@ export class GrDocumentationSearch extends LitElement {
 
     return html`
       <gr-list-view
-        modern-layout
         local-pagination
         .filterPlaceholder=${'Search documentation'}
         .filter=${this.filter}

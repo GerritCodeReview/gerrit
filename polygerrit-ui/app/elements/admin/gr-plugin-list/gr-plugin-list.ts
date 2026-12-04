@@ -663,7 +663,6 @@ export class GrPluginList extends LitElement {
   override render() {
     return html`
       <gr-list-view
-        modern-layout
         .filterPlaceholder=${'Filter plugins'}
         .filter=${this.filter}
         .itemsPerPage=${this.pluginsPerPage}

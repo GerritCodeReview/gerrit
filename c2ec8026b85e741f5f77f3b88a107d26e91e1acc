@@ -35,6 +35,24 @@
       "parentUuid": "c4247147_96ea2e8b",
       "revId": "c2ec8026b85e741f5f77f3b88a107d26e91e1acc",
       "serverId": "173816e5-2b9a-37c3-8a2e-48639d4f1153"
+    },
+    {
+      "unresolved": false,
+      "key": {
+        "uuid": "c24abc50_496ca99b",
+        "filename": "/PATCHSET_LEVEL",
+        "patchSetId": 36
+      },
+      "lineNbr": 0,
+      "author": {
+        "id": 1029953
+      },
+      "writtenOn": "2026-12-04T22:43:59Z",
+      "side": 1,
+      "message": "I\u0027ve split it up, https://gerrit-review.googlesource.com/c/gerrit/+/661423. The commits may not have addressed all the points because it wasn\u0027t really something i knew how to address. didn\u0027t explain exactly where all the problems were and what exactly it was. And some weren\u0027t even caused by this change. I think i addressed some tho. Please do review that chain!",
+      "parentUuid": "da26e4c6_80fcd607",
+      "revId": "c2ec8026b85e741f5f77f3b88a107d26e91e1acc",
+      "serverId": "173816e5-2b9a-37c3-8a2e-48639d4f1153"
     }
   ]
 }

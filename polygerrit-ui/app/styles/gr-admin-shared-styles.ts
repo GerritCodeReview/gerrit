@@ -39,6 +39,29 @@ export const adminLinkChipStyles = css`
   }
 `;
 
+export const adminDesktopTableHeaderStyles = css`
+  :host([modern-layout][desktop-layout]) .genericList th {
+    background-color: var(--list-header-surface);
+    color: var(--primary-text-color);
+    font-size: 13px;
+    font-weight: var(--font-weight-medium);
+    line-height: 20px;
+    overflow-wrap: anywhere;
+    padding: var(--list-header-padding);
+  }
+`;
+
+export const adminMobileTableStyles = css`
+  :host([modern-layout]:not([desktop-layout])) .genericList,
+  :host([modern-layout]:not([desktop-layout])) .genericList tbody {
+    background-color: transparent;
+    display: block;
+    max-width: 100%;
+    min-width: 0;
+    width: 100%;
+  }
+`;
+
 export const adminPageHeadingDescriptionStyles = css`
   :host([modern-layout]) .pageHeading p {
     color: var(--deemphasized-text-color);

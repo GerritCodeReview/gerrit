@@ -195,6 +195,30 @@
       "serverId": "173816e5-2b9a-37c3-8a2e-48639d4f1153"
     },
     {
+      "unresolved": false,
+      "key": {
+        "uuid": "c33cfea1_78e839fb",
+        "filename": "javatests/com/google/gerrit/acceptance/api/group/GroupsIT.java",
+        "patchSetId": 5
+      },
+      "lineNbr": 1368,
+      "author": {
+        "id": 1006192
+      },
+      "writtenOn": "2026-12-04T19:19:11Z",
+      "side": 1,
+      "message": "Addressed in I8bbdaae0.",
+      "parentUuid": "15209729_1c18819e",
+      "range": {
+        "startLine": 1368,
+        "startChar": 2,
+        "endLine": 1368,
+        "endChar": 12
+      },
+      "revId": "d3d2669a70b7c47c5f6d9dab3f6269891fd360cd",
+      "serverId": "173816e5-2b9a-37c3-8a2e-48639d4f1153"
+    },
+    {
       "unresolved": true,
       "key": {
         "uuid": "c102a57e_7fcd7d54",
@@ -304,6 +328,30 @@
       "side": 1,
       "message": "Not exactly; the `@ConfigSuite` directive sets the value to `true` and leaves the default as well. You then have 2 configuration settings.\n\nWith regard to the test that omits private changes, it\u0027s already there:\n`advertisedReferencesOmitPrivateChangesOfOtherUsersWhenShortcutDisabled`\n\nI can make a follow-up change that removes the explicit configuration override to the `advertisedReferencesOmitPrivateChangesOfOtherUsersWhenShortcutDisabled` to rely on defaults.",
       "parentUuid": "ed41bc7f_f6257275",
+      "range": {
+        "startLine": 116,
+        "startChar": 0,
+        "endLine": 118,
+        "endChar": 83
+      },
+      "revId": "d3d2669a70b7c47c5f6d9dab3f6269891fd360cd",
+      "serverId": "173816e5-2b9a-37c3-8a2e-48639d4f1153"
+    },
+    {
+      "unresolved": false,
+      "key": {
+        "uuid": "378d0e1a_26950c3a",
+        "filename": "javatests/com/google/gerrit/acceptance/git/RefAdvertisementIT.java",
+        "patchSetId": 5
+      },
+      "lineNbr": 118,
+      "author": {
+        "id": 1006192
+      },
+      "writtenOn": "2026-12-04T19:19:11Z",
+      "side": 1,
+      "message": "Addressed in I8bbdaae0.",
+      "parentUuid": "7f026e6c_a029a9a9",
       "range": {
         "startLine": 116,
         "startChar": 0,

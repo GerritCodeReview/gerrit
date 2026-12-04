@@ -240,6 +240,30 @@
       },
       "revId": "d3d2669a70b7c47c5f6d9dab3f6269891fd360cd",
       "serverId": "173816e5-2b9a-37c3-8a2e-48639d4f1153"
+    },
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "ed41bc7f_f6257275",
+        "filename": "javatests/com/google/gerrit/acceptance/git/RefAdvertisementIT.java",
+        "patchSetId": 5
+      },
+      "lineNbr": 118,
+      "author": {
+        "id": 1054778
+      },
+      "writtenOn": "2026-12-04T18:59:04Z",
+      "side": 1,
+      "message": "\u003e The tests are exactly the same as before:\n\nTrue, but the criticality is \"Default values must be safe\" as expressed in the commit message. While here we are always explicitly setting the configuration to `true` or `false`.",
+      "parentUuid": "2a5d395c_ecfec269",
+      "range": {
+        "startLine": 116,
+        "startChar": 0,
+        "endLine": 118,
+        "endChar": 83
+      },
+      "revId": "d3d2669a70b7c47c5f6d9dab3f6269891fd360cd",
+      "serverId": "173816e5-2b9a-37c3-8a2e-48639d4f1153"
     }
   ]
 }

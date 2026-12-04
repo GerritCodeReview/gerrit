@@ -26,6 +26,72 @@ suite('gr-create-repo-dialog tests', () => {
     );
   });
 
+  test('admin layout tokens do not affect default callers', () => {
+    const control = queryAndAssert<HTMLElement>(element, 'section');
+    const original = getComputedStyle(control).flexDirection;
+    element.style.setProperty('--admin-dialog-section-direction', 'column');
+    assert.equal(getComputedStyle(control).flexDirection, original);
+    element.setAttribute('admin-layout', '');
+    assert.equal(getComputedStyle(control).flexDirection, 'column');
+    element.removeAttribute('admin-layout');
+    assert.equal(getComputedStyle(control).flexDirection, original);
+  });
+
+  test('admin layout keeps all repository help icons', async () => {
+    element.adminLayout = true;
+    await element.updateComplete;
+    assert.equal(
+      element.shadowRoot!.querySelectorAll('gr-tooltip-content').length,
+      5
+    );
+    assert.include(
+      queryAndAssert(element, '.title').textContent,
+      'Repository name *'
+    );
+    assert.equal(
+      getComputedStyle(queryAndAssert(element, '#repoNameInput'))
+        .getPropertyValue('--md-outlined-text-field-top-space')
+        .trim(),
+      window.innerWidth <= 600 ? '11px' : '10px'
+    );
+  });
+
+  test('admin layout gives both autocomplete fields the same geometry', async () => {
+    element.adminLayout = true;
+    await element.updateComplete;
+    const name = queryAndAssert<HTMLElement>(element, '#repoNameInput');
+    const parent = queryAndAssert<GrAutocomplete>(
+      element,
+      '#rightsInheritFromInput'
+    );
+    const owner = queryAndAssert<GrAutocomplete>(element, '#ownerInput');
+    await Promise.all([parent.updateComplete, owner.updateComplete]);
+    assert.isTrue(parent.floatingSuggestions);
+    assert.isTrue(owner.floatingSuggestions);
+    assert.equal(parent.suggestionIcon, 'folder');
+    assert.equal(owner.suggestionIcon, 'group');
+    function outline(field: HTMLElement) {
+      return queryAndAssert<HTMLElement>(
+        queryAndAssert<HTMLElement>(field, 'md-outlined-field'),
+        '.container'
+      );
+    }
+    const height = window.innerWidth <= 600 ? 42 : 40;
+    assert.closeTo(outline(name).getBoundingClientRect().height, height, 1);
+    assert.closeTo(
+      outline(parent.input!).getBoundingClientRect().height,
+      height,
+      1
+    );
+    assert.closeTo(
+      outline(owner.input!).getBoundingClientRect().height,
+      height,
+      1
+    );
+    assert.equal(getComputedStyle(parent.input!).borderRadius, '7px');
+    assert.equal(getComputedStyle(owner.input!).borderRadius, '7px');
+  });
+
   test('render', () => {
     assert.shadowDom.equal(
       element,

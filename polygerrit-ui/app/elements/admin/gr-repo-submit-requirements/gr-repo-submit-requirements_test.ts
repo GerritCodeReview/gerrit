@@ -136,12 +136,7 @@ suite('gr-repo-submit-requirements tests', () => {
       assert.shadowDom.equal(
         element,
         /* HTML */ `
-          <gr-list-view
-            modern-layout=""
-            desktop-layout=""
-            local-filter=""
-            data-no-actions=""
-          >
+          <gr-list-view desktop-layout="" local-filter="" data-no-actions="">
             <slot name="admin-heading" slot="mobile-heading"></slot>
             <slot name="admin-tabs" slot="after-heading"></slot>
             <div class="pageHeading" slot="heading">
@@ -173,12 +168,7 @@ suite('gr-repo-submit-requirements tests', () => {
       assert.shadowDom.equal(
         element,
         /* HTML */ `
-          <gr-list-view
-            modern-layout=""
-            desktop-layout=""
-            local-filter=""
-            data-no-actions=""
-          >
+          <gr-list-view desktop-layout="" local-filter="" data-no-actions="">
             <slot name="admin-heading" slot="mobile-heading"></slot>
             <slot name="admin-tabs" slot="after-heading"></slot>
             <div class="pageHeading" slot="heading">
@@ -255,7 +245,7 @@ suite('gr-repo-submit-requirements tests', () => {
         assert.shadowDom.equal(
           element,
           /* HTML */ `
-            <gr-list-view modern-layout="" desktop-layout="" local-filter="">
+            <gr-list-view desktop-layout="" local-filter="">
               <slot name="admin-heading" slot="mobile-heading"></slot>
               <slot name="admin-tabs" slot="after-heading"></slot>
               <div class="pageHeading" slot="heading">

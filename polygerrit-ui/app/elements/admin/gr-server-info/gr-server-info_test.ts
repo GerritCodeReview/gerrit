@@ -61,7 +61,7 @@ suite('gr-server-info tests', () => {
     assert.shadowDom.equal(
       element,
       `
-        <gr-list-view local-filter modern-layout>
+        <gr-list-view local-filter>
           <div class="pageHeading" slot="heading">
             <gr-icon aria-hidden="true" icon="info"></gr-icon>
             <h1>Server Info</h1>

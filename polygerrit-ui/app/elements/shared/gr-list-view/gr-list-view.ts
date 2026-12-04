@@ -3,7 +3,6 @@
  * Copyright 2017 Google LLC
  * SPDX-License-Identifier: Apache-2.0
  */
-import '../gr-button/gr-button';
 import '../gr-icon/gr-icon';
 import '@material/web/button/filled-button';
 import '@material/web/button/outlined-button';
@@ -58,12 +57,7 @@ export class ListLayoutController implements ReactiveController {
 
   private layoutFrame?: number;
 
-  private wasEnabled = false;
-
-  constructor(
-    private readonly host: LitElement,
-    private readonly enabled: () => boolean = () => true
-  ) {
+  constructor(private readonly host: LitElement) {
     host.addController(this);
   }
 
@@ -73,10 +67,6 @@ export class ListLayoutController implements ReactiveController {
     window.addEventListener('resize', this.scheduleLayoutUpdate);
     this.updateLayout();
     this.scheduleLayoutUpdate();
-  }
-
-  hostUpdated() {
-    if (this.wasEnabled !== this.enabled()) this.updateLayout();
   }
 
   hostDisconnected() {
@@ -99,11 +89,10 @@ export class ListLayoutController implements ReactiveController {
   };
 
   private updateLayout() {
-    this.wasEnabled = this.enabled();
     for (const {attribute, query} of this.mediaQueries) {
       this.host.toggleAttribute(
         attribute,
-        this.wasEnabled && window.matchMedia(query.media).matches
+        window.matchMedia(query.media).matches
       );
     }
   }
@@ -120,10 +109,6 @@ declare global {
 }
 @customElement('gr-list-view')
 export class GrListView extends LitElement {
-  /** Temporary migration switch. Existing consumers retain their original UI. */
-  @property({type: Boolean, reflect: true, attribute: 'modern-layout'})
-  modernLayout = false;
-
   @property({type: Boolean}) createNew?: boolean;
 
   @property({type: String}) createNewText = 'Create New';
@@ -165,7 +150,7 @@ export class GrListView extends LitElement {
 
   constructor() {
     super();
-    new ListLayoutController(this, () => this.modernLayout);
+    new ListLayoutController(this);
   }
 
   override disconnectedCallback() {
@@ -179,48 +164,7 @@ export class GrListView extends LitElement {
       formStyles,
       sharedStyles,
       css`
-        :host(:not([modern-layout])) #topContainer {
-          align-items: center;
-          display: flex;
-          height: 3rem;
-          justify-content: space-between;
-          margin: 0 var(--spacing-l);
-        }
-        :host(:not([modern-layout])) .filterContainer {
-          display: flex;
-          align-items: center;
-          gap: 4px;
-        }
-        :host(:not([modern-layout])) .filterContainer label {
-          margin-bottom: 3px;
-        }
-        :host(:not([modern-layout])) a {
-          color: var(--primary-text-color);
-          text-decoration: none;
-        }
-        :host(:not([modern-layout])) a:hover {
-          text-decoration: underline;
-        }
-        :host(:not([modern-layout])) nav {
-          align-items: center;
-          display: flex;
-          height: 3rem;
-          justify-content: flex-end;
-          margin-right: 20px;
-          color: var(--deemphasized-text-color);
-        }
-        :host(:not([modern-layout])) gr-icon {
-          font-size: 1.85rem;
-          margin-left: 16px;
-        }
-        :host(:not([modern-layout])) md-outlined-text-field {
-          max-width: 25em;
-        }
-        :host(:not([modern-layout])) #createNew[hidden] {
-          display: none;
-        }
-
-        :host([modern-layout]) {
+        :host {
           --list-surface: var(--background-color-primary);
           --list-accent: var(--link-color);
           --list-button-radius: 10px;
@@ -247,13 +191,13 @@ export class GrListView extends LitElement {
           max-width: 100%;
           min-width: 0;
         }
-        :host([modern-layout]) gr-icon {
+        :host gr-icon {
           --gr-icon-size: 20px;
           color: inherit;
           font-size: 20px;
           margin: 0;
         }
-        :host([modern-layout]) #topContainer {
+        :host #topContainer {
           align-items: center;
           display: flex;
           justify-content: space-between;
@@ -262,21 +206,21 @@ export class GrListView extends LitElement {
           margin: 0 0 32px;
           min-width: 0;
         }
-        :host([modern-layout]) .listHeading {
+        :host .listHeading {
           flex: 1 1 0;
           min-width: 0;
         }
-        :host([modern-layout]) .sharedListHeading {
+        .sharedListHeading {
           display: none;
         }
-        :host([modern-layout]) #createNewContainer {
+        :host #createNewContainer {
           align-items: center;
           display: var(--list-create-container-display, flex);
           flex: 0 0 auto;
           gap: var(--spacing-m);
           min-width: 0;
         }
-        :host([modern-layout]) #createNew {
+        :host #createNew {
           --md-filled-button-container-color: var(
             --primary-button-background-color
           );
@@ -333,14 +277,14 @@ export class GrListView extends LitElement {
           box-shadow: var(--list-shadow);
           white-space: nowrap;
         }
-        :host([modern-layout]) #createNew gr-icon {
+        :host #createNew gr-icon {
           color: var(--primary-button-text-color, white);
         }
-        :host([modern-layout]) #createNew[hidden],
-        :host([modern-layout]) .afterHeading {
+        :host #createNew[hidden],
+        :host .afterHeading {
           display: none;
         }
-        :host([modern-layout]) .filterContainer {
+        :host .filterContainer {
           align-items: center;
           display: flex;
           gap: 12px;
@@ -349,10 +293,10 @@ export class GrListView extends LitElement {
           min-width: 0;
           width: 100%;
         }
-        :host([modern-layout]) slot[name='filter-controls'] {
+        slot[name='filter-controls'] {
           display: contents;
         }
-        :host([modern-layout]) md-outlined-text-field {
+        :host md-outlined-text-field {
           --md-outlined-text-field-container-shape: var(--list-button-radius);
           --md-outlined-text-field-outline-color: var(--border-color);
           --md-outlined-text-field-hover-outline-color: var(
@@ -389,23 +333,21 @@ export class GrListView extends LitElement {
           min-width: 0;
           width: 100%;
         }
-        :host([modern-layout])
-          md-outlined-text-field
-          > gr-icon[slot='leading-icon'] {
+        :host md-outlined-text-field > gr-icon[slot='leading-icon'] {
           --gr-icon-size: 22px;
           color: var(--primary-text-color);
         }
-        :host([modern-layout]) .clearFilterButton,
-        :host([modern-layout]) .filterHelpLink {
+        :host .clearFilterButton,
+        :host .filterHelpLink {
           --md-icon-button-icon-size: 20px;
           flex-shrink: 0;
         }
-        :host([modern-layout]) .clearFilterButton gr-icon,
-        :host([modern-layout]) .filterHelpLink gr-icon {
+        :host .clearFilterButton gr-icon,
+        :host .filterHelpLink gr-icon {
           --gr-icon-size: 20px;
           color: inherit;
         }
-        :host([modern-layout]) .listSurface {
+        :host .listSurface {
           background-color: var(--list-surface);
           border: 1px solid var(--border-color);
           border-radius: 14px;
@@ -415,24 +357,24 @@ export class GrListView extends LitElement {
           min-width: 0;
           overflow: var(--list-surface-overflow, hidden);
         }
-        :host([modern-layout]) .listContent {
+        :host .listContent {
           max-width: 100%;
           min-width: 0;
           overflow: var(--list-content-overflow, auto);
         }
         /* Opt-in for lists which render their own separate card surfaces. */
-        :host([modern-layout][separate-cards]) .listSurface {
+        :host([separate-cards]) .listSurface {
           background: transparent;
           border: none;
           border-radius: 0;
           box-shadow: none;
           overflow: visible;
         }
-        :host([modern-layout][separate-cards]) .listContent {
+        :host([separate-cards]) .listContent {
           overflow: visible;
         }
 
-        :host([modern-layout]) nav.pagination {
+        :host nav.pagination {
           align-items: center;
           color: var(--deemphasized-text-color);
           display: flex;
@@ -442,7 +384,7 @@ export class GrListView extends LitElement {
           margin: 0;
           padding: 20px var(--spacing-l);
         }
-        :host([modern-layout]) .paginationButton {
+        :host .paginationButton {
           --md-outlined-button-container-height: 38px;
           --md-outlined-button-container-shape: 9px;
           --md-outlined-button-outline-color: var(--border-color);
@@ -467,14 +409,14 @@ export class GrListView extends LitElement {
           box-shadow: var(--list-shadow);
           min-width: 112px;
         }
-        :host([modern-layout]) .paginationButton[disabled] {
+        :host .paginationButton[disabled] {
           box-shadow: none;
         }
-        :host([modern-layout]) .paginationButton gr-icon {
+        :host .paginationButton gr-icon {
           --gr-icon-size: 18px;
           color: inherit;
         }
-        :host([modern-layout]) .paginationJump {
+        :host .paginationJump {
           --md-icon-button-icon-size: 18px;
           --md-icon-button-icon-color: var(--list-accent);
           --md-icon-button-state-layer-size: 36px;
@@ -486,10 +428,10 @@ export class GrListView extends LitElement {
           height: 38px;
           width: 38px;
         }
-        :host([modern-layout]) .paginationJump gr-icon {
+        :host .paginationJump gr-icon {
           --gr-icon-size: 18px;
         }
-        :host([modern-layout]) .currentPage {
+        :host .currentPage {
           align-items: center;
           background-color: var(--list-selected-surface);
           border-radius: 9px;
@@ -503,37 +445,37 @@ export class GrListView extends LitElement {
           min-width: 38px;
           padding-inline: var(--spacing-m);
         }
-        :host([modern-layout][local-filter]:not([local-pagination])) nav {
+        :host([local-filter]:not([local-pagination])) nav {
           display: none;
         }
 
-        :host([modern-layout][desktop-layout]) {
+        :host([desktop-layout]) {
           --list-button-height: 40px;
           --list-filter-height: 40px;
         }
-        :host([modern-layout][desktop-layout]) #topContainer {
+        :host([desktop-layout]) #topContainer {
           margin-block-end: 20px;
         }
-        :host([modern-layout][desktop-layout]) .filterContainer {
+        :host([desktop-layout]) .filterContainer {
           margin-block-end: 16px;
         }
-        :host([modern-layout][desktop-layout]) nav.pagination {
+        :host([desktop-layout]) nav.pagination {
           padding-block: 12px;
         }
-        :host([modern-layout][desktop-layout]) .paginationButton {
+        :host([desktop-layout]) .paginationButton {
           --md-outlined-button-container-height: 34px;
         }
-        :host([modern-layout][desktop-layout]) .paginationJump {
+        :host([desktop-layout]) .paginationJump {
           --md-icon-button-state-layer-size: 32px;
           height: 34px;
           width: 34px;
         }
-        :host([modern-layout][desktop-layout]) .currentPage {
+        :host([desktop-layout]) .currentPage {
           min-height: 34px;
           min-width: 34px;
         }
 
-        :host([modern-layout]:not([desktop-layout])) {
+        :host(:not([desktop-layout])) {
           --list-button-height: 40px;
           --list-filter-height: 44px;
 
@@ -548,11 +490,11 @@ export class GrListView extends LitElement {
           padding-block-start: var(--admin-list-content-top-spacing, 0px);
         }
         /* Shared mobile headings: retain actions and filters. */
-        :host([modern-layout]:not([desktop-layout])) .listHeading {
+        :host(:not([desktop-layout])) .listHeading {
           display: var(--admin-detail-heading-display, block);
           flex: var(--admin-list-heading-flex, 1 1 0);
         }
-        :host([modern-layout]:not([desktop-layout])) #topContainer {
+        :host(:not([desktop-layout])) #topContainer {
           grid-row: 1;
           align-items: var(--admin-list-header-align, stretch);
           align-content: var(--admin-list-header-align-content, normal);
@@ -582,14 +524,14 @@ export class GrListView extends LitElement {
           );
         }
         /* Do not leave an empty action row for users without create permission. */
-        :host([modern-layout]:not([desktop-layout]))
+        :host(:not([desktop-layout]))
           #topContainer:not(:has(#createNew:not([hidden]))) {
           display: var(--admin-list-empty-header-display, flex);
         }
-        :host([modern-layout]:not([desktop-layout])) .sharedListHeading {
+        :host(:not([desktop-layout])) .sharedListHeading {
           display: var(--admin-list-shared-heading-display, none);
         }
-        :host([modern-layout]:not([desktop-layout])) #createNewContainer {
+        :host(:not([desktop-layout])) #createNewContainer {
           grid-column: 3;
           grid-row: 1;
           justify-self: end;
@@ -603,11 +545,11 @@ export class GrListView extends LitElement {
           );
           justify-content: var(--admin-list-action-justify, flex-start);
         }
-        :host([modern-layout]:not([desktop-layout]))
+        :host(:not([desktop-layout]))
           #createNewContainer:has(#createNew:not([hidden])) {
           margin: var(--admin-list-action-margin, 0);
         }
-        :host([modern-layout]:not([desktop-layout])) #createNew {
+        :host(:not([desktop-layout])) #createNew {
           --md-filled-button-label-text-size: 12px;
           --md-filled-button-leading-space: 12px;
           --md-filled-button-trailing-space: 12px;
@@ -615,24 +557,22 @@ export class GrListView extends LitElement {
           --md-filled-button-icon-size: 18px;
           flex: 0 0 auto;
         }
-        :host([modern-layout]:not([desktop-layout])) #createNew gr-icon {
+        :host(:not([desktop-layout])) #createNew gr-icon {
           --gr-icon-size: 18px;
         }
-        :host([modern-layout]:not([desktop-layout]))
-          ::slotted([slot='createNewContainerTop']),
-        :host([modern-layout]:not([desktop-layout]))
+        :host(:not([desktop-layout])) ::slotted([slot='createNewContainerTop']),
+        :host(:not([desktop-layout]))
           ::slotted([slot='createNewContainerBottom']) {
           flex: 0 0 auto;
         }
         /* Add spacing only to actual actions, not to an empty action row. */
-        :host([modern-layout]:not([desktop-layout])) #createNew,
-        :host([modern-layout]:not([desktop-layout]))
-          ::slotted([slot='createNewContainerTop']),
-        :host([modern-layout]:not([desktop-layout]))
+        :host(:not([desktop-layout])) #createNew,
+        :host(:not([desktop-layout])) ::slotted([slot='createNewContainerTop']),
+        :host(:not([desktop-layout]))
           ::slotted([slot='createNewContainerBottom']) {
           margin-block-start: var(--admin-list-action-top-spacing, 0px);
         }
-        :host([modern-layout]:not([desktop-layout])) .afterHeading {
+        :host(:not([desktop-layout])) .afterHeading {
           display: var(
             --admin-list-tabs-display,
             var(--admin-detail-heading-display, block)
@@ -643,17 +583,17 @@ export class GrListView extends LitElement {
             var(--spacing-m)
           );
         }
-        :host([modern-layout]:not([desktop-layout])) .filterContainer {
+        :host(:not([desktop-layout])) .filterContainer {
           grid-row: 3;
           gap: 8px;
           margin-block-start: var(--admin-list-filter-top-spacing, 0px);
           margin-block-end: 8px;
           max-width: none;
         }
-        :host([modern-layout]:not([desktop-layout])) md-outlined-text-field {
+        :host(:not([desktop-layout])) md-outlined-text-field {
           --md-outlined-text-field-input-text-size: 13px;
         }
-        :host([modern-layout]:not([desktop-layout])) .listSurface {
+        :host(:not([desktop-layout])) .listSurface {
           grid-row: 4;
           background-color: transparent;
           border: none;
@@ -661,53 +601,53 @@ export class GrListView extends LitElement {
           box-shadow: none;
           overflow: visible;
         }
-        :host([modern-layout]:not([desktop-layout])) .listContent {
+        :host(:not([desktop-layout])) .listContent {
           overflow: visible;
         }
-        :host([modern-layout]:not([desktop-layout])) nav.pagination {
+        :host(:not([desktop-layout])) nav.pagination {
           gap: var(--spacing-s);
           padding: var(--spacing-m) 0;
         }
-        :host([modern-layout]:not([desktop-layout])) .paginationButton {
+        :host(:not([desktop-layout])) .paginationButton {
           --md-outlined-button-container-height: 36px;
           --md-outlined-button-label-text-size: 12px;
           --md-outlined-button-leading-space: 12px;
           --md-outlined-button-trailing-space: 12px;
           min-width: 96px;
         }
-        :host([modern-layout]:not([desktop-layout])) .paginationJump {
+        :host(:not([desktop-layout])) .paginationJump {
           height: 36px;
           width: 36px;
         }
-        :host([modern-layout]:not([desktop-layout])) .currentPage {
+        :host(:not([desktop-layout])) .currentPage {
           font-size: 12px;
           min-height: 36px;
           min-width: 36px;
         }
-        :host([modern-layout][narrow-layout]) #createNew {
+        :host([narrow-layout]) #createNew {
           --md-filled-button-label-text-size: 11px;
           --md-filled-button-leading-space: 8px;
           --md-filled-button-trailing-space: 8px;
           --md-filled-button-with-icon-leading-space: 8px;
         }
-        :host([modern-layout][narrow-layout]) .paginationButton {
+        :host([narrow-layout]) .paginationButton {
           --md-outlined-button-leading-space: 8px;
           --md-outlined-button-trailing-space: 8px;
           min-width: 84px;
         }
-        :host([modern-layout][narrow-layout][local-pagination]) nav.pagination {
+        :host([narrow-layout][local-pagination]) nav.pagination {
           gap: 4px;
           flex-wrap: wrap;
         }
-        :host([modern-layout][narrow-layout]) .paginationJump {
+        :host([narrow-layout]) .paginationJump {
           --md-icon-button-state-layer-size: 32px;
           width: 32px;
         }
-        :host([modern-layout][very-narrow-layout]) .filterContainer {
+        :host([very-narrow-layout]) .filterContainer {
           align-items: stretch;
           flex-direction: column;
         }
-        :host([modern-layout][very-narrow-layout]) md-outlined-text-field {
+        :host([very-narrow-layout]) md-outlined-text-field {
           flex: 0 0 auto;
         }
       `,
@@ -715,61 +655,6 @@ export class GrListView extends LitElement {
   }
 
   override render() {
-    return this.modernLayout
-      ? this.renderModernLayout()
-      : this.renderLegacyLayout();
-  }
-
-  /** Preserve the original markup and filter lifecycle during migration. */
-  private renderLegacyLayout() {
-    return html`
-      <div id="topContainer">
-        <div class="filterContainer">
-          <label>Filter:</label>
-          <md-outlined-text-field
-            .value=${this.filter ?? ''}
-            @input=${(e: InputEvent) => {
-              const target = e.target as HTMLInputElement;
-              this.filter = target.value;
-            }}
-          ></md-outlined-text-field>
-        </div>
-        <div id="createNewContainer">
-          <slot name="createNewContainerTop"></slot>
-          <gr-button
-            id="createNew"
-            ?hidden=${!this.createNew}
-            primary
-            link
-            @click=${() => this.createNewItem()}
-          >
-            ${this.createNewText}
-          </gr-button>
-          <slot name="createNewContainerBottom"></slot>
-        </div>
-      </div>
-      <slot></slot>
-      <nav>
-        Page ${this.computePage()}
-        <a
-          id="prevArrow"
-          href=${this.computeNavLink(-1)}
-          ?hidden=${this.loading || this.offset === 0}
-        >
-          <gr-icon icon="chevron_left"></gr-icon>
-        </a>
-        <a
-          id="nextArrow"
-          href=${this.computeNavLink(1)}
-          ?hidden=${this.hideNextArrow()}
-        >
-          <gr-icon icon="chevron_right"></gr-icon>
-        </a>
-      </nav>
-    `;
-  }
-
-  private renderModernLayout() {
     return html`
       <div id="topContainer">
         <div class="listHeading"><slot name="heading"></slot></div>
@@ -956,10 +841,6 @@ export class GrListView extends LitElement {
 
   /** Apply a filter immediately, for example from a slotted filter control. */
   applyFilter(filter: string) {
-    if (!this.modernLayout) {
-      this.filter = filter;
-      return;
-    }
     if (this.filter === filter) this.handleApplyFilter();
     else this.updateFilter(filter, true);
   }
@@ -1012,26 +893,12 @@ export class GrListView extends LitElement {
   }
 
   override willUpdate(changedProperties: PropertyValues) {
-    if (changedProperties.has('modernLayout')) this.reloadTask?.cancel();
-    if (!this.modernLayout) {
-      // Keep the original programmatic-filter behavior until each caller opts in.
-      if (changedProperties.has('filter')) {
-        const previous = changedProperties.get('filter') as string | undefined;
-        if (this.filter || previous) this.debounceReload(this.filter);
-      }
-      return;
-    }
     if (changedProperties.has('localFilter') && this.localFilter)
       this.reloadTask?.cancel();
   }
 
   private navigateToFilter(filter?: string) {
-    if (
-      (this.modernLayout && this.localFilter) ||
-      !this.isConnected ||
-      !this.path
-    )
-      return;
+    if (this.localFilter || !this.isConnected || !this.path) return;
     this.getNavigation().setUrl(
       filter
         ? `${this.path}/q/filter:${encodeURL(filter)}`
@@ -1041,7 +908,7 @@ export class GrListView extends LitElement {
 
   // Private but used in test.
   debounceReload(filter?: string) {
-    if (this.modernLayout && this.localFilter) return;
+    if (this.localFilter) return;
     this.reloadTask = debounce(
       this.reloadTask,
       () => this.navigateToFilter(filter),
@@ -1066,7 +933,7 @@ export class GrListView extends LitElement {
   // Private but used in test.
   hideNextArrow() {
     if (this.loading || !this.items?.length) return true;
-    if (this.modernLayout && this.localPagination)
+    if (this.localPagination)
       return this.offset + this.itemsPerPage >= this.items.length;
     return this.items.length < this.itemsPerPage + 1;
   }

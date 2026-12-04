@@ -3,8 +3,8 @@
  * Copyright 2017 Google LLC
  * SPDX-License-Identifier: Apache-2.0
  */
-import '../../shared/gr-list-view/gr-list-view';
 import '../../shared/gr-icon/gr-icon';
+import '../../shared/gr-list-view/gr-list-view';
 import {ListLayoutController} from '../../shared/gr-list-view/gr-list-view';
 import {PluginInfo} from '../../../types/common';
 import {firePageError, fireTitleChange} from '../../../utils/event-util';
@@ -669,7 +669,6 @@ export class GrPluginList extends LitElement {
   override render() {
     return html`
       <gr-list-view
-        modern-layout
         .filterPlaceholder=${'Filter plugins'}
         .filter=${this.filter}
         .itemsPerPage=${this.pluginsPerPage}

@@ -158,7 +158,7 @@ suite('gr-documentation-search tests', () => {
       assert.shadowDom.equal(
         element,
         /* HTML */ `
-          <gr-list-view modern-layout="" desktop-layout="" local-pagination="">
+          <gr-list-view desktop-layout="" local-pagination="">
             <header class="pageHeading" slot="heading">
               <gr-icon aria-hidden="true" icon="description"></gr-icon>
               <h1>Documentation Search</h1>
@@ -640,7 +640,7 @@ suite('gr-documentation-search tests', () => {
       assert.shadowDom.equal(
         element,
         /* HTML */ `
-          <gr-list-view modern-layout="" desktop-layout="" local-pagination="">
+          <gr-list-view desktop-layout="" local-pagination="">
             <header class="pageHeading" slot="heading">
               <gr-icon aria-hidden="true" icon="description"></gr-icon>
               <h1>Documentation Search</h1>

@@ -779,7 +779,6 @@ export class GrRepoSubmitRequirements extends LitElement {
 
     return html`
       <gr-list-view
-        modern-layout
         local-filter
         ?data-no-actions=${!canCreate}
         .createNew=${canCreate}

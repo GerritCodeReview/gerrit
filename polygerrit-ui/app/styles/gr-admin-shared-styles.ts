@@ -51,6 +51,16 @@ export const adminDesktopTableHeaderStyles = css`
   }
 `;
 
+export const adminDetailPageHeadingStyles = css`
+  :host([modern-layout]) .pageHeading {
+    align-items: start;
+    display: var(--admin-detail-heading-display, grid);
+    gap: 4px 10px;
+    grid-template-columns: auto minmax(0, 1fr);
+    min-width: 0;
+  }
+`;
+
 export const adminMobileTableStyles = css`
   :host([modern-layout]:not([desktop-layout])) .genericList,
   :host([modern-layout]:not([desktop-layout])) .genericList tbody {

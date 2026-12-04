@@ -18,6 +18,7 @@ import com.google.gerrit.common.Nullable;
 import com.google.gerrit.extensions.api.accounts.AccountInput;
 import com.google.gerrit.extensions.client.ListChangesOption;
 import java.util.List;
+import java.util.Map;
 
 /** Information for creating a new patch set from a given patch. */
 public class ApplyPatchPatchSetInput {
@@ -51,4 +52,17 @@ public class ApplyPatchPatchSetInput {
    * operation and whose parent(s) are the parent(s) of the revision.
    */
   @Nullable public Boolean amend;
+
+  /**
+   * Who to send email notifications to after the new patch set is created. If not specified,
+   * defaults to {@link NotifyHandling#OWNER} if the change is work-in-progress, or {@link
+   * NotifyHandling#ALL} otherwise.
+   */
+  @Nullable public NotifyHandling notify;
+
+  /**
+   * Additional information about whom to notify about the update as a map of {@link RecipientType}
+   * to {@link NotifyInfo}.
+   */
+  @Nullable public Map<RecipientType, NotifyInfo> notifyDetails;
 }

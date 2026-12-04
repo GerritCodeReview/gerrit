@@ -3,7 +3,7 @@
  * Copyright 2022 Google LLC
  * SPDX-License-Identifier: Apache-2.0
  */
-import {css, html, LitElement} from 'lit';
+import {css, html, LitElement, nothing} from 'lit';
 import {customElement, property} from 'lit/decorators.js';
 import {sharedStyles} from '../../../styles/shared-styles';
 import {getAppContext} from '../../../services/app-context';
@@ -16,6 +16,8 @@ import {
 } from '../../../models/checks/checks-util';
 import {fontStyles} from '../../../styles/gr-font-styles';
 import {Interaction} from '../../../constants/reporting';
+import {progressOf} from '../../checks/gr-checks-progress';
+import {durationString} from '../../../utils/date-util';
 
 @customElement('gr-checks-chip')
 export class GrChecksChip extends LitElement {
@@ -30,6 +32,20 @@ export class GrChecksChip extends LitElement {
 
   @property({type: Boolean})
   isAi = false;
+
+  /**
+   * Start time and ETA of a running check. When both are set, the chip shows
+   * a progress ring instead of the status icon.
+   */
+  @property({type: Object})
+  startedTimestamp?: Date;
+
+  @property({type: Object})
+  finishedTimestamp?: Date;
+
+  /** When a scheduled check was scheduled. */
+  @property({type: Object})
+  scheduledTimestamp?: Date;
 
   private readonly reporting = getAppContext().reportingService;
 
@@ -80,7 +96,8 @@ export class GrChecksChip extends LitElement {
           text-overflow: ellipsis;
           vertical-align: top;
         }
-        gr-icon {
+        gr-icon,
+        gr-checks-progress {
           font-size: var(--line-height-small);
           --gr-icon-size: var(--line-height-small);
         }
@@ -209,14 +226,57 @@ export class GrChecksChip extends LitElement {
     icon: ChecksIcon,
     isAi: boolean
   ) {
+    // The progress is in the tooltip of the whole chip, not only of the ring.
+    // Hovering renders it again, so that it isn't stale.
     return html`
-      <div class=${clazz} role="link" tabindex="0" aria-label=${ariaLabel}>
-        <gr-icon icon=${icon.name} ?filled=${!!icon.filled}></gr-icon>
-        ${this.renderLinks()}
+      <div
+        class=${clazz}
+        role="link"
+        tabindex="0"
+        aria-label=${ariaLabel}
+        title=${this.tooltip() ?? nothing}
+        @mouseenter=${() => this.requestUpdate()}
+      >
+        ${this.renderIcon(icon)} ${this.renderLinks()}
         <div class="text">${this.text}</div>
         ${isAi ? html`<gr-icon icon="ai" class="ai-sparkle"></gr-icon>` : ''}
       </div>
     `;
+  }
+
+  private hasProgress() {
+    return (
+      this.statusOrCategory === RunStatus.RUNNING &&
+      !!this.startedTimestamp &&
+      !!this.finishedTimestamp
+    );
+  }
+
+  private tooltip() {
+    if (this.statusOrCategory === RunStatus.SCHEDULED) {
+      if (!this.scheduledTimestamp) return 'Scheduled';
+      // The time comes from the CI system, whose clock may be ahead.
+      const now = new Date();
+      if (now.getTime() - this.scheduledTimestamp.getTime() < 60 * 1000) {
+        return 'Scheduled just now';
+      }
+      return `Scheduled, waiting for ${durationString(
+        this.scheduledTimestamp,
+        now
+      )}`;
+    }
+    if (!this.hasProgress()) return undefined;
+    return progressOf(this.startedTimestamp!, this.finishedTimestamp!).label;
+  }
+
+  private renderIcon(icon: ChecksIcon) {
+    if (this.hasProgress()) {
+      return html`<gr-checks-progress
+        .startedTimestamp=${this.startedTimestamp}
+        .finishedTimestamp=${this.finishedTimestamp}
+      ></gr-checks-progress>`;
+    }
+    return html`<gr-icon icon=${icon.name} ?filled=${!!icon.filled}></gr-icon>`;
   }
 
   private renderLinks() {

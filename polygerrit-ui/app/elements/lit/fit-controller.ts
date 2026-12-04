@@ -103,7 +103,7 @@ export class FitController implements ReactiveController {
   /**
    * Reset the host style, and clear the memoized data.
    */
-  private resetStyles() {
+  resetStyles() {
     // It is necessary to clear the max-width:0px and max-height:0px.
     // A component may call refit() multiple times, in which case we don't
     // want the values assigned from the first call which may not be precisely

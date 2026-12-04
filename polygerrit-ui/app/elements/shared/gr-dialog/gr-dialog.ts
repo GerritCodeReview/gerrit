@@ -3,14 +3,18 @@
  * Copyright 2016 Google LLC
  * SPDX-License-Identifier: Apache-2.0
  */
+import {materialStyles} from '../../../styles/gr-material-styles';
+import '@material/web/iconbutton/icon-button';
 import '../gr-button/gr-button';
+import '../gr-icon/gr-icon';
 import {customElement, property, query} from 'lit/decorators.js';
 import {GrButton} from '../gr-button/gr-button';
-import {css, html, LitElement, PropertyValues} from 'lit';
+import {html, LitElement, PropertyValues} from 'lit';
 import {sharedStyles} from '../../../styles/shared-styles';
 import {fontStyles} from '../../../styles/gr-font-styles';
 import {when} from 'lit/directives/when.js';
 import {fireNoBubble} from '../../../utils/event-util';
+import {dialogStyles} from './gr-dialog-styles';
 
 declare global {
   interface HTMLElementTagNameMap {
@@ -42,9 +46,18 @@ export class GrDialog extends LitElement {
   @property({type: String, attribute: 'confirm-label'})
   confirmLabel = 'Confirm';
 
+  @property({type: String, attribute: 'confirm-icon'})
+  confirmIcon = '';
+
   // Supplying an empty cancel label will hide the button completely.
   @property({type: String, attribute: 'cancel-label'})
   cancelLabel = 'Cancel';
+
+  @property({type: Boolean, attribute: 'admin-layout', reflect: true})
+  adminLayout = false;
+
+  @property({type: Boolean, reflect: true})
+  destructive = false;
 
   @property({type: Boolean, attribute: 'loading'})
   loading = false;
@@ -71,56 +84,7 @@ export class GrDialog extends LitElement {
   }
 
   static override get styles() {
-    return [
-      sharedStyles,
-      fontStyles,
-      css`
-        :host {
-          color: var(--primary-text-color);
-          display: block;
-          max-height: 90vh;
-          overflow: auto;
-        }
-        .container {
-          display: flex;
-          flex-direction: column;
-          max-height: 90vh;
-        }
-        header {
-          flex-shrink: 0;
-          padding: var(--spacing-xl);
-        }
-        main {
-          display: flex;
-          flex-shrink: 1;
-          width: 100%;
-          flex: 1;
-          /* IMPORTANT: required for firefox */
-          min-height: 0px;
-        }
-        main .overflow-container {
-          flex: 1;
-          overflow: auto;
-          padding: 0 var(--spacing-xl);
-        }
-        footer {
-          display: flex;
-          flex-shrink: 0;
-          padding: var(--spacing-xl);
-          align-items: center;
-        }
-        .flex-space {
-          flex-grow: 1;
-        }
-        gr-button {
-          margin-left: var(--spacing-l);
-        }
-        .loadingSpin {
-          width: 18px;
-          height: 18px;
-        }
-      `,
-    ];
+    return [sharedStyles, fontStyles, materialStyles, dialogStyles];
   }
 
   override render() {
@@ -132,7 +96,20 @@ export class GrDialog extends LitElement {
         class="container"
         @keydown=${(e: KeyboardEvent) => this._handleKeydown(e)}
       >
-        <header class="heading-3"><slot name="header"></slot></header>
+        <header class="heading-3">
+          <slot name="header"></slot>
+          ${when(
+            this.adminLayout,
+            () => html`<md-icon-button
+              class="adminClose"
+              aria-label="Close dialog"
+              ?disabled=${this.disableCancel}
+              @click=${(e: Event) => this.handleCancelTap(e)}
+            >
+              <gr-icon icon="close" aria-hidden="true"></gr-icon>
+            </md-icon-button>`
+          )}
+        </header>
         <main>
           <div class="overflow-container">
             <slot name="main"></slot>
@@ -168,16 +145,25 @@ export class GrDialog extends LitElement {
               )}
               ${when(
                 this.confirmLabel,
-                () => html`<gr-button
-                  id="confirm"
-                  link
-                  primary
-                  @click=${this._handleConfirm}
-                  ?disabled=${this.disabled}
-                  title=${this.confirmTooltip ?? ''}
-                >
-                  ${this.confirmLabel}
-                </gr-button>`
+                () =>
+                  html`<gr-button
+                    id="confirm"
+                    ?link=${!this.adminLayout}
+                    primary
+                    @click=${this._handleConfirm}
+                    ?disabled=${this.disabled}
+                    title=${this.confirmTooltip ?? ''}
+                  >
+                    ${this.confirmIcon
+                      ? html`<span class="confirmContent">
+                          ${this.confirmLabel}
+                          <gr-icon
+                            icon=${this.confirmIcon}
+                            aria-hidden="true"
+                          ></gr-icon>
+                        </span>`
+                      : this.confirmLabel}
+                  </gr-button>`
               )}
             `
           )}

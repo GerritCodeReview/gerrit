@@ -14,6 +14,7 @@
 
 package com.google.gerrit.server.restapi.change;
 
+import static com.google.common.base.MoreObjects.firstNonNull;
 import static com.google.gerrit.server.notedb.ChangeNoteFooters.FOOTER_CHANGE_ID;
 import static com.google.gerrit.server.project.ProjectCache.illegalState;
 
@@ -23,6 +24,7 @@ import com.google.gerrit.entities.BooleanProjectConfig;
 import com.google.gerrit.entities.BranchNameKey;
 import com.google.gerrit.entities.Project.NameKey;
 import com.google.gerrit.extensions.api.changes.ApplyPatchPatchSetInput;
+import com.google.gerrit.extensions.api.changes.NotifyHandling;
 import com.google.gerrit.extensions.client.ListChangesOption;
 import com.google.gerrit.extensions.common.ChangeInfo;
 import com.google.gerrit.extensions.restapi.BadRequestException;
@@ -34,6 +36,7 @@ import com.google.gerrit.extensions.restapi.RestModifyView;
 import com.google.gerrit.server.ChangeUtil;
 import com.google.gerrit.server.PatchSetUtil;
 import com.google.gerrit.server.change.ChangeResource;
+import com.google.gerrit.server.change.NotifyResolver;
 import com.google.gerrit.server.git.CodeReviewCommit;
 import com.google.gerrit.server.git.CodeReviewCommit.CodeReviewRevWalk;
 import com.google.gerrit.server.git.CommitUtil;
@@ -72,6 +75,7 @@ public class ApplyPatch implements RestModifyView<ChangeResource, ApplyPatchPatc
   private final ProjectCache projectCache;
   private final ChangeUtil changeUtil;
   private final PatchSetCreator patchSetCreator;
+  private final NotifyResolver notifyResolver;
 
   @Inject
   ApplyPatch(
@@ -81,7 +85,8 @@ public class ApplyPatch implements RestModifyView<ChangeResource, ApplyPatchPatc
       PatchSetUtil psUtil,
       ProjectCache projectCache,
       ChangeUtil changeUtil,
-      PatchSetCreator patchSetCreator) {
+      PatchSetCreator patchSetCreator,
+      NotifyResolver notifyResolver) {
     this.contributorAgreements = contributorAgreements;
     this.gitManager = gitManager;
     this.queryProvider = queryProvider;
@@ -89,6 +94,7 @@ public class ApplyPatch implements RestModifyView<ChangeResource, ApplyPatchPatc
     this.projectCache = projectCache;
     this.changeUtil = changeUtil;
     this.patchSetCreator = patchSetCreator;
+    this.notifyResolver = notifyResolver;
   }
 
   @Override
@@ -126,6 +132,11 @@ public class ApplyPatch implements RestModifyView<ChangeResource, ApplyPatchPatc
       if (!Strings.isNullOrEmpty(input.base) && Boolean.TRUE.equals(input.amend)) {
         throw new BadRequestException("amend only works with existing revisions. omit base.");
       }
+
+      NotifyHandling defaultNotify =
+          destChange.change().isWorkInProgress() ? NotifyHandling.OWNER : NotifyHandling.ALL;
+      NotifyResolver.Result notify =
+          notifyResolver.resolve(firstNonNull(input.notify, defaultNotify), input.notifyDetails);
 
       RevCommit latestPatchset = revWalk.parseCommit(destChange.currentPatchSet().commitId());
       RevCommit baseCommit;
@@ -198,7 +209,8 @@ public class ApplyPatch implements RestModifyView<ChangeResource, ApplyPatchPatc
               applyResult.getTreeId(),
               commitMessage,
               groups,
-              /* validationOptions= */ null);
+              /* validationOptions= */ null,
+              notify);
       if (changeInfo.containsGitConflicts == null
           && applyResult.getErrors().stream().anyMatch(Error::isGitConflict)) {
         changeInfo.containsGitConflicts = true;

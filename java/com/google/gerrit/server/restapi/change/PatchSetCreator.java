@@ -19,6 +19,7 @@ import static java.util.Objects.requireNonNull;
 
 import com.google.common.collect.ImmutableListMultimap;
 import com.google.gerrit.common.Nullable;
+import com.google.gerrit.common.UsedAt;
 import com.google.gerrit.entities.BranchNameKey;
 import com.google.gerrit.entities.Change;
 import com.google.gerrit.entities.PatchSet;
@@ -33,6 +34,7 @@ import com.google.gerrit.server.ChangeUtil;
 import com.google.gerrit.server.GerritPersonIdent;
 import com.google.gerrit.server.IdentifiedUser;
 import com.google.gerrit.server.change.ChangeJson;
+import com.google.gerrit.server.change.NotifyResolver;
 import com.google.gerrit.server.change.PatchSetInserter;
 import com.google.gerrit.server.git.CodeReviewCommit;
 import com.google.gerrit.server.git.CodeReviewCommit.CodeReviewRevWalk;
@@ -82,6 +84,7 @@ public class PatchSetCreator {
     this.jsonFactory = jsonFactory;
   }
 
+  @UsedAt(UsedAt.Project.GOOGLE)
   public ChangeInfo createPatchSetWithSuppliedTree(
       Project.NameKey project,
       ChangeData destChange,
@@ -97,10 +100,44 @@ public class PatchSetCreator {
       @Nullable List<String> groups,
       @Nullable ImmutableListMultimap<String, String> validationOptions)
       throws IOException, RestApiException, UpdateException {
+    return createPatchSetWithSuppliedTree(
+        project,
+        destChange,
+        latestPatchset,
+        parents,
+        author,
+        outputOptions,
+        repo,
+        oi,
+        revWalk,
+        commitTree,
+        commitMessage,
+        groups,
+        validationOptions,
+        NotifyResolver.Result.all());
+  }
+
+  public ChangeInfo createPatchSetWithSuppliedTree(
+      Project.NameKey project,
+      ChangeData destChange,
+      RevCommit latestPatchset,
+      List<RevCommit> parents,
+      @Nullable AccountInput author,
+      List<ListChangesOption> outputOptions,
+      Repository repo,
+      ObjectInserter oi,
+      CodeReviewRevWalk revWalk,
+      ObjectId commitTree,
+      String commitMessage,
+      @Nullable List<String> groups,
+      @Nullable ImmutableListMultimap<String, String> validationOptions,
+      NotifyResolver.Result notify)
+      throws IOException, RestApiException, UpdateException {
     requireNonNull(destChange);
     requireNonNull(latestPatchset);
     requireNonNull(parents);
     requireNonNull(outputOptions);
+    requireNonNull(notify);
 
     Instant now = TimeUtil.now();
     PersonIdent committerIdent =
@@ -126,6 +163,7 @@ public class PatchSetCreator {
     Change resultChange;
     try (BatchUpdate bu = batchUpdateFactory.create(project, ident.get(), TimeUtil.now())) {
       bu.setRepository(repo, revWalk, oi);
+      bu.setNotify(notify);
       resultChange =
           insertPatchSet(
               bu,

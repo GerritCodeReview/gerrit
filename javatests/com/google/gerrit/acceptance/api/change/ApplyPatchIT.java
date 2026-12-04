@@ -17,6 +17,7 @@ package com.google.gerrit.acceptance.api.change;
 import static com.google.common.truth.Truth.assertThat;
 import static com.google.gerrit.acceptance.testsuite.project.TestProjectUpdate.block;
 import static com.google.gerrit.acceptance.testsuite.project.TestProjectUpdate.permissionKey;
+import static com.google.gerrit.extensions.client.ListChangesOption.ALL_REVISIONS;
 import static com.google.gerrit.extensions.client.ListChangesOption.CURRENT_COMMIT;
 import static com.google.gerrit.extensions.client.ListChangesOption.CURRENT_FILES;
 import static com.google.gerrit.extensions.client.ListChangesOption.CURRENT_REVISION;
@@ -28,9 +29,11 @@ import static java.nio.charset.StandardCharsets.UTF_8;
 import static org.eclipse.jgit.lib.Constants.HEAD;
 
 import com.google.common.collect.ImmutableList;
+import com.google.common.collect.ImmutableMap;
 import com.google.gerrit.acceptance.AbstractDaemonTest;
 import com.google.gerrit.acceptance.PushOneCommit;
 import com.google.gerrit.acceptance.RestResponse;
+import com.google.gerrit.acceptance.TestAccount;
 import com.google.gerrit.acceptance.config.GerritConfig;
 import com.google.gerrit.acceptance.testsuite.account.AccountOperations;
 import com.google.gerrit.acceptance.testsuite.change.ChangeOperations;
@@ -44,6 +47,9 @@ import com.google.gerrit.entities.Project;
 import com.google.gerrit.extensions.api.accounts.AccountInput;
 import com.google.gerrit.extensions.api.changes.ApplyPatchInput;
 import com.google.gerrit.extensions.api.changes.ApplyPatchPatchSetInput;
+import com.google.gerrit.extensions.api.changes.NotifyHandling;
+import com.google.gerrit.extensions.api.changes.NotifyInfo;
+import com.google.gerrit.extensions.api.changes.RecipientType;
 import com.google.gerrit.extensions.api.changes.RelatedChangeAndCommitInfo;
 import com.google.gerrit.extensions.api.changes.RevisionApi;
 import com.google.gerrit.extensions.client.ListChangesOption;
@@ -59,6 +65,7 @@ import com.google.gerrit.extensions.restapi.ResourceConflictException;
 import com.google.gerrit.extensions.restapi.ResourceNotFoundException;
 import com.google.gerrit.extensions.restapi.RestApiException;
 import com.google.gerrit.server.patch.ApplyPatchUtil;
+import com.google.gerrit.testing.FakeEmailSender.Message;
 import com.google.inject.Inject;
 import java.util.List;
 import org.eclipse.jgit.internal.storage.dfs.InMemoryRepository;
@@ -922,6 +929,234 @@ public class ApplyPatchIT extends AbstractDaemonTest {
             ResourceNotFoundException.class,
             () -> gApi.changes().id(firstPatchSet.getChangeId()).applyPatch(in));
     assertThat(error).hasMessageThat().contains("Branch refs/heads/master does not exist");
+  }
+
+  @Test
+  public void applyPatchWithNotifyNone_sendsNoEmail() throws Exception {
+    NotifyTestParticipants participants = createNotifyTestParticipants();
+    String changeId = createChangeWithParticipants(user, /* workInProgress= */ false, participants);
+
+    ApplyPatchPatchSetInput in = buildInputWithAuthor(ADDED_FILE_DIFF, participants.commitAuthor());
+    in.notify = NotifyHandling.NONE;
+    sender.clear();
+
+    gApi.changes().id(changeId).applyPatch(in);
+
+    assertThat(sender.getMessages()).isEmpty();
+  }
+
+  @Test
+  public void applyPatchWithNotifyOwner_notifiesOnlyOwner() throws Exception {
+    NotifyTestParticipants participants = createNotifyTestParticipants();
+    String changeId = createChangeWithParticipants(user, /* workInProgress= */ false, participants);
+
+    ApplyPatchPatchSetInput in = buildInputWithAuthor(ADDED_FILE_DIFF, participants.commitAuthor());
+    in.notify = NotifyHandling.OWNER;
+    sender.clear();
+
+    gApi.changes().id(changeId).applyPatch(in);
+
+    assertNotifyTo(user);
+  }
+
+  @Test
+  public void applyPatchWithNotifyOwnerReviewers_notifiesOwnerAndReviewers() throws Exception {
+    NotifyTestParticipants participants = createNotifyTestParticipants();
+    String changeId = createChangeWithParticipants(user, /* workInProgress= */ false, participants);
+
+    ApplyPatchPatchSetInput in = buildInputWithAuthor(ADDED_FILE_DIFF, participants.commitAuthor());
+    in.notify = NotifyHandling.OWNER_REVIEWERS;
+    sender.clear();
+
+    gApi.changes().id(changeId).applyPatch(in);
+
+    ImmutableList<Message> messages = sender.getMessages();
+    assertThat(messages).hasSize(1);
+    assertThat(messages.get(0).rcpt())
+        .containsExactly(user.getNameEmail(), participants.reviewer().getNameEmail());
+  }
+
+  @Test
+  public void applyPatchWithDefaultNotifyOnReadyChange_notifiesAll() throws Exception {
+    NotifyTestParticipants participants = createNotifyTestParticipants();
+    String changeId = createChangeWithParticipants(user, /* workInProgress= */ false, participants);
+
+    ApplyPatchPatchSetInput in = buildInputWithAuthor(ADDED_FILE_DIFF, participants.commitAuthor());
+    sender.clear();
+
+    gApi.changes().id(changeId).applyPatch(in);
+
+    ImmutableList<Message> messages = sender.getMessages();
+    assertThat(messages).hasSize(1);
+    assertThat(messages.get(0).rcpt())
+        .containsExactly(
+            user.getNameEmail(),
+            participants.reviewer().getNameEmail(),
+            participants.starrer().getNameEmail(),
+            participants.commitAuthor().getNameEmail());
+  }
+
+  @Test
+  public void applyPatchOnWipChangeByOwner_defaultsToNotifyOwnerAndSendsNoEmail() throws Exception {
+    NotifyTestParticipants participants = createNotifyTestParticipants();
+    String changeId = createChangeWithParticipants(admin, /* workInProgress= */ true, participants);
+
+    ApplyPatchPatchSetInput in = buildInputWithAuthor(ADDED_FILE_DIFF, participants.commitAuthor());
+    sender.clear();
+
+    gApi.changes().id(changeId).applyPatch(in);
+
+    assertThat(sender.getMessages()).isEmpty();
+  }
+
+  @Test
+  public void applyPatchOnWipChangeByNonOwner_defaultsToNotifyOwner() throws Exception {
+    NotifyTestParticipants participants = createNotifyTestParticipants();
+    String changeId = createChangeWithParticipants(user, /* workInProgress= */ true, participants);
+
+    ApplyPatchPatchSetInput in = buildInputWithAuthor(ADDED_FILE_DIFF, participants.commitAuthor());
+    sender.clear();
+
+    gApi.changes().id(changeId).applyPatch(in);
+
+    assertNotifyTo(user);
+  }
+
+  @Test
+  public void applyPatchOnWipChangeWithExplicitNotifyAll_notifiesAll() throws Exception {
+    NotifyTestParticipants participants = createNotifyTestParticipants();
+    String changeId = createChangeWithParticipants(user, /* workInProgress= */ true, participants);
+
+    ApplyPatchPatchSetInput in = buildInputWithAuthor(ADDED_FILE_DIFF, participants.commitAuthor());
+    in.notify = NotifyHandling.ALL;
+    sender.clear();
+
+    gApi.changes().id(changeId).applyPatch(in);
+
+    ImmutableList<Message> messages = sender.getMessages();
+    assertThat(messages).hasSize(1);
+    assertThat(messages.get(0).rcpt())
+        .containsExactly(
+            user.getNameEmail(),
+            participants.reviewer().getNameEmail(),
+            participants.starrer().getNameEmail(),
+            participants.commitAuthor().getNameEmail());
+  }
+
+  @Test
+  public void applyPatchWithNotifyDetails_notifiesSpecifiedAccounts() throws Exception {
+    TestAccount extraRecipient =
+        accountCreator.create("extraRecipient", "extra@example.com", "Extra Recipient", null);
+
+    applyPatchWithNotifyDetail(RecipientType.TO, extraRecipient);
+    assertNotifyTo(extraRecipient);
+
+    applyPatchWithNotifyDetail(RecipientType.CC, extraRecipient);
+    assertNotifyCc(extraRecipient);
+
+    applyPatchWithNotifyDetail(RecipientType.BCC, extraRecipient);
+    assertNotifyBcc(extraRecipient);
+  }
+
+  @Test
+  public void applyPatchWithNotifyViaRest_success() throws Exception {
+    NotifyTestParticipants participants = createNotifyTestParticipants();
+    TestAccount extraRecipient =
+        accountCreator.create("restRecipient", "rest-extra@example.com", "Rest Recipient", null);
+    String changeId = createChangeWithParticipants(user, /* workInProgress= */ false, participants);
+
+    ImmutableMap<String, Object> rawInput =
+        ImmutableMap.of(
+            "patch",
+            ImmutableMap.of("patch", ADDED_FILE_DIFF),
+            "author",
+            ImmutableMap.of(
+                "name",
+                participants.commitAuthor().fullName(),
+                "email",
+                participants.commitAuthor().email()),
+            "notify",
+            "NONE",
+            "notify_details",
+            ImmutableMap.of(
+                "TO", ImmutableMap.of("accounts", ImmutableList.of(extraRecipient.email()))));
+    sender.clear();
+
+    RestResponse resp = adminRestSession.post("/changes/" + changeId + "/patch:apply", rawInput);
+
+    resp.assertOK();
+    assertNotifyTo(extraRecipient);
+  }
+
+  @Test
+  public void applyPatchWithInvalidNotifyDetails_badRequest() throws Exception {
+    String changeId =
+        gApi.changes()
+            .create(new ChangeInput(project.get(), "master", "Default commit message"))
+            .info()
+            .changeId;
+    ApplyPatchPatchSetInput in = buildInput(ADDED_FILE_DIFF);
+    in.notify = NotifyHandling.NONE;
+    in.notifyDetails =
+        ImmutableMap.of(
+            RecipientType.TO, new NotifyInfo(ImmutableList.of("nonexistent@example.com")));
+
+    BadRequestException thrown =
+        assertThrows(BadRequestException.class, () -> gApi.changes().id(changeId).applyPatch(in));
+
+    assertThat(thrown)
+        .hasMessageThat()
+        .contains("Some accounts that should be notified could not be resolved");
+    assertThat(gApi.changes().id(changeId).get(ALL_REVISIONS).revisions).hasSize(1);
+  }
+
+  private record NotifyTestParticipants(
+      TestAccount reviewer, TestAccount starrer, TestAccount commitAuthor) {}
+
+  private NotifyTestParticipants createNotifyTestParticipants() throws Exception {
+    return new NotifyTestParticipants(
+        accountCreator.user2(),
+        accountCreator.create("starrer", "starrer@example.com", "Starrer", null),
+        accountCreator.create("patchAuthor", "patch-author@example.com", "Patch Author", null));
+  }
+
+  private String createChangeWithParticipants(
+      TestAccount owner, boolean workInProgress, NotifyTestParticipants participants)
+      throws Exception {
+    requestScopeOperations.setApiUser(owner.id());
+    ChangeInput changeInput = new ChangeInput(project.get(), "master", "Test change");
+    changeInput.workInProgress = workInProgress;
+    String changeId = gApi.changes().create(changeInput).info().changeId;
+    gApi.changes().id(changeId).addReviewer(participants.reviewer().email());
+
+    requestScopeOperations.setApiUser(participants.starrer().id());
+    gApi.accounts().self().starChange(changeId);
+
+    requestScopeOperations.setApiUser(admin.id());
+    return changeId;
+  }
+
+  private void applyPatchWithNotifyDetail(RecipientType recipientType, TestAccount recipient)
+      throws Exception {
+    String changeId =
+        gApi.changes()
+            .create(new ChangeInput(project.get(), "master", "Default commit message"))
+            .info()
+            .changeId;
+    ApplyPatchPatchSetInput in = buildInput(ADDED_FILE_DIFF);
+    in.notify = NotifyHandling.NONE;
+    in.notifyDetails =
+        ImmutableMap.of(recipientType, new NotifyInfo(ImmutableList.of(recipient.email())));
+    sender.clear();
+    gApi.changes().id(changeId).applyPatch(in);
+  }
+
+  private ApplyPatchPatchSetInput buildInputWithAuthor(String patch, TestAccount author) {
+    ApplyPatchPatchSetInput in = buildInput(patch);
+    in.author = new AccountInput();
+    in.author.name = author.fullName();
+    in.author.email = author.email();
+    return in;
   }
 
   private void initDestBranch() throws Exception {

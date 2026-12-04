@@ -3,14 +3,22 @@
  * Copyright 2018 Google LLC
  * SPDX-License-Identifier: Apache-2.0
  */
+import '@material/web/select/outlined-select';
+import '@material/web/select/select-option';
+import {MdOutlinedSelect} from '@material/web/select/outlined-select';
 import '@material/web/switch/switch';
+import {MdSwitch} from '@material/web/switch/switch';
+import {repoSettingSelectStyles} from '../../../styles/gr-repo-setting-select-styles';
 import {grFormStyles} from '../../../styles/gr-form-styles';
+import {
+  repoPluginConfigLegacyStyles,
+  repoPluginConfigStyles,
+} from './gr-repo-plugin-config-styles';
 import {sharedStyles} from '../../../styles/shared-styles';
 import {subpageStyles} from '../../../styles/gr-subpage-styles';
-
 import '../../shared/gr-tooltip-content/gr-tooltip-content';
 import '../gr-plugin-config-array-editor/gr-plugin-config-array-editor';
-import {css, html, LitElement} from 'lit';
+import {html, LitElement, nothing} from 'lit';
 import {customElement, property} from 'lit/decorators.js';
 import {ConfigParameterInfoType} from '../../../constants/constants';
 import {
@@ -23,8 +31,9 @@ import {
 } from './gr-repo-plugin-config-types';
 import {materialStyles} from '../../../styles/gr-material-styles';
 import {fire} from '../../../utils/event-util';
-import {MdSwitch} from '@material/web/switch/switch';
 import '@material/web/textfield/outlined-text-field';
+import {KnownExperimentId} from '../../../services/flags/flags';
+import {getAppContext} from '../../../services/app-context';
 
 export interface ConfigChangeInfo {
   _key: string; // parameterName of PluginParameterToConfigParameterInfoMap
@@ -48,34 +57,36 @@ export class GrRepoPluginConfig extends LitElement {
    *
    * @event plugin-config-changed
    */
-
   @property({type: Object})
   pluginData?: PluginData;
 
   @property({type: Boolean, reflect: true})
   disabled = false;
 
+  private get modernLayout() {
+    return (
+      this.hasAttribute('admin-card') ||
+      getAppContext().flagsService.isEnabled(
+        KnownExperimentId.ADMIN_MODERN_LAYOUT
+      )
+    );
+  }
+
   static override get styles() {
     return [
       materialStyles,
       sharedStyles,
       grFormStyles,
-      materialStyles,
       subpageStyles,
-      css`
-        .inherited {
-          color: var(--deemphasized-text-color);
-          margin-left: var(--spacing-m);
-        }
-        section.section:not(.ARRAY) .title {
-          align-items: center;
-          display: flex;
-        }
-        section.section.ARRAY .title {
-          padding-top: var(--spacing-m);
-        }
-      `,
+      repoPluginConfigLegacyStyles,
+      repoPluginConfigStyles,
+      repoSettingSelectStyles,
     ];
+  }
+
+  override connectedCallback() {
+    this.toggleAttribute('modern-layout', this.modernLayout);
+    super.connectedCallback();
   }
 
   override render() {
@@ -111,8 +122,10 @@ export class GrRepoPluginConfig extends LitElement {
       <section class="section ${option.info.type}">
         <span class="title"> ${this.renderOptionTitle(option)} </span>
         <span class="value">
-          ${this.renderOptionDetail(option)} ${this.renderInherited(option)}
+          ${this.renderOptionDetail(option)}
+          ${this.modernLayout ? nothing : this.renderInherited(option)}
         </span>
+        ${this.modernLayout ? this.renderInherited(option) : nothing}
       </section>
     `;
   }
@@ -148,6 +161,7 @@ export class GrRepoPluginConfig extends LitElement {
         ></md-switch>
       `;
     } else if (option.info.type === ConfigParameterInfoType.LIST) {
+      if (this.modernLayout) return this.renderListOption(option);
       return html`
         <select
           data-option-key=${option._key}
@@ -184,6 +198,34 @@ export class GrRepoPluginConfig extends LitElement {
     }
   }
 
+  private renderListOption(option: PluginOption) {
+    const permittedValues = option.info.permitted_values ?? [];
+    const value = option.info.value ?? '';
+    const selectedValue = permittedValues.includes(value)
+      ? value
+      : permittedValues[0] ?? '';
+    return html`
+      <md-outlined-select
+        aria-label=${option.info.display_name || option._key}
+        data-option-key=${option._key}
+        .value=${selectedValue}
+        @change=${this.handleListChange}
+        ?disabled=${this.disabled || !option.info.editable}
+      >
+        ${permittedValues.map(
+          value => html`
+            <md-select-option
+              value=${value}
+              ?selected=${value === selectedValue}
+            >
+              <div slot="headline">${value}</div>
+            </md-select-option>
+          `
+        )}
+      </md-outlined-select>
+    `;
+  }
+
   // Private but used in test
   computePluginConfigOptions(pluginData: PluginData) {
     const config = pluginData.config;
@@ -205,7 +247,7 @@ export class GrRepoPluginConfig extends LitElement {
   }
 
   private handleListChange(e: Event) {
-    const el = e.target as HTMLSelectElement;
+    const el = e.target as HTMLSelectElement | MdOutlinedSelect;
     // In the template, the data-option-key is assigned to each editor
     const key = el.getAttribute('data-option-key')!;
     const configChangeInfo = this.buildConfigChangeInfo(el.value, key);
@@ -223,7 +265,6 @@ export class GrRepoPluginConfig extends LitElement {
     this.handleChange(configChangeInfo);
   }
 
-  // Private but used in test
   buildConfigChangeInfo(
     value: string | null | undefined,
     _key: string
@@ -238,12 +279,10 @@ export class GrRepoPluginConfig extends LitElement {
     };
   }
 
-  // Private but used in test
   handleArrayChange(e: CustomEvent<PluginConfigOptionsChangedEventDetail>) {
     this.handleChange(e.detail);
   }
 
-  // Private but used in test
   handleChange({_key, info}: ConfigChangeInfo) {
     // If pluginData is not set, editors are not created and this method
     // can't be called

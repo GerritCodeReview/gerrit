@@ -25,9 +25,13 @@ import {
   GroupName,
 } from '../../../types/common';
 import {GrButton} from '../../shared/gr-button/gr-button';
+import type {GrAccountLabel} from '../../shared/gr-account-label/gr-account-label';
 import {GrAutocomplete} from '../../shared/gr-autocomplete/gr-autocomplete';
 import {PageErrorEvent} from '../../../types/events';
 import {assert, fixture, html} from '@open-wc/testing';
+import type {MdOutlinedTextField} from '@material/web/textfield/outlined-text-field';
+import type {MdOutlinedButton} from '@material/web/button/outlined-button';
+import {LitElement} from 'lit';
 import {createServerInfo} from '../../../test/test-data-generators';
 
 suite('gr-group-members tests', () => {
@@ -37,6 +41,8 @@ suite('gr-group-members tests', () => {
   let groupMembers: AccountInfo[];
   let includedGroups: GroupInfo[];
   let groupStub: sinon.SinonStub;
+  let membersStub: sinon.SinonStub;
+  let includedGroupsStub: sinon.SinonStub;
 
   setup(async () => {
     groups = {
@@ -134,223 +140,562 @@ suite('gr-group-members tests', () => {
         return Promise.resolve({});
       }
     });
-    stubRestApi('getGroupMembers').returns(Promise.resolve(groupMembers));
+    membersStub = stubRestApi('getGroupMembers').resolves(groupMembers);
+    stubRestApi('getIsAdmin').resolves(false);
     stubRestApi('getIsGroupOwner').returns(Promise.resolve(true));
-    stubRestApi('getIncludedGroup').returns(Promise.resolve(includedGroups));
+    includedGroupsStub =
+      stubRestApi('getIncludedGroup').resolves(includedGroups);
     element = await fixture(html`<gr-group-members></gr-group-members>`);
     stubBaseUrl('https://test/site');
     element.groupId = 'testId1' as GroupId;
     groupStub = stubRestApi('getGroupConfig').returns(Promise.resolve(groups));
-    return element.loadGroupDetails();
+    await element.loadGroupDetails();
+    await element.updateComplete;
+    await Promise.all(
+      Array.from(
+        queryAll<LitElement>(
+          element,
+          'gr-button, gr-account-label, gr-autocomplete, md-outlined-button, ' +
+            'md-outlined-text-field, gr-confirm-delete-item-dialog'
+        ),
+        child => child.updateComplete
+      )
+    );
+  });
+
+  async function toggleAdd(type: ItemType) {
+    const row = type === ItemType.MEMBER ? 'addMemberRow' : 'addGroupRow';
+    queryAndAssert<MdOutlinedButton>(
+      element,
+      `.toggleAddButton[aria-controls="${row}"]`
+    ).click();
+    await element.updateComplete;
+  }
+
+  async function filterList(type: ItemType, value: string) {
+    const id =
+      type === ItemType.MEMBER ? 'memberFilter' : 'includedGroupFilter';
+    const input = queryAndAssert<MdOutlinedTextField>(element, `#${id}`);
+    input.value = value;
+    input.dispatchEvent(new Event('input', {bubbles: true, composed: true}));
+    await element.updateComplete;
+  }
+
+  function pageButton(type: ItemType, direction: 'Previous' | 'Next') {
+    const label =
+      type === ItemType.MEMBER ? 'Group members' : 'Included groups';
+    return queryAndAssert<MdOutlinedButton>(
+      element,
+      `nav[aria-label="${label} pagination"] .pageButton:is(` +
+        `[aria-label="${direction} page"], [data-aria-label="${direction} page"])`
+    );
+  }
+
+  test('ignores a stale group response after navigation', async () => {
+    const previous = mockPromise<GroupInfo>();
+    const nextId = 'testId2' as GroupId;
+    const nextGroup = {...groups, id: nextId, name: 'Other group' as GroupName};
+    groupStub.withArgs(element.groupId).returns(previous);
+    groupStub.withArgs(nextId).resolves(nextGroup);
+    const loading = element.loadGroupDetails();
+    element.groupId = nextId;
+    await waitUntil(() => element.groupName === nextGroup.name);
+    previous.resolve(groups);
+    await loading;
+    await element.updateComplete;
+    assert.equal(element.groupName, nextGroup.name);
+    assert.isTrue(membersStub.calledWith(nextGroup.name));
+    assert.isTrue(includedGroupsStub.calledWith(nextGroup.name));
   });
 
   test('render', () => {
+    // prettier-ignore
     assert.shadowDom.equal(
       element,
       /* HTML */ `
-        <div class="gr-form-styles main">
-          <div id="loading">Loading...</div>
+        <div class="main membersPage">
+          <div id="loading" class="loadingState" role="status" hidden="">Loading...</div>
           <div id="loadedContent">
-            <h1 class="heading-1" id="Title">Administrators</h1>
+            <header class="pageHeading">
+              <gr-icon icon="person" aria-hidden="true"></gr-icon>
+              <h1 id="Title">Members</h1>
+              <p>Manage group members and included groups.</p>
+            </header>
             <div id="form">
-              <h3 class="heading-3" id="members">Members</h3>
-              <fieldset>
-                <span class="value">
+              <section class="memberCard" aria-labelledby="members">
+                <header class="cardHeading">
+                  <span class="cardIcon" aria-hidden="true">
+                    <gr-icon icon="group"></gr-icon>
+                  </span>
+                  <div class="cardHeadingContent">
+                    <div class="cardHeadingTitle">
+                      <h2 id="members">Group members</h2>
+                      <span class="itemCount">4
+                members</span>
+                    </div>
+                    <p>Add individual users to this group.</p>
+                  </div>
+                </header>
+                <div class="listToolbar">
+                  <md-outlined-text-field
+                    id="memberFilter"
+                    class="listFilter"
+                    data-aria-label="Search members"
+                    placeholder="Search members"
+                    autocomplete=""
+                    inputmode=""
+                    type="text"
+                    has-leading-icon=""
+                  >
+                    <gr-icon slot="leading-icon" icon="search" aria-hidden="true"></gr-icon>
+                  </md-outlined-text-field>
+                  <md-outlined-button
+                    class="toggleAddButton"
+                    data-aria-label="Add member"
+                    aria-expanded="false"
+                    aria-controls="addMemberRow"
+                    has-icon=""
+                    value=""
+                  >
+                    <gr-icon slot="icon" icon="person_add" aria-hidden="true"></gr-icon>
+                    <span class="desktopAddLabel">Add member</span>
+                    <span class="mobileAddLabel">Add</span>
+                  </md-outlined-button>
+                </div>
+                <div id="addMemberRow" class="addRow" hidden="">
                   <gr-autocomplete
                     id="groupMemberSearchInput"
-                    placeholder="Name Or Email"
+                    aria-label="Name or email address"
+                    placeholder="Name or email address"
+                  ></gr-autocomplete>
+                  <gr-button
+                    id="saveGroupMember"
+                    class="addButton"
+                    primary=""
+                    aria-label="Add member"
+                    disabled=""
+                    aria-disabled="true"
+                    role="button"
+                    tabindex="-1"
                   >
-                  </gr-autocomplete>
-                </span>
-                <gr-button
-                  aria-disabled="true"
-                  disabled=""
-                  id="saveGroupMember"
-                  role="button"
-                  tabindex="-1"
-                >
-                  Add
-                </gr-button>
-                <table id="groupMembers">
-                  <tbody>
-                    <tr class="headerRow">
-                      <th class="nameHeader">Name</th>
-                      <th class="emailAddressHeader">Email Address</th>
-                      <th class="deleteHeader">Delete Member</th>
-                    </tr>
-                  </tbody>
-                  <tbody>
-                    <tr>
-                      <td class="nameColumn">
-                        <gr-account-label clickable="" deselected="">
-                        </gr-account-label>
-                      </td>
-                      <td>jane.roe@example.com</td>
-                      <td class="deleteColumn">
-                        <gr-button
-                          aria-disabled="false"
-                          class="deleteMembersButton"
-                          data-index="0"
-                          role="button"
-                          tabindex="0"
-                        >
-                          Delete
-                        </gr-button>
-                      </td>
-                    </tr>
-                    <tr>
-                      <td class="nameColumn">
-                        <gr-account-label clickable="" deselected="">
-                        </gr-account-label>
-                      </td>
-                      <td>john.doe@example.com</td>
-                      <td class="deleteColumn">
-                        <gr-button
-                          aria-disabled="false"
-                          class="deleteMembersButton"
-                          data-index="1"
-                          role="button"
-                          tabindex="0"
-                        >
-                          Delete
-                        </gr-button>
-                      </td>
-                    </tr>
-                    <tr>
-                      <td class="nameColumn">
-                        <gr-account-label clickable="" deselected="">
-                        </gr-account-label>
-                      </td>
-                      <td></td>
-                      <td class="deleteColumn">
-                        <gr-button
-                          aria-disabled="false"
-                          class="deleteMembersButton"
-                          data-index="2"
-                          role="button"
-                          tabindex="0"
-                        >
-                          Delete
-                        </gr-button>
-                      </td>
-                    </tr>
-                    <tr>
-                      <td class="nameColumn">
-                        <gr-account-label clickable="" deselected="">
-                        </gr-account-label>
-                      </td>
-                      <td></td>
-                      <td class="deleteColumn">
-                        <gr-button
-                          aria-disabled="false"
-                          class="deleteMembersButton"
-                          data-index="3"
-                          role="button"
-                          tabindex="0"
-                        >
-                          Delete
-                        </gr-button>
-                      </td>
-                    </tr>
-                  </tbody>
-                </table>
-              </fieldset>
-              <h3 class="heading-3" id="includedGroups">Included Groups</h3>
-              <fieldset>
-                <span class="value">
+                    <span class="buttonContent">
+                      <gr-icon icon="person_add" aria-hidden="true"></gr-icon>
+                      <span class="desktopAddLabel">Add member</span>
+                      <span class="mobileAddLabel">Add</span>
+                    </span>
+                  </gr-button>
+                </div>
+                <div class="memberList">
+                  <table id="groupMembers" class="memberTable" role="table" aria-label="Group members">
+                    <thead role="rowgroup">
+                      <tr class="headerRow" role="row">
+                        <th class="nameHeader" scope="col">Name</th>
+                        <th class="emailAddressHeader" scope="col">Email address</th>
+                        <th class="deleteHeader" scope="col">Actions</th>
+                      </tr>
+                    </thead>
+                    <tbody role="rowgroup">
+                      <tr class="memberRow" role="row">
+                        <td class="nameColumn" role="cell">
+                          <span class="memberIdentity">
+                            <span class="memberAvatar" aria-hidden="true">
+                              <gr-icon icon="person"></gr-icon>
+                            </span>
+                            <gr-account-label clickable="" deselected=""></gr-account-label>
+                          </span>
+                        </td>
+                        <td class="detailColumn secondaryValue" role="cell">
+                          jane.roe@example.com
+                        </td>
+                        <td class="deleteColumn" role="cell">
+                          <gr-button
+                            class="deleteMembersButton removeButton"
+                            link=""
+                            data-index="0"
+                            aria-label="Remove member"
+                            aria-disabled="false"
+                            role="button"
+                            tabindex="0"
+                          >
+                            <span class="buttonContent">
+                              <gr-icon icon="delete" aria-hidden="true"></gr-icon>
+                              <span>Remove</span>
+                            </span>
+                          </gr-button>
+                        </td>
+                      </tr>
+                      <tr class="memberRow" role="row">
+                        <td class="nameColumn" role="cell">
+                          <span class="memberIdentity">
+                            <span class="memberAvatar" aria-hidden="true">
+                              <gr-icon icon="person"></gr-icon>
+                            </span>
+                            <gr-account-label clickable="" deselected=""></gr-account-label>
+                          </span>
+                        </td>
+                        <td class="detailColumn secondaryValue" role="cell">
+                          john.doe@example.com
+                        </td>
+                        <td class="deleteColumn" role="cell">
+                          <gr-button
+                            class="deleteMembersButton removeButton"
+                            link=""
+                            data-index="1"
+                            aria-label="Remove member"
+                            aria-disabled="false"
+                            role="button"
+                            tabindex="0"
+                          >
+                            <span class="buttonContent">
+                              <gr-icon icon="delete" aria-hidden="true"></gr-icon>
+                              <span>Remove</span>
+                            </span>
+                          </gr-button>
+                        </td>
+                      </tr>
+                      <tr class="memberRow" role="row">
+                        <td class="nameColumn" role="cell">
+                          <span class="memberIdentity">
+                            <span class="memberAvatar" aria-hidden="true">
+                              <gr-icon icon="person"></gr-icon>
+                            </span>
+                            <gr-account-label clickable="" deselected=""></gr-account-label>
+                          </span>
+                        </td>
+                        <td class="detailColumn secondaryValue" role="cell" data-empty="">
+                          —
+                        </td>
+                        <td class="deleteColumn" role="cell">
+                          <gr-button
+                            class="deleteMembersButton removeButton"
+                            link=""
+                            data-index="2"
+                            aria-label="Remove member"
+                            aria-disabled="false"
+                            role="button"
+                            tabindex="0"
+                          >
+                            <span class="buttonContent">
+                              <gr-icon icon="delete" aria-hidden="true"></gr-icon>
+                              <span>Remove</span>
+                            </span>
+                          </gr-button>
+                        </td>
+                      </tr>
+                      <tr class="memberRow" role="row">
+                        <td class="nameColumn" role="cell">
+                          <span class="memberIdentity">
+                            <span class="memberAvatar" aria-hidden="true">
+                              <gr-icon icon="person"></gr-icon>
+                            </span>
+                            <gr-account-label clickable="" deselected=""></gr-account-label>
+                          </span>
+                        </td>
+                        <td class="detailColumn secondaryValue" role="cell" data-empty="">
+                          —
+                        </td>
+                        <td class="deleteColumn" role="cell">
+                          <gr-button
+                            class="deleteMembersButton removeButton"
+                            link=""
+                            data-index="3"
+                            aria-label="Remove member"
+                            aria-disabled="false"
+                            role="button"
+                            tabindex="0"
+                          >
+                            <span class="buttonContent">
+                              <gr-icon icon="delete" aria-hidden="true"></gr-icon>
+                              <span>Remove</span>
+                            </span>
+                          </gr-button>
+                        </td>
+                      </tr>
+                    </tbody>
+                  </table>
+                </div>
+                <div class="listFooter">
+                  <span class="resultCount" role="status">Showing 1 – 4 of 4</span>
+                  <nav class="pagination" aria-label="Group members pagination">
+                    <md-outlined-button
+                      class="pageButton"
+                      disabled=""
+                      data-aria-label="Previous page"
+                      has-icon=""
+                      value=""
+                    >
+                      <gr-icon slot="icon" icon="chevron_left" aria-hidden="true"></gr-icon>
+                      Previous
+                    </md-outlined-button>
+                    <span class="pageNumber" aria-current="page" aria-label="Page 1 of 1">1</span>
+                    <span class="mobilePageNumber" aria-current="page" aria-label="Page 1 of 1">1 / 1</span>
+                    <md-outlined-button
+                      class="pageButton"
+                      disabled=""
+                      data-aria-label="Next page"
+                      trailing-icon=""
+                      has-icon=""
+                      value=""
+                    >
+                      Next
+                      <gr-icon slot="icon" icon="chevron_right" aria-hidden="true"></gr-icon>
+                    </md-outlined-button>
+                  </nav>
+                </div>
+              </section>
+              <section class="memberCard" aria-labelledby="includedGroupsHeading">
+                <header class="cardHeading">
+                  <span class="cardIcon" aria-hidden="true">
+                    <gr-icon icon="groups"></gr-icon>
+                  </span>
+                  <div class="cardHeadingContent">
+                    <div class="cardHeadingTitle">
+                      <h2 id="includedGroupsHeading">Included groups</h2>
+                      <span class="itemCount">3
+                groups</span>
+                    </div>
+                    <p>Include members of other groups in this group.</p>
+                  </div>
+                </header>
+                <div class="listToolbar">
+                  <md-outlined-text-field
+                    id="includedGroupFilter"
+                    class="listFilter"
+                    data-aria-label="Search included groups"
+                    placeholder="Search included groups"
+                    autocomplete=""
+                    inputmode=""
+                    type="text"
+                    has-leading-icon=""
+                  >
+                    <gr-icon slot="leading-icon" icon="search" aria-hidden="true"></gr-icon>
+                  </md-outlined-text-field>
+                  <md-outlined-button
+                    class="toggleAddButton"
+                    data-aria-label="Add group"
+                    aria-expanded="false"
+                    aria-controls="addGroupRow"
+                    has-icon=""
+                    value=""
+                  >
+                    <gr-icon slot="icon" icon="group_add" aria-hidden="true"></gr-icon>
+                    <span class="desktopAddLabel">Add group</span>
+                    <span class="mobileAddLabel">Add</span>
+                  </md-outlined-button>
+                </div>
+                <div id="addGroupRow" class="addRow" hidden="">
                   <gr-autocomplete
                     id="includedGroupSearchInput"
-                    placeholder="Group Name"
+                    aria-label="Group name"
+                    placeholder="Group name"
+                  ></gr-autocomplete>
+                  <gr-button
+                    id="saveIncludedGroups"
+                    class="addButton"
+                    primary=""
+                    aria-label="Add group"
+                    disabled=""
+                    aria-disabled="true"
+                    role="button"
+                    tabindex="-1"
                   >
-                  </gr-autocomplete>
-                </span>
-                <gr-button
-                  aria-disabled="true"
-                  disabled=""
-                  id="saveIncludedGroups"
-                  role="button"
-                  tabindex="-1"
-                >
-                  Add
-                </gr-button>
-                <table id="includedGroups">
-                  <tbody>
-                    <tr class="headerRow">
-                      <th class="groupNameHeader">Group Name</th>
-                      <th class="descriptionHeader">Description</th>
-                      <th class="deleteIncludedHeader">Delete Group</th>
-                    </tr>
-                  </tbody>
-                  <tbody>
-                    <tr>
-                      <td class="nameColumn">
-                        <a href="https://group/url" rel="noopener">
-                          testName
-                        </a>
-                      </td>
-                      <td></td>
-                      <td class="deleteColumn">
-                        <gr-button
-                          aria-disabled="false"
-                          class="deleteIncludedGroupButton"
-                          data-index="0"
-                          role="button"
-                          tabindex="0"
-                        >
-                          Delete
-                        </gr-button>
-                      </td>
-                    </tr>
-                    <tr>
-                      <td class="nameColumn">
-                        <a href="https://test/site/group/url" rel="noopener">
-                          testName2
-                        </a>
-                      </td>
-                      <td></td>
-                      <td class="deleteColumn">
-                        <gr-button
-                          aria-disabled="false"
-                          class="deleteIncludedGroupButton"
-                          data-index="1"
-                          role="button"
-                          tabindex="0"
-                        >
-                          Delete
-                        </gr-button>
-                      </td>
-                    </tr>
-                    <tr>
-                      <td class="nameColumn">
-                        <a href="https://test/site/group/url" rel="noopener">
-                          testName3
-                        </a>
-                      </td>
-                      <td></td>
-                      <td class="deleteColumn">
-                        <gr-button
-                          aria-disabled="false"
-                          class="deleteIncludedGroupButton"
-                          data-index="2"
-                          role="button"
-                          tabindex="0"
-                        >
-                          Delete
-                        </gr-button>
-                      </td>
-                    </tr>
-                  </tbody>
-                </table>
-              </fieldset>
+                    <span class="buttonContent">
+                      <gr-icon icon="group_add" aria-hidden="true"></gr-icon>
+                      <span class="desktopAddLabel">Add group</span>
+                      <span class="mobileAddLabel">Add</span>
+                    </span>
+                  </gr-button>
+                </div>
+                <div class="memberList">
+                  <table id="includedGroups" class="memberTable" role="table" aria-label="Included groups">
+                    <thead role="rowgroup">
+                      <tr class="headerRow" role="row">
+                        <th class="groupNameHeader" scope="col">Group name</th>
+                        <th class="descriptionHeader" scope="col">Description</th>
+                        <th class="deleteIncludedHeader" scope="col">Actions</th>
+                      </tr>
+                    </thead>
+                    <tbody role="rowgroup">
+                      <tr class="memberRow" role="row">
+                        <td class="nameColumn" role="cell">
+                          <a class="memberIdentity" href="https://group/url" rel="noopener">
+                            <span class="memberAvatar" aria-hidden="true">
+                              <gr-icon icon="groups"></gr-icon>
+                            </span>
+                            <span class="includedGroupName">testName</span>
+                          </a>
+                        </td>
+                        <td class="detailColumn secondaryValue" role="cell" data-empty="">
+                          —
+                        </td>
+                        <td class="deleteColumn" role="cell">
+                          <gr-button
+                            class="deleteIncludedGroupButton removeButton"
+                            link=""
+                            data-index="0"
+                            aria-label="Remove included group"
+                            aria-disabled="false"
+                            role="button"
+                            tabindex="0"
+                          >
+                            <span class="buttonContent">
+                              <gr-icon icon="delete" aria-hidden="true"></gr-icon>
+                              <span>Remove</span>
+                            </span>
+                          </gr-button>
+                        </td>
+                      </tr>
+                      <tr class="memberRow" role="row">
+                        <td class="nameColumn" role="cell">
+                          <a class="memberIdentity" href="https://test/site/group/url" rel="noopener">
+                            <span class="memberAvatar" aria-hidden="true">
+                              <gr-icon icon="groups"></gr-icon>
+                            </span>
+                            <span class="includedGroupName">testName2</span>
+                          </a>
+                        </td>
+                        <td class="detailColumn secondaryValue" role="cell" data-empty="">
+                          —
+                        </td>
+                        <td class="deleteColumn" role="cell">
+                          <gr-button
+                            class="deleteIncludedGroupButton removeButton"
+                            link=""
+                            data-index="1"
+                            aria-label="Remove included group"
+                            aria-disabled="false"
+                            role="button"
+                            tabindex="0"
+                          >
+                            <span class="buttonContent">
+                              <gr-icon icon="delete" aria-hidden="true"></gr-icon>
+                              <span>Remove</span>
+                            </span>
+                          </gr-button>
+                        </td>
+                      </tr>
+                      <tr class="memberRow" role="row">
+                        <td class="nameColumn" role="cell">
+                          <a class="memberIdentity" href="https://test/site/group/url" rel="noopener">
+                            <span class="memberAvatar" aria-hidden="true">
+                              <gr-icon icon="groups"></gr-icon>
+                            </span>
+                            <span class="includedGroupName">testName3</span>
+                          </a>
+                        </td>
+                        <td class="detailColumn secondaryValue" role="cell" data-empty="">
+                          —
+                        </td>
+                        <td class="deleteColumn" role="cell">
+                          <gr-button
+                            class="deleteIncludedGroupButton removeButton"
+                            link=""
+                            data-index="2"
+                            aria-label="Remove included group"
+                            aria-disabled="false"
+                            role="button"
+                            tabindex="0"
+                          >
+                            <span class="buttonContent">
+                              <gr-icon icon="delete" aria-hidden="true"></gr-icon>
+                              <span>Remove</span>
+                            </span>
+                          </gr-button>
+                        </td>
+                      </tr>
+                    </tbody>
+                  </table>
+                </div>
+                <div class="listFooter">
+                  <span class="resultCount" role="status">Showing 1 – 3 of 3</span>
+                  <nav class="pagination" aria-label="Included groups pagination">
+                    <md-outlined-button
+                      class="pageButton"
+                      disabled=""
+                      data-aria-label="Previous page"
+                      has-icon=""
+                      value=""
+                    >
+                      <gr-icon slot="icon" icon="chevron_left" aria-hidden="true"></gr-icon>
+                      Previous
+                    </md-outlined-button>
+                    <span class="pageNumber" aria-current="page" aria-label="Page 1 of 1">1</span>
+                    <span class="mobilePageNumber" aria-current="page" aria-label="Page 1 of 1">1 / 1</span>
+                    <md-outlined-button
+                      class="pageButton"
+                      disabled=""
+                      data-aria-label="Next page"
+                      trailing-icon=""
+                      has-icon=""
+                      value=""
+                    >
+                      Next
+                      <gr-icon slot="icon" icon="chevron_right" aria-hidden="true"></gr-icon>
+                    </md-outlined-button>
+                  </nav>
+                </div>
+              </section>
             </div>
           </div>
         </div>
         <dialog id="modal" tabindex="-1">
-          <gr-confirm-delete-item-dialog class="confirmDialog">
-          </gr-confirm-delete-item-dialog>
+          <gr-confirm-delete-item-dialog class="confirmDialog"></gr-confirm-delete-item-dialog>
         </dialog>
       `
     );
+  });
+
+  test('shows the account avatar or the fallback icon, but not both', async () => {
+    const label = queryAndAssert<GrAccountLabel>(
+      element,
+      '#groupMembers gr-account-label'
+    );
+    const fallback = queryAndAssert<HTMLElement>(
+      element,
+      '#groupMembers .memberAvatar'
+    );
+    const groupIcon = queryAndAssert<HTMLElement>(
+      element,
+      '#includedGroups .memberAvatar'
+    );
+    const config = createServerInfo();
+    label.config = {
+      ...config,
+      plugin: {...config.plugin, has_avatars: false},
+    };
+    await label.updateComplete;
+    await waitUntil(() => !label.hasAttribute('avatarshown'));
+    assert.notEqual(getComputedStyle(fallback).display, 'none');
+    assert.isNull(label.shadowRoot!.querySelector('gr-avatar'));
+
+    // The entire fallback icon is part of the existing name/link hit area.
+    fallback.scrollIntoView({block: 'nearest'});
+    const name = queryAndAssert<HTMLElement>(label, '#hovercardTarget');
+    const bounds = fallback.getBoundingClientRect();
+    for (const x of [bounds.left + 1, bounds.right - 1]) {
+      for (const y of [bounds.top + 1, bounds.bottom - 1]) {
+        assert.equal(label.shadowRoot!.elementFromPoint(x, y), name);
+      }
+    }
+    assert.isNotNull(name.closest('a.ownerLink'));
+
+    label.config = {
+      ...config,
+      plugin: {...config.plugin, has_avatars: true},
+    };
+    await label.updateComplete;
+    await waitUntil(() => label.hasAttribute('avatarshown'));
+    const avatar = queryAndAssert<HTMLElement>(label, 'gr-avatar');
+    assert.equal(getComputedStyle(fallback).display, 'none');
+    assert.equal(getComputedStyle(avatar).width, '32px');
+    assert.equal(getComputedStyle(avatar).height, '32px');
+    assert.notEqual(getComputedStyle(groupIcon).display, 'none');
+
+    label.hideAvatar = true;
+    await label.updateComplete;
+    await waitUntil(() => !label.hasAttribute('avatarshown'));
+    assert.notEqual(getComputedStyle(fallback).display, 'none');
+    assert.isNull(label.shadowRoot!.querySelector('gr-avatar'));
   });
 
   test('includedGroups', () => {
@@ -369,8 +714,41 @@ suite('gr-group-members tests', () => {
     );
   });
 
+  test('included group icon and name share the same link', () => {
+    const link = queryAndAssert<HTMLAnchorElement>(
+      element,
+      '#includedGroups a.memberIdentity'
+    );
+    const icon = link.querySelector<HTMLElement>('.memberAvatar')!;
+    const name = link.querySelector<HTMLElement>('.includedGroupName')!;
+    assert.isNotNull(icon);
+    assert.isNotNull(name);
+    assert.equal(link.href, includedGroups[0].url);
+    const click = sinon.spy((event: Event) => event.preventDefault());
+    link.addEventListener('click', click);
+    icon.click();
+    name.click();
+    assert.equal(click.callCount, 2);
+  });
+
+  test('included group without a URL has an icon but no link', async () => {
+    element.includedGroups = [{...includedGroups[0], url: undefined}];
+    await element.updateComplete;
+    const identity = queryAndAssert<HTMLElement>(
+      element,
+      '#includedGroups .memberIdentity'
+    );
+    assert.equal(identity.tagName, 'SPAN');
+    assert.isNotNull(identity.querySelector('.memberAvatar gr-icon'));
+    assert.equal(
+      identity.querySelector('.includedGroupName')?.textContent,
+      includedGroups[0].name
+    );
+    assert.lengthOf(queryAll(element, '#includedGroups a'), 0);
+  });
+
   test('save members correctly', async () => {
-    element.groupOwner = true;
+    await toggleAdd(ItemType.MEMBER);
 
     const memberName = 'test-admin';
 
@@ -391,21 +769,16 @@ suite('gr-group-members tests', () => {
 
     await waitUntil(() => !button.hasAttribute('disabled'));
 
-    return element.handleSavingGroupMember().then(() => {
-      assert.isTrue(button.hasAttribute('disabled'));
-      assert.isFalse(
-        queryAndAssert<HTMLHeadingElement>(
-          element,
-          '#Title'
-        ).classList.contains('edited')
-      );
-      assert.equal(saveStub.lastCall.args[0], 'Administrators');
-      assert.equal(saveStub.lastCall.args[1], 1234);
-    });
+    await element.handleSavingGroupMember();
+    await element.updateComplete;
+    assert.isTrue(queryAndAssert<HTMLElement>(element, '#addMemberRow').hidden);
+    assert.isTrue(button.hasAttribute('disabled'));
+    assert.equal(saveStub.lastCall.args[0], 'Administrators');
+    assert.equal(saveStub.lastCall.args[1], 1234);
   });
 
   test('save included groups correctly', async () => {
-    element.groupOwner = true;
+    await toggleAdd(ItemType.INCLUDED_GROUP);
 
     const includedGroupName = 'testName';
 
@@ -426,21 +799,16 @@ suite('gr-group-members tests', () => {
 
     await waitUntil(() => !button.hasAttribute('disabled'));
 
-    return element.handleSavingIncludedGroups().then(() => {
-      assert.isTrue(button.hasAttribute('disabled'));
-      assert.isFalse(
-        queryAndAssert<HTMLHeadingElement>(
-          element,
-          '#Title'
-        ).classList.contains('edited')
-      );
-      assert.equal(saveIncludedGroupStub.lastCall.args[0], 'Administrators');
-      assert.equal(saveIncludedGroupStub.lastCall.args[1], 'testId');
-    });
+    await element.handleSavingIncludedGroups();
+    await element.updateComplete;
+    assert.isTrue(queryAndAssert<HTMLElement>(element, '#addGroupRow').hidden);
+    assert.isTrue(button.hasAttribute('disabled'));
+    assert.equal(saveIncludedGroupStub.lastCall.args[0], 'Administrators');
+    assert.equal(saveIncludedGroupStub.lastCall.args[1], 'testId');
   });
 
   test('add included group 404 shows helpful error text', async () => {
-    element.groupOwner = true;
+    await toggleAdd(ItemType.INCLUDED_GROUP);
     element.groupName = 'test' as GroupName;
 
     const memberName = 'bad-name';
@@ -465,23 +833,31 @@ suite('gr-group-members tests', () => {
     groupMemberSearchInput.text = memberName;
     groupMemberSearchInput.value = '1234';
 
-    await element.updateComplete;
+    await waitUntil(
+      () => !queryAndAssert<GrButton>(element, '#saveIncludedGroups').disabled
+    );
     await element.handleSavingIncludedGroups().then(() => {
       assert.isTrue(alertStub.called);
     });
   });
 
   test('add included group network-error throws an exception', async () => {
-    element.groupOwner = true;
+    await toggleAdd(ItemType.INCLUDED_GROUP);
     const memberName = 'bad-name';
-    stubRestApi('saveIncludedGroup').throws(new Error());
+    const saveStub = stubRestApi('saveIncludedGroup').rejects(
+      new Error('Network error')
+    );
 
     const groupMemberSearchInput = queryAndAssert<GrAutocomplete>(
       element,
-      '#groupMemberSearchInput'
+      '#includedGroupSearchInput'
     );
     groupMemberSearchInput.text = memberName;
     groupMemberSearchInput.value = '1234';
+
+    await waitUntil(
+      () => !queryAndAssert<GrButton>(element, '#saveIncludedGroups').disabled
+    );
 
     let exceptionThrown = false;
     try {
@@ -490,6 +866,8 @@ suite('gr-group-members tests', () => {
       exceptionThrown = true;
     }
     assert.isTrue(exceptionThrown);
+    assert.isTrue(saveStub.calledOnce);
+    assert.isFalse(queryAndAssert<HTMLElement>(element, '#addGroupRow').hidden);
   });
 
   test('getAccountSuggestions empty', async () => {
@@ -572,6 +950,13 @@ suite('gr-group-members tests', () => {
 
   test('computeGroupUrl', () => {
     assert.isUndefined(element.computeGroupUrl(undefined));
+    assert.isUndefined(element.computeGroupUrl('javascript:void(0)'));
+    assert.isUndefined(element.computeGroupUrl('ftp://example.com/group'));
+    assert.isUndefined(element.computeGroupUrl('   '));
+    assert.equal(
+      element.computeGroupUrl('  https://example.com/group  '),
+      'https://example.com/group'
+    );
 
     let url = '#/admin/groups/uuid-529b3c2605bb1029c8146f9de4a91c776fe64498';
     assert.equal(
@@ -606,6 +991,286 @@ suite('gr-group-members tests', () => {
 
     element.loadGroupDetails();
     await promise;
+  });
+
+  suite('local lists', () => {
+    test('filters members by name, username and email', async () => {
+      for (const search of [
+        'JANE',
+        'jane.roe@example.com',
+        'jane roe',
+        '  Jane  example.com  ',
+      ]) {
+        await filterList(ItemType.MEMBER, search);
+        const buttons = queryAll<GrButton>(
+          element,
+          '#groupMembers .deleteMembersButton'
+        );
+        assert.lengthOf(buttons, 1);
+        assert.equal(buttons[0].getAttribute('data-index'), '0');
+        assert.lengthOf(queryAll(element, '#includedGroups tbody tr'), 3);
+      }
+      assert.isTrue(membersStub.calledOnce);
+      assert.isTrue(includedGroupsStub.calledOnce);
+    });
+
+    test('filters included groups by name and description independently', async () => {
+      element.includedGroups = includedGroups.map((group, index) => {
+        return {
+          ...group,
+          description: index === 1 ? 'Release engineering' : 'Other group',
+        };
+      });
+      await element.updateComplete;
+      await filterList(ItemType.MEMBER, 'Gerrit');
+      await filterList(ItemType.INCLUDED_GROUP, 'testName2 RELEASE');
+      assert.lengthOf(queryAll(element, '#groupMembers tbody tr'), 1);
+      const buttons = queryAll<GrButton>(
+        element,
+        '#includedGroups .deleteIncludedGroupButton'
+      );
+      assert.lengthOf(buttons, 1);
+      assert.equal(buttons[0].getAttribute('data-index'), '1');
+      assert.isTrue(membersStub.calledOnce);
+      assert.isTrue(includedGroupsStub.calledOnce);
+    });
+
+    test('clear search restores all rows', async () => {
+      await filterList(ItemType.MEMBER, 'not-a-member');
+      assert.lengthOf(queryAll(element, '#groupMembers'), 0);
+      assert.include(
+        queryAndAssert<HTMLElement>(element, '.emptyState').textContent ?? '',
+        'No matching members'
+      );
+      queryAndAssert<HTMLElement>(
+        element,
+        '#memberFilter .clearFilterButton'
+      ).click();
+      await element.updateComplete;
+      assert.equal(
+        queryAndAssert<MdOutlinedTextField>(element, '#memberFilter').value,
+        ''
+      );
+      assert.lengthOf(queryAll(element, '#groupMembers tbody tr'), 4);
+    });
+
+    test('shows empty included groups and members', async () => {
+      membersStub.resolves([]);
+      includedGroupsStub.resolves([]);
+      await element.loadGroupDetails();
+      await element.updateComplete;
+      const states = queryAll<HTMLElement>(element, '.emptyState strong');
+      assert.deepEqual(
+        Array.from(states, state => state.textContent),
+        ['No group members', 'No included groups']
+      );
+      assert.lengthOf(queryAll(element, '.pagination'), 0);
+    });
+
+    test('removes the original member after filtering', async () => {
+      await filterList(ItemType.MEMBER, 'Gerrit');
+      const button = queryAndAssert<GrButton>(element, '.deleteMembersButton');
+      assert.equal(button.getAttribute('data-index'), '2');
+      button.click();
+      assert.equal(element.itemId, 1000095 as AccountId);
+      assert.equal(element.itemName, 'Gerrit');
+      const removeStub = stubRestApi('deleteGroupMember').resolves(
+        new Response(null, {status: 204})
+      );
+      membersStub.resolves(
+        groupMembers.filter(member => member._account_id !== element.itemId)
+      );
+      await element.handleDeleteConfirm();
+      await element.updateComplete;
+      assert.isTrue(
+        removeStub.calledOnceWithExactly(
+          'Administrators' as GroupName,
+          1000095 as AccountId
+        )
+      );
+      assert.lengthOf(queryAll(element, '#groupMembers tbody tr'), 0);
+    });
+
+    test('removes the original included group after filtering', async () => {
+      await filterList(ItemType.INCLUDED_GROUP, 'testName3');
+      const button = queryAndAssert<GrButton>(
+        element,
+        '.deleteIncludedGroupButton'
+      );
+      assert.equal(button.getAttribute('data-index'), '2');
+      button.click();
+      assert.equal(element.itemId, 'testId3' as GroupId);
+      assert.equal(element.itemName, 'testName3');
+      const removeStub = stubRestApi('deleteIncludedGroup').resolves(
+        new Response(null, {status: 204})
+      );
+      includedGroupsStub.resolves(includedGroups.slice(0, 2));
+      await element.handleDeleteConfirm();
+      await element.updateComplete;
+      assert.isTrue(
+        removeStub.calledOnceWithExactly(
+          'Administrators' as GroupName,
+          'testId3' as GroupId
+        )
+      );
+      assert.lengthOf(queryAll(element, '#includedGroups tbody tr'), 0);
+    });
+
+    suite('pagination', () => {
+      setup(async () => {
+        membersStub.resolves(
+          Array.from({length: 23}, (_, index) => {
+            return {
+              _account_id: (1000 + index) as AccountId,
+              name: `Member ${index + 1}`,
+              email: `member${index + 1}@example.com` as EmailAddress,
+            };
+          })
+        );
+        includedGroupsStub.resolves(
+          Array.from({length: 12}, (_, index) => {
+            return {
+              id: `group-${index + 1}` as GroupId,
+              name: `Group ${index + 1}` as GroupName,
+            };
+          })
+        );
+        await element.loadGroupDetails();
+        await element.updateComplete;
+        membersStub.resetHistory();
+        includedGroupsStub.resetHistory();
+      });
+
+      test('paginates members and included groups independently', async () => {
+        assert.lengthOf(queryAll(element, '#groupMembers tbody tr'), 10);
+        assert.lengthOf(queryAll(element, '#includedGroups tbody tr'), 10);
+        assert.isTrue(pageButton(ItemType.MEMBER, 'Previous').disabled);
+        pageButton(ItemType.MEMBER, 'Next').click();
+        await element.updateComplete;
+        assert.equal(
+          queryAndAssert<GrButton>(
+            element,
+            '#groupMembers .deleteMembersButton'
+          ).getAttribute('data-index'),
+          '10'
+        );
+        assert.equal(
+          queryAndAssert<GrButton>(
+            element,
+            '#includedGroups .deleteIncludedGroupButton'
+          ).getAttribute('data-index'),
+          '0'
+        );
+        pageButton(ItemType.MEMBER, 'Next').click();
+        await element.updateComplete;
+        assert.lengthOf(queryAll(element, '#groupMembers tbody tr'), 3);
+        assert.isTrue(pageButton(ItemType.MEMBER, 'Next').disabled);
+        pageButton(ItemType.INCLUDED_GROUP, 'Next').click();
+        await element.updateComplete;
+        assert.lengthOf(queryAll(element, '#includedGroups tbody tr'), 2);
+        assert.lengthOf(queryAll(element, '#groupMembers tbody tr'), 3);
+        assert.isTrue(pageButton(ItemType.INCLUDED_GROUP, 'Next').disabled);
+        assert.isFalse(membersStub.called);
+        assert.isFalse(includedGroupsStub.called);
+      });
+
+      test('filter resets only its own page', async () => {
+        const memberNext = pageButton(ItemType.MEMBER, 'Next');
+        await memberNext.updateComplete;
+        memberNext.click();
+        await element.updateComplete;
+        assert.equal(
+          queryAndAssert<GrButton>(
+            element,
+            '#groupMembers .deleteMembersButton'
+          ).getAttribute('data-index'),
+          '10'
+        );
+
+        const groupNext = pageButton(ItemType.INCLUDED_GROUP, 'Next');
+        await groupNext.updateComplete;
+        groupNext.click();
+        await element.updateComplete;
+        assert.lengthOf(queryAll(element, '#includedGroups tbody tr'), 2);
+        assert.equal(
+          queryAndAssert<GrButton>(
+            element,
+            '#includedGroups .deleteIncludedGroupButton'
+          ).getAttribute('data-index'),
+          '10'
+        );
+
+        await filterList(ItemType.MEMBER, 'Member 1');
+        assert.isTrue(pageButton(ItemType.MEMBER, 'Previous').disabled);
+        assert.lengthOf(queryAll(element, '#includedGroups tbody tr'), 2);
+        assert.isFalse(
+          pageButton(ItemType.INCLUDED_GROUP, 'Previous').disabled
+        );
+        assert.lengthOf(queryAll(element, '#groupMembers tbody tr'), 10);
+      });
+
+      test('removal on the second page uses original array index', async () => {
+        pageButton(ItemType.MEMBER, 'Next').click();
+        await element.updateComplete;
+        queryAndAssert<GrButton>(
+          element,
+          '#groupMembers .deleteMembersButton'
+        ).click();
+        assert.equal(element.itemId, 1010 as AccountId);
+        assert.equal(element.itemName, 'Member 11');
+      });
+
+      test('clamps page when refreshed data shrinks', async () => {
+        pageButton(ItemType.INCLUDED_GROUP, 'Next').click();
+        await element.updateComplete;
+        element.includedGroups = includedGroups.slice(0, 2);
+        await element.updateComplete;
+        assert.lengthOf(queryAll(element, '#includedGroups tbody tr'), 2);
+        assert.isTrue(pageButton(ItemType.INCLUDED_GROUP, 'Previous').disabled);
+        assert.isTrue(pageButton(ItemType.INCLUDED_GROUP, 'Next').disabled);
+      });
+    });
+  });
+
+  test('add controls can be toggled independently and cancel clears selection', async () => {
+    await toggleAdd(ItemType.MEMBER);
+    assert.isFalse(
+      queryAndAssert<HTMLElement>(element, '#addMemberRow').hidden
+    );
+    assert.isTrue(queryAndAssert<HTMLElement>(element, '#addGroupRow').hidden);
+    const input = queryAndAssert<GrAutocomplete>(
+      element,
+      '#groupMemberSearchInput'
+    );
+    input.text = 'Test User';
+    input.value = '1234';
+    await waitUntil(
+      () => !queryAndAssert<GrButton>(element, '#saveGroupMember').disabled
+    );
+    await toggleAdd(ItemType.INCLUDED_GROUP);
+    assert.isFalse(queryAndAssert<HTMLElement>(element, '#addGroupRow').hidden);
+    await toggleAdd(ItemType.MEMBER);
+    assert.isTrue(queryAndAssert<HTMLElement>(element, '#addMemberRow').hidden);
+    assert.isTrue(
+      queryAndAssert<GrButton>(element, '#saveGroupMember').disabled
+    );
+    assert.equal(input.text, '');
+    assert.isFalse(queryAndAssert<HTMLElement>(element, '#addGroupRow').hidden);
+  });
+
+  test('read-only users can filter but cannot see add or remove controls', async () => {
+    element.groupOwner = false;
+    await element.updateComplete;
+    assert.lengthOf(queryAll(element, '.toggleAddButton'), 0);
+    assert.isTrue(queryAndAssert<HTMLElement>(element, '#addMemberRow').hidden);
+    assert.isTrue(queryAndAssert<HTMLElement>(element, '#addGroupRow').hidden);
+    for (const cell of Array.from(
+      queryAll<HTMLElement>(element, '.deleteColumn')
+    )) {
+      assert.isTrue(cell.hidden);
+    }
+    await filterList(ItemType.MEMBER, 'Gerrit');
+    assert.lengthOf(queryAll(element, '#groupMembers tbody tr'), 1);
   });
 
   test('_computeItemName', () => {

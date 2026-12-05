@@ -377,6 +377,8 @@ export declare interface ChangeConfigInfo {
   allow_markdown_base64_images_in_comments?: boolean;
   allow_markdown_images_in_comments?: boolean;
   additional_allowed_image_urls?: string[];
+  image_attachment_uploads_enabled?: boolean;
+  max_image_attachment_size?: number;
 }
 
 export type ChangeId = BrandType<string, '_changeId'>;

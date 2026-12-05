@@ -99,6 +99,24 @@
       "parentUuid": "20ee9017_31f828d1",
       "revId": "f83a05c0604e7dc900a91ea3ee9d3e9d22ff7ef0",
       "serverId": "173816e5-2b9a-37c3-8a2e-48639d4f1153"
+    },
+    {
+      "unresolved": false,
+      "key": {
+        "uuid": "309a5ed2_187bd365",
+        "filename": "polygerrit-ui/app/elements/shared/gr-formatted-text/gr-formatted-text.ts",
+        "patchSetId": 4
+      },
+      "lineNbr": 394,
+      "author": {
+        "id": 3117294
+      },
+      "writtenOn": "2026-12-05T23:09:19Z",
+      "side": 1,
+      "message": "fixed, sorry.",
+      "parentUuid": "5bdd03c1_857beb4a",
+      "revId": "f83a05c0604e7dc900a91ea3ee9d3e9d22ff7ef0",
+      "serverId": "173816e5-2b9a-37c3-8a2e-48639d4f1153"
     }
   ]
 }

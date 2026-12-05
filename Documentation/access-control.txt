@@ -723,6 +723,21 @@ this permission (by granting it to no groups and setting the "Exclusive" flag)
 will prevent users from uploading a patch set to a change they do not own.
 
 
+[[category_upload_attachment]]
+=== Upload Attachment
+
+The `Upload Attachment` permission allows a signed-in user to upload files for
+changes whose destination ref matches the grant. Grant it on `refs/heads/*` to
+allow uploads for all branches in a project, or on a specific branch to limit
+uploads there. It is not a permission to push to the internal `refs/attachments/*`
+namespace. Without an explicit grant, uploads are denied even if the user can
+read the change. Reads continue to follow change visibility, not this upload
+permission.
+
+This permission does not override the site's `attachments.enabled`,
+`attachments.allowedGroup`, `attachments.allowedType`, or `attachments.maxSize`
+settings. All of these site-wide checks still apply to uploads.
+
 [[category_push_merge]]
 === Push Merge Commits
 

@@ -98,6 +98,7 @@ abstract class AbstractChangeControl {
             permissionBackend.user(getUser()).test(GlobalPermission.RUN_AS)
                 || refControl.canPerform(changePermissionName(perm));
         case AI_REVIEW -> canAiReview();
+        case UPLOAD_ATTACHMENT -> refControl.canPerform(Permission.UPLOAD_ATTACHMENT);
       };
     } catch (StorageException e) {
       throw new PermissionBackendException("unavailable", e);

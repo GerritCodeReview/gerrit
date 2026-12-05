@@ -77,7 +77,8 @@ public enum ChangePermission implements ChangePermissionOrLabel {
   SUBMIT,
   SUBMIT_AS("submit on behalf of other users"),
   TOGGLE_WORK_IN_PROGRESS_STATE,
-  AI_REVIEW;
+  AI_REVIEW,
+  UPLOAD_ATTACHMENT;
 
   private final String description;
   private final String hint;

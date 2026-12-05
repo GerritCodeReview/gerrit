@@ -17,6 +17,7 @@ package com.google.gerrit.server.restapi.change;
 import com.google.gerrit.entities.Change;
 import com.google.gerrit.entities.Project;
 import com.google.gerrit.entities.RefNames;
+import com.google.gerrit.extensions.restapi.ResourceNotFoundException;
 import com.google.gerrit.server.git.GitRepositoryManager;
 import com.google.gerrit.server.update.context.RefUpdateContext;
 import com.google.gerrit.server.update.context.RefUpdateContext.RefUpdateType;
@@ -65,6 +66,20 @@ public class GitAttachmentStorage {
         if (save(repo, inserter, refName, oldRef, images)) return;
       }
       throw new IOException("Concurrent attachment uploads prevented this upload");
+    }
+  }
+
+  public byte[] read(Project.NameKey project, Change.Id changeId, String id, int maxSize)
+      throws IOException, ResourceNotFoundException {
+    try (Repository repo = gitManager.openRepository(project)) {
+      Ref ref = repo.exactRef(RefNames.refsAttachmentsPrefix(changeId) + "meta");
+      if (ref == null) throw new ResourceNotFoundException("Attachment not found");
+      try (TreeWalk image = TreeWalk.forPath(repo, id, ref.getObjectId())) {
+        if (image == null || !image.getObjectId(0).name().equals(id)) {
+          throw new ResourceNotFoundException("Attachment not found");
+        }
+        return repo.open(image.getObjectId(0), Constants.OBJ_BLOB).getBytes(maxSize + 1);
+      }
     }
   }
 

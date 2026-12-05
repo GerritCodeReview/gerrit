@@ -2000,7 +2000,8 @@ link:access-control.html#category_upload_attachment[Upload Attachment] permissio
 on its destination ref. By default only PNG, JPEG, GIF and WebP images are
 accepted; link:#attachments.allowedType[attachments.allowedType] controls the
 permitted MIME types. A change can hold at most 20 distinct attachments. Bytes
-are stored in the project's Git repository. By default uploads are disabled.
+are stored in the project's Git repository. Downloads require access to the
+change. Non-images are forced downloads. By default uploads are disabled.
 
 [[attachments.maxSize]]attachments.maxSize::
 +

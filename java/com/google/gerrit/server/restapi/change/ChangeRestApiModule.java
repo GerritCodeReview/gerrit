@@ -69,6 +69,7 @@ public class ChangeRestApiModule extends RestApiModule {
 
     child(CHANGE_KIND, "attachments").to(Attachments.class);
     postOnCollection(ATTACHMENT_KIND).to(UploadAttachment.class);
+    get(ATTACHMENT_KIND).to(GetAttachment.class);
 
     child(CHANGE_KIND, "attention").to(AttentionSet.class);
     postOnCollection(ATTENTION_SET_ENTRY_KIND).to(AddToAttentionSet.class);

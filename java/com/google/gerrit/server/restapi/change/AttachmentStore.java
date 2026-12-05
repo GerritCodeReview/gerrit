@@ -17,7 +17,10 @@ package com.google.gerrit.server.restapi.change;
 import com.google.common.net.MediaType;
 import com.google.gerrit.common.Nullable;
 import com.google.gerrit.extensions.restapi.BadRequestException;
+import com.google.gerrit.extensions.restapi.ResourceNotFoundException;
 import com.google.gerrit.server.change.AttachmentIndex;
+import com.google.gerrit.server.change.AttachmentIndex.Entry;
+import com.google.gerrit.server.change.AttachmentIndex.State;
 import com.google.gerrit.server.change.ChangeResource;
 import com.google.gerrit.server.config.GerritServerConfig;
 import com.google.inject.Inject;
@@ -35,6 +38,8 @@ public class AttachmentStore {
   static final int MAX_ATTACHMENTS_PER_CHANGE = 20;
 
   record UploadedAttachment(String id) {}
+
+  record Download(byte[] bytes, String contentType) {}
 
   private static final Set<String> DEFAULT_TYPES =
       Set.of("image/png", "image/jpeg", "image/gif", "image/webp");
@@ -96,10 +101,32 @@ public class AttachmentStore {
     return new UploadedAttachment(id);
   }
 
+  Download read(ChangeResource change, String id) throws IOException, ResourceNotFoundException {
+    Entry entry = index.list(change.getProject(), change.getId()).get(id);
+    if (!readable(entry)) {
+      throw new ResourceNotFoundException("Attachment not found");
+    }
+    byte[] bytes = storage.read(change.getProject(), change.getId(), id, maxSize);
+    if (bytes.length > maxSize) {
+      throw new ResourceNotFoundException("Attachment not found");
+    }
+    String imageType = imageType(bytes);
+    String contentType = entry.contentType();
+    if (contentType == null) contentType = imageType;
+    if (contentType == null || !matchesImageSignature(contentType, imageType)) {
+      throw new ResourceNotFoundException("Attachment not found");
+    }
+    return new Download(bytes, contentType);
+  }
+
   private static boolean matchesImageSignature(String contentType, @Nullable String detectedType) {
     return detectedType == null
         ? !DEFAULT_TYPES.contains(contentType)
         : detectedType.equals(contentType);
+  }
+
+  private static boolean readable(@Nullable Entry entry) {
+    return entry != null && entry.state() == State.READY;
   }
 
   static @Nullable String imageType(byte[] bytes) {

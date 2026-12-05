@@ -18,6 +18,7 @@ import com.google.gerrit.entities.Change;
 import com.google.gerrit.entities.Project;
 import com.google.gerrit.extensions.restapi.ResourceNotFoundException;
 import java.io.IOException;
+import java.util.Optional;
 
 /** Stores change attachments behind a site-wide backend. Reads are authorized by the REST layer. */
 public interface AttachmentStorage {
@@ -37,4 +38,12 @@ public interface AttachmentStorage {
 
   /** Removes the attachment if present; repeated removals must be safe. */
   void delete(Project.NameKey project, Change.Id changeId, String id) throws IOException;
+
+  /**
+   * A direct download URL, if the backend serves this attachment without Gerrit streaming bytes.
+   */
+  default Optional<String> directReadUrl(Project.NameKey project, Change.Id changeId, String id)
+      throws IOException {
+    return Optional.empty();
+  }
 }

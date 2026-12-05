@@ -2585,6 +2585,35 @@ public class S3LargeFileRepository extends S3Repository {
 }
 ----
 
+[[attachment-storage]]
+== Attachment Storage Plugins
+
+Gerrit stores change attachments in Git by default. A server plugin may bind a
+single `com.google.gerrit.server.change.AttachmentStorage` implementation via
+`DynamicItem.bind(binder(), AttachmentStorage.class).to(MyStorage.class)` to
+store the bytes elsewhere. The interface accepts arbitrary bytes and a
+content type; by default the REST endpoint accepts only PNG, JPEG, GIF and
+WebP images. Sites can allow other MIME types with
+link:config-gerrit.html#attachments.allowedType[attachments.allowedType]. Non-image
+attachments are always downloaded with `Content-Disposition: attachment`,
+not served inline or redirected to storage by Gerrit. Publicly accessible
+storage objects still bypass Gerrit's ACL if their URLs are known.
+
+Gerrit owns the atomic per-change quota index in the project repository,
+retention of uploads referenced in comments or drafts, and the 30-day cleanup.
+The backend must make repeated `write` and `delete` calls safe, and `read` must
+honor its maximum size. Shared atomic Git ref updates are required across
+writers even when bytes are stored externally. Changing backends requires
+migrating existing bytes; Gerrit does not copy them automatically.
+
+Gerrit checks change visibility before calling the backend to serve an
+attachment. A plugin may implement `directReadUrl` to return an HTTPS URL
+instead of streaming the bytes through Gerrit. Directly accessible public
+objects bypass Gerrit's change ACL, including for private changes. When
+link:config-gerrit.html#attachments.insertDirectUrls[direct URLs] are inserted
+into comments, the original storage URL must remain usable for the lifetime
+of those comments.
+
 [[metrics]]
 == Metrics
 

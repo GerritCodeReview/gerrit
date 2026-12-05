@@ -16,11 +16,13 @@ package com.google.gerrit.server.restapi.change;
 
 import com.google.common.net.MediaType;
 import com.google.gerrit.common.Nullable;
+import com.google.gerrit.extensions.registration.DynamicItem;
 import com.google.gerrit.extensions.restapi.BadRequestException;
 import com.google.gerrit.extensions.restapi.ResourceNotFoundException;
 import com.google.gerrit.server.change.AttachmentIndex;
 import com.google.gerrit.server.change.AttachmentIndex.Entry;
 import com.google.gerrit.server.change.AttachmentIndex.State;
+import com.google.gerrit.server.change.AttachmentStorage;
 import com.google.gerrit.server.change.ChangeResource;
 import com.google.gerrit.server.config.GerritServerConfig;
 import com.google.inject.Inject;
@@ -28,6 +30,7 @@ import java.io.IOException;
 import java.nio.charset.StandardCharsets;
 import java.util.Arrays;
 import java.util.List;
+import java.util.Optional;
 import java.util.Set;
 import org.eclipse.jgit.lib.Config;
 import org.eclipse.jgit.lib.Constants;
@@ -37,24 +40,28 @@ public class AttachmentStore {
   public static final int DEFAULT_MAX_SIZE = 5 * 1024 * 1024;
   static final int MAX_ATTACHMENTS_PER_CHANGE = 20;
 
-  record UploadedAttachment(String id) {}
+  record UploadedAttachment(String id, @Nullable String directUrl) {}
 
   record Download(byte[] bytes, String contentType) {}
 
   private static final Set<String> DEFAULT_TYPES =
       Set.of("image/png", "image/jpeg", "image/gif", "image/webp");
 
-  private final GitAttachmentStorage storage;
+  private final DynamicItem<AttachmentStorage> storage;
   private final AttachmentIndex index;
   private final int maxSize;
+  private final boolean insertDirectUrls;
   private final Set<String> allowedTypes;
 
   @Inject
   AttachmentStore(
-      GitAttachmentStorage storage, AttachmentIndex index, @GerritServerConfig Config config) {
+      DynamicItem<AttachmentStorage> storage,
+      AttachmentIndex index,
+      @GerritServerConfig Config config) {
     this.storage = storage;
     this.index = index;
     this.maxSize = maxSize(config);
+    this.insertDirectUrls = config.getBoolean("attachments", "insertDirectUrls", false);
     String[] configured = config.getStringList("attachments", null, "allowedType");
     this.allowedTypes = configured.length == 0 ? DEFAULT_TYPES : Set.copyOf(List.of(configured));
     for (String type : allowedTypes) {
@@ -95,10 +102,35 @@ public class AttachmentStore {
     try (ObjectInserter formatter = new ObjectInserter.Formatter()) {
       id = formatter.idFor(Constants.OBJ_BLOB, bytes).name();
     }
-    index.reserve(change.getProject(), change.getId(), id, MAX_ATTACHMENTS_PER_CHANGE, contentType);
-    storage.write(change.getProject(), change.getId(), id, bytes, contentType);
+    AttachmentStorage backend = storage.get();
+    String directUrl =
+        insertDirectUrls && detectedImageType != null
+            ? backend.directReadUrl(change.getProject(), change.getId(), id).orElse(null)
+            : null;
+    index.reserve(
+        change.getProject(),
+        change.getId(),
+        id,
+        MAX_ATTACHMENTS_PER_CHANGE,
+        contentType,
+        directUrl);
+    backend.write(change.getProject(), change.getId(), id, bytes, contentType);
     index.ready(change.getProject(), change.getId(), id);
-    return new UploadedAttachment(id);
+    String storedUrl = index.list(change.getProject(), change.getId()).get(id).directUrl();
+    return new UploadedAttachment(
+        id, directUrl != null && directUrl.equals(storedUrl) ? directUrl : null);
+  }
+
+  Optional<String> directReadUrl(ChangeResource change, String id)
+      throws IOException, ResourceNotFoundException {
+    Entry entry = index.list(change.getProject(), change.getId()).get(id);
+    if (!readable(entry)) {
+      throw new ResourceNotFoundException("Attachment not found");
+    }
+    if (entry.contentType() != null && !DEFAULT_TYPES.contains(entry.contentType())) {
+      return Optional.empty();
+    }
+    return storage.get().directReadUrl(change.getProject(), change.getId(), id);
   }
 
   Download read(ChangeResource change, String id) throws IOException, ResourceNotFoundException {
@@ -106,7 +138,7 @@ public class AttachmentStore {
     if (!readable(entry)) {
       throw new ResourceNotFoundException("Attachment not found");
     }
-    byte[] bytes = storage.read(change.getProject(), change.getId(), id, maxSize);
+    byte[] bytes = storage.get().read(change.getProject(), change.getId(), id, maxSize);
     if (bytes.length > maxSize) {
       throw new ResourceNotFoundException("Attachment not found");
     }

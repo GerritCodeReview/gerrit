@@ -2000,9 +2000,11 @@ link:access-control.html#category_upload_attachment[Upload Attachment] permissio
 on its destination ref. By default only PNG, JPEG, GIF and WebP images are
 accepted; link:#attachments.allowedType[attachments.allowedType] controls the
 permitted MIME types. A change can hold at most 20 distinct attachments. Bytes
-are stored in the project's Git repository. Downloads require access to the
-change. Non-images are forced downloads. Unreferenced uploads expire after 30
-days; attachments linked in published comments or saved drafts are retained.
+are stored in the project's Git repository by default. Storage plugins can
+keep bytes elsewhere and optionally serve images directly. Public storage URLs
+bypass the change's access check. Gerrit downloads require access to the
+change, and non-images are forced downloads. Unreferenced uploads expire after
+30 days; attachments linked in published comments or saved drafts are retained.
 By default uploads are disabled.
 
 [[attachments.maxSize]]attachments.maxSize::
@@ -2041,6 +2043,20 @@ An unknown group denies uploads rather than grants access.
   maxSize = 5m
   allowedGroup = Committers
 ----
+
+[[attachments.insertDirectUrls]]attachments.insertDirectUrls::
++
+If enabled and the storage plugin supplies a public direct URL, image uploads
+return that URL and the comment editor inserts it into Markdown. Browsers then
+load the bytes directly from the storage service, without requesting the image
+from Gerrit. By default `false`: comments use stable Gerrit attachment URLs,
+which may redirect to the storage service if the plugin supports it.
++
+Set link:#change.additionalAllowedImageUrls[change.additionalAllowedImageUrls] to
+the direct URL's origin or path so the image renders in comments. Public object URLs do not
+respect Gerrit's change ACL, even for private changes. They are stored in the
+comment text: changing the bucket or CDN hostname requires keeping those URLs
+available or updating existing comments.
 
 [[change.allowMarkdownImagesInComments]]change.allowMarkdownImagesInComments::
 +

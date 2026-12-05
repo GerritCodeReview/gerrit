@@ -12,10 +12,7 @@ import {
 } from 'lit/decorators.js';
 import {Marked, Renderer, Tokenizer} from 'marked';
 
-import {
-  sanitizeHtml,
-  setElementInnerHtml,
-} from '../../../utils/inner-html-util';
+import {sanitizeHtmlToFragment} from '../../../utils/inner-html-util';
 
 declare global {
   interface HTMLElementTagNameMap {
@@ -109,9 +106,14 @@ export class GrMarkedElement extends LitElement {
         renderer,
         tokenizer,
       }) || '';
-    const safeHtml = sanitizeHtml(unsafeHtml);
-
-    setElementInnerHtml(this.outputElement[0], safeHtml);
+    // The fragment lives in an inert document, so images cannot start
+    // loading before the referrer policy is in place.
+    const fragment = sanitizeHtmlToFragment(unsafeHtml);
+    for (const image of fragment.querySelectorAll('img')) {
+      image.referrerPolicy = 'no-referrer';
+    }
+    this.outputElement[0].textContent = '';
+    this.outputElement[0].appendChild(fragment);
     this.dispatchEvent(
       new CustomEvent('marked-render-complete', {bubbles: true, composed: true})
     );

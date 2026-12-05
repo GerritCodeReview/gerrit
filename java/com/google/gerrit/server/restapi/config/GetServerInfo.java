@@ -21,6 +21,7 @@ import com.google.common.base.CharMatcher;
 import com.google.common.base.Strings;
 import com.google.common.collect.ImmutableCollection;
 import com.google.common.collect.ImmutableList;
+import com.google.common.collect.ImmutableSet;
 import com.google.common.collect.Lists;
 import com.google.gerrit.common.Nullable;
 import com.google.gerrit.entities.ContributorAgreement;
@@ -241,6 +242,10 @@ public class GetServerInfo implements RestReadView<ConfigResource> {
         toBoolean(config.getBoolean("change", "conflictsPredicateEnabled", true));
     info.allowMarkdownBase64ImagesInComments =
         toBoolean(config.getBoolean("change", "allowMarkdownBase64ImagesInComments", false));
+    info.allowMarkdownImagesInComments =
+        toBoolean(config.getBoolean("change", "allowMarkdownImagesInComments", false));
+    info.additionalAllowedImageUrls =
+        ImmutableSet.copyOf(config.getStringList("change", null, "additionalAllowedImageUrls"));
     return info;
   }
 

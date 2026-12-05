@@ -1973,6 +1973,9 @@ By default `true`.
 [[change.allowMarkdownBase64ImagesInComments]]change.allowMarkdownBase64ImagesInComments::
 +
 Allows Base64 encoded images, embedded via Markdown, to be rendered in Gerrit comments.
+Base64 images are also rendered when
+link:#change.allowMarkdownImagesInComments[change.allowMarkdownImagesInComments]
+is enabled.
 +
 This feature addresses the need for teams to share images directly within Gerrit comments.
 Instead of relying on external image hosting, images are encoded into Base64 strings
@@ -1988,6 +1991,39 @@ link:#change.cumulativeCommentSizeLimit[cumulative comment size limit].
 ====
 +
 By default `false`.
+
+[[change.allowMarkdownImagesInComments]]change.allowMarkdownImagesInComments::
++
+Allows images to be rendered in Gerrit comments when written with Markdown
+image syntax, for example `![diagram](/changes/123/attachments/abc)`.
++
+Base64 images and images with the same origin (scheme, hostname and port)
+as the Gerrit UI are allowed once this is enabled. Same-origin URLs may also
+point at a CDN or another service on the same host. Images from other origins
+are rendered as plain text unless their URL matches
+link:#change.additionalAllowedImageUrls[change.additionalAllowedImageUrls].
+The older link:#change.allowMarkdownBase64ImagesInComments[change.allowMarkdownBase64ImagesInComments]
+option can still enable only Base64 images.
++
+By default `false`.
+
+[[change.additionalAllowedImageUrls]]change.additionalAllowedImageUrls::
++
+Additional URL prefixes that Markdown images in comments may be loaded from.
+Ignored when link:#change.allowMarkdownImagesInComments[change.allowMarkdownImagesInComments]
+is disabled. Repeat the key for each origin or path:
++
+----
+[change]
+  additionalAllowedImageUrls = https://images.example.com
+  additionalAllowedImageUrls = https://cdn.example.org/comment-images
+----
++
+An entry without a path allows the entire origin. An entry with a path allows
+that path and its descendants, but not a similarly named sibling path. Values
+must be absolute `http` or `https` URLs without credentials, query, or fragment.
+The browser may follow redirects from an allowed image URL; only allow trusted
+services that do not redirect images to untrusted origins. By default empty.
 
 [[change.propagateSubmitRequirementErrors]]change.propagateSubmitRequirementErrors::
 +

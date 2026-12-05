@@ -15,8 +15,13 @@ import {
 import {wrapInProvider} from '../../../models/di-provider-element';
 import {getAppContext} from '../../../services/app-context';
 import './gr-formatted-text';
-import {GrFormattedText} from './gr-formatted-text';
-import {createComment, createConfig} from '../../../test/test-data-generators';
+import {GrFormattedText, normalizeImageAllowlist} from './gr-formatted-text';
+import {
+  createChangeConfig,
+  createComment,
+  createConfig,
+  createServerInfo,
+} from '../../../test/test-data-generators';
 import {
   query,
   queryAndAssert,
@@ -39,6 +44,21 @@ suite('gr-formatted-text tests', () => {
     await waitUntilObserved(
       configModel.repoCommentLinks$,
       links => links === commentlinks
+    );
+  }
+
+  async function enableImageRendering(origins: string[] = []) {
+    configModel.updateServerConfig({
+      ...createServerInfo(),
+      change: {
+        ...createChangeConfig(),
+        allow_markdown_images_in_comments: true,
+        additional_allowed_image_urls: origins,
+      },
+    });
+    await waitUntilObserved(
+      configModel.allowMarkdownImagesInComments$,
+      allow => allow
     );
   }
 
@@ -327,6 +347,199 @@ suite('gr-formatted-text tests', () => {
       const div = queryAndAssert<HTMLElement>(element, 'div.markdown-html');
       const style = window.getComputedStyle(div);
       assert.equal(style.overflowWrap, 'break-word');
+    });
+
+    test('renders images hosted on this site when enabled', async () => {
+      await enableImageRendering();
+      element.content = '![diagram](/changes/123/attachments/abc)';
+      await element.updateComplete;
+
+      const img = queryAndAssert<HTMLImageElement>(
+        element,
+        '.markdown-html img'
+      );
+      assert.equal(
+        img.getAttribute('src'),
+        `${window.location.origin}/changes/123/attachments/abc`
+      );
+      assert.equal(img.getAttribute('alt'), 'diagram');
+      assert.equal(img.getAttribute('referrerpolicy'), 'no-referrer');
+    });
+
+    test('does not render site hosted images when disabled', async () => {
+      element.content = '![diagram](/changes/123/attachments/abc)';
+      await element.updateComplete;
+
+      assert.isNotOk(query(element, '.markdown-html img'));
+      assert.equal(
+        queryAndAssert<HTMLElement>(element, '.markdown-html p').textContent,
+        '![diagram](/changes/123/attachments/abc)'
+      );
+    });
+
+    test('does not render other origins even when enabled', async () => {
+      await enableImageRendering();
+      element.content = '![x](https://example.com/img.png)';
+      await element.updateComplete;
+
+      assert.isNotOk(query(element, '.markdown-html img'));
+    });
+
+    test('renders allowlisted origins', async () => {
+      await enableImageRendering(['https://cdn.example.org']);
+      element.content = '![x](https://cdn.example.org/img.png)';
+      await element.updateComplete;
+
+      const img = queryAndAssert<HTMLImageElement>(
+        element,
+        '.markdown-html img'
+      );
+      assert.equal(img.getAttribute('src'), 'https://cdn.example.org/img.png');
+      assert.equal(img.getAttribute('referrerpolicy'), 'no-referrer');
+    });
+
+    test('allows encoded separators in the query string', async () => {
+      await enableImageRendering(['https://cdn.example.org/comment-images/']);
+      element.content =
+        '![x](https://cdn.example.org/comment-images/img.png?auth=a%2Fb%2e%2e&sig=c%5Cd)';
+      await element.updateComplete;
+
+      const img = queryAndAssert<HTMLImageElement>(
+        element,
+        '.markdown-html img'
+      );
+      assert.equal(
+        img.getAttribute('src'),
+        'https://cdn.example.org/comment-images/img.png?auth=a%2Fb%2e%2e&sig=c%5Cd'
+      );
+    });
+
+    test('accepts an uppercase URL scheme', async () => {
+      await enableImageRendering(['https://cdn.example.org']);
+      element.content = '![x](HTTPS://cdn.example.org/img.png)';
+      await element.updateComplete;
+
+      const img = queryAndAssert<HTMLImageElement>(
+        element,
+        '.markdown-html img'
+      );
+      assert.equal(img.getAttribute('src'), 'https://cdn.example.org/img.png');
+    });
+
+    test('limits additional URLs to the configured path', async () => {
+      await enableImageRendering([
+        'https://cdn.example.org/comment-images',
+        'ftp://ftp.example.org',
+        'not a url',
+      ]);
+      element.content =
+        '![a](https://cdn.example.org/comment-images/img.png) ![b](https://cdn.example.org/comment-images-evil/img.png) ![c](https://cdn.example.org/private/img.png)';
+      await element.updateComplete;
+
+      const imgs = element.shadowRoot!.querySelectorAll('.markdown-html img');
+      assert.lengthOf(imgs, 1);
+      assert.equal(
+        imgs[0].getAttribute('src'),
+        'https://cdn.example.org/comment-images/img.png'
+      );
+    });
+
+    test('normalizes and deduplicates configured image URLs', () => {
+      assert.deepEqual(
+        normalizeImageAllowlist([
+          'https://cdn.example.org/comment-images/',
+          'https://cdn.example.org/comment-images',
+          'https://cdn.example.org/comment-images/../private',
+          'https://user@cdn.example.org/comment-images',
+          'https://cdn.example.org/comment-images?redirect=elsewhere',
+          'javascript:alert(1)',
+        ]),
+        ['https://cdn.example.org/comment-images']
+      );
+    });
+
+    test('does not render URL bypasses, traversals, or credentialed URLs', async () => {
+      await enableImageRendering(['https://cdn.example.org/comment-images']);
+      const denied = [
+        '//evil.example.org/img.png',
+        'https://evil.example.org/img.png',
+        'https://cdn.example.org.evil.example.org/comment-images/img.png',
+        'https://cdn.example.org@evil.example.org/comment-images/img.png',
+        'https://user@cdn.example.org/comment-images/img.png',
+        'https://cdn.example.org/comment-images/../redirect?to=https://evil.example.org/img.png',
+        'https://cdn.example.org/comment-images/%2e%2e/private/img.png',
+        'https://cdn.example.org/comment-images/%2Fprivate/img.png',
+        'https://cdn.example.org/comment-images%5cprivate/img.png',
+        'http://169.254.169.254/latest/meta-data',
+        'javascript:alert(1)',
+      ];
+      for (const href of denied) {
+        element.content = `![x](${href})`;
+        await element.updateComplete;
+        assert.isNotOk(query(element, '.markdown-html img'), href);
+      }
+    });
+
+    test('allows Base64 images with the general image setting', async () => {
+      await enableImageRendering();
+      element.content =
+        '![x](data:image/gif;base64,R0lGODlhAQABAAD/ACwAAAAAAQABAAACADs=)';
+      await element.updateComplete;
+      assert.isOk(query(element, '.markdown-html img'));
+    });
+
+    test('preserves the separate Base64-only setting', async () => {
+      configModel.updateServerConfig({
+        ...createServerInfo(),
+        change: {
+          ...createChangeConfig(),
+          allow_markdown_base64_images_in_comments: true,
+        },
+      });
+      element.content =
+        '![x](data:image/gif;base64,R0lGODlhAQABAAD/ACwAAAAAAQABAAACADs=)';
+      await element.updateComplete;
+      assert.isOk(query(element, '.markdown-html img'));
+      element.content = '![x](/changes/123/attachments/abc)';
+      await element.updateComplete;
+      assert.isNotOk(query(element, '.markdown-html img'));
+    });
+
+    test('does not render SVG or malformed Base64 payloads', async () => {
+      await enableImageRendering();
+      for (const href of [
+        'data:image/svg+xml;base64,PHN2Zy8+',
+        'data:image/png;base64,not-base64!onerror=alert',
+      ]) {
+        element.content = `![x](${href})`;
+        await element.updateComplete;
+        assert.isNotOk(query(element, '.markdown-html img'));
+      }
+    });
+
+    test('does not render javascript urls even when enabled', async () => {
+      await enableImageRendering();
+      element.content = '![x](javascript:alert(1))';
+      await element.updateComplete;
+
+      assert.isNotOk(query(element, '.markdown-html img'));
+    });
+
+    test('escapes alt text and title of rendered images', async () => {
+      await enableImageRendering();
+      element.content = "![a\"b](/img.png 'the title')";
+      await element.updateComplete;
+
+      const img = queryAndAssert<HTMLImageElement>(
+        element,
+        '.markdown-html img'
+      );
+      assert.equal(img.getAttribute('alt'), 'a"b');
+      assert.equal(img.getAttribute('title'), 'the title');
+      assert.equal(
+        img.getAttribute('src'),
+        `${window.location.origin}/img.png`
+      );
     });
 
     test('indents lists on the list element instead of on every item', async () => {

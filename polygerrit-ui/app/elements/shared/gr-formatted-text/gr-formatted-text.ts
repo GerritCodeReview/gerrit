@@ -27,7 +27,62 @@ import {Renderer, Tokenizer, Tokens} from 'marked';
 // MIME types for images we allow showing. Do not include SVG, it can contain
 // arbitrary JavaScript.
 const IMAGE_MIME_PATTERN =
-  /^data:image\/(bmp|gif|x-icon|jpeg|jpg|png|tiff|webp);base64,/;
+  /^data:image\/(bmp|gif|x-icon|jpeg|jpg|png|tiff|webp);base64,[A-Za-z0-9+/]+={0,2}$/;
+const UNSAFE_IMAGE_URL_PATTERN =
+  /\\|%(?:2e|2f|5c)|(?:^|\/)\.{1,2}(?:\/|[?#]|$)/i;
+
+function parseImageUrl(href: string, base?: string): URL | undefined {
+  if (
+    !/^https?:\/\//i.test(href) &&
+    !(href.startsWith('/') && !href.startsWith('//'))
+  ) {
+    return undefined;
+  }
+  // Query strings and fragments may legitimately contain encoded
+  // separators, e.g. in authentication keys; they cannot traverse the path.
+  if (UNSAFE_IMAGE_URL_PATTERN.test(href.split(/[?#]/)[0])) {
+    return undefined;
+  }
+  try {
+    const url = new URL(href, base);
+    if (
+      (url.protocol === 'https:' || url.protocol === 'http:') &&
+      !url.username &&
+      !url.password
+    ) {
+      return url;
+    }
+  } catch {
+    return undefined;
+  }
+  return undefined;
+}
+
+export function normalizeImageAllowlist(entries: string[]): string[] {
+  const prefixes = new Set<string>();
+  for (const entry of entries) {
+    const url = parseImageUrl(entry);
+    if (url && !url.search && !url.hash) {
+      prefixes.add(url.origin + url.pathname.replace(/\/$/, ''));
+    }
+  }
+  return [...prefixes];
+}
+
+function allowedImageUrl(
+  href: string,
+  additionalUrls: string[]
+): URL | undefined {
+  const url = parseImageUrl(href, window.location.origin);
+  if (!url) return undefined;
+  if (url.origin === window.location.origin) return url;
+  const path = url.origin + url.pathname;
+  return additionalUrls.some(
+    prefix => path === prefix || path.startsWith(`${prefix}/`)
+  )
+    ? url
+    : undefined;
+}
 
 /**
  * This element optionally renders markdown and also applies some regex
@@ -54,6 +109,12 @@ export class GrFormattedText extends LitElement {
 
   @state()
   private allowMarkdownBase64ImagesInComments = false;
+
+  @state()
+  private allowMarkdownImagesInComments = false;
+
+  @state()
+  private additionalAllowedImageUrls: string[] = [];
 
   /**
    * Note: Do not use sharedStyles or other styles here that should not affect
@@ -229,6 +290,22 @@ export class GrFormattedText extends LitElement {
         this.allowMarkdownBase64ImagesInComments = allow;
       }
     );
+
+    subscribe(
+      this,
+      () => this.getConfigModel().allowMarkdownImagesInComments$,
+      allow => {
+        this.allowMarkdownImagesInComments = allow;
+      }
+    );
+
+    subscribe(
+      this,
+      () => this.getConfigModel().additionalAllowedImageUrls$,
+      urls => {
+        this.additionalAllowedImageUrls = normalizeImageAllowlist(urls);
+      }
+    );
   }
 
   override render() {
@@ -263,6 +340,8 @@ export class GrFormattedText extends LitElement {
 
     const allowMarkdownBase64ImagesInComments =
       this.allowMarkdownBase64ImagesInComments;
+    const allowMarkdownImagesInComments = this.allowMarkdownImagesInComments;
+    const additionalAllowedImageUrls = this.additionalAllowedImageUrls;
 
     // We are overriding some gr-marked-element renderers for a few reasons:
     // 1. Disable inline images as a design/policy choice.
@@ -299,16 +378,26 @@ export class GrFormattedText extends LitElement {
         this: Renderer,
         {href, title, text}: Tokens.Image
       ): string {
-        // Check if this is a base64-encoded image
+        let imageUrl: string | undefined;
         if (
-          allowMarkdownBase64ImagesInComments &&
+          (allowMarkdownBase64ImagesInComments ||
+            allowMarkdownImagesInComments) &&
           IMAGE_MIME_PATTERN.test(href)
         ) {
-          return `<img src="${href}" alt="${text}" ${
-            title ? `title="${title}"` : ''
-          } />`;
+          imageUrl = href;
+        } else if (allowMarkdownImagesInComments) {
+          imageUrl = allowedImageUrl(href, additionalAllowedImageUrls)?.href;
         }
-        // For non-base64 images just return the markdown
+        if (imageUrl) {
+          const alt = htmlEscape(text).toString();
+          const titleAttr = title
+            ? ` title="${htmlEscape(title).toString()}"`
+            : '';
+          return `<img src="${htmlEscape(
+            imageUrl
+          ).toString()}" alt="${alt}"${titleAttr} />`;
+        }
+        // For images that are not rendered just return the markdown
         return `![${text}](${href})`;
       };
 

@@ -2001,7 +2001,9 @@ on its destination ref. By default only PNG, JPEG, GIF and WebP images are
 accepted; link:#attachments.allowedType[attachments.allowedType] controls the
 permitted MIME types. A change can hold at most 20 distinct attachments. Bytes
 are stored in the project's Git repository. Downloads require access to the
-change. Non-images are forced downloads. By default uploads are disabled.
+change. Non-images are forced downloads. Unreferenced uploads expire after 30
+days; attachments linked in published comments or saved drafts are retained.
+By default uploads are disabled.
 
 [[attachments.maxSize]]attachments.maxSize::
 +
@@ -2245,6 +2247,24 @@ votes will only be allowed on labels that were configured when change
 was closed.
 +
 Default is `false`.
+
+[[attachmentsCleanup]]
+=== Section attachmentsCleanup
+
+Schedule for removing unreferenced uploads after 30 days. Cleanup runs only
+when link:#attachments.enabled[attachments.enabled] is enabled. By default it
+runs daily at 02:00 server time.
+
+[[attachmentsCleanup.startTime]]attachmentsCleanup.startTime::
++
+The link:#schedule-configuration-startTime[start time] for attachment cleanup.
+By default `02:00`.
+
+[[attachmentsCleanup.interval]]attachmentsCleanup.interval::
++
+The link:#schedule-configuration-interval[interval] for attachment cleanup.
+By default `1 day`. Other link:#schedule-configuration[Schedule Configuration]
+options such as `jitter` can be set in this section.
 
 [[changeCleanup]]
 === Section changeCleanup

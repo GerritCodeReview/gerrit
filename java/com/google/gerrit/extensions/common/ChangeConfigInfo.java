@@ -37,4 +37,6 @@ public class ChangeConfigInfo {
   public Boolean allowMarkdownBase64ImagesInComments;
   public Boolean allowMarkdownImagesInComments;
   public Set<String> additionalAllowedImageUrls;
+  public Boolean imageAttachmentUploadsEnabled;
+  public int maxImageAttachmentSize;
 }

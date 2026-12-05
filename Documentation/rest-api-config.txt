@@ -2342,6 +2342,10 @@ link:config-gerrit.html#change.allowMarkdownBase64ImagesInComments[Are markdown 
 link:config-gerrit.html#change.allowMarkdownImagesInComments[Are Base64 and same-origin images allowed in comments?].
 |`additional_allowed_image_urls` ||
 link:config-gerrit.html#change.additionalAllowedImageUrls[Additional URL prefixes for images in comments].
+|`image_attachment_uploads_enabled`|not set if `false`|
+Whether image uploads are enabled on this site.
+|`max_image_attachment_size`||
+Maximum image upload size in bytes, set by link:config-gerrit.html#attachments.maxSize[attachments.maxSize].
 |=============================
 
 [[change-index-config-info]]

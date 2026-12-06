@@ -33,6 +33,23 @@
       "message": "hya",
       "revId": "274c3b5269f7131fee282917394dccf9a09fa4a8",
       "serverId": "173816e5-2b9a-37c3-8a2e-48639d4f1153"
+    },
+    {
+      "unresolved": false,
+      "key": {
+        "uuid": "3355ffd5_c086e11d",
+        "filename": "/PATCHSET_LEVEL",
+        "patchSetId": 9
+      },
+      "lineNbr": 0,
+      "author": {
+        "id": 1029953
+      },
+      "writtenOn": "2026-12-06T16:41:39Z",
+      "side": 1,
+      "message": "I\u0027ve added regex support in https://gerrit-review.googlesource.com/c/gerrit/+/660964 using \"regex:\".",
+      "revId": "274c3b5269f7131fee282917394dccf9a09fa4a8",
+      "serverId": "173816e5-2b9a-37c3-8a2e-48639d4f1153"
     }
   ]
 }

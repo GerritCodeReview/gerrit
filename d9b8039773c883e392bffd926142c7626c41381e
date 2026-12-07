@@ -24,12 +24,9 @@
       "updated": "2026-12-07T14:16:49Z"
     },
     "gerritforge:rbe-a6a0e4682515f3521897c5f950d1394f4619d928": {
-      "state": "FAILED",
-      "url": "https://gerrit-ci.gerritforge.com/job/Gerrit-verifier-chrome-latest/4642/console",
-      "started": "2026-12-07T14:16:43Z",
-      "finished": "2026-12-07T14:21:37Z",
+      "state": "NOT_STARTED",
       "created": "2026-12-07T14:16:44Z",
-      "updated": "2026-12-07T14:21:38Z"
+      "updated": "2026-12-07T14:24:53Z"
     }
   }
 }

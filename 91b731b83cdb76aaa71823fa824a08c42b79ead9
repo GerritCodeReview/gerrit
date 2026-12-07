@@ -34,6 +34,24 @@
       "parentUuid": "adbe92cc_aacecb3e",
       "revId": "91b731b83cdb76aaa71823fa824a08c42b79ead9",
       "serverId": "173816e5-2b9a-37c3-8a2e-48639d4f1153"
+    },
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "ab411a3d_69648ebd",
+        "filename": "java/com/google/gerrit/httpd/AnonymousUserFilter.java",
+        "patchSetId": 1
+      },
+      "lineNbr": 39,
+      "author": {
+        "id": 1002666
+      },
+      "writtenOn": "2026-12-07T19:58:00Z",
+      "side": 1,
+      "message": "\u003e I was actually not aware of this plugin. What is different in my changes, is that exemption paths can be configured. Also my change is not only affecting the Web UI (the plugin in the meantime doesn\u0027t as well, other than what the about.md states) and this is intentional. Since we want to remove BLOCK READ for Anonymous Users to allow for private repositories by default (see followup change for IT test describing the scenario), we have to be sure that anonymous access is blocked to basically everything that we don\u0027t explicitly allow or deem safe. Fully trusting on correct permission checks in all REST API endpoints especially in plugins is not a good idea. Here it is better to be secure by default and explicitly remove blocks.\n\n+1\n\n\u003e \n\u003e What I don\u0027t like about the plugin version is that it references other plugins in hardcoded strings and allows anonymous access to `/plugins/`, which could expose plugin Rest APIs. This should not be done unintentionally, but configured by admins that know which plugins are installed and what they expose.\n\n+1\n\n\u003e I would be open to add changes to the plugin as well instead of adding this to core.\n\nI think with your intent this deserves to go into Core and we can deprecate the plugin. It\u0027s a common enough private/internal Gerrit scenario to block anonymous access that I think an (off-by-default) core feature is justified.",
+      "parentUuid": "7fc5ce86_73caa182",
+      "revId": "91b731b83cdb76aaa71823fa824a08c42b79ead9",
+      "serverId": "173816e5-2b9a-37c3-8a2e-48639d4f1153"
     }
   ]
 }

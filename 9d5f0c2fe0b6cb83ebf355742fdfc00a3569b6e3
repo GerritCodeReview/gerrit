@@ -1,0 +1,38 @@
+{
+  "comments": [
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "e9b36ea1_4caf8aa3",
+        "filename": "javatests/com/google/gerrit/json/SqlTimestampDeserializerTest.java",
+        "patchSetId": 1
+      },
+      "lineNbr": 38,
+      "author": {
+        "id": 1002666
+      },
+      "writtenOn": "2026-12-07T20:37:58Z",
+      "side": 1,
+      "message": "nit: I don\u0027t know what \"default\" means in this name (maybe referring to `Locale.*Default()` methods?). Maybe make this about matching the REST API contract (US locale), even when the JVM locale doesn\u0027t match that?\n```suggestion\n  public void serializesToUSLocale() {\n    // Match the documented REST API timestamp contract (Gregorian years and ASCII digits)\n```",
+      "revId": "9d5f0c2fe0b6cb83ebf355742fdfc00a3569b6e3",
+      "serverId": "173816e5-2b9a-37c3-8a2e-48639d4f1153"
+    },
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "4334e1d7_d03b2f64",
+        "filename": "javatests/com/google/gerrit/json/SqlTimestampDeserializerTest.java",
+        "patchSetId": 1
+      },
+      "lineNbr": 51,
+      "author": {
+        "id": 1002666
+      },
+      "writtenOn": "2026-12-07T20:37:58Z",
+      "side": 1,
+      "message": "Along with the rename above, add a comment here noting how these locales would create different timestamp values (like you showed in the commit message). And add `ja-JP-u-ca-japanese` too?\n```suggestion\n      // en-US:                2026-11-26 08:34:35.160  (expected Gregorian years and ASCII digits output)\n      // th-TH:                2569-11-26 08:34:35.160  (Buddhist year)\n      // ar-EG:                ٢٠٢٦-١١-٢٦ ٠٨:٣٤:٣٥.١٦٠    (Arabic-Indic digits)\n      // ja-JP-u-ca-japanese:  8-11-26 08:34:35.160     (Japanese era year)\n      for (Locale l : List.of(Locale.forLanguageTag(\"th-TH\"), Locale.forLanguageTag(\"ar-EG\"), Locale.forLanguageTag(\"ja-JP-u-ca-japanese\"))) {\n```",
+      "revId": "9d5f0c2fe0b6cb83ebf355742fdfc00a3569b6e3",
+      "serverId": "173816e5-2b9a-37c3-8a2e-48639d4f1153"
+    }
+  ]
+}

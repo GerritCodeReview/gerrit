@@ -188,8 +188,10 @@ public class TagSetTest {
 
     reads.set(0);
     assertThat(new TagSet(Project.nameKey("project")).build(repo, null, null)).isTrue();
-    // Only the branch and tag tips are read; the commit between them comes from the graph.
-    assertThat(reads.get()).isEqualTo(2);
+    // The intermediate commit comes from the commit-graph, so at most the branch and tag tips
+    // (2 reads) are opened. With https://review.gerrithub.io/c/eclipse-jgit/jgit/+/1258173,
+    // RevWalk.parseAny also uses the commit-graph and reads drops to 0.
+    assertThat(reads.get()).isAtMost(2);
   }
 
   @Test

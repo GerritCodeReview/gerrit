@@ -16,6 +16,23 @@
       "message": "When we have upgraded from: Gerrit 3.11 , mina SSHD 2.12  toward Gerrit 3.12 / Mina SSHD 2.15 , our users having Secure Key were no more able to connect over SSH and had to downgrade to non secure keys (  https://phabricator.wikimedia.org/T447578 ).\n\nIt looks like issues where secure keys were fixed in 2.17.0 https://mina.apache.org/sshd-project/download_2.17.0.html:\n\n- GH-807 Handle “verified” flag for sk-* keys\n- GH-809 Fix server-side authentication for FIDO/U2F sk-* keys with flags in authorized_keys\n\n\nAnd thus I am offering to update Mina SSHD in the `stable-3.13`.\n\n(For the EOL `stable-3.12` I\u0027ll keep it in my fork, it is EOL afterall).",
       "revId": "d9b8039773c883e392bffd926142c7626c41381e",
       "serverId": "173816e5-2b9a-37c3-8a2e-48639d4f1153"
+    },
+    {
+      "unresolved": false,
+      "key": {
+        "uuid": "27785cf0_011c260e",
+        "filename": "/PATCHSET_LEVEL",
+        "patchSetId": 1
+      },
+      "lineNbr": 0,
+      "author": {
+        "id": 1029953
+      },
+      "writtenOn": "2026-12-07T15:39:21Z",
+      "side": 1,
+      "message": "It\u0027s been verified locally to fix the problem on 3.12.\n\nhttps://phabricator.wikimedia.org/T447578#12658568\n\nSo giving a +2 as it looks good to me (it\u0027s a backport anyways).",
+      "revId": "d9b8039773c883e392bffd926142c7626c41381e",
+      "serverId": "173816e5-2b9a-37c3-8a2e-48639d4f1153"
     }
   ]
 }

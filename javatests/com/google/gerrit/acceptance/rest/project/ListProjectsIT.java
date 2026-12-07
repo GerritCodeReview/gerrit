@@ -20,6 +20,7 @@ import static com.google.gerrit.acceptance.rest.project.ProjectAssert.assertThat
 import static com.google.gerrit.acceptance.testsuite.project.TestProjectUpdate.block;
 import static com.google.gerrit.server.group.SystemGroupBackend.REGISTERED_USERS;
 import static com.google.gerrit.testing.GerritJUnit.assertThrows;
+import static com.google.gerrit.testing.TestActionRefUpdateContext.testRefAction;
 import static java.nio.charset.StandardCharsets.UTF_8;
 
 import com.google.common.base.Splitter;
@@ -55,6 +56,9 @@ import java.util.List;
 import java.util.Map;
 import java.util.Set;
 import java.util.stream.IntStream;
+import org.eclipse.jgit.lib.ObjectId;
+import org.eclipse.jgit.lib.RefUpdate;
+import org.eclipse.jgit.lib.Repository;
 import org.junit.Test;
 
 @NoHttpd
@@ -122,6 +126,60 @@ public class ListProjectsIT extends AbstractDaemonTest {
     assertThat(info.branches).isNotNull();
     assertThat(info.branches).hasSize(1);
     assertThat(info.branches.get("master")).isNotNull();
+  }
+
+  @Test
+  public void listProjectsWithFullBranchName() throws Exception {
+    Map<String, ProjectInfo> result =
+        gApi.projects().list().addShowBranch("refs/heads/master").getAsMap();
+    assertThat(result).containsKey(project.get());
+    assertThat(result.get(project.get()).branches).containsKey("refs/heads/master");
+  }
+
+  @Test
+  public void listProjectsWithFullBranchNameMatchesOnlyThatRef() throws Exception {
+    createRefAtMaster("refs/tags/refs/heads/foo");
+
+    assertThat(gApi.projects().list().addShowBranch("refs/heads/foo").getAsMap())
+        .doesNotContainKey(project.get());
+  }
+
+  @Test
+  public void listProjectsWithShortBranchNameMatchesOnlyBranch() throws Exception {
+    createRefAtMaster("refs/tags/foo");
+    createRefAtMaster("refs/bar");
+
+    assertThat(gApi.projects().list().addShowBranch("foo").getAsMap())
+        .doesNotContainKey(project.get());
+    assertThat(gApi.projects().list().addShowBranch("bar").getAsMap())
+        .doesNotContainKey(project.get());
+  }
+
+  @Test
+  public void listProjectsWithFullNonBranchName() throws Exception {
+    createRefAtMaster("refs/tags/foo");
+
+    Map<String, ProjectInfo> result =
+        gApi.projects().list().addShowBranch("refs/tags/foo").getAsMap();
+    assertThat(result).containsKey(project.get());
+    assertThat(result.get(project.get()).branches).containsKey("refs/tags/foo");
+  }
+
+  @Test
+  public void listProjectsWithHead() throws Exception {
+    Map<String, ProjectInfo> result = gApi.projects().list().addShowBranch("HEAD").getAsMap();
+    assertThat(result).containsKey(project.get());
+    assertThat(result.get(project.get()).branches.get("HEAD"))
+        .isEqualTo(gApi.projects().name(project.get()).branch("master").get().revision);
+  }
+
+  private void createRefAtMaster(String name) throws Exception {
+    try (Repository repo = repoManager.openRepository(project)) {
+      RefUpdate u = repo.updateRef(name);
+      u.setExpectedOldObjectId(ObjectId.zeroId());
+      u.setNewObjectId(repo.exactRef("refs/heads/master").getObjectId());
+      testRefAction(() -> assertThat(u.update()).isEqualTo(RefUpdate.Result.NEW));
+    }
   }
 
   @Test

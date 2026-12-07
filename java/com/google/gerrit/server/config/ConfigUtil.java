@@ -176,9 +176,32 @@ public class ConfigUtil {
       final String setting,
       final long defaultValue,
       final TimeUnit wantUnit) {
+    return getTimeUnit(config, section, subsection, setting, defaultValue, wantUnit, wantUnit);
+  }
+
+  /**
+   * Reads a duration from the configuration.
+   *
+   * @param config the configuration to read.
+   * @param section section containing the setting.
+   * @param subsection subsection containing the setting, or null if none.
+   * @param setting name of the setting to read.
+   * @param defaultValue value to use when the setting is missing or blank, in {@code defaultUnit}.
+   * @param defaultUnit unit of {@code defaultValue} and of configured values without a suffix.
+   * @param wantUnit unit of the result.
+   * @return the configured duration or its default, converted to {@code wantUnit}.
+   */
+  public static long getTimeUnit(
+      Config config,
+      String section,
+      String subsection,
+      String setting,
+      long defaultValue,
+      TimeUnit defaultUnit,
+      TimeUnit wantUnit) {
     final String valueString = config.getString(section, subsection, setting);
     try {
-      return getTimeUnit(valueString, defaultValue, wantUnit);
+      return getTimeUnit(valueString, defaultValue, defaultUnit, wantUnit);
     } catch (IllegalArgumentException notTime) {
       throw notTimeUnit(section, subsection, setting, valueString, notTime);
     }
@@ -194,13 +217,18 @@ public class ConfigUtil {
    * @return the setting, or {@code defaultValue} if not set, expressed in {@code units}.
    */
   public static long getTimeUnit(String valueString, long defaultValue, TimeUnit wantUnit) {
+    return getTimeUnit(valueString, defaultValue, wantUnit, wantUnit);
+  }
+
+  private static long getTimeUnit(
+      String valueString, long defaultValue, TimeUnit defaultUnit, TimeUnit wantUnit) {
     if (valueString == null) {
-      return defaultValue;
+      return wantUnit.convert(defaultValue, defaultUnit);
     }
 
     String s = valueString.trim();
     if (s.isEmpty()) {
-      return defaultValue;
+      return wantUnit.convert(defaultValue, defaultUnit);
     }
 
     if (s.startsWith("-") /* negative */) {
@@ -219,7 +247,7 @@ public class ConfigUtil {
     int inputMul;
 
     if ("".equals(unitName)) {
-      inputUnit = wantUnit;
+      inputUnit = defaultUnit;
       inputMul = 1;
 
     } else if (match(unitName, "ms", "milliseconds")) {

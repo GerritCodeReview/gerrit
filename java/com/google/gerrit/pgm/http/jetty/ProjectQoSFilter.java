@@ -15,6 +15,7 @@
 package com.google.gerrit.pgm.http.jetty;
 
 import static com.google.gerrit.server.config.ConfigUtil.getTimeUnit;
+import static java.util.concurrent.TimeUnit.MILLISECONDS;
 import static java.util.concurrent.TimeUnit.MINUTES;
 import static javax.servlet.http.HttpServletResponse.SC_SERVICE_UNAVAILABLE;
 
@@ -65,6 +66,8 @@ import org.eclipse.jgit.lib.Config;
  */
 @Singleton
 public class ProjectQoSFilter implements Filter {
+  public static final long DEFAULT_MAX_WAIT_MINUTES = 5;
+
   private static final String ATT_SPACE = ProjectQoSFilter.class.getName() + "/";
   private static final String TASK = ATT_SPACE + "TASK";
 
@@ -149,7 +152,8 @@ public class ProjectQoSFilter implements Filter {
     this.user = user;
     this.queue = queue;
     this.context = context;
-    this.maxWait = MINUTES.toMillis(getTimeUnit(cfg, "httpd", null, "maxwait", 5, MINUTES));
+    this.maxWait =
+        getTimeUnit(cfg, "httpd", null, "maxwait", DEFAULT_MAX_WAIT_MINUTES, MINUTES, MILLISECONDS);
   }
 
   @Override
@@ -164,7 +168,7 @@ public class ProjectQoSFilter implements Filter {
       case INITIAL:
         AsyncContext asyncContext = suspend(request);
         task = new TaskThunk(asyncContext, req);
-        if (maxWait > 0) {
+        if (maxWait >= 0) {
           asyncContext.setTimeout(maxWait);
         }
 

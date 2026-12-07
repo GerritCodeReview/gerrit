@@ -234,7 +234,8 @@ export declare interface CheckRun {
   startedTimestamp?: Date;
   /**
    * For RUNNING runs this is considered to be an estimate of when the run will
-   * be finished.
+   * be finished. If startedTimestamp is also set, the UI shows the progress of
+   * the run as a ring instead of the status icon.
    */
   finishedTimestamp?: Date;
 
@@ -274,6 +275,13 @@ export declare interface Action {
    * the action would normally do.
    */
   disabled?: boolean;
+  /**
+   * If set, the user is asked to confirm in a dialog before the callback is
+   * called, with this text as the question, for example "Abort the build? Its
+   * results will be lost." Use it for actions that are hard to undo. The
+   * confirm button of the dialog is labeled with the name of the action.
+   */
+  confirmation?: string;
   callback: ActionCallback;
 }
 

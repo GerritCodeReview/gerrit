@@ -6,7 +6,8 @@
 import '../../../test/common-test-setup';
 import {assert, fixture, html} from '@open-wc/testing';
 import {GrChecksChip} from './gr-checks-chip';
-import {Category} from '../../../api/checks';
+import {Category, RunStatus} from '../../../api/checks';
+import {queryAndAssert} from '../../../test/test-utils';
 
 suite('gr-checks-chip test', () => {
   let element: GrChecksChip;
@@ -103,6 +104,60 @@ suite('gr-checks-chip test', () => {
           <gr-icon icon="error" filled></gr-icon>
           <div class="text">AI Check</div>
           <gr-icon icon="ai" class="ai-sparkle"></gr-icon>
+        </div>
+      `
+    );
+  });
+
+  test('renders progress of running check', async () => {
+    element.text = 'Slow Check';
+    element.statusOrCategory = RunStatus.RUNNING;
+    element.startedTimestamp = new Date(Date.now() - 3 * 60 * 1000);
+    element.finishedTimestamp = new Date(Date.now() + 7.5 * 60 * 1000);
+    await element.updateComplete;
+    assert.shadowDom.equal(
+      element,
+      /* HTML */ `
+        <div
+          aria-label="running for check Slow Check"
+          class="checksChip font-small timelapse"
+          role="link"
+          tabindex="0"
+          title="28% done, ETA: 7 minutes"
+        >
+          <gr-checks-progress></gr-checks-progress>
+          <div class="text">Slow Check</div>
+        </div>
+      `
+    );
+  });
+
+  test('renders a scheduled check that was scheduled in the future', async () => {
+    element.text = 'Queued Check';
+    element.statusOrCategory = RunStatus.SCHEDULED;
+    element.scheduledTimestamp = new Date(Date.now() + 98 * 1000);
+    await element.updateComplete;
+    const chip = queryAndAssert(element, '.checksChip');
+    assert.equal(chip.getAttribute('title'), 'Scheduled just now');
+  });
+
+  test('renders since when a scheduled check waits', async () => {
+    element.text = 'Queued Check';
+    element.statusOrCategory = RunStatus.SCHEDULED;
+    element.scheduledTimestamp = new Date(Date.now() - 5.5 * 60 * 1000);
+    await element.updateComplete;
+    assert.shadowDom.equal(
+      element,
+      /* HTML */ `
+        <div
+          aria-label="scheduled for check Queued Check"
+          class="checksChip font-small pending_actions"
+          role="link"
+          tabindex="0"
+          title="Scheduled, waiting for 5 minutes"
+        >
+          <gr-icon icon="pending_actions"></gr-icon>
+          <div class="text">Queued Check</div>
         </div>
       `
     );

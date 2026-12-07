@@ -18,11 +18,11 @@
     },
     "gerritforge:rbe-a6a0e4682515f3521897c5f950d1394f4619d928": {
       "state": "SUCCESSFUL",
-      "url": "https://gerrit-ci.gerritforge.com/job/Gerrit-verifier-chrome-latest/4633/console",
+      "url": "https://gerrit-ci.gerritforge.com/job/Gerrit-verifier-chrome-latest/4634/console",
       "started": "2026-12-07T09:26:44Z",
       "finished": "2026-12-07T09:37:14Z",
       "created": "2026-12-07T09:25:52Z",
-      "updated": "2026-12-07T09:37:15Z"
+      "updated": "2026-12-07T09:37:14Z"
     }
   }
 }

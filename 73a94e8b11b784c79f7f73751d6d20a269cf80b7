@@ -1,0 +1,21 @@
+{
+  "comments": [
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "82f6f1b2_a4d1b54e",
+        "filename": "polygerrit-ui/app/utils/syntax-languages-util.ts",
+        "patchSetId": 1
+      },
+      "lineNbr": 1,
+      "author": {
+        "id": 1029953
+      },
+      "writtenOn": "2026-12-07T20:14:03Z",
+      "side": 1,
+      "message": "If we\u0027re going to add more custom languages, can we move https://github.com/GerritCodeReview/gerrit/blob/master/lib/highlightjs/index.js#L33 and https://github.com/GerritCodeReview/gerrit/blob/master/lib/highlightjs/gn.js please?\n\nPut them in their own file like emboss.",
+      "revId": "73a94e8b11b784c79f7f73751d6d20a269cf80b7",
+      "serverId": "173816e5-2b9a-37c3-8a2e-48639d4f1153"
+    }
+  ]
+}

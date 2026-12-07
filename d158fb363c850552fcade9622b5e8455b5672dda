@@ -1,0 +1,27 @@
+{
+  "comments": [
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "88248bd2_f6596387",
+        "filename": "java/com/google/gerrit/server/submit/RebaseSubmitStrategy.java",
+        "patchSetId": 17
+      },
+      "lineNbr": 254,
+      "author": {
+        "id": 3255163
+      },
+      "writtenOn": "2026-12-07T08:29:29Z",
+      "side": 1,
+      "message": "The retry only walks `toMerge`\u0027s ancestors, so the result now depends on direction. Example: X is based on the tip that contains P\u0027 and C is stacked on the old P. Then (tip\u003dX, toMerge\u003dC) finds base P and is clean, but (tip\u003dC, toMerge\u003dX) still conflicts. `ConflictKey.create` sorts the commits for REBASE_*, so whichever `conflicts:` query runs first decides the cached answer for both.",
+      "range": {
+        "startLine": 251,
+        "startChar": 0,
+        "endLine": 254,
+        "endChar": 5
+      },
+      "revId": "d158fb363c850552fcade9622b5e8455b5672dda",
+      "serverId": "173816e5-2b9a-37c3-8a2e-48639d4f1153"
+    }
+  ]
+}

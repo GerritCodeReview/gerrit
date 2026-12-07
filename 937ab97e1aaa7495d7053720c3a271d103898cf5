@@ -18,6 +18,24 @@
       "serverId": "173816e5-2b9a-37c3-8a2e-48639d4f1153"
     },
     {
+      "unresolved": false,
+      "key": {
+        "uuid": "11db96e1_39c8cf6e",
+        "filename": "/PATCHSET_LEVEL",
+        "patchSetId": 8
+      },
+      "lineNbr": 0,
+      "author": {
+        "id": 1002666
+      },
+      "writtenOn": "2026-12-07T23:42:50Z",
+      "side": 1,
+      "message": "I wouldn\u0027t apply it to stable-3.9 at this point, so I\u0027ll abandon. I\u0027ll push a new change if there\u0027s a real issue still.",
+      "parentUuid": "02554872_22d1ebd6",
+      "revId": "937ab97e1aaa7495d7053720c3a271d103898cf5",
+      "serverId": "173816e5-2b9a-37c3-8a2e-48639d4f1153"
+    },
+    {
       "unresolved": true,
       "key": {
         "uuid": "c7df3d58_d495658a",

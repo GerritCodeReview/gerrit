@@ -16,6 +16,24 @@
       "message": "This is not a good check as users can add that prefix to get around the `maxCommentsPerUser` limit. Can we add a new `isDeleted` field (similar to `isAi`) and set that when the comment is deleted using `DeleteCommentRewriter`?",
       "revId": "38dc3123b8fe59fd27277140d3c11ba7a80c477d",
       "serverId": "173816e5-2b9a-37c3-8a2e-48639d4f1153"
+    },
+    {
+      "unresolved": false,
+      "key": {
+        "uuid": "4e873bf5_54ff927b",
+        "filename": "java/com/google/gerrit/server/ChangeMessagesUtil.java",
+        "patchSetId": 1
+      },
+      "lineNbr": 142,
+      "author": {
+        "id": 4651293
+      },
+      "writtenOn": "2026-12-07T09:44:23Z",
+      "side": 1,
+      "message": "Fair. Added an isDeleted field on HumanComment that DeleteCommentRewriter sets when it masks the comment, and the count keys off that now.",
+      "parentUuid": "a3509bfc_dab6f271",
+      "revId": "38dc3123b8fe59fd27277140d3c11ba7a80c477d",
+      "serverId": "173816e5-2b9a-37c3-8a2e-48639d4f1153"
     }
   ]
 }

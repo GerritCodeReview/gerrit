@@ -1,0 +1,78 @@
+{
+  "comments": [
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "b7d21150_d70d541a",
+        "filename": "/COMMIT_MSG",
+        "patchSetId": 2
+      },
+      "lineNbr": 28,
+      "author": {
+        "id": 1002666
+      },
+      "writtenOn": "2026-12-07T20:24:44Z",
+      "side": 1,
+      "message": "Added some comments on those tests. I don\u0027t think we care about that specific comparison, just that we continue to meet our REST API response contract.",
+      "revId": "40db3792dc0f146b13494de80e2c445cdd353995",
+      "serverId": "173816e5-2b9a-37c3-8a2e-48639d4f1153"
+    },
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "ff3d9150_5e08aa22",
+        "filename": "javatests/com/google/gerrit/json/SqlTimestampDeserializerTest.java",
+        "patchSetId": 2
+      },
+      "lineNbr": 41,
+      "author": {
+        "id": 1002666
+      },
+      "writtenOn": "2026-12-07T20:24:44Z",
+      "side": 1,
+      "message": "I don\u0027t think this is a test we want, or at least, the intent is wrong. I could see how testing that we\u0027re meeting our REST API contract would be good, and I don\u0027t see that as a clear test elsewhere. But we don\u0027t specifically care about `SimpleDateFormat`, except as a historical implementation detail.",
+      "revId": "40db3792dc0f146b13494de80e2c445cdd353995",
+      "serverId": "173816e5-2b9a-37c3-8a2e-48639d4f1153"
+    },
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "5063329f_c9454e24",
+        "filename": "javatests/com/google/gerrit/json/SqlTimestampDeserializerTest.java",
+        "patchSetId": 2
+      },
+      "lineNbr": 74,
+      "author": {
+        "id": 1002666
+      },
+      "writtenOn": "2026-12-07T20:24:44Z",
+      "side": 1,
+      "message": "Why not keep this test the same as it was before (same 3 timestamps tested)?",
+      "revId": "40db3792dc0f146b13494de80e2c445cdd353995",
+      "serverId": "173816e5-2b9a-37c3-8a2e-48639d4f1153"
+    },
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "2c04d1a8_b26e58b2",
+        "filename": "javatests/com/google/gerrit/json/SqlTimestampDeserializerTest.java",
+        "patchSetId": 2
+      },
+      "lineNbr": 97,
+      "author": {
+        "id": 1002666
+      },
+      "writtenOn": "2026-12-07T20:24:44Z",
+      "side": 1,
+      "message": "If you restore `serializesTheSameInEveryDefaultLocale()` as I mention above, then I\u0027m not sure you still need these?",
+      "range": {
+        "startLine": 89,
+        "startChar": 0,
+        "endLine": 97,
+        "endChar": 3
+      },
+      "revId": "40db3792dc0f146b13494de80e2c445cdd353995",
+      "serverId": "173816e5-2b9a-37c3-8a2e-48639d4f1153"
+    }
+  ]
+}

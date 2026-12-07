@@ -22,6 +22,30 @@
       },
       "revId": "d158fb363c850552fcade9622b5e8455b5672dda",
       "serverId": "173816e5-2b9a-37c3-8a2e-48639d4f1153"
+    },
+    {
+      "unresolved": false,
+      "key": {
+        "uuid": "6a73a6d3_bc9e2206",
+        "filename": "java/com/google/gerrit/server/submit/RebaseSubmitStrategy.java",
+        "patchSetId": 17
+      },
+      "lineNbr": 254,
+      "author": {
+        "id": 1083706
+      },
+      "writtenOn": "2026-12-07T19:05:11Z",
+      "side": 1,
+      "message": "Fixed, thanks. I also added tests to cover this.\n\nI also went through the other callers of the dry run and changed a few more things in the latest patchset:\n- The walk no longer stops at abandoned ancestors, since both caches are keyed by commit only and the result shouldn\u0027t depend on open vs abandoned.\n- I dropped the root commit guard I\u0027d added: it was one-sided, so it had the same symmetry problem, and behaviour is back to what master does.\n- IOExceptions from the walk are now rethrown as StorageException so conflicts: doesn\u0027t cache them as \"no conflict\".\n- I bumped the conflicts and mergeability cache versions, so results cached from before the fix are dropped.",
+      "parentUuid": "88248bd2_f6596387",
+      "range": {
+        "startLine": 251,
+        "startChar": 0,
+        "endLine": 254,
+        "endChar": 5
+      },
+      "revId": "d158fb363c850552fcade9622b5e8455b5672dda",
+      "serverId": "173816e5-2b9a-37c3-8a2e-48639d4f1153"
     }
   ]
 }

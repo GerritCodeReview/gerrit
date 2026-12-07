@@ -12,6 +12,7 @@ import {
   SyntaxWorkerResult,
 } from '../../types/syntax-worker-api';
 import {Finalizable} from '../../types/types';
+import {interactivePromise} from '../../utils/async-util';
 import {prependOrigin} from '../../utils/url-util';
 import {createWorker} from '../../utils/worker-util';
 import {ReportingService} from '../gr-reporting/gr-reporting';
@@ -47,6 +48,8 @@ export const highlightServiceToken =
  * their job in the background.
  */
 export class HighlightService implements Finalizable {
+  private finalized = false;
+
   // visible for testing
   poolIdle: Set<Worker | undefined> = new Set();
 
@@ -54,8 +57,8 @@ export class HighlightService implements Finalizable {
   poolBusy: Set<Worker | undefined> = new Set();
 
   // visible for testing
-  /** Queue for waiting that a worker becomes available. */
-  queueForWorker: Array<() => void> = [];
+  /** Requests waiting for a worker, in arrival order. */
+  readonly queueForWorker = new Set<(worker?: Worker) => void>();
 
   // visible for testing
   /** Queue for waiting on the results of a worker. */
@@ -94,32 +97,38 @@ export class HighlightService implements Finalizable {
     return worker;
   }
 
-  private moveBusyToIdle(worker: Worker) {
-    this.poolBusy.delete(worker);
-    this.poolIdle.add(worker);
-    const resolver = this.queueForWorker.shift();
-    if (resolver) resolver();
-  }
-
-  /**
-   * If there is worker in the idle pool, then return it. Otherwise wait for a
-   * worker to become a available.
-   */
-  private async requestWorker(): Promise<Worker | undefined> {
-    if (this.poolIdle.size > 0) {
-      const worker = this.moveIdleToBusy();
-      return Promise.resolve(worker);
+  private releaseWorker(worker: Worker) {
+    const next = this.queueForWorker.values().next().value;
+    if (next) {
+      next(worker);
+    } else {
+      this.poolBusy.delete(worker);
+      this.poolIdle.add(worker);
     }
-    await new Promise<void>(r => this.queueForWorker.push(r));
-    return this.requestWorker();
+  }
+
+  private requestWorker(signal?: AbortSignal): Promise<Worker | undefined> {
+    if (this.finalized || signal?.aborted) return Promise.resolve(undefined);
+    if (this.poolIdle.size) return Promise.resolve(this.moveIdleToBusy());
+
+    return new Promise(resolve => {
+      const finish = (worker?: Worker) => {
+        this.queueForWorker.delete(finish);
+        signal?.removeEventListener('abort', cancel);
+        resolve(worker);
+      };
+      const cancel = () => finish();
+      this.queueForWorker.add(finish);
+      signal?.addEventListener('abort', cancel, {once: true});
+    });
   }
 
   /**
-   * A worker is done with its job. Move it back to the idle pool and notify the
-   * resolver that is waiting for the results.
+   * Hand the worker to the next request and resolve the completed request.
    */
   private handleResult(worker: Worker, result: SyntaxWorkerResult) {
-    this.moveBusyToIdle(worker);
+    if (this.finalized) return;
+    this.releaseWorker(worker);
     if (result.error) {
       this.reporting.error(
         'Diff Syntax Layer',
@@ -131,27 +140,34 @@ export class HighlightService implements Finalizable {
     if (resolver) resolver(result.ranges ?? []);
   }
 
+  /** Aborting before dispatch returns empty ranges. Running jobs finish normally. */
   async highlight(
     language?: string,
-    code?: string
+    code?: string,
+    {signal}: {signal?: AbortSignal} = {}
   ): Promise<SyntaxLayerLine[]> {
     if (!language || !code) return [];
     if (code.length > CODE_MAX_LENGTH) return [];
-    const worker = await this.requestWorker();
-    if (!worker) return [];
+    const worker = await this.requestWorker(signal);
+    if (!worker || this.finalized) return [];
+    // The last consumer can disappear between reservation and dispatch.
+    if (signal?.aborted) {
+      this.releaseWorker(worker);
+      return [];
+    }
     const message: SyntaxWorkerRequest = {
       type: SyntaxWorkerMessageType.REQUEST,
       language,
       code,
     };
-    const promise = new Promise<SyntaxLayerLine[]>(r => {
-      this.queueForResult.set(worker, r);
-    });
+    const result = interactivePromise<SyntaxLayerLine[]>();
+    this.queueForResult.set(worker, result.resolve);
     worker.postMessage(message);
-    return await promise;
+    return result;
   }
 
   finalize() {
+    this.finalized = true;
     for (const worker of this.poolIdle) {
       worker?.terminate();
     }
@@ -160,7 +176,8 @@ export class HighlightService implements Finalizable {
       worker?.terminate();
     }
     this.poolBusy.clear();
+    for (const finish of this.queueForResult.values()) finish([]);
     this.queueForResult.clear();
-    this.queueForWorker.length = 0;
+    for (const finish of this.queueForWorker) finish();
   }
 }

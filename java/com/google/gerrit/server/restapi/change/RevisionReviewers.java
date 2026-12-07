@@ -82,7 +82,11 @@ public class RevisionReviewers implements ChildCollection<RevisionResource, Revi
     try {
       accountId = accounts.parse(TopLevelResource.INSTANCE, id).getUser().getAccountId();
     } catch (ResourceNotFoundException e) {
-      if (address == null) {
+      // Accounts can be deleted while their reviewer entries remain on the change. Fall back to
+      // the account id so that votes of such reviewers can still be removed. As in Reviewers, this
+      // also accepts reviewers whose account is not visible to the caller.
+      accountId = Account.Id.tryParse(id.get()).orElse(null);
+      if (accountId == null && address == null) {
         throw e;
       }
     }

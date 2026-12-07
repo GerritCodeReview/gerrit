@@ -1,0 +1,73 @@
+{
+  "comments": [
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "ae310385_efc4672c",
+        "filename": "java/com/google/gerrit/server/restapi/project/ListProjectsImpl.java",
+        "patchSetId": 2
+      },
+      "lineNbr": 385,
+      "author": {
+        "id": 3255163
+      },
+      "writtenOn": "2026-12-07T08:12:51Z",
+      "side": 1,
+      "message": "Over SSH, `resolveReadAs()` throws `AuthException`/`UnprocessableEntityException` from `displayToStream()`. `ListProjectsCommand.run()` doesn\u0027t catch them, so `ls-projects --read-as bob` without the capability (or with an unknown account) prints `fatal: internal server error` and logs a SEVERE stack trace. Could `ListProjectsCommand` catch `RestApiException` and `throw die(e.getMessage())`? An SSH case in the IT would cover it.",
+      "range": {
+        "startLine": 383,
+        "startChar": 0,
+        "endLine": 385,
+        "endChar": 20
+      },
+      "revId": "09cde02fe1c47c1eda3bc25d7af110185e521416",
+      "serverId": "173816e5-2b9a-37c3-8a2e-48639d4f1153"
+    },
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "53b9edfa_be0b6ac2",
+        "filename": "java/com/google/gerrit/server/restapi/project/ProjectReadAs.java",
+        "patchSetId": 2
+      },
+      "lineNbr": 57,
+      "author": {
+        "id": 3255163
+      },
+      "writtenOn": "2026-12-07T08:12:51Z",
+      "side": 1,
+      "message": "Before this, Read As only let you inspect refs inside projects you can already access (`ls-user-refs -p` checks the caller\u0027s ACCESS on the project). Here the result isn\u0027t limited by the caller\u0027s own visibility, so `read-as\u003d\u003can admin\u003e` lists every project on the host, hidden ones included (with `all`), plus descriptions and branch SHAs. Should we document that Read As exposes all project names, since sites may have handed it out on the assumption that it\u0027s narrow?",
+      "range": {
+        "startLine": 55,
+        "startChar": 0,
+        "endLine": 57,
+        "endChar": 61
+      },
+      "revId": "09cde02fe1c47c1eda3bc25d7af110185e521416",
+      "serverId": "173816e5-2b9a-37c3-8a2e-48639d4f1153"
+    },
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "a6c1dd2c_f95aff8f",
+        "filename": "javatests/com/google/gerrit/acceptance/rest/project/ReadAsProjectsIT.java",
+        "patchSetId": 2
+      },
+      "lineNbr": 53,
+      "author": {
+        "id": 3255163
+      },
+      "writtenOn": "2026-12-07T08:12:51Z",
+      "side": 1,
+      "message": "The only error test is the missing-capability 403 over REST. Can you add tests for an anonymous caller, an unknown or ambiguous read-as account (422), and `ls-projects --read-as` over SSH? Each entry point maps these errors on its own, and the SSH path has no coverage at all.",
+      "range": {
+        "startLine": 49,
+        "startChar": 0,
+        "endLine": 53,
+        "endChar": 3
+      },
+      "revId": "09cde02fe1c47c1eda3bc25d7af110185e521416",
+      "serverId": "173816e5-2b9a-37c3-8a2e-48639d4f1153"
+    }
+  ]
+}

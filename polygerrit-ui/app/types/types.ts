@@ -88,12 +88,15 @@ export interface HighlightJSLanguage {
 
 /** https://highlightjs.readthedocs.io/en/latest/api.html */
 export interface HighlightJS {
+  BACKSLASH_ESCAPE?: HighlightJSMode;
   COMMENT?(
     begin: string | RegExp,
     end: string | RegExp,
     modeOptions?: HighlightJSMode
   ): HighlightJSMode;
   HASH_COMMENT_MODE?: HighlightJSMode;
+  NUMBER_RE?: string;
+  UNDERSCORE_IDENT_RE?: string;
   configure(options: {classPrefix: string}): void;
   getLanguage(languageName: string): HighlightJSLanguage | undefined;
   highlight(

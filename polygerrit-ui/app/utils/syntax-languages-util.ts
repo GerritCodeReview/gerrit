@@ -5,6 +5,7 @@
  */
 import {HighlightJS} from '../types/types';
 import {embossLanguage} from './syntax-languages/emboss';
+import {gnLanguage} from './syntax-languages/gn';
 import {patchObjectiveCLanguage} from './syntax-languages/objectivec';
 
 /**
@@ -13,8 +14,13 @@ import {patchObjectiveCLanguage} from './syntax-languages/objectivec';
  * Highlight.js instance.
  */
 export function configureSyntaxLanguages(hljs: HighlightJS): void {
-  if (hljs.registerLanguage && !hljs.getLanguage('emboss')) {
-    hljs.registerLanguage('emboss', embossLanguage);
+  if (hljs.registerLanguage) {
+    if (!hljs.getLanguage('emboss')) {
+      hljs.registerLanguage('emboss', embossLanguage);
+    }
+    if (!hljs.getLanguage('gn')) {
+      hljs.registerLanguage('gn', gnLanguage);
+    }
   }
   patchObjectiveCLanguage(hljs);
 }

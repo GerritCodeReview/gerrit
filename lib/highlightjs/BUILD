@@ -7,16 +7,9 @@ package(
     licenses = ["notice"],
 )
 
-# Until https://github.com/highlightjs/highlightjs-GN/pull/4 is merged
-# we have to apply the fix manually.
-# Once it's merged, this can be removed and we can depend on
-# highlightjs-gn.
-exports_files(["gn.js"])
-
 rollup(
     name = "highlight.min",
     srcs = [
-        ":gn.js",
         "//polygerrit-ui/app:node_modules/highlight.js",
         "//polygerrit-ui/app:node_modules/highlightjs-closure-templates",
         "//polygerrit-ui/app:node_modules/highlightjs-epp",

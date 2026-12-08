@@ -1,7 +1,7 @@
-/*
- * MIT License
- *
+/**
+ * @license
  * Copyright (c) 2019 Petr Hosek
+ * SPDX-License-Identifier: MIT
  *
  * Permission is hereby granted, free of charge, to any person obtaining a copy
  * of this software and associated documentation files (the "Software"), to deal
@@ -21,60 +21,76 @@
  * OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
  * SOFTWARE.
  */
+import {
+  HighlightJS,
+  HighlightJSLanguage,
+  HighlightJSMode,
+} from '../../types/types';
 
-/*
- * highlight.js GN syntax highlighting definition
+/**
+ * Highlight.js grammar for GN (Generate Ninja) meta-build files.
  *
- * @see https://github.com/highlightjs/highlight.js
- *
- * @package: highlightjs-GN
- * @author:  Petr Hosek <petrhosek@gmail.com>
- * @since:   2019-05-28
- *
- * Description: GN is a meta-build system that generates build files for Ninja.
- * Category: common
+ * Adapted from https://github.com/highlightjs/highlightjs-GN (author: Petr
+ * Hosek). Kept in-tree until https://github.com/highlightjs/highlightjs-GN/pull/4
+ * lands ESM support. Uses `className` for Highlight.js v10 and v11 compatibility.
  */
+export function gnLanguage(hljs: HighlightJS): HighlightJSLanguage {
+  const underscoreIdentRe = hljs.UNDERSCORE_IDENT_RE ?? '[a-zA-Z_]\\w*';
+  const numberRe = hljs.NUMBER_RE ?? '\\b\\d+(\\.\\d+)?';
+  const backslashEscape: HighlightJSMode = hljs.BACKSLASH_ESCAPE ?? {
+    begin: '\\\\[\\s\\S]',
+    relevance: 0,
+  };
+  const hashComment: HighlightJSMode = hljs.HASH_COMMENT_MODE ?? {
+    className: 'comment',
+    begin: '#',
+    end: '$',
+  };
 
-/** @type LanguageFn */
-export default function(hljs) {
-  var SUBST = {
-    className: 'subst', relevance: 2,
+  const SUBST: HighlightJSMode = {
+    className: 'subst',
+    relevance: 2,
     variants: [
       {
-        begin: '\\$[A-Za-z0-9_]+'
+        begin: '\\$[A-Za-z0-9_]+',
       },
       {
-        begin: '\\${', end: '}',
-        contains: [{
-          className: 'variable',
-          begin: hljs.UNDERSCORE_IDENT_RE,
-          relevance: 0
-        }]
-      }
+        begin: '\\${',
+        end: '}',
+        contains: [
+          {
+            className: 'variable',
+            begin: underscoreIdentRe,
+            relevance: 0,
+          },
+        ],
+      },
     ],
   };
 
-  var LINK = {
-    className: 'link', relevance: 5,
+  const LINK: HighlightJSMode = {
+    className: 'link',
+    relevance: 5,
     begin: ':\\w+',
-  }
-
-  var NUMBER = {
-    className: 'number', relevance: 0,
-    begin: hljs.NUMBER_RE
   };
 
-  var STRING = {
-    className: 'string', relevance: 0,
+  const NUMBER: HighlightJSMode = {
+    className: 'number',
+    relevance: 0,
+    begin: numberRe,
+  };
+
+  const STRING: HighlightJSMode = {
+    className: 'string',
+    relevance: 0,
     begin: '"',
     end: '"',
     illegal: '\\n',
-    contains: [hljs.BACKSLASH_ESCAPE, SUBST, LINK],
+    contains: [backslashEscape, SUBST, LINK],
   };
 
-  var KEYWORDS = {
-    keyword:
-      'if else',
+  const KEYWORDS = {
+    keyword: 'if else',
     literal:
       'true false ' +
       'current_cpu current_os current_toolchain ' +
@@ -111,10 +127,6 @@ export default function(hljs) {
   return {
     aliases: ['gn', 'gni'],
     keywords: KEYWORDS,
-    contains: [
-      NUMBER,
-      STRING,
-      hljs.HASH_COMMENT_MODE,
-    ]
+    contains: [NUMBER, STRING, hashComment],
   };
 }

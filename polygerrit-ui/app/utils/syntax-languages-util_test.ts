@@ -8,10 +8,11 @@ import {assert} from '@open-wc/testing';
 import '../test/common-test-setup';
 import {HighlightJS, HighlightJSLanguage} from '../types/types';
 import {embossLanguage} from './syntax-languages/emboss';
+import {gnLanguage} from './syntax-languages/gn';
 import {configureSyntaxLanguages} from './syntax-languages-util';
 
 suite('syntax-languages-util tests', () => {
-  test('registers emboss language when missing', () => {
+  test('registers emboss and gn languages when missing', () => {
     const registerLanguage = sinon.spy();
     const fakeHljs: HighlightJS = {
       configure: sinon.stub(),
@@ -22,12 +23,30 @@ suite('syntax-languages-util tests', () => {
 
     configureSyntaxLanguages(fakeHljs);
 
-    assert.isTrue(
-      registerLanguage.calledOnceWithExactly('emboss', embossLanguage)
-    );
+    assert.isTrue(registerLanguage.calledTwice);
+    assert.isTrue(registerLanguage.calledWithExactly('emboss', embossLanguage));
+    assert.isTrue(registerLanguage.calledWithExactly('gn', gnLanguage));
   });
 
-  test('does not re-register emboss when already registered', () => {
+  test('does not re-register languages that are already registered', () => {
+    const registerLanguage = sinon.spy();
+    const fakeHljs: HighlightJS = {
+      configure: sinon.stub(),
+      getLanguage: sinon
+        .stub()
+        .callsFake((name: string) =>
+          name === 'emboss' || name === 'gn' ? {} : undefined
+        ),
+      highlight: sinon.stub().returns({value: '', top: undefined}),
+      registerLanguage,
+    };
+
+    configureSyntaxLanguages(fakeHljs);
+
+    assert.isTrue(registerLanguage.notCalled);
+  });
+
+  test('registers only missing custom languages', () => {
     const registerLanguage = sinon.spy();
     const fakeHljs: HighlightJS = {
       configure: sinon.stub(),
@@ -40,7 +59,7 @@ suite('syntax-languages-util tests', () => {
 
     configureSyntaxLanguages(fakeHljs);
 
-    assert.isTrue(registerLanguage.notCalled);
+    assert.isTrue(registerLanguage.calledOnceWithExactly('gn', gnLanguage));
   });
 
   test('does not throw when registerLanguage is unavailable', () => {

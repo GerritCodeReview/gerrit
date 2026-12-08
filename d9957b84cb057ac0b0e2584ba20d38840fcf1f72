@@ -1,0 +1,73 @@
+{
+  "comments": [
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "a072280b_6052633d",
+        "filename": "java/com/google/gerrit/server/restapi/project/ListProjectsImpl.java",
+        "patchSetId": 4
+      },
+      "lineNbr": 106,
+      "author": {
+        "id": 1152670
+      },
+      "writtenOn": "2026-12-08T04:54:22Z",
+      "side": 1,
+      "message": "Since these variables are not final, should they be placed below the final fields?",
+      "range": {
+        "startLine": 104,
+        "startChar": 0,
+        "endLine": 106,
+        "endChar": 33
+      },
+      "revId": "d9957b84cb057ac0b0e2584ba20d38840fcf1f72",
+      "serverId": "173816e5-2b9a-37c3-8a2e-48639d4f1153"
+    },
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "a21557f1_a463f87b",
+        "filename": "java/com/google/gerrit/server/restapi/project/ProjectReadAs.java",
+        "patchSetId": 4
+      },
+      "lineNbr": 51,
+      "author": {
+        "id": 1152670
+      },
+      "writtenOn": "2026-12-08T04:54:22Z",
+      "side": 1,
+      "message": "Do we expect the account to be null? If so we should mark it as nullable.",
+      "range": {
+        "startLine": 49,
+        "startChar": 4,
+        "endLine": 51,
+        "endChar": 5
+      },
+      "revId": "d9957b84cb057ac0b0e2584ba20d38840fcf1f72",
+      "serverId": "173816e5-2b9a-37c3-8a2e-48639d4f1153"
+    },
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "716eca00_ced9f999",
+        "filename": "java/com/google/gerrit/server/restapi/project/QueryProjects.java",
+        "patchSetId": 4
+      },
+      "lineNbr": 52,
+      "author": {
+        "id": 1152670
+      },
+      "writtenOn": "2026-12-08T04:54:22Z",
+      "side": 1,
+      "message": "This should move to the above group.",
+      "range": {
+        "startLine": 52,
+        "startChar": 2,
+        "endLine": 52,
+        "endChar": 45
+      },
+      "revId": "d9957b84cb057ac0b0e2584ba20d38840fcf1f72",
+      "serverId": "173816e5-2b9a-37c3-8a2e-48639d4f1153"
+    }
+  ]
+}

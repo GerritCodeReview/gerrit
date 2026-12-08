@@ -16,6 +16,7 @@ package com.google.gerrit.server.ioutil;
 
 import com.google.inject.ImplementedBy;
 import dk.brics.automaton.Automaton;
+import dk.brics.automaton.RegExp;
 
 /** Compiles regular expressions into automata. */
 @FunctionalInterface
@@ -25,4 +26,14 @@ import dk.brics.automaton.Automaton;
 @ImplementedBy(DefaultRegexCompiler.class)
 public interface RegexCompiler {
   Automaton toAutomaton(String pattern);
+
+  /**
+   * Checks that {@code pattern} could be compiled by {@link #toAutomaton(String)}, without building
+   * the automaton.
+   *
+   * @throws IllegalArgumentException if {@code pattern} is not a valid regular expression.
+   */
+  default void validate(String pattern) {
+    var unused = new RegExp(pattern);
+  }
 }

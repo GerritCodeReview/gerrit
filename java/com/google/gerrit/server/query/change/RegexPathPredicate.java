@@ -14,13 +14,15 @@
 
 package com.google.gerrit.server.query.change;
 
+import com.google.common.base.Supplier;
+import com.google.common.base.Suppliers;
 import com.google.gerrit.index.query.QueryParseException;
 import com.google.gerrit.server.index.change.ChangeField;
 import com.google.gerrit.server.ioutil.RegexCompiler;
 import com.google.gerrit.server.ioutil.RegexListSearcher;
 
 public class RegexPathPredicate extends ChangeRegexPredicate {
-  private final RegexListSearcher<String> searcher;
+  private final Supplier<RegexListSearcher<String>> searcher;
 
   public RegexPathPredicate(String re, RegexCompiler regexCompiler) throws QueryParseException {
     super(ChangeField.PATH_SPEC, re);
@@ -33,16 +35,18 @@ public class RegexPathPredicate extends ChangeRegexPredicate {
     }
 
     try {
-      searcher = RegexListSearcher.ofStrings(re, regexCompiler);
+      regexCompiler.validate(re);
     } catch (IllegalArgumentException e) {
       throw new QueryParseException(
           String.format("invalid regular expression '%s': %s", re, e.getMessage()), e);
     }
+    String pattern = re;
+    searcher = Suppliers.memoize(() -> RegexListSearcher.ofStrings(pattern, regexCompiler));
   }
 
   @Override
   public boolean match(ChangeData object) {
-    return searcher.search(object.currentFilePaths()).findAny().isPresent();
+    return searcher.get().search(object.currentFilePaths()).findAny().isPresent();
   }
 
   @Override

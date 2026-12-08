@@ -50,9 +50,19 @@ public final class UntrustedRegexCompiler implements RegexCompiler {
 
   @Override
   public Automaton toAutomaton(String pattern) {
+    checkAllowed();
+    return trustedCompiler.toAutomaton(pattern);
+  }
+
+  @Override
+  public void validate(String pattern) {
+    checkAllowed();
+    trustedCompiler.validate(pattern);
+  }
+
+  private void checkAllowed() {
     if (!regexSearchPolicyProvider.get().isAllowed()) {
       throw new RegexPermissionException(new RegexPermissionPolicy.RegexNotAllowedException());
     }
-    return trustedCompiler.toAutomaton(pattern);
   }
 }

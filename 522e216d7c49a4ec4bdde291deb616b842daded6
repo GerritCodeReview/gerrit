@@ -24,6 +24,30 @@
       "serverId": "173816e5-2b9a-37c3-8a2e-48639d4f1153"
     },
     {
+      "unresolved": false,
+      "key": {
+        "uuid": "f94db163_2006ee1e",
+        "filename": "java/com/google/gerrit/server/edit/ChangeEditModifier.java",
+        "patchSetId": 8
+      },
+      "lineNbr": 575,
+      "author": {
+        "id": 1011323
+      },
+      "writtenOn": "2026-12-08T06:14:26Z",
+      "side": 1,
+      "message": "Done",
+      "parentUuid": "0ba3d6d8_982624cc",
+      "range": {
+        "startLine": 574,
+        "startChar": 0,
+        "endLine": 575,
+        "endChar": 85
+      },
+      "revId": "522e216d7c49a4ec4bdde291deb616b842daded6",
+      "serverId": "173816e5-2b9a-37c3-8a2e-48639d4f1153"
+    },
+    {
       "unresolved": true,
       "key": {
         "uuid": "9294e9e0_5bac04a7",
@@ -47,6 +71,30 @@
       "serverId": "173816e5-2b9a-37c3-8a2e-48639d4f1153"
     },
     {
+      "unresolved": false,
+      "key": {
+        "uuid": "cc5db170_e5808966",
+        "filename": "java/com/google/gerrit/server/update/BatchUpdate.java",
+        "patchSetId": 8
+      },
+      "lineNbr": 795,
+      "author": {
+        "id": 1011323
+      },
+      "writtenOn": "2026-12-08T06:14:26Z",
+      "side": 1,
+      "message": "Done",
+      "parentUuid": "9294e9e0_5bac04a7",
+      "range": {
+        "startLine": 791,
+        "startChar": 0,
+        "endLine": 795,
+        "endChar": 9
+      },
+      "revId": "522e216d7c49a4ec4bdde291deb616b842daded6",
+      "serverId": "173816e5-2b9a-37c3-8a2e-48639d4f1153"
+    },
+    {
       "unresolved": true,
       "key": {
         "uuid": "c949e109_ad47780c",
@@ -60,6 +108,30 @@
       "writtenOn": "2026-12-01T13:20:51Z",
       "side": 1,
       "message": "The same createBranch(restricted) + WRITE_CHANGE/ABANDON/PUSH-on-refs/for grant block is repeated in the four move tests. Could it go into one helper like grantMoveWithoutDestinationWriteChange(restricted), next to allowSubmitOnBehalfOf()?",
+      "range": {
+        "startLine": 336,
+        "startChar": 0,
+        "endLine": 343,
+        "endChar": 18
+      },
+      "revId": "522e216d7c49a4ec4bdde291deb616b842daded6",
+      "serverId": "173816e5-2b9a-37c3-8a2e-48639d4f1153"
+    },
+    {
+      "unresolved": false,
+      "key": {
+        "uuid": "97b1d514_6b254c46",
+        "filename": "javatests/com/google/gerrit/acceptance/api/change/RequireWriteChangeIT.java",
+        "patchSetId": 8
+      },
+      "lineNbr": 343,
+      "author": {
+        "id": 1011323
+      },
+      "writtenOn": "2026-12-08T06:14:26Z",
+      "side": 1,
+      "message": "Done",
+      "parentUuid": "c949e109_ad47780c",
       "range": {
         "startLine": 336,
         "startChar": 0,

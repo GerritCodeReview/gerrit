@@ -24,6 +24,30 @@
       "serverId": "173816e5-2b9a-37c3-8a2e-48639d4f1153"
     },
     {
+      "unresolved": false,
+      "key": {
+        "uuid": "f95f03ad_ec2c3462",
+        "filename": "java/com/google/gerrit/server/restapi/project/ListProjectsImpl.java",
+        "patchSetId": 2
+      },
+      "lineNbr": 385,
+      "author": {
+        "id": 1002666
+      },
+      "writtenOn": "2026-12-08T00:05:34Z",
+      "side": 1,
+      "message": "Yes, I\u0027ll catch `RestApiException` in `ListProjectsCommand` and report the message via `die()`. Added SSH regression cases for missing Read As, unknown accounts and ambiguous accounts. All three reproduced the internal-server-error response before the fix and pass with it.",
+      "parentUuid": "ae310385_efc4672c",
+      "range": {
+        "startLine": 383,
+        "startChar": 0,
+        "endLine": 385,
+        "endChar": 20
+      },
+      "revId": "09cde02fe1c47c1eda3bc25d7af110185e521416",
+      "serverId": "173816e5-2b9a-37c3-8a2e-48639d4f1153"
+    },
+    {
       "unresolved": true,
       "key": {
         "uuid": "53b9edfa_be0b6ac2",
@@ -47,6 +71,30 @@
       "serverId": "173816e5-2b9a-37c3-8a2e-48639d4f1153"
     },
     {
+      "unresolved": false,
+      "key": {
+        "uuid": "593e670a_c7dbe59b",
+        "filename": "java/com/google/gerrit/server/restapi/project/ProjectReadAs.java",
+        "patchSetId": 2
+      },
+      "lineNbr": 57,
+      "author": {
+        "id": 1002666
+      },
+      "writtenOn": "2026-12-08T00:05:34Z",
+      "side": 1,
+      "message": "Updated documentation to explain that project listing is not restricted by the caller\u0027s visibility and can expose otherwise inaccessible project names, descriptions and readable branch SHAs. The capability documentation explicitly covers selecting an administrator, hidden projects with all, and the broader disclosure for sites that previously granted Read As only for ref inspection.",
+      "parentUuid": "53b9edfa_be0b6ac2",
+      "range": {
+        "startLine": 55,
+        "startChar": 0,
+        "endLine": 57,
+        "endChar": 61
+      },
+      "revId": "09cde02fe1c47c1eda3bc25d7af110185e521416",
+      "serverId": "173816e5-2b9a-37c3-8a2e-48639d4f1153"
+    },
+    {
       "unresolved": true,
       "key": {
         "uuid": "a6c1dd2c_f95aff8f",
@@ -60,6 +108,30 @@
       "writtenOn": "2026-12-07T08:12:51Z",
       "side": 1,
       "message": "The only error test is the missing-capability 403 over REST. Can you add tests for an anonymous caller, an unknown or ambiguous read-as account (422), and `ls-projects --read-as` over SSH? Each entry point maps these errors on its own, and the SSH path has no coverage at all.",
+      "range": {
+        "startLine": 49,
+        "startChar": 0,
+        "endLine": 53,
+        "endChar": 3
+      },
+      "revId": "09cde02fe1c47c1eda3bc25d7af110185e521416",
+      "serverId": "173816e5-2b9a-37c3-8a2e-48639d4f1153"
+    },
+    {
+      "unresolved": false,
+      "key": {
+        "uuid": "8679a118_8bc9b9dc",
+        "filename": "javatests/com/google/gerrit/acceptance/rest/project/ReadAsProjectsIT.java",
+        "patchSetId": 2
+      },
+      "lineNbr": 53,
+      "author": {
+        "id": 1002666
+      },
+      "writtenOn": "2026-12-08T00:05:34Z",
+      "side": 1,
+      "message": "Done",
+      "parentUuid": "a6c1dd2c_f95aff8f",
       "range": {
         "startLine": 49,
         "startChar": 0,

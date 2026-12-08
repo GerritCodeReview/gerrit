@@ -5,6 +5,7 @@
  */
 import {HighlightJS} from '../types/types';
 import {embossLanguage} from './syntax-languages/emboss';
+import {patchObjectiveCLanguage} from './syntax-languages/objectivec';
 
 /**
  * Registers custom Highlight.js language grammars and applies language
@@ -15,4 +16,5 @@ export function configureSyntaxLanguages(hljs: HighlightJS): void {
   if (hljs.registerLanguage && !hljs.getLanguage('emboss')) {
     hljs.registerLanguage('emboss', embossLanguage);
   }
+  patchObjectiveCLanguage(hljs);
 }

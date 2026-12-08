@@ -6,7 +6,7 @@
 import * as sinon from 'sinon';
 import {assert} from '@open-wc/testing';
 import '../test/common-test-setup';
-import {HighlightJS} from '../types/types';
+import {HighlightJS, HighlightJSLanguage} from '../types/types';
 import {embossLanguage} from './syntax-languages/emboss';
 import {configureSyntaxLanguages} from './syntax-languages-util';
 
@@ -51,5 +51,27 @@ suite('syntax-languages-util tests', () => {
     };
 
     assert.doesNotThrow(() => configureSyntaxLanguages(fakeHljs));
+  });
+
+  test('patches objectivec number mode from cpp', () => {
+    const objc: HighlightJSLanguage = {
+      contains: [{scope: 'number', begin: 'old'}],
+    };
+    const cppNumberMode = {className: 'number', begin: 'cpp'};
+    const cpp: HighlightJSLanguage = {contains: [cppNumberMode]};
+    const fakeHljs: HighlightJS = {
+      configure: sinon.stub(),
+      getLanguage: sinon.stub().callsFake((name: string) => {
+        if (name === 'objectivec') return objc;
+        if (name === 'cpp') return cpp;
+        return undefined;
+      }),
+      highlight: sinon.stub().returns({value: '', top: undefined}),
+      registerLanguage: sinon.spy(),
+    };
+
+    configureSyntaxLanguages(fakeHljs);
+
+    assert.equal(objc.contains?.[0], cppNumberMode);
   });
 });

@@ -52,6 +52,24 @@
       "serverId": "173816e5-2b9a-37c3-8a2e-48639d4f1153"
     },
     {
+      "unresolved": false,
+      "key": {
+        "uuid": "8129189e_e56af95d",
+        "filename": "javatests/com/google/gerrit/json/SqlTimestampDeserializerTest.java",
+        "patchSetId": 1
+      },
+      "lineNbr": 38,
+      "author": {
+        "id": 3255163
+      },
+      "writtenOn": "2026-12-08T09:55:32Z",
+      "side": 1,
+      "message": "Done",
+      "parentUuid": "e9b36ea1_4caf8aa3",
+      "revId": "9d5f0c2fe0b6cb83ebf355742fdfc00a3569b6e3",
+      "serverId": "173816e5-2b9a-37c3-8a2e-48639d4f1153"
+    },
+    {
       "unresolved": true,
       "key": {
         "uuid": "4334e1d7_d03b2f64",
@@ -65,6 +83,24 @@
       "writtenOn": "2026-12-07T20:37:58Z",
       "side": 1,
       "message": "Along with the rename above, add a comment here noting how these locales would create different timestamp values (like you showed in the commit message). And add `ja-JP-u-ca-japanese` too?\n```suggestion\n      // en-US:                2026-11-26 08:34:35.160  (expected Gregorian years and ASCII digits output)\n      // th-TH:                2569-11-26 08:34:35.160  (Buddhist year)\n      // ar-EG:                ٢٠٢٦-١١-٢٦ ٠٨:٣٤:٣٥.١٦٠    (Arabic-Indic digits)\n      // ja-JP-u-ca-japanese:  8-11-26 08:34:35.160     (Japanese era year)\n      for (Locale l : List.of(Locale.forLanguageTag(\"th-TH\"), Locale.forLanguageTag(\"ar-EG\"), Locale.forLanguageTag(\"ja-JP-u-ca-japanese\"))) {\n```",
+      "revId": "9d5f0c2fe0b6cb83ebf355742fdfc00a3569b6e3",
+      "serverId": "173816e5-2b9a-37c3-8a2e-48639d4f1153"
+    },
+    {
+      "unresolved": false,
+      "key": {
+        "uuid": "e7bd91f1_794985e4",
+        "filename": "javatests/com/google/gerrit/json/SqlTimestampDeserializerTest.java",
+        "patchSetId": 1
+      },
+      "lineNbr": 51,
+      "author": {
+        "id": 3255163
+      },
+      "writtenOn": "2026-12-08T09:55:32Z",
+      "side": 1,
+      "message": "Done",
+      "parentUuid": "4334e1d7_d03b2f64",
       "revId": "9d5f0c2fe0b6cb83ebf355742fdfc00a3569b6e3",
       "serverId": "173816e5-2b9a-37c3-8a2e-48639d4f1153"
     }

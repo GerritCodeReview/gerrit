@@ -14,8 +14,22 @@
 
 package com.google.gerrit.extensions.api.changes;
 
+import com.google.gerrit.common.Nullable;
 import com.google.gerrit.extensions.restapi.DefaultInput;
+import java.util.Map;
 
 public class RestoreInput {
   @DefaultInput public String message;
+
+  /**
+   * Who to send email notifications to after the change is restored. If not specified, defaults to
+   * {@link NotifyHandling#ALL}.
+   */
+  @Nullable public NotifyHandling notify;
+
+  /**
+   * Additional information about whom to notify about the update as a map of {@link RecipientType}
+   * to {@link NotifyInfo}.
+   */
+  @Nullable public Map<RecipientType, NotifyInfo> notifyDetails;
 }

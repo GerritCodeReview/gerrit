@@ -35,13 +35,16 @@ import static com.google.gerrit.server.group.SystemGroupBackend.ANONYMOUS_USERS;
 import static com.google.gerrit.server.group.SystemGroupBackend.REGISTERED_USERS;
 import static com.google.gerrit.server.project.testing.TestLabels.labelBuilder;
 import static com.google.gerrit.server.project.testing.TestLabels.value;
+import static com.google.gerrit.testing.GerritJUnit.assertThrows;
 import static java.util.stream.Collectors.toList;
 
 import com.google.common.collect.ImmutableList;
+import com.google.common.collect.ImmutableMap;
 import com.google.common.collect.ImmutableSet;
 import com.google.common.truth.Truth;
 import com.google.gerrit.acceptance.AbstractNotificationTest;
 import com.google.gerrit.acceptance.PushOneCommit;
+import com.google.gerrit.acceptance.RestResponse;
 import com.google.gerrit.acceptance.TestAccount;
 import com.google.gerrit.acceptance.testsuite.project.ProjectOperations;
 import com.google.gerrit.acceptance.testsuite.request.RequestScopeOperations;
@@ -57,9 +60,13 @@ import com.google.gerrit.extensions.api.changes.AbandonInput;
 import com.google.gerrit.extensions.api.changes.DeleteReviewerInput;
 import com.google.gerrit.extensions.api.changes.DeleteVoteInput;
 import com.google.gerrit.extensions.api.changes.NotifyHandling;
+import com.google.gerrit.extensions.api.changes.NotifyInfo;
+import com.google.gerrit.extensions.api.changes.RecipientType;
+import com.google.gerrit.extensions.api.changes.RestoreInput;
 import com.google.gerrit.extensions.api.changes.ReviewInput;
 import com.google.gerrit.extensions.api.changes.ReviewerInput;
 import com.google.gerrit.extensions.api.changes.SubmitInput;
+import com.google.gerrit.extensions.client.ChangeStatus;
 import com.google.gerrit.extensions.client.GeneralPreferencesInfo;
 import com.google.gerrit.extensions.client.GeneralPreferencesInfo.EmailStrategy;
 import com.google.gerrit.extensions.client.ReviewerState;
@@ -68,11 +75,16 @@ import com.google.gerrit.extensions.common.AccountInfo;
 import com.google.gerrit.extensions.common.ChangeInfo;
 import com.google.gerrit.extensions.common.CommitInfo;
 import com.google.gerrit.extensions.common.CommitMessageInput;
+import com.google.gerrit.extensions.events.ChangeRestoredListener;
+import com.google.gerrit.extensions.registration.DynamicSet;
+import com.google.gerrit.extensions.registration.RegistrationHandle;
+import com.google.gerrit.extensions.restapi.BadRequestException;
 import com.google.gerrit.server.restapi.change.PostReviewOp;
 import com.google.inject.Inject;
 import java.util.Collection;
 import java.util.List;
 import java.util.UUID;
+import java.util.concurrent.atomic.AtomicReference;
 import org.eclipse.jgit.junit.TestRepository;
 import org.eclipse.jgit.lib.Repository;
 import org.junit.Before;
@@ -82,6 +94,7 @@ public class ChangeNotificationsIT extends AbstractNotificationTest {
 
   @Inject private ProjectOperations projectOperations;
   @Inject private RequestScopeOperations requestScopeOperations;
+  @Inject private DynamicSet<ChangeRestoredListener> changeRestoredListeners;
 
   /*
    * Set up for extra standard test accounts and permissions.
@@ -2480,15 +2493,201 @@ public class ChangeNotificationsIT extends AbstractNotificationTest {
     assertThat(sender).didNotSend();
   }
 
+  @Test
+  public void restoreReviewableChangeNotifyOwnersReviewers() throws Exception {
+    StagedChange sc = stageAbandonedReviewableChange();
+    restore(sc.changeId, sc.owner, OWNER_REVIEWERS);
+    assertThat(sender)
+        .sent("restore", sc)
+        .cc(sc.reviewer, sc.ccer)
+        .cc(StagedUsers.REVIEWER_BY_EMAIL, StagedUsers.CC_BY_EMAIL)
+        .noOneElse();
+    assertThat(sender).didNotSend();
+  }
+
+  @Test
+  public void restoreReviewableChangeByAdminNotifyOwnersReviewers() throws Exception {
+    StagedChange sc = stageAbandonedReviewableChange();
+    restore(sc.changeId, admin, OWNER_REVIEWERS);
+    assertThat(sender)
+        .sent("restore", sc)
+        .to(sc.owner)
+        .cc(sc.reviewer, sc.ccer)
+        .cc(StagedUsers.REVIEWER_BY_EMAIL, StagedUsers.CC_BY_EMAIL)
+        .noOneElse();
+    assertThat(sender).didNotSend();
+  }
+
+  @Test
+  public void restoreReviewableChangeNotifyOwner() throws Exception {
+    StagedChange sc = stageAbandonedReviewableChange();
+    restore(sc.changeId, sc.owner, OWNER);
+    assertThat(sender).didNotSend();
+  }
+
+  @Test
+  public void restoreReviewableChangeNotifyOwnerCcingSelf() throws Exception {
+    StagedChange sc = stageAbandonedReviewableChange();
+    restore(sc.changeId, sc.owner, CC_ON_OWN_COMMENTS, OWNER);
+    // Self-CC applies *after* need for sending notification is determined.
+    // Since there are no recipients before including the user taking action,
+    // there should be no notification sent.
+    assertThat(sender).didNotSend();
+  }
+
+  @Test
+  public void restoreReviewableChangeByAdminNotifyOwner() throws Exception {
+    StagedChange sc = stageAbandonedReviewableChange();
+    restore(sc.changeId, admin, OWNER);
+    assertThat(sender).sent("restore", sc).to(sc.owner).noOneElse();
+    assertThat(sender).didNotSend();
+  }
+
+  @Test
+  public void restoreReviewableChangeByAdminCcingSelfNotifyOwner() throws Exception {
+    StagedChange sc = stageAbandonedReviewableChange();
+    restore(sc.changeId, admin, CC_ON_OWN_COMMENTS, OWNER);
+    assertThat(sender).sent("restore", sc).to(sc.owner).cc(admin).noOneElse();
+    assertThat(sender).didNotSend();
+  }
+
+  @Test
+  public void restoreReviewableChangeNotifyNone() throws Exception {
+    StagedChange sc = stageAbandonedReviewableChange();
+    restore(sc.changeId, sc.owner, NONE);
+    assertThat(sender).didNotSend();
+  }
+
+  @Test
+  public void restoreReviewableChangeNotifyNoneCcingSelf() throws Exception {
+    StagedChange sc = stageAbandonedReviewableChange();
+    restore(sc.changeId, sc.owner, CC_ON_OWN_COMMENTS, NONE);
+    assertThat(sender).didNotSend();
+  }
+
+  @Test
+  public void restoreReviewableChangeByAdminNotifyNone() throws Exception {
+    StagedChange sc = stageAbandonedReviewableChange();
+    restore(sc.changeId, admin, NONE);
+    assertThat(sender).didNotSend();
+  }
+
+  @Test
+  public void restoreWipChangeNotifyNone() throws Exception {
+    StagedChange sc = stageAbandonedWipChange();
+    restore(sc.changeId, sc.owner, NONE);
+    assertThat(sender).didNotSend();
+  }
+
+  @Test
+  public void restoreReviewableChangeNotifyNoneWithNotifyDetails() throws Exception {
+    StagedChange sc = stageAbandonedReviewableChange();
+    ImmutableMap<RecipientType, NotifyInfo> notifyDetails =
+        ImmutableMap.of(
+            RecipientType.TO, new NotifyInfo(ImmutableList.of(other.email())),
+            RecipientType.CC, new NotifyInfo(ImmutableList.of(extraReviewer.email())),
+            RecipientType.BCC, new NotifyInfo(ImmutableList.of(extraCcer.email())));
+
+    restore(sc.changeId, sc.owner, ENABLED, NONE, notifyDetails);
+
+    assertThat(sender).sent("restore", sc).to(other).cc(extraReviewer).bcc(extraCcer).noOneElse();
+    assertThat(sender).didNotSend();
+  }
+
+  @Test
+  public void restoreReviewableChangeViaRestNotifyNoneWithNotifyDetails() throws Exception {
+    StagedChange sc = stageAbandonedReviewableChange();
+    ImmutableMap<String, Object> rawInput =
+        ImmutableMap.of(
+            "notify",
+            "NONE",
+            "notify_details",
+            ImmutableMap.of("TO", ImmutableMap.of("accounts", ImmutableList.of(other.email()))));
+
+    RestResponse r = adminRestSession.post("/changes/" + sc.changeId + "/restore", rawInput);
+
+    r.assertOK();
+    assertThat(sender).sent("restore", sc).to(other).noOneElse();
+    assertThat(sender).didNotSend();
+  }
+
+  @Test
+  public void restoreWithInvalidNotifyDetailsFails() throws Exception {
+    StagedChange sc = stageAbandonedReviewableChange();
+    ImmutableMap<RecipientType, NotifyInfo> notifyDetails =
+        ImmutableMap.of(
+            RecipientType.TO, new NotifyInfo(ImmutableList.of("nonexistent@example.com")));
+
+    BadRequestException thrown =
+        assertThrows(
+            BadRequestException.class,
+            () -> restore(sc.changeId, sc.owner, ENABLED, NONE, notifyDetails));
+
+    Truth.assertThat(thrown)
+        .hasMessageThat()
+        .contains("Some accounts that should be notified could not be resolved");
+    Truth.assertThat(gApi.changes().id(sc.changeId).info().status)
+        .isEqualTo(ChangeStatus.ABANDONED);
+    assertThat(sender).didNotSend();
+  }
+
+  @Test
+  public void restoreEventCarriesNotifyHandling() throws Exception {
+    StagedChange sc = stageAbandonedReviewableChange();
+    AtomicReference<NotifyHandling> eventNotify = new AtomicReference<>();
+    RegistrationHandle handle =
+        changeRestoredListeners.add("gerrit", event -> eventNotify.set(event.getNotify()));
+    try {
+      restore(sc.changeId, sc.owner, NONE);
+      Truth.assertThat(eventNotify.get()).isEqualTo(NONE);
+
+      gApi.changes().id(sc.changeId).abandon();
+      eventNotify.set(null);
+
+      restore(sc.changeId, sc.owner);
+      Truth.assertThat(eventNotify.get()).isEqualTo(ALL);
+    } finally {
+      handle.remove();
+    }
+  }
+
   private void restore(String changeId, TestAccount by) throws Exception {
     restore(changeId, by, ENABLED);
   }
 
   private void restore(String changeId, TestAccount by, EmailStrategy emailStrategy)
       throws Exception {
+    restore(changeId, by, emailStrategy, null);
+  }
+
+  private void restore(String changeId, TestAccount by, @Nullable NotifyHandling notify)
+      throws Exception {
+    restore(changeId, by, ENABLED, notify);
+  }
+
+  private void restore(
+      String changeId, TestAccount by, EmailStrategy emailStrategy, @Nullable NotifyHandling notify)
+      throws Exception {
+    restore(changeId, by, emailStrategy, notify, null);
+  }
+
+  private void restore(
+      String changeId,
+      TestAccount by,
+      EmailStrategy emailStrategy,
+      @Nullable NotifyHandling notify,
+      @Nullable ImmutableMap<RecipientType, NotifyInfo> notifyDetails)
+      throws Exception {
     setEmailStrategy(by, emailStrategy);
     requestScopeOperations.setApiUser(by.id());
-    gApi.changes().id(changeId).restore();
+    RestoreInput in = new RestoreInput();
+    if (notify != null) {
+      in.notify = notify;
+    }
+    if (notifyDetails != null) {
+      in.notifyDetails = notifyDetails;
+    }
+    gApi.changes().id(changeId).restore(in);
   }
 
   /*

@@ -15,7 +15,10 @@
 package com.google.gerrit.extensions.api.changes;
 
 import com.google.gerrit.extensions.restapi.DefaultInput;
+import java.util.Map;
 
 public class RestoreInput {
   @DefaultInput public String message;
+  public NotifyHandling notify;
+  public Map<RecipientType, NotifyInfo> notifyDetails;
 }

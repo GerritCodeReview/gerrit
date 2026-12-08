@@ -50,6 +50,16 @@ public class ChangeRestored {
 
   public void fire(
       ChangeData changeData, PatchSet ps, AccountState restorer, String reason, Instant when) {
+    fire(changeData, ps, restorer, reason, when, NotifyHandling.ALL);
+  }
+
+  public void fire(
+      ChangeData changeData,
+      PatchSet ps,
+      AccountState restorer,
+      String reason,
+      Instant when,
+      NotifyHandling notifyHandling) {
     if (listeners.isEmpty()) {
       return;
     }
@@ -60,7 +70,8 @@ public class ChangeRestored {
               util.revisionInfo(changeData.project(), ps),
               util.accountInfo(restorer),
               reason,
-              when);
+              when,
+              notifyHandling);
       listeners.runEach(l -> l.onChangeRestored(event));
     } catch (PatchListObjectTooLargeException e) {
       logger.atWarning().log("Couldn't fire event: %s", e.getMessage());
@@ -76,15 +87,16 @@ public class ChangeRestored {
   /** Event to be fired when a change has been restored. */
   private static class Event extends AbstractRevisionEvent implements ChangeRestoredListener.Event {
 
-    private String reason;
+    private final String reason;
 
     Event(
         ChangeInfo change,
         RevisionInfo revision,
         AccountInfo restorer,
         String reason,
-        Instant when) {
-      super(change, revision, restorer, when, NotifyHandling.ALL);
+        Instant when,
+        NotifyHandling notifyHandling) {
+      super(change, revision, restorer, when, notifyHandling);
       this.reason = reason;
     }
 

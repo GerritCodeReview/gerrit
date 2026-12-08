@@ -14,6 +14,7 @@
 
 package com.google.gerrit.server.restapi.change;
 
+import static com.google.common.base.MoreObjects.firstNonNull;
 import static com.google.gerrit.server.mail.EmailFactories.CHANGE_RESTORED;
 import static com.google.gerrit.server.project.ProjectCache.illegalState;
 import static com.google.gerrit.server.update.context.RefUpdateContext.RefUpdateType.CHANGE_MODIFICATION;
@@ -23,6 +24,7 @@ import com.google.common.flogger.FluentLogger;
 import com.google.gerrit.entities.Change;
 import com.google.gerrit.entities.Change.Status;
 import com.google.gerrit.entities.PatchSet;
+import com.google.gerrit.extensions.api.changes.NotifyHandling;
 import com.google.gerrit.extensions.api.changes.RestoreInput;
 import com.google.gerrit.extensions.common.ChangeInfo;
 import com.google.gerrit.extensions.restapi.ResourceConflictException;
@@ -35,6 +37,7 @@ import com.google.gerrit.server.ChangeUtil;
 import com.google.gerrit.server.PatchSetUtil;
 import com.google.gerrit.server.change.ChangeJson;
 import com.google.gerrit.server.change.ChangeResource;
+import com.google.gerrit.server.change.NotifyResolver;
 import com.google.gerrit.server.extensions.events.ChangeRestored;
 import com.google.gerrit.server.mail.EmailFactories;
 import com.google.gerrit.server.mail.send.ChangeEmail;
@@ -55,6 +58,7 @@ import com.google.gerrit.server.util.time.TimeUtil;
 import com.google.inject.Inject;
 import com.google.inject.Singleton;
 import java.io.IOException;
+import org.eclipse.jgit.errors.ConfigInvalidException;
 
 @Singleton
 public class Restore
@@ -69,6 +73,7 @@ public class Restore
   private final ChangeRestored changeRestored;
   private final ProjectCache projectCache;
   private final MessageIdGenerator messageIdGenerator;
+  private final NotifyResolver notifyResolver;
 
   @Inject
   Restore(
@@ -79,7 +84,8 @@ public class Restore
       PatchSetUtil psUtil,
       ChangeRestored changeRestored,
       ProjectCache projectCache,
-      MessageIdGenerator messageIdGenerator) {
+      MessageIdGenerator messageIdGenerator,
+      NotifyResolver notifyResolver) {
     this.updateFactory = updateFactory;
     this.emailFactories = emailFactories;
     this.json = json;
@@ -88,11 +94,16 @@ public class Restore
     this.changeRestored = changeRestored;
     this.projectCache = projectCache;
     this.messageIdGenerator = messageIdGenerator;
+    this.notifyResolver = notifyResolver;
   }
 
   @Override
   public Response<ChangeInfo> apply(ChangeResource rsrc, RestoreInput input)
-      throws RestApiException, UpdateException, PermissionBackendException, IOException {
+      throws RestApiException,
+          UpdateException,
+          PermissionBackendException,
+          IOException,
+          ConfigInvalidException {
     // Not allowed to restore if the current patch set is locked.
     psUtil.checkPatchSetNotLocked(rsrc.getNotes());
 
@@ -108,10 +119,13 @@ public class Restore
       input = new RestoreInput();
     }
 
+    NotifyResolver.Result notify =
+        notifyResolver.resolve(firstNonNull(input.notify, NotifyHandling.ALL), input.notifyDetails);
     Op op = new Op(input);
     try (RefUpdateContext ctx = RefUpdateContext.open(CHANGE_MODIFICATION)) {
       try (BatchUpdate u =
           updateFactory.create(rsrc.getChange().getProject(), rsrc.getUser(), TimeUtil.now())) {
+        u.setNotify(notify);
         u.addOp(rsrc.getId(), op).execute();
       }
       return Response.ok(json.noOptions().format(op.change));
@@ -158,6 +172,7 @@ public class Restore
 
     @Override
     public void postUpdate(PostUpdateContext ctx) {
+      NotifyResolver.Result notify = ctx.getNotify(change.getId());
       try {
         ChangeEmail changeEmail =
             emailFactories.createChangeEmail(
@@ -166,6 +181,7 @@ public class Restore
         OutgoingEmail outgoingEmail =
             emailFactories.createOutgoingEmail(CHANGE_RESTORED, changeEmail);
         outgoingEmail.setFrom(ctx.getAccountId());
+        outgoingEmail.setNotify(notify);
         outgoingEmail.setMessageId(
             messageIdGenerator.fromChangeUpdate(ctx.getRepoView(), change.currentPatchSetId()));
         outgoingEmail.send();
@@ -177,7 +193,8 @@ public class Restore
           patchSet,
           ctx.getAccount(),
           Strings.emptyToNull(input.message),
-          ctx.getWhen());
+          ctx.getWhen(),
+          notify.handling());
     }
   }
 

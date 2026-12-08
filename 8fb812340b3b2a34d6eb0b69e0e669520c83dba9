@@ -54,6 +54,24 @@
       "serverId": "173816e5-2b9a-37c3-8a2e-48639d4f1153"
     },
     {
+      "unresolved": false,
+      "key": {
+        "uuid": "0eb4ccea_b0f15455",
+        "filename": "java/com/google/gerrit/entities/BooleanProjectConfig.java",
+        "patchSetId": 8
+      },
+      "lineNbr": 47,
+      "author": {
+        "id": 1011323
+      },
+      "writtenOn": "2026-12-08T06:56:13Z",
+      "side": 1,
+      "message": "Done.\n\nAdded REQUIRE_WRITE_CHANGE to the ALL_VALUES_SET round-trip fixture in ProjectSerializerTest, matching I6d0fff4c6a. roundTrip now serializes and deserializes the new boolean and asserts equality.\n\nProjectSerializer handles booleans generically (each configured entry is written by name() and read back by valueOf), so this covers the new value with no serializer change.\n\nThe old-deserialiser-on-new-data path needs no separate test: as noted above, deserialize filters incoming keys against the running binary\u0027s BooleanProjectConfig.values(), so an older binary skips the unknown requireWriteChange key and treats it as unset.",
+      "parentUuid": "bfc9d262_aaabc2ce",
+      "revId": "8fb812340b3b2a34d6eb0b69e0e669520c83dba9",
+      "serverId": "173816e5-2b9a-37c3-8a2e-48639d4f1153"
+    },
+    {
       "unresolved": true,
       "key": {
         "uuid": "f3fbc71d_53541ac4",

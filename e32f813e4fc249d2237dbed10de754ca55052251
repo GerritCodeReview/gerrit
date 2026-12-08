@@ -41,6 +41,30 @@
       "serverId": "173816e5-2b9a-37c3-8a2e-48639d4f1153"
     },
     {
+      "unresolved": false,
+      "key": {
+        "uuid": "d865e2a4_ffc20498",
+        "filename": "Documentation/access-control.txt",
+        "patchSetId": 10
+      },
+      "lineNbr": 1009,
+      "author": {
+        "id": 1011323
+      },
+      "writtenOn": "2026-12-08T06:17:05Z",
+      "side": 1,
+      "message": "Done",
+      "parentUuid": "05838abf_4dac081d",
+      "range": {
+        "startLine": 1009,
+        "startChar": 45,
+        "endLine": 1009,
+        "endChar": 51
+      },
+      "revId": "e32f813e4fc249d2237dbed10de754ca55052251",
+      "serverId": "173816e5-2b9a-37c3-8a2e-48639d4f1153"
+    },
+    {
       "unresolved": true,
       "key": {
         "uuid": "05bc3215_7f456363",
@@ -54,6 +78,30 @@
       "writtenOn": "2026-11-30T14:16:12Z",
       "side": 1,
       "message": "This list is incomplete: let\u0027s not make any examples as they risk being read as _only in these cases_. All modifications are blocked.",
+      "range": {
+        "startLine": 1010,
+        "startChar": 0,
+        "endLine": 1010,
+        "endChar": 47
+      },
+      "revId": "e32f813e4fc249d2237dbed10de754ca55052251",
+      "serverId": "173816e5-2b9a-37c3-8a2e-48639d4f1153"
+    },
+    {
+      "unresolved": false,
+      "key": {
+        "uuid": "8c02a75a_bd8a5ab3",
+        "filename": "Documentation/access-control.txt",
+        "patchSetId": 10
+      },
+      "lineNbr": 1010,
+      "author": {
+        "id": 1011323
+      },
+      "writtenOn": "2026-12-08T06:17:05Z",
+      "side": 1,
+      "message": "Done",
+      "parentUuid": "05bc3215_7f456363",
       "range": {
         "startLine": 1010,
         "startChar": 0,
@@ -87,6 +135,30 @@
       "serverId": "173816e5-2b9a-37c3-8a2e-48639d4f1153"
     },
     {
+      "unresolved": false,
+      "key": {
+        "uuid": "32a96756_d44b203d",
+        "filename": "Documentation/access-control.txt",
+        "patchSetId": 10
+      },
+      "lineNbr": 1013,
+      "author": {
+        "id": 1011323
+      },
+      "writtenOn": "2026-12-08T06:17:05Z",
+      "side": 1,
+      "message": "Done",
+      "parentUuid": "908f1781_8fac022d",
+      "range": {
+        "startLine": 1011,
+        "startChar": 26,
+        "endLine": 1013,
+        "endChar": 11
+      },
+      "revId": "e32f813e4fc249d2237dbed10de754ca55052251",
+      "serverId": "173816e5-2b9a-37c3-8a2e-48639d4f1153"
+    },
+    {
       "unresolved": true,
       "key": {
         "uuid": "5d3297fd_e381df4f",
@@ -110,6 +182,30 @@
       "serverId": "173816e5-2b9a-37c3-8a2e-48639d4f1153"
     },
     {
+      "unresolved": false,
+      "key": {
+        "uuid": "32f4334c_facea918",
+        "filename": "Documentation/access-control.txt",
+        "patchSetId": 10
+      },
+      "lineNbr": 1018,
+      "author": {
+        "id": 1011323
+      },
+      "writtenOn": "2026-12-08T06:17:05Z",
+      "side": 1,
+      "message": "Done",
+      "parentUuid": "5d3297fd_e381df4f",
+      "range": {
+        "startLine": 1018,
+        "startChar": 0,
+        "endLine": 1018,
+        "endChar": 14
+      },
+      "revId": "e32f813e4fc249d2237dbed10de754ca55052251",
+      "serverId": "173816e5-2b9a-37c3-8a2e-48639d4f1153"
+    },
+    {
       "unresolved": true,
       "key": {
         "uuid": "4f1de7c8_55407b1f",
@@ -123,6 +219,30 @@
       "writtenOn": "2026-11-30T14:16:12Z",
       "side": 1,
       "message": "I disagree with this complex logic: if a project is configured to require the write change permission, I would expect the ACLs to be respected without these _shortcuts_.",
+      "range": {
+        "startLine": 239,
+        "startChar": 0,
+        "endLine": 243,
+        "endChar": 36
+      },
+      "revId": "e32f813e4fc249d2237dbed10de754ca55052251",
+      "serverId": "173816e5-2b9a-37c3-8a2e-48639d4f1153"
+    },
+    {
+      "unresolved": false,
+      "key": {
+        "uuid": "ae128a73_cfd5a9bd",
+        "filename": "java/com/google/gerrit/server/permissions/AbstractChangeControl.java",
+        "patchSetId": 10
+      },
+      "lineNbr": 243,
+      "author": {
+        "id": 1011323
+      },
+      "writtenOn": "2026-12-08T06:17:05Z",
+      "side": 1,
+      "message": "Done",
+      "parentUuid": "4f1de7c8_55407b1f",
       "range": {
         "startLine": 239,
         "startChar": 0,

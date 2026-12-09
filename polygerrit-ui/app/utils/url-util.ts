@@ -12,10 +12,15 @@ import {
 } from '../types/common';
 import {AuthType, ChangeInfo} from '../api/rest-api';
 
-export function getBaseUrl(): string {
-  // window is not defined in service worker, therefore no CANONICAL_PATH
-  if (typeof window === 'undefined') return '';
-  return self.CANONICAL_PATH || '';
+export function getBaseUrl(
+  scope: Window | ServiceWorkerGlobalScope = self
+): string {
+  if ('registration' in scope) {
+    return new URL(scope.registration.scope).pathname.replace(/\/$/, '');
+  } else if (typeof scope === 'undefined') {
+    return '';
+  }
+  return scope.CANONICAL_PATH || '';
 }
 
 export function getDocUrl(docsBaseUrl: string, relativeUrl: string): string {

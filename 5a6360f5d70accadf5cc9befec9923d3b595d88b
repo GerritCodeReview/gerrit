@@ -1,5 +1,23 @@
 {
-  "comments": [],
+  "comments": [
+    {
+      "unresolved": false,
+      "key": {
+        "uuid": "c052fc0b_13cf7cf0",
+        "filename": "/PATCHSET_LEVEL",
+        "patchSetId": 2
+      },
+      "lineNbr": 0,
+      "author": {
+        "id": 1029953
+      },
+      "writtenOn": "2026-12-09T15:04:32Z",
+      "side": 1,
+      "message": "Could this be backported to 3.13? Seems wikimedia has an issue https://phabricator.wikimedia.org/T447814",
+      "revId": "5a6360f5d70accadf5cc9befec9923d3b595d88b",
+      "serverId": "173816e5-2b9a-37c3-8a2e-48639d4f1153"
+    }
+  ],
   "submitRequirementResults": [
     {
       "submitRequirement": {

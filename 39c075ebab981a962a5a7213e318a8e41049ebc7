@@ -22,6 +22,30 @@
       },
       "revId": "39c075ebab981a962a5a7213e318a8e41049ebc7",
       "serverId": "173816e5-2b9a-37c3-8a2e-48639d4f1153"
+    },
+    {
+      "unresolved": false,
+      "key": {
+        "uuid": "35dc0717_27e1c176",
+        "filename": "polygerrit-ui/app/utils/url-util.ts",
+        "patchSetId": 3
+      },
+      "lineNbr": 16,
+      "author": {
+        "id": 1029953
+      },
+      "writtenOn": "2026-12-09T22:22:32Z",
+      "side": 1,
+      "message": "I prefer to keep `\u0027registration\u0027 in scope` but i\u0027ve addressed your other feedback, thanks!",
+      "parentUuid": "fad55602_8ad4c19d",
+      "range": {
+        "startLine": 16,
+        "startChar": 0,
+        "endLine": 16,
+        "endChar": 49
+      },
+      "revId": "39c075ebab981a962a5a7213e318a8e41049ebc7",
+      "serverId": "173816e5-2b9a-37c3-8a2e-48639d4f1153"
     }
   ]
 }

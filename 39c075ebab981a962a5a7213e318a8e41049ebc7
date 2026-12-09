@@ -1,0 +1,27 @@
+{
+  "comments": [
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "fad55602_8ad4c19d",
+        "filename": "polygerrit-ui/app/utils/url-util.ts",
+        "patchSetId": 3
+      },
+      "lineNbr": 16,
+      "author": {
+        "id": 1010788
+      },
+      "writtenOn": "2026-12-09T22:01:05Z",
+      "side": 1,
+      "message": "I don\u0027t think you need to add a `scope` parameter? It is never used in the child changes, and you can access self directly?\n\nInstead of checking whether `registration` is in the given scope, maybe you could check whether `self` is a service worker:\n```\nif (typeof self !\u003d\u003d \u0027undefined\u0027 \u0026\u0026 self instanceof ServiceWorkerGlobalScope) {\n  const scope \u003d self.registration?.scope || \u0027\u0027\n  return new URL(scope).pathname.replace(/\\/$/, \u0027\u0027);\n}\n```\n\nAnd leave the rest unchanged:\n```\nif (typeof window \u003d\u003d\u003d \u0027undefined) return \u0027\u0027;\n\nreturn self.CANONICAL_PATH || \u0027\u0027;\n```",
+      "range": {
+        "startLine": 16,
+        "startChar": 0,
+        "endLine": 16,
+        "endChar": 49
+      },
+      "revId": "39c075ebab981a962a5a7213e318a8e41049ebc7",
+      "serverId": "173816e5-2b9a-37c3-8a2e-48639d4f1153"
+    }
+  ]
+}

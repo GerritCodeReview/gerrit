@@ -19,6 +19,7 @@ import {
 import {createDashboardUrl, DashboardType} from '../models/views/dashboard';
 import {createChangeUrl} from '../models/views/change';
 import {noAwait} from '../utils/async-util';
+import {getBaseUrl} from '../utils/url-util';
 
 export class ServiceWorker {
   constructor(
@@ -131,7 +132,7 @@ export class ServiceWorker {
     // User can have different service workers for different origins/hosts.
     // TODO(milutin): Check if this works properly with getBaseUrl()
     const data = {url: `${self.location.origin}${changeUrl}`};
-    const icon = `${self.location.origin}/favicon.ico`;
+    const icon = `${self.location.origin}${getBaseUrl()}/favicon.ico`;
     this.ctx.registration.showNotification(change.subject, {
       body,
       data,
@@ -144,7 +145,7 @@ export class ServiceWorker {
     const title = `You are in the attention set for ${numOfChangesToNotifyAbout} new changes.`;
     const dashboardUrl = createDashboardUrl({type: DashboardType.USER});
     const data = {url: `${self.location.origin}${dashboardUrl}`};
-    const icon = `${self.location.origin}/favicon.ico`;
+    const icon = `${self.location.origin}${getBaseUrl()}/favicon.ico`;
     this.ctx.registration.showNotification(title, {data, icon});
     this.sendReport(`notify about ${numOfChangesToNotifyAbout} changes`);
   }
@@ -175,7 +176,7 @@ export class ServiceWorker {
   async getLatestAttentionSetChanges(): Promise<ParsedChangeInfo[]> {
     // TODO(milutin): Implement more generic query builder
     const response = await fetch(
-      '/changes/?O=1000081&S=0&n=25&q=attention%3Aself'
+      `${getBaseUrl()}/changes/?O=1000081&S=0&n=25&q=attention%3Aself`
     );
 
     try {

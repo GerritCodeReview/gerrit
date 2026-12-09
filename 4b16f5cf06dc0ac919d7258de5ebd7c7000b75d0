@@ -125,6 +125,24 @@
       "serverId": "173816e5-2b9a-37c3-8a2e-48639d4f1153"
     },
     {
+      "unresolved": false,
+      "key": {
+        "uuid": "d6b49df6_ee0b7719",
+        "filename": "/PATCHSET_LEVEL",
+        "patchSetId": 5
+      },
+      "lineNbr": 0,
+      "author": {
+        "id": 1011323
+      },
+      "writtenOn": "2026-12-09T21:59:46Z",
+      "side": 1,
+      "message": "Done. I\u0027ve added it as a small follow-up.\n\n`change.requireWriteChangeMessage` is an optional per-project string shown when `change.requireWriteChange` is enabled and the user lacks the `Write Change` permission.",
+      "parentUuid": "2cab85ec_fb6ed068",
+      "revId": "4b16f5cf06dc0ac919d7258de5ebd7c7000b75d0",
+      "serverId": "173816e5-2b9a-37c3-8a2e-48639d4f1153"
+    },
+    {
       "unresolved": true,
       "key": {
         "uuid": "4e05f5f2_8a640d8b",

@@ -79,10 +79,12 @@ export class ServiceWorkerInstaller extends Model<ServiceWorkerInstallerState> {
           prefs.allow_browser_notifications;
         if (this.initialized) {
           // flag can disable notifications similar to user setting
-          navigator.serviceWorker.controller?.postMessage({
-            type: ServiceWorkerMessageType.USER_PREFERENCE_CHANGE,
-            allowBrowserNotificationsPreference:
-              this.allowBrowserNotificationsPreference,
+          navigator.serviceWorker.ready.then(registration => {
+            registration.active?.postMessage({
+              type: ServiceWorkerMessageType.USER_PREFERENCE_CHANGE,
+              allowBrowserNotificationsPreference:
+                this.allowBrowserNotificationsPreference,
+            });
           });
         }
       }
@@ -163,7 +165,9 @@ export class ServiceWorkerInstaller extends Model<ServiceWorkerInstallerState> {
   startTriggerTimer() {
     setTimeout(() => {
       this.startTriggerTimer();
-      navigator.serviceWorker.controller?.postMessage({
+
+      const registration = await navigator.serviceWorker.ready;
+      registration.active?.postMessage({
         type: ServiceWorkerMessageType.TRIGGER_NOTIFICATIONS,
         account: this.account,
       });

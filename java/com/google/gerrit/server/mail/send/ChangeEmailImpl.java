@@ -42,6 +42,9 @@ import com.google.gerrit.extensions.api.changes.RecipientType;
 import com.google.gerrit.extensions.client.GeneralPreferencesInfo.EmailStrategy;
 import com.google.gerrit.mail.MailHeader;
 import com.google.gerrit.server.account.AccountState;
+import com.google.gerrit.server.logging.Metadata;
+import com.google.gerrit.server.logging.TraceContext;
+import com.google.gerrit.server.logging.TraceContext.TraceTimer;
 import com.google.gerrit.server.mail.send.ProjectWatch.Watchers;
 import com.google.gerrit.server.mail.send.ProjectWatch.Watchers.WatcherList;
 import com.google.gerrit.server.notedb.ReviewerStateInternal;
@@ -587,8 +590,15 @@ public class ChangeEmailImpl implements ChangeEmail {
   protected void addChangeRelatedSoyParams() {
     // diffLines is the structured diff format for HTML emails.
     // unifiedDiff is textual diff for plaintext emails.
-    email.addSoyParam("diffLines", ChangeEmail.getDiffTemplateData(getUnifiedDiff().trim()));
-    email.addSoyEmailDataParam("unifiedDiff", getUnifiedDiff());
+    // The templates only show the diff if includeDiff is set; formatting it can be expensive.
+    if (getIncludeDiff()) {
+      String unifiedDiff = getUnifiedDiff();
+      email.addSoyParam("diffLines", ChangeEmail.getDiffTemplateData(unifiedDiff.trim()));
+      email.addSoyEmailDataParam("unifiedDiff", unifiedDiff);
+    } else {
+      email.addSoyParam("diffLines", ImmutableList.of());
+      email.addSoyEmailDataParam("unifiedDiff", "");
+    }
     email.addSoyEmailDataParam("includeDiff", getIncludeDiff());
 
     // changeDetail - is a plaintext summary of the change (message, files, delta)
@@ -714,6 +724,18 @@ public class ChangeEmailImpl implements ChangeEmail {
   /** Show patch set as unified difference. */
   @Override
   public String getUnifiedDiff() {
+    try (TraceTimer timer =
+        TraceContext.newTimer(
+            "Format unified diff for email",
+            Metadata.builder()
+                .projectName(change.getProject().get())
+                .changeId(change.getId().get())
+                .build())) {
+      return formatUnifiedDiff();
+    }
+  }
+
+  private String formatUnifiedDiff() {
     Map<String, FileDiffOutput> modifiedFiles;
     modifiedFiles = listModifiedFiles();
     if (modifiedFiles.isEmpty()) {

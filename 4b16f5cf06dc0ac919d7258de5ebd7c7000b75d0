@@ -109,6 +109,24 @@
     {
       "unresolved": true,
       "key": {
+        "uuid": "2cab85ec_fb6ed068",
+        "filename": "/PATCHSET_LEVEL",
+        "patchSetId": 5
+      },
+      "lineNbr": 0,
+      "author": {
+        "id": 1002666
+      },
+      "writtenOn": "2026-12-09T04:32:54Z",
+      "side": 1,
+      "message": "Agreed on minimal. We need something informative enough that this doesn\u0027t feel like a bug to users when enabled, but it doesn\u0027t need to be a super polished flow. Would an admin-configurable `project.config` key with a string value containing the \"rejection message\" be small enough to fit into this? We can have a default, then either a server admin can override at All-Projects, or individual repos can override the message (or both).",
+      "parentUuid": "0639ed10_45753cae",
+      "revId": "4b16f5cf06dc0ac919d7258de5ebd7c7000b75d0",
+      "serverId": "173816e5-2b9a-37c3-8a2e-48639d4f1153"
+    },
+    {
+      "unresolved": true,
+      "key": {
         "uuid": "4e05f5f2_8a640d8b",
         "filename": "java/com/google/gerrit/server/edit/ChangeEditModifier.java",
         "patchSetId": 5

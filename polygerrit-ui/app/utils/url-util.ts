@@ -17,6 +17,16 @@ export function getBaseUrl(): string {
   if (typeof window === 'undefined') return '';
   return self.CANONICAL_PATH || '';
 }
+export function getBaseUrl(
+  scope: Window | ServiceWorkerGlobalScope = self
+): string {
+  if ('registration' in scope) {
+    return new URL(scope.registration.scope).pathname.replace(/\/$/, '');
+  } else if (typeof scope === 'undefined') {
+    return '';
+  }
+  return scope.CANONICAL_PATH || '';
+}
 
 export function getDocUrl(docsBaseUrl: string, relativeUrl: string): string {
   if (docsBaseUrl.endsWith('/')) {

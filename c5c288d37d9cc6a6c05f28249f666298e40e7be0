@@ -1,0 +1,72 @@
+{
+  "comments": [
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "3f0d5f61_f13406ad",
+        "filename": "java/com/google/gerrit/server/ioutil/RegexCompiler.java",
+        "patchSetId": 1
+      },
+      "lineNbr": 38,
+      "author": {
+        "id": 3255163
+      },
+      "writtenOn": "2026-12-09T10:28:20Z",
+      "side": 1,
+      "message": "Parsing isn\u0027t the whole check. `new RegExp(\"\u003cfoo\u003e\")` parses fine, and only `toAutomaton()` throws `\u0027foo\u0027 not found`. So `file:^\u003cfoo\u003e` is no longer a `QueryParseException` at parse time. It throws `IllegalArgumentException` from `match()` instead, and `SubmitRequirementsEvaluatorImpl.evaluateExpression` only catches `QueryParseException`. Such an SR also passes the project.config validation now. Could `validate` reject `getIdentifiers()` too?",
+      "range": {
+        "startLine": 36,
+        "startChar": 0,
+        "endLine": 38,
+        "endChar": 3
+      },
+      "fixSuggestions": [
+        {
+          "fixId": "d1815c90_9b45b716",
+          "description": "Also reject named automata in validate(), mirroring the error toAutomaton() would throw",
+          "replacements": [
+            {
+              "path": "java/com/google/gerrit/server/ioutil/RegexCompiler.java",
+              "range": {
+                "startLine": 19,
+                "startChar": 0,
+                "endLine": 19,
+                "endChar": 33
+              },
+              "replacement": "import dk.brics.automaton.RegExp;\nimport java.util.Set;"
+            },
+            {
+              "path": "java/com/google/gerrit/server/ioutil/RegexCompiler.java",
+              "range": {
+                "startLine": 36,
+                "startChar": 0,
+                "endLine": 38,
+                "endChar": 3
+              },
+              "replacement": "  default void validate(String pattern) {\n    // toAutomaton() also fails on named automata like \u003cname\u003e, which parse fine.\n    Set\u003cString\u003e names \u003d new RegExp(pattern).getIdentifiers();\n    if (!names.isEmpty()) {\n      throw new IllegalArgumentException(\"\u0027\" + names.iterator().next() + \"\u0027 not found\");\n    }\n  }"
+            }
+          ]
+        }
+      ],
+      "revId": "c5c288d37d9cc6a6c05f28249f666298e40e7be0",
+      "serverId": "173816e5-2b9a-37c3-8a2e-48639d4f1153"
+    },
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "9321768b_e5a00b94",
+        "filename": "java/com/google/gerrit/server/query/change/RegexPathPredicate.java",
+        "patchSetId": 1
+      },
+      "lineNbr": 44,
+      "author": {
+        "id": 3255163
+      },
+      "writtenOn": "2026-12-09T10:28:20Z",
+      "side": 1,
+      "message": "The point of this change is that the constructor no longer builds the automaton and match() builds it once. RegexPathPredicateTest wasn\u0027t touched, though. Could you add a test with a counting/mock RegexCompiler that checks toAutomaton() isn\u0027t called in the constructor and is called only once across several match() calls?",
+      "revId": "c5c288d37d9cc6a6c05f28249f666298e40e7be0",
+      "serverId": "173816e5-2b9a-37c3-8a2e-48639d4f1153"
+    }
+  ]
+}

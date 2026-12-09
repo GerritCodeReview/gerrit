@@ -13,6 +13,12 @@ import {ServiceWorker} from './service-worker-class';
  */
 const ctx = self as {} as ServiceWorkerGlobalScope;
 
+// Take control of existing clients immediately so that the application
+// can send notification messages without requiring a page reload.
+ctx.addEventListener('activate', event => {
+  event.waitUntil(ctx.clients.claim());
+});
+
 /** Singleton instance */
 const serviceWorker = new ServiceWorker(ctx);
 serviceWorker.init();

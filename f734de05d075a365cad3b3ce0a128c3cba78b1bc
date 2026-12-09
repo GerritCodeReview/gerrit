@@ -1,0 +1,65 @@
+{
+  "comments": [
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "5e055565_32bda2bf",
+        "filename": "java/com/google/gerrit/server/submit/RebaseSubmitStrategy.java",
+        "patchSetId": 20
+      },
+      "lineNbr": 377,
+      "author": {
+        "id": 3255163
+      },
+      "writtenOn": "2026-12-09T10:29:21Z",
+      "side": 1,
+      "message": "If a middle ancestor is merged but its rebased commit isn\u0027t in `target`, this returns OTHER and the walk stops. Example: stack P \u003c- C \u003c- D, P submitted, X created on the tip with P\u0027, then C submitted. Now `conflicts:D` lists X (and P), but evaluated before C was submitted it was clean, and the conflicts cache keeps whichever came first. Could we keep walking when the merged commit differs from the walked one (i.e. it was rebased)? Then the result doesn\u0027t depend on C\u0027s state.",
+      "range": {
+        "startLine": 369,
+        "startChar": 0,
+        "endLine": 377,
+        "endChar": 5
+      },
+      "fixSuggestions": [
+        {
+          "fixId": "da06b1e6_f50d803b",
+          "description": "Keep walking past an ancestor that was rebased on submit but whose new commit is not in target",
+          "replacements": [
+            {
+              "path": "java/com/google/gerrit/server/submit/RebaseSubmitStrategy.java",
+              "range": {
+                "startLine": 321,
+                "startChar": 0,
+                "endLine": 321,
+                "endChar": 76
+              },
+              "replacement": "          switch (getAncestorState(rw, cd, args.destBranch, parent, targetCommit)) {"
+            },
+            {
+              "path": "java/com/google/gerrit/server/submit/RebaseSubmitStrategy.java",
+              "range": {
+                "startLine": 357,
+                "startChar": 0,
+                "endLine": 358,
+                "endChar": 97
+              },
+              "replacement": "  private static AncestorState getAncestorState(\n      RevWalk rw, ChangeData cd, BranchNameKey destBranch, RevCommit commit, RevCommit target)\n      throws IOException {"
+            },
+            {
+              "path": "java/com/google/gerrit/server/submit/RebaseSubmitStrategy.java",
+              "range": {
+                "startLine": 372,
+                "startChar": 0,
+                "endLine": 375,
+                "endChar": 7
+              },
+              "replacement": "        if (rw.isMergedInto(mergedCommit, target)) {\n          return AncestorState.MERGED_INTO_TARGET;\n        }\n        // Rebased on submit after target was created: keep walking, so that the result does not\n        // depend on whether this ancestor has been submitted yet.\n        if (!mergedCommit.equals(commit)) {\n          return AncestorState.UNMERGED;\n        }\n      }"
+            }
+          ]
+        }
+      ],
+      "revId": "f734de05d075a365cad3b3ce0a128c3cba78b1bc",
+      "serverId": "173816e5-2b9a-37c3-8a2e-48639d4f1153"
+    }
+  ]
+}

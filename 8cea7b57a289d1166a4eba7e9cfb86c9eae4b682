@@ -1,0 +1,38 @@
+{
+  "comments": [
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "ee58fde5_09755427",
+        "filename": "java/com/google/gerrit/server/approval/ApprovalsUtil.java",
+        "patchSetId": 1
+      },
+      "lineNbr": 407,
+      "author": {
+        "id": 1162625
+      },
+      "writtenOn": "2026-12-09T22:05:30Z",
+      "side": 1,
+      "message": "This makes correctness depend on call order: if a caller invokes this before `addApprovalsForNewPatchSet`, renewed votes silently show up as outdated again, and nothing catches it. Could we pass the renewed votes in explicitly (e.g. the label → value map), so the dependency is visible in the signature? If you\u0027d rather keep the signature, please at least add a comment in `ReplaceOp.updateChange` saying `addApprovalsForNewPatchSet` must run first.",
+      "revId": "8cea7b57a289d1166a4eba7e9cfb86c9eae4b682",
+      "serverId": "173816e5-2b9a-37c3-8a2e-48639d4f1153"
+    },
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "c2dddb97_dcba7b83",
+        "filename": "java/com/google/gerrit/server/approval/ApprovalsUtil.java",
+        "patchSetId": 1
+      },
+      "lineNbr": 419,
+      "author": {
+        "id": 1162625
+      },
+      "writtenOn": "2026-12-09T22:05:30Z",
+      "side": 1,
+      "message": "`Result.create` is annotated `@VisibleForTesting`, but this is production code. Could you either remove the annotation or add a small method on `Result`, e.g. `filterOutdatedApprovals(Predicate\u003cPatchSetApprovalData\u003e)`, and use that here instead of rebuilding the result?",
+      "revId": "8cea7b57a289d1166a4eba7e9cfb86c9eae4b682",
+      "serverId": "173816e5-2b9a-37c3-8a2e-48639d4f1153"
+    }
+  ]
+}

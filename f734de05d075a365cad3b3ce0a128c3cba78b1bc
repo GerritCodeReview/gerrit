@@ -60,6 +60,30 @@
       ],
       "revId": "f734de05d075a365cad3b3ce0a128c3cba78b1bc",
       "serverId": "173816e5-2b9a-37c3-8a2e-48639d4f1153"
+    },
+    {
+      "unresolved": false,
+      "key": {
+        "uuid": "1b515885_0ff354ad",
+        "filename": "java/com/google/gerrit/server/submit/RebaseSubmitStrategy.java",
+        "patchSetId": 20
+      },
+      "lineNbr": 377,
+      "author": {
+        "id": 1083706
+      },
+      "writtenOn": "2026-12-09T17:04:22Z",
+      "side": 1,
+      "message": "Fixed, thanks. I also added tests to cover this.",
+      "parentUuid": "5e055565_32bda2bf",
+      "range": {
+        "startLine": 369,
+        "startChar": 0,
+        "endLine": 377,
+        "endChar": 5
+      },
+      "revId": "f734de05d075a365cad3b3ce0a128c3cba78b1bc",
+      "serverId": "173816e5-2b9a-37c3-8a2e-48639d4f1153"
     }
   ]
 }

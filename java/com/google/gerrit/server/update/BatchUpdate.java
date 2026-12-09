@@ -77,6 +77,7 @@ import com.google.gerrit.server.permissions.PermissionBackend;
 import com.google.gerrit.server.permissions.PermissionBackendException;
 import com.google.gerrit.server.permissions.WriteChangePermission;
 import com.google.gerrit.server.project.ProjectCache;
+import com.google.gerrit.server.project.WriteChangeMessage;
 import com.google.gerrit.server.query.change.ChangeData;
 import com.google.gerrit.server.update.context.RefUpdateContext;
 import com.google.gerrit.server.update.context.RefUpdateContext.RefUpdateType;
@@ -307,6 +308,7 @@ public class BatchUpdate implements AutoCloseable {
   private final ServiceUserClassifier serviceUserClassifier;
   private final PermissionBackend permissionBackend;
   private final ProjectCache projectCache;
+  private final WriteChangeMessage writeChangeMessage;
 
   // Lazily resolved once per batch: whether change.requireWriteChange is set on this project.
   private Boolean requireWriteChange;
@@ -352,6 +354,7 @@ public class BatchUpdate implements AutoCloseable {
       AttentionSetObserver attentionSetObserver,
       PermissionBackend permissionBackend,
       ProjectCache projectCache,
+      WriteChangeMessage writeChangeMessage,
       @GerritServerConfig Config gerritConfig,
       @Assisted Project.NameKey project,
       @Assisted CurrentUser user,
@@ -371,6 +374,7 @@ public class BatchUpdate implements AutoCloseable {
     this.attentionSetObserver = attentionSetObserver;
     this.permissionBackend = permissionBackend;
     this.projectCache = projectCache;
+    this.writeChangeMessage = writeChangeMessage;
     this.project = project;
     this.user = user;
     this.when = when;
@@ -737,7 +741,10 @@ public class BatchUpdate implements AutoCloseable {
       return;
     }
     if (!isWriteAllowed(ctx)) {
-      throw new AuthException("writing to changes requires the Write Change permission");
+      throw new AuthException(
+          writeChangeMessage.denied(
+              projectCache.get(project).orElseThrow(illegalState(project)),
+              "writing to changes requires the Write Change permission"));
     }
   }
 

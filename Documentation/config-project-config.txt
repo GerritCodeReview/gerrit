@@ -491,6 +491,23 @@ A non-overridable, site-wide value can be forced from `gerrit.config` using the
 link:config-gerrit.html#repository.name.defaultConfig[`repository.name.defaultConfig`]
 mechanism, for example `change.requireWriteChange=forced`.
 
+[[change.requireWriteChangeMessage]]change.requireWriteChangeMessage::
++
+Optional message shown to users who are refused a change write because
+link:#change.requireWriteChange[`change.requireWriteChange`] is enabled and they
+lack the `Write Change` permission. Use it to tell contributors why the project
+is restricted and how to request access, for example by naming a contact or
+group. When unset (the default), the server's generic refusal message is shown,
+so enabling the message changes no behavior beyond the wording. It is shown for
+the common change writes such as comments, votes and submit. Some
+operation-specific checks, such as change edits, moves and bulk deletions, may
+show their own standard error instead.
++
+The value is resolved from the project up through its parents to `All-Projects`:
+the nearest project that sets a non-blank value wins, and a blank value
+inherits. Setting it on `All-Projects` provides a site-wide default that
+individual projects can override.
+
 [[commentlink-section]]
 === Commentlink section
 

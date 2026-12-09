@@ -181,6 +181,9 @@ public class ProjectConfig extends VersionedMetaData implements ValidationError.
 
   private static final String KEY_MAX_OBJECT_SIZE_LIMIT = "maxObjectSizeLimit";
 
+  private static final String CHANGE = "change";
+  private static final String KEY_REQUIRE_WRITE_CHANGE_MESSAGE = "requireWriteChangeMessage";
+
   private static final String SUBSCRIBE_SECTION = "allowSuperproject";
   private static final String SUBSCRIBE_MATCH_REFS = "matching";
   private static final String SUBSCRIBE_MULTI_MATCH_REFS = "all";
@@ -265,6 +268,7 @@ public class ProjectConfig extends VersionedMetaData implements ValidationError.
   private List<ValidationError> validationErrors;
   private ObjectId rulesId;
   private long maxObjectSizeLimit;
+  private String requireWriteChangeMessage;
   private Map<String, Config> pluginConfigs;
   private Map<String, Config> projectLevelConfigs;
   private boolean checkReceivedObjects;
@@ -655,6 +659,16 @@ public class ProjectConfig extends VersionedMetaData implements ValidationError.
     return maxObjectSizeLimit;
   }
 
+  /** Returns the configured Write Change denial message on this project, or null if unset. */
+  @Nullable
+  public String getRequireWriteChangeMessage() {
+    return requireWriteChangeMessage;
+  }
+
+  public void setRequireWriteChangeMessage(@Nullable String message) {
+    requireWriteChangeMessage = message;
+  }
+
   /** Returns the checkReceivedObjects for this project, default is true. */
   public boolean getCheckReceivedObjects() {
     return checkReceivedObjects;
@@ -753,6 +767,7 @@ public class ProjectConfig extends VersionedMetaData implements ValidationError.
     loadPluginSections(rc);
     loadProjectLevelConfigs();
     loadReceiveSection(rc);
+    loadChangeSection(rc);
     loadExtensionPanelSections(rc);
   }
 
@@ -1324,6 +1339,10 @@ public class ProjectConfig extends VersionedMetaData implements ValidationError.
     maxObjectSizeLimit = rc.getLong(RECEIVE, null, KEY_MAX_OBJECT_SIZE_LIMIT, 0);
   }
 
+  private void loadChangeSection(Config rc) {
+    requireWriteChangeMessage = rc.getString(CHANGE, null, KEY_REQUIRE_WRITE_CHANGE_MESSAGE);
+  }
+
   private void loadPluginSections(Config rc) {
     pluginConfigs = new HashMap<>();
     for (String plugin : rc.getSubsections(PLUGIN)) {
@@ -1416,6 +1435,8 @@ public class ProjectConfig extends VersionedMetaData implements ValidationError.
         null,
         KEY_MAX_OBJECT_SIZE_LIMIT,
         validMaxObjectSizeLimit(p.getMaxObjectSizeLimit()));
+
+    set(rc, CHANGE, null, KEY_REQUIRE_WRITE_CHANGE_MESSAGE, requireWriteChangeMessage);
 
     set(rc, SUBMIT, null, KEY_ACTION, p.getSubmitType(), DEFAULT_SUBMIT_TYPE);
 

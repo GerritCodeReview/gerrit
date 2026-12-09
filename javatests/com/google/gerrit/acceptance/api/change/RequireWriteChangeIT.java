@@ -1051,6 +1051,155 @@ public class RequireWriteChangeIT extends AbstractDaemonTest {
     assertThat(gApi.changes().id(r.getChangeId()).get().subject).isNotNull();
   }
 
+  @Test
+  public void configuredDenialMessageIsShownWhenEnabled() throws Exception {
+    PushOneCommit.Result r = createChange();
+    r.assertOkStatus();
+    setRequireWriteChangeMessage(project, "ask #gerrit-admins for Write Change");
+    enableRequireWriteChange(project);
+
+    requestScopeOperations.setApiUser(user.id());
+    AuthException thrown =
+        assertThrows(
+            AuthException.class,
+            () ->
+                gApi.changes()
+                    .id(r.getChangeId())
+                    .current()
+                    .review(new ReviewInput().message("blocked")));
+    assertThat(thrown).hasMessageThat().isEqualTo("ask #gerrit-admins for Write Change");
+  }
+
+  @Test
+  public void configuredDenialMessageInheritsFromParent() throws Exception {
+    Project.NameKey parent = projectOperations.newProject().create();
+    Project.NameKey child = projectOperations.newProject().parent(parent).create();
+    TestRepository<?> childRepo = cloneProject(child, user);
+    PushOneCommit.Result r = pushFactory.create(user.newIdent(), childRepo).to("refs/for/master");
+    r.assertOkStatus();
+    setRequireWriteChangeMessage(parent, "inherited write-access message");
+    enableRequireWriteChange(child);
+
+    requestScopeOperations.setApiUser(user.id());
+    AuthException thrown =
+        assertThrows(
+            AuthException.class,
+            () ->
+                gApi.changes()
+                    .id(r.getChangeId())
+                    .current()
+                    .review(new ReviewInput().message("blocked")));
+    assertThat(thrown).hasMessageThat().isEqualTo("inherited write-access message");
+  }
+
+  @Test
+  public void defaultDenialMessageWhenUnconfigured() throws Exception {
+    PushOneCommit.Result r = createChange();
+    r.assertOkStatus();
+    enableRequireWriteChange(project);
+
+    requestScopeOperations.setApiUser(user.id());
+    AuthException thrown =
+        assertThrows(
+            AuthException.class,
+            () ->
+                gApi.changes()
+                    .id(r.getChangeId())
+                    .current()
+                    .review(new ReviewInput().message("blocked")));
+    assertThat(thrown)
+        .hasMessageThat()
+        .isEqualTo("writing to changes requires the Write Change permission");
+  }
+
+  @Test
+  public void childMessageOverridesParentMessage() throws Exception {
+    Project.NameKey parent = projectOperations.newProject().create();
+    Project.NameKey child = projectOperations.newProject().parent(parent).create();
+    TestRepository<?> childRepo = cloneProject(child, user);
+    PushOneCommit.Result r = pushFactory.create(user.newIdent(), childRepo).to("refs/for/master");
+    r.assertOkStatus();
+    setRequireWriteChangeMessage(parent, "parent message");
+    setRequireWriteChangeMessage(child, "child message");
+    enableRequireWriteChange(child);
+
+    requestScopeOperations.setApiUser(user.id());
+    AuthException thrown =
+        assertThrows(
+            AuthException.class,
+            () ->
+                gApi.changes()
+                    .id(r.getChangeId())
+                    .current()
+                    .review(new ReviewInput().message("blocked")));
+    assertThat(thrown).hasMessageThat().isEqualTo("child message");
+  }
+
+  @Test
+  public void blankChildMessageInheritsParentMessage() throws Exception {
+    Project.NameKey parent = projectOperations.newProject().create();
+    Project.NameKey child = projectOperations.newProject().parent(parent).create();
+    TestRepository<?> childRepo = cloneProject(child, user);
+    PushOneCommit.Result r = pushFactory.create(user.newIdent(), childRepo).to("refs/for/master");
+    r.assertOkStatus();
+    setRequireWriteChangeMessage(parent, "parent message");
+    setRequireWriteChangeMessage(child, "   "); // blank inherits the parent value
+    enableRequireWriteChange(child);
+
+    requestScopeOperations.setApiUser(user.id());
+    AuthException thrown =
+        assertThrows(
+            AuthException.class,
+            () ->
+                gApi.changes()
+                    .id(r.getChangeId())
+                    .current()
+                    .review(new ReviewInput().message("blocked")));
+    assertThat(thrown).hasMessageThat().isEqualTo("parent message");
+  }
+
+  @Test
+  public void configuredDenialMessageReflectsFreshEdits() throws Exception {
+    PushOneCommit.Result r = createChange(); // owned by admin
+    r.assertOkStatus();
+    setRequireWriteChangeMessage(project, "first message");
+    enableRequireWriteChange(project);
+
+    requestScopeOperations.setApiUser(user.id());
+    assertThat(assertReviewRejected(r)).isEqualTo("first message");
+
+    // A replacement is picked up without a cache to invalidate.
+    requestScopeOperations.setApiUser(admin.id());
+    setRequireWriteChangeMessage(project, "second message");
+    requestScopeOperations.setApiUser(user.id());
+    assertThat(assertReviewRejected(r)).isEqualTo("second message");
+
+    // Removing the message falls back to the default.
+    requestScopeOperations.setApiUser(admin.id());
+    setRequireWriteChangeMessage(project, null);
+    requestScopeOperations.setApiUser(user.id());
+    assertThat(assertReviewRejected(r))
+        .isEqualTo("writing to changes requires the Write Change permission");
+  }
+
+  private String assertReviewRejected(PushOneCommit.Result r) {
+    return assertThrows(
+            AuthException.class,
+            () ->
+                gApi.changes()
+                    .id(r.getChangeId())
+                    .current()
+                    .review(new ReviewInput().message("blocked")))
+        .getMessage();
+  }
+
+  private void setRequireWriteChangeMessage(Project.NameKey name, String message) throws Exception {
+    try (ProjectConfigUpdate u = updateProject(name)) {
+      u.getConfig().setRequireWriteChangeMessage(message);
+      u.save();
+    }
+  }
+
   private void assertMessagePosted(String changeId, String text) throws Exception {
     boolean found = false;
     for (ChangeMessageInfo m :

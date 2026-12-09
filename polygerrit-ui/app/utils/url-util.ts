@@ -13,8 +13,13 @@ import {
 import {AuthType, ChangeInfo} from '../api/rest-api';
 
 export function getBaseUrl(): string {
-  // window is not defined in service worker, therefore no CANONICAL_PATH
+  if (typeof self !== 'undefined' && 'registration' in self) {
+    const registration = self.registration as ServiceWorkerRegistration;
+    return new URL(registration.scope).pathname.replace(/\/$/, '');
+  }
+
   if (typeof window === 'undefined') return '';
+
   return self.CANONICAL_PATH || '';
 }
 

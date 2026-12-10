@@ -18,6 +18,25 @@
       "serverId": "173816e5-2b9a-37c3-8a2e-48639d4f1153"
     },
     {
+      "unresolved": false,
+      "key": {
+        "uuid": "e53b8cc1_2ee2764c",
+        "filename": "/PATCHSET_LEVEL",
+        "patchSetId": 2
+      },
+      "lineNbr": 0,
+      "author": {
+        "id": 5365937
+      },
+      "writtenOn": "2026-12-10T20:15:28Z",
+      "side": 1,
+      "message": "Thanks for the pointers, all addressed. The grammar now follows the Emboss and GN pattern, which should make the import much simpler.",
+      "parentUuid": "93b6d0fc_6125879d",
+      "isAi": true,
+      "revId": "3d84cfea10c979d8a60e9d226493a52b9e50176e",
+      "serverId": "173816e5-2b9a-37c3-8a2e-48639d4f1153"
+    },
+    {
       "unresolved": true,
       "key": {
         "uuid": "95afcd2d_4840f5f5",
@@ -31,6 +50,25 @@
       "writtenOn": "2026-12-10T11:13:41Z",
       "side": 1,
       "message": "Custom Highlight.js grammars have recently moved out of `lib/highlightjs/` into `polygerrit-ui/app/utils/syntax-languages/` and are registered via `configureSyntaxLanguages()` in `polygerrit-ui/app/utils/syntax-languages-util.ts` (see https://gerrit-review.googlesource.com/c/gerrit/+/661723 and https://gerrit-review.googlesource.com/c/gerrit/+/662424).\n\nDownstream PolyGerrit consumers supply Highlight.js separately from `lib/highlightjs/`, so mapping `text/x-text-proto` -\u003e `textproto` in `gr-syntax-layer-worker.ts` without registering `textproto` in `syntax-worker.ts` causes `hljs.highlight(\"textproto\", ...)` to throw `Unknown language: \"textproto\"` there.\n\nPlease move this grammar to `polygerrit-ui/app/utils/syntax-languages/textproto.ts`, drop the `lib/highlightjs/*` changes (which also resolves the merge conflict, avoids triggering `Library-Compliance`, and matches the short `@license` header convention under `polygerrit-ui/app/`), add `C_NUMBER_MODE?: HighlightJSMode;` to `HighlightJS` in `polygerrit-ui/app/types/types.ts`, and register it in `polygerrit-ui/app/utils/syntax-languages-util.ts`:\n\n```ts\nif (!hljs.getLanguage(\u0027textproto\u0027)) {\n  hljs.registerLanguage(\u0027textproto\u0027, textprotoLanguage);\n}\n```",
+      "isAi": true,
+      "revId": "3d84cfea10c979d8a60e9d226493a52b9e50176e",
+      "serverId": "173816e5-2b9a-37c3-8a2e-48639d4f1153"
+    },
+    {
+      "unresolved": false,
+      "key": {
+        "uuid": "2a94fe29_c42da39c",
+        "filename": "lib/highlightjs/index.js",
+        "patchSetId": 2
+      },
+      "lineNbr": 33,
+      "author": {
+        "id": 5365937
+      },
+      "writtenOn": "2026-12-10T20:15:28Z",
+      "side": 1,
+      "message": "Done. The grammar moved to `utils/syntax-languages/textproto.ts`, and `configureSyntaxLanguages()` registers it when missing, so downstream builds with their own Highlight.js get it too. I dropped the `lib/highlightjs` changes and added `C_NUMBER_MODE` to the `HighlightJS` type. Rebasing on master also cleared the conflict.",
+      "parentUuid": "95afcd2d_4840f5f5",
       "isAi": true,
       "revId": "3d84cfea10c979d8a60e9d226493a52b9e50176e",
       "serverId": "173816e5-2b9a-37c3-8a2e-48639d4f1153"
@@ -55,6 +93,31 @@
         "endLine": 16,
         "endChar": 3
       },
+      "revId": "3d84cfea10c979d8a60e9d226493a52b9e50176e",
+      "serverId": "173816e5-2b9a-37c3-8a2e-48639d4f1153"
+    },
+    {
+      "unresolved": false,
+      "key": {
+        "uuid": "1a4eddb8_98ac3da6",
+        "filename": "lib/highlightjs/textproto.js",
+        "patchSetId": 2
+      },
+      "lineNbr": 16,
+      "author": {
+        "id": 5365937
+      },
+      "writtenOn": "2026-12-10T20:15:28Z",
+      "side": 1,
+      "message": "Done, thanks. The grammar now lives in `utils/syntax-languages/textproto.ts`, which uses this short header.",
+      "parentUuid": "60ce1c2f_8dc1af46",
+      "range": {
+        "startLine": 1,
+        "startChar": 0,
+        "endLine": 16,
+        "endChar": 3
+      },
+      "isAi": true,
       "revId": "3d84cfea10c979d8a60e9d226493a52b9e50176e",
       "serverId": "173816e5-2b9a-37c3-8a2e-48639d4f1153"
     },
@@ -85,6 +148,31 @@
     {
       "unresolved": false,
       "key": {
+        "uuid": "d41b9f9e_7e2cbd93",
+        "filename": "lib/highlightjs/textproto.js",
+        "patchSetId": 2
+      },
+      "lineNbr": 51,
+      "author": {
+        "id": 5365937
+      },
+      "writtenOn": "2026-12-10T20:15:28Z",
+      "side": 1,
+      "message": "Following your sketch: `className` and `begin` throughout, plus fallbacks for both optional helpers. I checked ~1,200 textproto, pbtxt, aconfig and sysprop files from Android. Output is identical on Highlight.js 10.7.3 and 11.12.0, and matches the last patch set on v11.",
+      "parentUuid": "20f0d98a_0cf714f2",
+      "range": {
+        "startLine": 30,
+        "startChar": 0,
+        "endLine": 51,
+        "endChar": 9999
+      },
+      "isAi": true,
+      "revId": "3d84cfea10c979d8a60e9d226493a52b9e50176e",
+      "serverId": "173816e5-2b9a-37c3-8a2e-48639d4f1153"
+    },
+    {
+      "unresolved": false,
+      "key": {
         "uuid": "e8c3b20e_18b28fcf",
         "filename": "polygerrit-ui/app/embed/diff/gr-syntax-layer/gr-syntax-layer-worker.ts",
         "patchSetId": 2
@@ -96,6 +184,25 @@
       "writtenOn": "2026-12-10T11:13:41Z",
       "side": 1,
       "message": "Suggestion: Please add unit test coverage following the pattern in `emboss` / `gn` (https://gerrit-review.googlesource.com/c/gerrit/+/661723 and https://gerrit-review.googlesource.com/c/gerrit/+/662424):\n\n- `polygerrit-ui/app/utils/syntax-languages/textproto_test.ts` (grammar construction with/without optional `hljs` helpers)\n- `polygerrit-ui/app/utils/syntax-languages-util_test.ts` (registration check for `textproto`)\n- `polygerrit-ui/app/embed/diff/gr-syntax-layer/gr-syntax-layer-worker_test.ts` (`text/x-text-proto` -\u003e `textproto` mapping)\n- (Optional) `javatests/com/google/gerrit/acceptance/server/change/CommentContextIT.java` for the new `.pbtxt`/`.aconfig`/`.sysprop` mappings",
+      "isAi": true,
+      "revId": "3d84cfea10c979d8a60e9d226493a52b9e50176e",
+      "serverId": "173816e5-2b9a-37c3-8a2e-48639d4f1153"
+    },
+    {
+      "unresolved": false,
+      "key": {
+        "uuid": "17b51ee9_7541152d",
+        "filename": "polygerrit-ui/app/embed/diff/gr-syntax-layer/gr-syntax-layer-worker.ts",
+        "patchSetId": 2
+      },
+      "lineNbr": 100,
+      "author": {
+        "id": 5365937
+      },
+      "writtenOn": "2026-12-10T20:15:28Z",
+      "side": 1,
+      "message": "Added `textproto_test.ts` and extended the util and worker tests. There\u0027s also a `CommentContextIT` case for the three new extensions. The new web tests fail without the change, and everything passes in CI.",
+      "parentUuid": "e8c3b20e_18b28fcf",
       "isAi": true,
       "revId": "3d84cfea10c979d8a60e9d226493a52b9e50176e",
       "serverId": "173816e5-2b9a-37c3-8a2e-48639d4f1153"

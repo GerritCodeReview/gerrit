@@ -1,0 +1,96 @@
+{
+  "comments": [
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "5ae516d5_e896a816",
+        "filename": "/COMMIT_MSG",
+        "patchSetId": 13
+      },
+      "lineNbr": 13,
+      "author": {
+        "id": 1006192
+      },
+      "writtenOn": "2026-12-10T06:43:27Z",
+      "side": 1,
+      "message": "```suggestion\nthe change\u0027s destination ref can write. No owner or administrator is\n```",
+      "range": {
+        "startLine": 13,
+        "startChar": 29,
+        "endLine": 13,
+        "endChar": 32
+      },
+      "revId": "0fffc3b9de5925ffc2b626faeeaf4a0b9d382196",
+      "serverId": "173816e5-2b9a-37c3-8a2e-48639d4f1153"
+    },
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "bca5f0d0_81b070bd",
+        "filename": "Documentation/access-control.txt",
+        "patchSetId": 13
+      },
+      "lineNbr": 1011,
+      "author": {
+        "id": 1006192
+      },
+      "writtenOn": "2026-12-10T06:43:27Z",
+      "side": 1,
+      "message": "Is this the full list?",
+      "range": {
+        "startLine": 1011,
+        "startChar": 0,
+        "endLine": 1011,
+        "endChar": 41
+      },
+      "revId": "0fffc3b9de5925ffc2b626faeeaf4a0b9d382196",
+      "serverId": "173816e5-2b9a-37c3-8a2e-48639d4f1153"
+    },
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "3cf1d34a_750ce0ab",
+        "filename": "Documentation/access-control.txt",
+        "patchSetId": 13
+      },
+      "lineNbr": 1016,
+      "author": {
+        "id": 1006192
+      },
+      "writtenOn": "2026-12-10T06:43:27Z",
+      "side": 1,
+      "message": "This is because they are *NOT* stored on the change _YET_ when they are in the draft state.\nYou may want to clarify that draft comments won\u0027t be able to be published though.",
+      "range": {
+        "startLine": 1015,
+        "startChar": 50,
+        "endLine": 1016,
+        "endChar": 66
+      },
+      "revId": "0fffc3b9de5925ffc2b626faeeaf4a0b9d382196",
+      "serverId": "173816e5-2b9a-37c3-8a2e-48639d4f1153"
+    },
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "7bd5162c_3f9e5345",
+        "filename": "java/com/google/gerrit/server/permissions/AbstractChangeControl.java",
+        "patchSetId": 13
+      },
+      "lineNbr": 234,
+      "author": {
+        "id": 1006192
+      },
+      "writtenOn": "2026-12-10T06:43:27Z",
+      "side": 1,
+      "message": "```suggestion\n   * change-write checkpoint, not here.\n```",
+      "range": {
+        "startLine": 234,
+        "startChar": 18,
+        "endLine": 234,
+        "endChar": 28
+      },
+      "revId": "0fffc3b9de5925ffc2b626faeeaf4a0b9d382196",
+      "serverId": "173816e5-2b9a-37c3-8a2e-48639d4f1153"
+    }
+  ]
+}

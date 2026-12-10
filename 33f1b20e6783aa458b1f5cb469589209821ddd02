@@ -39,6 +39,24 @@
       "message": "I don\u0027t believe this change should be in the `write-change-acl` topic and also not specific to the write change permission at all.\n\nIt is generally a good idea to have a \"friendly description\" for any permission denied; there is nothing specific to `write-change-acl` in the concept.",
       "revId": "33f1b20e6783aa458b1f5cb469589209821ddd02",
       "serverId": "173816e5-2b9a-37c3-8a2e-48639d4f1153"
+    },
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "a3554573_151a07d4",
+        "filename": "/PATCHSET_LEVEL",
+        "patchSetId": 1
+      },
+      "lineNbr": 0,
+      "author": {
+        "id": 1002666
+      },
+      "writtenOn": "2026-12-10T22:44:24Z",
+      "side": 1,
+      "message": "That would be nice. Let\u0027s just not set the bar too high to start. Adding a nice message for this case shouldn\u0027t be blocked on having nice messages for other cases. It would be good to have some common plumbing for the messages.",
+      "parentUuid": "e92e4271_cd264af6",
+      "revId": "33f1b20e6783aa458b1f5cb469589209821ddd02",
+      "serverId": "173816e5-2b9a-37c3-8a2e-48639d4f1153"
     }
   ]
 }

@@ -222,4 +222,21 @@ public class CommentJsonTest {
     assertThat(info.fixSuggestions.get(0).replacements.get(0).replacement)
         .isEqualTo("replacement text");
   }
+
+  @Test
+  public void formatIsAiOnlySetWhenTrue() throws Exception {
+    CommentJson commentJson = newCommentJson().setFillAccounts(false).setFillPatchSet(true);
+
+    HumanComment aiComment = newComment("c1", "fileA.txt", 1, 10, "ai msg");
+    aiComment.isAi = true;
+    assertThat(commentJson.newHumanCommentFormatter().format(aiComment).isAi).isTrue();
+
+    HumanComment falseAiComment = newComment("c2", "fileA.txt", 1, 10, "false ai msg");
+    falseAiComment.isAi = false;
+    assertThat(commentJson.newHumanCommentFormatter().format(falseAiComment).isAi).isNull();
+
+    HumanComment nullAiComment = newComment("c3", "fileA.txt", 1, 10, "null ai msg");
+    nullAiComment.isAi = null;
+    assertThat(commentJson.newHumanCommentFormatter().format(nullAiComment).isAi).isNull();
+  }
 }

@@ -233,7 +233,9 @@ public class CommentJson {
       r.updated = c.writtenOn;
       r.range = toRange(c.range);
       r.tag = c.tag;
-      r.isAi = c.isAi;
+      if (Boolean.TRUE.equals(c.isAi)) {
+        r.isAi = true;
+      }
       if (loader != null) {
         r.author = loader.get(c.author.getId());
       }

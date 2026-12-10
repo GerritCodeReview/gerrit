@@ -1,0 +1,27 @@
+{
+  "comments": [
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "f8b3c7e7_85a8e83c",
+        "filename": "/COMMIT_MSG",
+        "patchSetId": 1
+      },
+      "lineNbr": 10,
+      "author": {
+        "id": 1006192
+      },
+      "writtenOn": "2026-12-10T06:52:54Z",
+      "side": 1,
+      "message": "Can this be generalised? It would be nice to tell people also in other conditions when permission is denied, not just the right change.\n\nI see this more like a map, with permission denied and the associated friendly message.",
+      "range": {
+        "startLine": 9,
+        "startChar": 38,
+        "endLine": 10,
+        "endChar": 52
+      },
+      "revId": "33f1b20e6783aa458b1f5cb469589209821ddd02",
+      "serverId": "173816e5-2b9a-37c3-8a2e-48639d4f1153"
+    }
+  ]
+}

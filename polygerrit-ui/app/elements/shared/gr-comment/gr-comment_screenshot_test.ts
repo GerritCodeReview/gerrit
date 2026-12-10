@@ -13,12 +13,14 @@ import {GrComment} from './gr-comment';
 import './gr-comment';
 import {
   CommentInfo,
+  DraftInfo,
   Timestamp,
   UrlEncodedCommentId,
 } from '../../../types/common';
 import {
   createAccountDetailWithId,
   createComment,
+  createDraft,
 } from '../../../test/test-data-generators';
 
 const c_normal: CommentInfo = {
@@ -38,6 +40,15 @@ const c_ai: CommentInfo = {
   is_ai: true,
 };
 
+const c_ai_draft: DraftInfo = {
+  ...createDraft(),
+  author: createAccountDetailWithId(2),
+  id: 'ai-draft' as UrlEncodedCommentId,
+  message: 'This is an AI generated draft',
+  updated: '2021-11-02 10:11:12.000000000' as Timestamp,
+  is_ai: true,
+};
+
 suite('gr-comment screenshot tests', () => {
   let element: GrComment;
 
@@ -53,5 +64,13 @@ suite('gr-comment screenshot tests', () => {
     element = await fixture(html`<gr-comment .comment=${c_ai}></gr-comment>`);
     await visualDiff(element, 'gr-comment-ai');
     await visualDiffDarkTheme(element, 'gr-comment-ai');
+  });
+
+  test('AI draft', async () => {
+    element = await fixture(
+      html`<gr-comment .comment=${c_ai_draft}></gr-comment>`
+    );
+    await visualDiff(element, 'gr-comment-ai-draft');
+    await visualDiffDarkTheme(element, 'gr-comment-ai-draft');
   });
 });

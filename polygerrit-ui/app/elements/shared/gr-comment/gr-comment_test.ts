@@ -54,6 +54,7 @@ import {suggestionsServiceToken} from '../../../services/suggestions/suggestions
 import {AutocompletionContext} from '../../../utils/autocomplete-cache';
 import {FixSuggestionInfo} from '../../../api/rest-api';
 import {GrSuggestionTextarea} from '../gr-suggestion-textarea/gr-suggestion-textarea';
+import {SpecialFilePath} from '../../../constants/constants';
 
 suite('gr-comment tests', () => {
   let element: GrComment;
@@ -285,6 +286,54 @@ suite('gr-comment tests', () => {
           </dialog>
         `
       );
+    });
+
+    test('renders AI spark icon on AI draft', async () => {
+      element.initiallyCollapsed = false;
+      element.comment = {
+        ...createDraft(),
+        is_ai: true,
+      };
+      await element.updateComplete;
+      assert.dom.equal(
+        queryAndAssert(element, '.headerLeft'),
+        /* HTML */ `
+          <div class="headerLeft">
+            <gr-tooltip-content
+              class="draftTooltip"
+              has-tooltip=""
+              max-width="20em"
+              title="This draft is only visible to you. To publish drafts, click the 'Reply' or 'Start review' button at the top of the change or press the 'a' key."
+            >
+              <gr-icon filled="" icon="rate_review"> </gr-icon>
+              <span class="draftLabel"> Draft </span>
+            </gr-tooltip-content>
+            <gr-icon
+              class="ai-icon"
+              custom=""
+              icon="spark"
+              title="AI designation"
+            ></gr-icon>
+          </div>
+        `
+      );
+    });
+
+    test('does not render AI spark icon on non-AI draft', async () => {
+      element.initiallyCollapsed = false;
+      element.comment = {
+        ...createDraft(),
+        is_ai: false,
+      };
+      await element.updateComplete;
+      assert.isUndefined(query(element, '.headerLeft gr-icon.ai-icon'));
+
+      element.comment = {
+        ...createDraft(),
+        is_ai: undefined,
+      };
+      await element.updateComplete;
+      assert.isUndefined(query(element, '.headerLeft gr-icon.ai-icon'));
     });
 
     test('renders draft in editing mode', async () => {
@@ -763,6 +812,429 @@ suite('gr-comment tests', () => {
       await element.convertToCommentInputAndOrDiscard();
       assert.isTrue(discardStub.called);
       assert.isFalse(saveStub.called);
+    });
+
+    test('save clears is_ai for AI draft', async () => {
+      const savePromise = mockPromise<DraftInfo>();
+      const saveStub = sinon
+        .stub(commentsModel, 'saveDraft')
+        .returns(savePromise);
+      element.comment = {
+        ...createDraft(),
+        is_ai: true,
+      };
+      element.editing = true;
+      await element.updateComplete;
+      assert.isDefined(query(element, '.headerLeft gr-icon.ai-icon'));
+      element.messageText = 'human edited message';
+      await element.updateComplete;
+
+      const saveDone = element.save();
+      await element.updateComplete;
+      await waitUntilCalled(saveStub, 'saveDraft()');
+      assert.isFalse(saveStub.lastCall.firstArg.is_ai);
+
+      savePromise.resolve({...createDraft(), message: 'human edited message'});
+      await saveDone;
+      await element.updateComplete;
+      assert.isUndefined(element.comment?.is_ai);
+      assert.isUndefined(query(element, '.headerLeft gr-icon.ai-icon'));
+    });
+
+    test('toggling resolved on unedited AI draft preserves is_ai', async () => {
+      const savePromise = mockPromise<DraftInfo>();
+      const saveStub = sinon
+        .stub(commentsModel, 'saveDraft')
+        .returns(savePromise);
+      element.comment = {
+        ...createDraft(),
+        unresolved: false,
+        is_ai: true,
+      };
+      await element.updateComplete;
+      assert.isDefined(query(element, '.headerLeft gr-icon.ai-icon'));
+
+      const checkbox = queryAndAssert<HTMLInputElement>(
+        element,
+        '#resolvedCheckbox'
+      );
+      checkbox.click();
+      await element.updateComplete;
+      await waitUntilCalled(saveStub, 'saveDraft()');
+      assert.isTrue(saveStub.lastCall.firstArg.unresolved);
+      assert.isTrue(saveStub.lastCall.firstArg.is_ai);
+
+      savePromise.resolve({
+        ...createDraft(),
+        unresolved: true,
+        is_ai: true,
+      });
+      await waitUntil(() => element.comment?.unresolved === true);
+      await element.updateComplete;
+      assert.isTrue(element.comment?.is_ai);
+      assert.isDefined(query(element, '.headerLeft gr-icon.ai-icon'));
+    });
+
+    test('retry save after failure still clears is_ai', async () => {
+      const saveStub = sinon.stub(commentsModel, 'saveDraft');
+      saveStub.onFirstCall().returns(
+        Promise.resolve({
+          ...createDraft(),
+          message: 'human edited message',
+          is_ai: true,
+          savingState: SavingState.ERROR,
+        })
+      );
+      saveStub.onSecondCall().returns(
+        Promise.resolve({
+          ...createDraft(),
+          message: 'human edited message',
+          savingState: SavingState.OK,
+        })
+      );
+      element.comment = {
+        ...createDraft(),
+        is_ai: true,
+      };
+      element.editing = true;
+      await element.updateComplete;
+      element.messageText = 'human edited message';
+      await element.updateComplete;
+
+      await element.save();
+      await element.updateComplete;
+      assert.isFalse(saveStub.firstCall.firstArg.is_ai);
+      assert.isTrue(element.editing);
+
+      await element.save();
+      await element.updateComplete;
+      assert.isFalse(saveStub.secondCall.firstArg.is_ai);
+      assert.isFalse(element.editing);
+    });
+
+    test('cancel after autoSave restores is_ai on AI draft', async () => {
+      const saveStub = sinon.stub(commentsModel, 'saveDraft');
+      saveStub.onFirstCall().returns(
+        Promise.resolve({
+          ...createDraft(),
+          message: 'human edited message',
+          savingState: SavingState.OK,
+        })
+      );
+      saveStub.onSecondCall().returns(
+        Promise.resolve({
+          ...createDraft(),
+          is_ai: true,
+          savingState: SavingState.OK,
+        })
+      );
+      element.comment = {
+        ...createDraft(),
+        is_ai: true,
+      };
+      element.editing = true;
+      await element.updateComplete;
+      element.messageText = 'human edited message';
+      await element.updateComplete;
+
+      await element.autoSave();
+      assert.isFalse(saveStub.firstCall.firstArg.is_ai);
+      element.comment = {
+        ...createDraft(),
+        message: 'human edited message',
+        savingState: SavingState.OK,
+      };
+      await element.updateComplete;
+
+      element.cancel();
+      await waitUntil(() => saveStub.calledTwice);
+      assert.equal(saveStub.secondCall.firstArg.message, createDraft().message);
+      assert.isTrue(saveStub.secondCall.firstArg.is_ai);
+    });
+
+    test('convertToCommentInputAndOrDiscard clears is_ai for AI draft', async () => {
+      element.comment = {
+        ...createDraft(),
+        is_ai: true,
+      };
+      element.editing = true;
+      await element.updateComplete;
+      element.messageText = 'human edited message';
+      await element.updateComplete;
+
+      const input = await element.convertToCommentInputAndOrDiscard();
+      assert.isDefined(input);
+      assert.isFalse(input?.is_ai);
+    });
+
+    test('clicking edit during in-flight save refreshes editingBaseline and originalMessage', async () => {
+      const savePromise1 = mockPromise<DraftInfo>();
+      const savePromise2 = mockPromise<DraftInfo>();
+      const saveStub = sinon.stub(commentsModel, 'saveDraft');
+      saveStub.onFirstCall().returns(savePromise1);
+      saveStub.onSecondCall().returns(savePromise2);
+
+      element.comment = {
+        ...createDraft(),
+        message: 'AI draft',
+        is_ai: true,
+      };
+      element.editing = true;
+      await element.updateComplete;
+      element.messageText = 'human edited message';
+      await element.updateComplete;
+
+      const saveDone = element.save();
+      await waitUntilCalled(saveStub, 'saveDraft()');
+      assert.isFalse(saveStub.firstCall.firstArg.is_ai);
+      assert.isFalse(element.editing);
+
+      // Simulate commentsModel's optimistic SAVING state and clicking Edit
+      // before the in-flight save resolves.
+      element.comment = {
+        ...createDraft(),
+        message: 'human edited message',
+        savingState: SavingState.SAVING,
+      };
+      await element.updateComplete;
+      element.edit();
+      await element.updateComplete;
+      assert.isTrue(element.editing);
+
+      savePromise1.resolve({
+        ...createDraft(),
+        message: 'human edited message',
+        savingState: SavingState.OK,
+      });
+      await saveDone;
+      await element.updateComplete;
+
+      // Verify originalMessage was synced to the completed save ('human edited message').
+      element.messageText = 'temporary edit';
+      await element.updateComplete;
+      element.cancel();
+      await element.updateComplete;
+      assert.equal(element.messageText, 'human edited message');
+
+      // Re-entering edit and saving the old AI text must not resurrect is_ai.
+      element.edit();
+      await element.updateComplete;
+      element.messageText = 'AI draft';
+      await element.updateComplete;
+      const saveDone2 = element.save();
+      await waitUntil(() => saveStub.calledTwice);
+      assert.isUndefined(saveStub.secondCall.firstArg.is_ai);
+
+      savePromise2.resolve({
+        ...createDraft(),
+        message: 'AI draft',
+        savingState: SavingState.OK,
+      });
+      await saveDone2;
+    });
+
+    test('swapping comment id in permanentEditingMode resets editingBaseline', async () => {
+      const permanentElement = await fixture<GrComment>(
+        html`<gr-comment
+          permanent-editing-mode
+          .account=${account}
+          .comment=${{
+            ...createDraft(),
+            id: 'ai-patchset-draft' as UrlEncodedCommentId,
+            path: SpecialFilePath.PATCHSET_LEVEL_COMMENTS,
+            message: 'AI review summary',
+            is_ai: true,
+          }}
+        ></gr-comment>`
+      );
+      await permanentElement.updateComplete;
+      assert.isTrue(permanentElement.editing);
+
+      // Simulate discarding the patchset-level AI draft and replacing it with
+      // a fresh empty draft while editing remains true.
+      permanentElement.comment = {
+        ...createNewDraft(),
+        path: SpecialFilePath.PATCHSET_LEVEL_COMMENTS,
+        message: '',
+      };
+      await permanentElement.updateComplete;
+      permanentElement.messageText = 'AI review summary';
+      await permanentElement.updateComplete;
+
+      const input = await permanentElement.convertToCommentInputAndOrDiscard();
+      assert.isDefined(input);
+      assert.isUndefined(input?.is_ai);
+    });
+
+    test('toggling resolved on AI draft with fix_suggestions preserves is_ai when ML_SUGGESTED_EDIT_V2 is off', async () => {
+      stubFlags('isEnabled')
+        .withArgs(KnownExperimentId.ML_SUGGESTED_EDIT_V2)
+        .returns(false);
+      const fixSuggestion: FixSuggestionInfo = {
+        description: 'AI fix',
+        fix_id: 'fix-1' as FixId,
+        replacements: [
+          {
+            path: 'abc.txt',
+            range: {
+              start_line: 1,
+              start_character: 0,
+              end_line: 1,
+              end_character: 4,
+            },
+            replacement: 'fixed',
+          },
+        ],
+      };
+      const savePromise = mockPromise<DraftInfo>();
+      const saveStub = sinon
+        .stub(commentsModel, 'saveDraft')
+        .returns(savePromise);
+      element.comment = {
+        ...createDraft(),
+        unresolved: false,
+        is_ai: true,
+        fix_suggestions: [fixSuggestion],
+      };
+      await element.updateComplete;
+
+      const checkbox = queryAndAssert<HTMLInputElement>(
+        element,
+        '#resolvedCheckbox'
+      );
+      checkbox.click();
+      await element.updateComplete;
+      await waitUntilCalled(saveStub, 'saveDraft()');
+      assert.isTrue(saveStub.lastCall.firstArg.unresolved);
+      assert.isTrue(saveStub.lastCall.firstArg.is_ai);
+      assert.deepEqual(saveStub.lastCall.firstArg.fix_suggestions, [
+        fixSuggestion,
+      ]);
+
+      savePromise.resolve({
+        ...createDraft(),
+        unresolved: true,
+        is_ai: true,
+        fix_suggestions: [fixSuggestion],
+      });
+      await waitUntil(() => element.comment?.unresolved === true);
+      await element.updateComplete;
+      assert.isTrue(element.comment?.is_ai);
+      assert.isDefined(query(element, '.headerLeft gr-icon.ai-icon'));
+    });
+
+    test('editing fix suggestion via generated-suggestion-changed clears is_ai', async () => {
+      const originalFix: FixSuggestionInfo = {
+        description: 'AI fix',
+        fix_id: 'fix-1' as FixId,
+        replacements: [
+          {
+            path: 'abc.txt',
+            range: {
+              start_line: 1,
+              start_character: 0,
+              end_line: 1,
+              end_character: 4,
+            },
+            replacement: 'ai_code',
+          },
+        ],
+      };
+      const editedFix: FixSuggestionInfo = {
+        ...originalFix,
+        replacements: [
+          {
+            ...originalFix.replacements[0],
+            replacement: 'human_code',
+          },
+        ],
+      };
+      const saveStub = sinon.stub(commentsModel, 'saveDraft').resolves({
+        ...createDraft(),
+        fix_suggestions: [editedFix],
+        savingState: SavingState.OK,
+      });
+      element.initiallyCollapsed = false;
+      element.comment = {
+        ...createDraft(),
+        is_ai: true,
+        fix_suggestions: [originalFix],
+      };
+      await element.updateComplete;
+
+      const fixSuggestionsEl = queryAndAssert(element, 'gr-fix-suggestions');
+      // gr-fix-suggestions mutates comment.fix_suggestions in place before firing.
+      element.comment.fix_suggestions = [editedFix];
+      fixSuggestionsEl.dispatchEvent(
+        new CustomEvent('generated-suggestion-changed', {
+          bubbles: true,
+          detail: {suggestions: [editedFix]},
+        })
+      );
+      await waitUntilCalled(saveStub, 'saveDraft()');
+      assert.isFalse(saveStub.lastCall.firstArg.is_ai);
+      assert.deepEqual(saveStub.lastCall.firstArg.fix_suggestions, [editedFix]);
+    });
+
+    test('retry save after failed fix-suggestion edit still clears is_ai', async () => {
+      stubFlags('isEnabled')
+        .withArgs(KnownExperimentId.ML_SUGGESTED_EDIT_V2)
+        .returns(true);
+      const originalFix: FixSuggestionInfo = {
+        description: 'AI fix',
+        fix_id: 'fix-1' as FixId,
+        replacements: [
+          {
+            path: 'abc.txt',
+            range: {
+              start_line: 1,
+              start_character: 0,
+              end_line: 1,
+              end_character: 4,
+            },
+            replacement: 'ai_code',
+          },
+        ],
+      };
+      const editedFix: FixSuggestionInfo = {
+        ...originalFix,
+        replacements: [
+          {
+            ...originalFix.replacements[0],
+            replacement: 'human_code',
+          },
+        ],
+      };
+      const saveStub = sinon.stub(commentsModel, 'saveDraft');
+      saveStub.onFirstCall().resolves({
+        ...createDraft(),
+        fix_suggestions: [editedFix],
+        is_ai: true,
+        savingState: SavingState.ERROR,
+      });
+      saveStub.onSecondCall().resolves({
+        ...createDraft(),
+        fix_suggestions: [editedFix],
+        savingState: SavingState.OK,
+      });
+
+      element.comment = {
+        ...createDraft(),
+        is_ai: true,
+        fix_suggestions: [originalFix],
+      };
+      element.editing = true;
+      await element.updateComplete;
+      element.generatedFixSuggestion = editedFix;
+      element.previewedGeneratedFixSuggestion = editedFix;
+
+      await element.save();
+      assert.isFalse(saveStub.firstCall.firstArg.is_ai);
+      assert.isTrue(element.editing);
+
+      await element.save();
+      assert.isFalse(saveStub.secondCall.firstArg.is_ai);
+      assert.isFalse(element.editing);
     });
   });
 

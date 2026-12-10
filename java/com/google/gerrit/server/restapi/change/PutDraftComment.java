@@ -207,7 +207,7 @@ public class PutDraftComment implements RestModifyView<DraftCommentResource, Dra
       e.unresolved = in.unresolved;
     }
     if (in.isAi != null) {
-      e.isAi = in.isAi;
+      e.isAi = Boolean.TRUE.equals(in.isAi) ? Boolean.TRUE : null;
     }
     if (in.fixSuggestions != null) {
       e.fixSuggestions = CommentsUtil.createFixSuggestionsFromInput(in.fixSuggestions);

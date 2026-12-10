@@ -1,0 +1,21 @@
+{
+  "comments": [
+    {
+      "unresolved": false,
+      "key": {
+        "uuid": "cd759ea0_4398e97a",
+        "filename": "/PATCHSET_LEVEL",
+        "patchSetId": 7
+      },
+      "lineNbr": 0,
+      "author": {
+        "id": 1085182
+      },
+      "writtenOn": "2026-12-10T09:17:46Z",
+      "side": 1,
+      "message": "Sorry, I don\u0027t have time to review it this week - we need to be careful with adding dependencies to utils. Btw. i am ok to remove service workers - they are used only for browser notification. I added them and I don\u0027t think is needed feature anymore.",
+      "revId": "44b184c9d12e713e77b1388ead6bf308607e1e54",
+      "serverId": "173816e5-2b9a-37c3-8a2e-48639d4f1153"
+    }
+  ]
+}

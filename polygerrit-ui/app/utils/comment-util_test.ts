@@ -6,6 +6,7 @@
 import '../test/common-test-setup';
 import {
   computeDisplayLine,
+  convertToCommentInput,
   createCommentThreads,
   createNew,
   createNewReply,
@@ -876,6 +877,33 @@ suite('comment-util', () => {
       assert.equal(reply.line, 2); // Should match range.end_line, not replyingTo.line
       assert.deepEqual(reply.range, replyingTo.range);
       assert.equal(reply.in_reply_to, 'parent_id');
+    });
+  });
+
+  suite('convertToCommentInput', () => {
+    test('forwards is_ai when true', () => {
+      const input = convertToCommentInput({
+        ...createComment(),
+        is_ai: true,
+      });
+      assert.isTrue(input.is_ai);
+    });
+
+    test('preserves is_ai when false', () => {
+      const input = convertToCommentInput({
+        ...createComment(),
+        is_ai: false,
+      });
+      assert.isFalse(input.is_ai);
+    });
+
+    test('omits is_ai when undefined', () => {
+      const input = convertToCommentInput({
+        ...createComment(),
+        is_ai: undefined,
+      });
+      assert.isUndefined(input.is_ai);
+      assert.isFalse('is_ai' in input);
     });
   });
 });

@@ -182,7 +182,7 @@ public class CreateDraftComment implements RestModifyView<RevisionResource, Draf
             CommentsUtil.createFixSuggestionsFromInput(draftInput.fixSuggestions));
     commentsUtil.setLocationFromInputAndParent(comment, draftInput, notes);
     comment.tag = draftInput.tag;
-    comment.isAi = draftInput.isAi;
+    comment.isAi = Boolean.TRUE.equals(draftInput.isAi) ? Boolean.TRUE : null;
 
     commentsUtil.setCommentCommitId(comment, change, ps);
     return comment;

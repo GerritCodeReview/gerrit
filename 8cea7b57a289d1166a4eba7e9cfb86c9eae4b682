@@ -18,6 +18,25 @@
       "serverId": "173816e5-2b9a-37c3-8a2e-48639d4f1153"
     },
     {
+      "unresolved": false,
+      "key": {
+        "uuid": "dae9367a_cc6a25ed",
+        "filename": "java/com/google/gerrit/server/approval/ApprovalsUtil.java",
+        "patchSetId": 1
+      },
+      "lineNbr": 407,
+      "author": {
+        "id": 1069119
+      },
+      "writtenOn": "2026-12-10T04:56:25Z",
+      "side": 1,
+      "message": "Done. `copyApprovalsToNewPatchSet` now takes the new approvals as an explicit parameter (`Iterable\u003cPatchSetApproval\u003e newApprovals`). `ReplaceOp` passes in the result of `addApprovalsForNewPatchSet`, and `PatchSetInserter` passes an empty list. The ordering dependency is now visible in the signature and the data flow, and the method no longer reads `changeUpdate.getApprovals()`.",
+      "parentUuid": "ee58fde5_09755427",
+      "isAi": true,
+      "revId": "8cea7b57a289d1166a4eba7e9cfb86c9eae4b682",
+      "serverId": "173816e5-2b9a-37c3-8a2e-48639d4f1153"
+    },
+    {
       "unresolved": true,
       "key": {
         "uuid": "c2dddb97_dcba7b83",
@@ -31,6 +50,25 @@
       "writtenOn": "2026-12-09T22:05:30Z",
       "side": 1,
       "message": "`Result.create` is annotated `@VisibleForTesting`, but this is production code. Could you either remove the annotation or add a small method on `Result`, e.g. `filterOutdatedApprovals(Predicate\u003cPatchSetApprovalData\u003e)`, and use that here instead of rebuilding the result?",
+      "revId": "8cea7b57a289d1166a4eba7e9cfb86c9eae4b682",
+      "serverId": "173816e5-2b9a-37c3-8a2e-48639d4f1153"
+    },
+    {
+      "unresolved": false,
+      "key": {
+        "uuid": "10284f34_300c9d61",
+        "filename": "java/com/google/gerrit/server/approval/ApprovalsUtil.java",
+        "patchSetId": 1
+      },
+      "lineNbr": 419,
+      "author": {
+        "id": 1069119
+      },
+      "writtenOn": "2026-12-10T04:56:25Z",
+      "side": 1,
+      "message": "Done. Added `ApprovalCopier.Result#filterOutdatedApprovals(Predicate\u003cPatchSetApprovalData\u003e)` and used it here. `Result.create` is now only called from tests and from inside `Result`.",
+      "parentUuid": "c2dddb97_dcba7b83",
+      "isAi": true,
       "revId": "8cea7b57a289d1166a4eba7e9cfb86c9eae4b682",
       "serverId": "173816e5-2b9a-37c3-8a2e-48639d4f1153"
     }

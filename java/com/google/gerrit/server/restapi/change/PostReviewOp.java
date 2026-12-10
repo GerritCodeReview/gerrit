@@ -467,7 +467,7 @@ public class PostReviewOp implements BatchUpdateOp {
         commentsUtil.setLocationFromInputAndParent(comment, inputComment, ctx.getNotes());
         commentsUtil.setCommentCommitId(comment, ctx.getChange(), ps);
         comment.tag = in.tag;
-        comment.isAi = inputComment.isAi;
+        comment.isAi = Boolean.TRUE.equals(inputComment.isAi) ? Boolean.TRUE : null;
 
         if (existingComments.contains(CommentSetEntry.create(comment))) {
           continue;

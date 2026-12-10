@@ -57,6 +57,24 @@
       "parentUuid": "e92e4271_cd264af6",
       "revId": "33f1b20e6783aa458b1f5cb469589209821ddd02",
       "serverId": "173816e5-2b9a-37c3-8a2e-48639d4f1153"
+    },
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "88b4bc95_f1f4b6ae",
+        "filename": "/PATCHSET_LEVEL",
+        "patchSetId": 1
+      },
+      "lineNbr": 0,
+      "author": {
+        "id": 1006192
+      },
+      "writtenOn": "2026-12-10T23:07:25Z",
+      "side": 1,
+      "message": "True, we can implement *this* message and leave the door open for implementing *other* friendly messages as well, in a future-proof way.",
+      "parentUuid": "a3554573_151a07d4",
+      "revId": "33f1b20e6783aa458b1f5cb469589209821ddd02",
+      "serverId": "173816e5-2b9a-37c3-8a2e-48639d4f1153"
     }
   ]
 }

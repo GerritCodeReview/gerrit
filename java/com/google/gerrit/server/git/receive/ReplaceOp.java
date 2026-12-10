@@ -372,8 +372,9 @@ public class ReplaceOp implements BatchUpdateOp {
 
     update.setPsDescription(psDescription);
 
-    approvalsUtil.addApprovalsForNewPatchSet(
-        update, projectState.getLabelTypes(), newPatchSet, ctx.getUser(), approvals);
+    Iterable<PatchSetApproval> newApprovals =
+        approvalsUtil.addApprovalsForNewPatchSet(
+            update, projectState.getLabelTypes(), newPatchSet, ctx.getUser(), approvals);
 
     reviewerAdditions =
         reviewerModifier.prepare(
@@ -398,7 +399,7 @@ public class ReplaceOp implements BatchUpdateOp {
 
     approvalCopierResult =
         approvalsUtil.copyApprovalsToNewPatchSet(
-            ctx.getNotes(), newPatchSet, ctx.getRepoView(), update);
+            ctx.getNotes(), newPatchSet, ctx.getRepoView(), update, newApprovals);
 
     mailMessage = insertChangeMessage(update, ctx, reviewMessage);
     if (mergedByPushOp == null) {
@@ -511,9 +512,13 @@ public class ReplaceOp implements BatchUpdateOp {
     Map<String, PatchSetApproval> current = new HashMap<>();
     // We optimize here and only retrieve current when approvals provided
     if (!approvals.isEmpty()) {
-      for (PatchSetApproval a :
-          approvalsUtil.byPatchSetUser(ctx.getNotes(), priorPatchSetId, ctx.getAccountId())) {
-        if (a.isLegacySubmit()) {
+      // Only consider the approvals of the prior patch set that have been copied to the new patch
+      // set. Approvals that got outdated are no longer current, hence renewing them is a vote that
+      // should be included in the change message.
+      for (ApprovalCopier.Result.PatchSetApprovalData approvalData :
+          approvalCopierResult.copiedApprovals()) {
+        PatchSetApproval a = approvalData.patchSetApproval();
+        if (!a.accountId().equals(ctx.getAccountId()) || a.isLegacySubmit()) {
           continue;
         }
 

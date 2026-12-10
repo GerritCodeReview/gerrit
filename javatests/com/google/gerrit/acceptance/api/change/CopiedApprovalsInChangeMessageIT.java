@@ -940,6 +940,53 @@ public class CopiedApprovalsInChangeMessageIT extends AbstractDaemonTest {
   }
 
   @Test
+  public void renewedApprovalIsNotIncludedAsOutdatedApprovalOnPatchSetCreationByPush()
+      throws Exception {
+    // Add Verified label without copy condition.
+    try (ProjectConfigUpdate u = updateProject(project)) {
+      LabelType.Builder verified =
+          labelBuilder(
+              LabelId.VERIFIED, value(1, "Passes"), value(0, "No score"), value(-1, "Failed"));
+      u.getConfig().upsertLabelType(verified.build());
+      u.save();
+    }
+    projectOperations
+        .project(project)
+        .forUpdate()
+        .add(
+            allowLabel(TestLabels.verified().getName())
+                .ref(RefNames.REFS_HEADS + "*")
+                .group(REGISTERED_USERS)
+                .range(-1, 1))
+        .update();
+
+    PushOneCommit.Result r = createChange();
+
+    // Vote Code-Review+1 and Verified+1 (both not sticky).
+    gApi.changes().id(r.getChangeId()).current().review(ReviewInput.recommend());
+    gApi.changes().id(r.getChangeId()).current().review(new ReviewInput().label("Verified", 1));
+
+    // Upload a new patch set and renew the Verified+1 vote via a push option.
+    r = amendChange(r.getChangeId(), "refs/for/master%l=Verified+1", admin, testRepo);
+    r.assertOkStatus();
+
+    // The renewed Verified+1 vote is not included in the outdated votes.
+    r.assertMessage(
+        "The following approvals got outdated and were removed:\n"
+            + "* Code-Review+1 by Administrator\n");
+    r.assertNotMessage("Verified+1 by");
+
+    ChangeInfo change = change(r).get();
+    assertThat(Iterables.getLast(change.messages).message)
+        .isEqualTo(
+            "Uploaded patch set 2: Verified+1.\n"
+                + "\n"
+                + "Outdated Votes:\n"
+                + "* Code-Review+1 (copy condition: \"changekind:NO_CHANGE"
+                + " OR changekind:TRIVIAL_REBASE OR is:MIN\")\n");
+  }
+
+  @Test
   public void copiedAndOutdatedApprovalsAreIncludedInChangeMessageOnPatchSetCreationByApi()
       throws Exception {
     // Add Verified label without copy condition.

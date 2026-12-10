@@ -1,0 +1,21 @@
+{
+  "comments": [
+    {
+      "unresolved": false,
+      "key": {
+        "uuid": "373f51c2_f79cd3c8",
+        "filename": "/PATCHSET_LEVEL",
+        "patchSetId": 8
+      },
+      "lineNbr": 0,
+      "author": {
+        "id": 5365848
+      },
+      "writtenOn": "2026-12-10T10:59:53Z",
+      "side": 1,
+      "message": "Rendered images load with referrerpolicy no-referrer.",
+      "revId": "016b65cb53e6b5f4d3ae7abb71f7c1e0e6214ebe",
+      "serverId": "173816e5-2b9a-37c3-8a2e-48639d4f1153"
+    }
+  ]
+}

@@ -287,6 +287,54 @@ suite('gr-comment tests', () => {
       );
     });
 
+    test('renders AI spark icon on AI draft', async () => {
+      element.initiallyCollapsed = false;
+      element.comment = {
+        ...createDraft(),
+        is_ai: true,
+      };
+      await element.updateComplete;
+      assert.dom.equal(
+        queryAndAssert(element, '.headerLeft'),
+        /* HTML */ `
+          <div class="headerLeft">
+            <gr-tooltip-content
+              class="draftTooltip"
+              has-tooltip=""
+              max-width="20em"
+              title="This draft is only visible to you. To publish drafts, click the 'Reply' or 'Start review' button at the top of the change or press the 'a' key."
+            >
+              <gr-icon filled="" icon="rate_review"> </gr-icon>
+              <span class="draftLabel"> Draft </span>
+            </gr-tooltip-content>
+            <gr-icon
+              class="ai-icon"
+              custom=""
+              icon="spark"
+              title="AI designation"
+            ></gr-icon>
+          </div>
+        `
+      );
+    });
+
+    test('does not render AI spark icon on non-AI draft', async () => {
+      element.initiallyCollapsed = false;
+      element.comment = {
+        ...createDraft(),
+        is_ai: false,
+      };
+      await element.updateComplete;
+      assert.isUndefined(query(element, '.headerLeft gr-icon.ai-icon'));
+
+      element.comment = {
+        ...createDraft(),
+        is_ai: undefined,
+      };
+      await element.updateComplete;
+      assert.isUndefined(query(element, '.headerLeft gr-icon.ai-icon'));
+    });
+
     test('renders draft in editing mode', async () => {
       element.initiallyCollapsed = false;
       (element.comment as DraftInfo).savingState = SavingState.OK;
@@ -763,6 +811,151 @@ suite('gr-comment tests', () => {
       await element.convertToCommentInputAndOrDiscard();
       assert.isTrue(discardStub.called);
       assert.isFalse(saveStub.called);
+    });
+
+    test('save clears is_ai for AI draft', async () => {
+      const savePromise = mockPromise<DraftInfo>();
+      const saveStub = sinon
+        .stub(commentsModel, 'saveDraft')
+        .returns(savePromise);
+      element.comment = {
+        ...createDraft(),
+        is_ai: true,
+      };
+      element.editing = true;
+      await element.updateComplete;
+      element.messageText = 'human edited message';
+      await element.updateComplete;
+
+      element.save();
+      await element.updateComplete;
+      await waitUntilCalled(saveStub, 'saveDraft()');
+      assert.isFalse(saveStub.lastCall.firstArg.is_ai);
+
+      savePromise.resolve({...createDraft(), message: 'human edited message'});
+      await element.updateComplete;
+    });
+
+    test('toggling resolved on unedited AI draft preserves is_ai', async () => {
+      const savePromise = mockPromise<DraftInfo>();
+      const saveStub = sinon
+        .stub(commentsModel, 'saveDraft')
+        .returns(savePromise);
+      element.comment = {
+        ...createDraft(),
+        unresolved: false,
+        is_ai: true,
+      };
+      await element.updateComplete;
+
+      const checkbox = queryAndAssert<HTMLInputElement>(
+        element,
+        '#resolvedCheckbox'
+      );
+      checkbox.click();
+      await element.updateComplete;
+      await waitUntilCalled(saveStub, 'saveDraft()');
+      assert.isTrue(saveStub.lastCall.firstArg.unresolved);
+      assert.isTrue(saveStub.lastCall.firstArg.is_ai);
+
+      savePromise.resolve({
+        ...createDraft(),
+        unresolved: true,
+        is_ai: true,
+      });
+      await element.updateComplete;
+    });
+
+    test('retry save after failure still clears is_ai', async () => {
+      const saveStub = sinon.stub(commentsModel, 'saveDraft');
+      saveStub.onFirstCall().returns(
+        Promise.resolve({
+          ...createDraft(),
+          message: 'human edited message',
+          is_ai: true,
+          savingState: SavingState.ERROR,
+        })
+      );
+      saveStub.onSecondCall().returns(
+        Promise.resolve({
+          ...createDraft(),
+          message: 'human edited message',
+          savingState: SavingState.OK,
+        })
+      );
+      element.comment = {
+        ...createDraft(),
+        is_ai: true,
+      };
+      element.editing = true;
+      await element.updateComplete;
+      element.messageText = 'human edited message';
+      await element.updateComplete;
+
+      await element.save();
+      await element.updateComplete;
+      assert.isFalse(saveStub.firstCall.firstArg.is_ai);
+      assert.isTrue(element.editing);
+
+      await element.save();
+      await element.updateComplete;
+      assert.isFalse(saveStub.secondCall.firstArg.is_ai);
+      assert.isFalse(element.editing);
+    });
+
+    test('cancel after autoSave restores is_ai on AI draft', async () => {
+      const saveStub = sinon.stub(commentsModel, 'saveDraft');
+      saveStub.onFirstCall().returns(
+        Promise.resolve({
+          ...createDraft(),
+          message: 'human edited message',
+          savingState: SavingState.OK,
+        })
+      );
+      saveStub.onSecondCall().returns(
+        Promise.resolve({
+          ...createDraft(),
+          is_ai: true,
+          savingState: SavingState.OK,
+        })
+      );
+      element.comment = {
+        ...createDraft(),
+        is_ai: true,
+      };
+      element.editing = true;
+      await element.updateComplete;
+      element.messageText = 'human edited message';
+      await element.updateComplete;
+
+      await element.autoSave();
+      assert.isFalse(saveStub.firstCall.firstArg.is_ai);
+      element.comment = {
+        ...createDraft(),
+        message: 'human edited message',
+        savingState: SavingState.OK,
+      };
+      await element.updateComplete;
+
+      element.cancel();
+      await waitUntil(() => saveStub.calledTwice);
+      assert.equal(saveStub.secondCall.firstArg.message, createDraft().message);
+      assert.isTrue(saveStub.secondCall.firstArg.is_ai);
+    });
+
+    test('convertToCommentInputAndOrDiscard clears is_ai for AI draft', async () => {
+      element.comment = {
+        ...createDraft(),
+        is_ai: true,
+      };
+      element.editing = true;
+      await element.updateComplete;
+      element.messageText = 'human edited message';
+      await element.updateComplete;
+
+      const input = await element.convertToCommentInputAndOrDiscard();
+      assert.isDefined(input);
+      assert.isFalse(input?.is_ai);
     });
   });
 

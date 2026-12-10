@@ -353,6 +353,13 @@ export class GrComment extends LitElement {
    */
   private originalUnresolved = false;
 
+  /**
+   * Set alongside `originalMessage` when entering editing mode so retries after
+   * a failed save and reverts via `cancel()` can tell whether content was
+   * edited from the original AI draft.
+   */
+  private editingBaseline?: {message: string; isAi?: boolean};
+
   constructor() {
     super();
     provide(this, commentModelToken, () => this.commentModel);
@@ -560,6 +567,12 @@ export class GrComment extends LitElement {
         }
         .draftTooltip gr-icon {
           color: var(--info-foreground);
+        }
+        .ai-icon {
+          color: var(--primary-text-color);
+          vertical-align: middle;
+          --gr-icon-size: 16px;
+          margin-left: var(--spacing-xs);
         }
         .date {
           justify-content: flex-end;
@@ -811,6 +824,13 @@ export class GrComment extends LitElement {
         <gr-icon filled icon="rate_review"></gr-icon>
         <span class="draftLabel">${label}</span>
       </gr-tooltip-content>
+      ${this.isAiComment()
+        ? html`<gr-icon
+            icon="spark"
+            class="ai-icon"
+            title="AI designation"
+          ></gr-icon>`
+        : nothing}
     `;
   }
 
@@ -1520,6 +1540,10 @@ export class GrComment extends LitElement {
       if (!isError(this.comment) && !isSaving(this.comment)) {
         this.originalMessage = this.messageText;
         this.originalUnresolved = this.unresolved;
+        this.editingBaseline = {
+          message: this.messageText,
+          isAi: this.comment?.is_ai,
+        };
       }
     }
 
@@ -1634,10 +1658,12 @@ export class GrComment extends LitElement {
       await this.getCommentsModel().discardDraft(id(this.comment));
       return undefined;
     } else {
+      const isAi = this.resolveIsAiForSave();
       return convertToCommentInput({
         ...this.comment,
         message: this.messageText.trimEnd(),
         unresolved: this.unresolved,
+        ...(isAi !== undefined ? {is_ai: isAi} : {}),
       });
     }
   }
@@ -1669,6 +1695,14 @@ export class GrComment extends LitElement {
         if (isError(this.comment)) return;
       }
     }
+    if (!this.editing) {
+      this.editingBaseline = undefined;
+    } else if (this.permanentEditingMode) {
+      this.editingBaseline = {
+        message: this.comment.message ?? '',
+        isAi: this.comment.is_ai,
+      };
+    }
   }
 
   private somethingToSave() {
@@ -1681,15 +1715,31 @@ export class GrComment extends LitElement {
     );
   }
 
+  private resolveIsAiForSave(): boolean | undefined {
+    const baselineMessage = this.editingBaseline
+      ? this.editingBaseline.message
+      : this.comment?.message ?? '';
+    const baselineIsAi = this.editingBaseline
+      ? this.editingBaseline.isAi
+      : this.comment?.is_ai;
+    if (!baselineIsAi) return this.comment?.is_ai;
+    const isContentEdited =
+      this.messageText.trimEnd() !== baselineMessage.trimEnd() ||
+      this.isFixSuggestionChanged();
+    return isContentEdited ? false : true;
+  }
+
   /** For sharing between save() and autoSave(). */
   private rawSave(options: {showToast: boolean}) {
     assert(isDraft(this.comment), 'only drafts are editable');
     assert(!isSaving(this.comment), 'saving already in progress');
 
+    const isAi = this.resolveIsAiForSave();
     const draft: DraftInfo = {
       ...this.comment,
       message: this.messageText.trimEnd(),
       unresolved: this.unresolved,
+      ...(isAi !== undefined ? {is_ai: isAi} : {}),
     };
 
     if (this.isFixSuggestionChanged()) {

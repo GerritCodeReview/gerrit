@@ -27,6 +27,7 @@ import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.when;
 import static org.mockito.MockitoAnnotations.initMocks;
 
+import com.google.common.collect.ImmutableCollection;
 import com.google.common.collect.ImmutableList;
 import com.google.common.collect.ImmutableMap;
 import com.google.common.collect.ImmutableSet;
@@ -46,6 +47,7 @@ import com.google.gerrit.common.Nullable;
 import com.google.gerrit.entities.Account;
 import com.google.gerrit.entities.AttentionSetUpdate;
 import com.google.gerrit.entities.Change;
+import com.google.gerrit.entities.HumanComment;
 import com.google.gerrit.entities.LabelId;
 import com.google.gerrit.entities.LabelType;
 import com.google.gerrit.entities.PatchSet;
@@ -1415,6 +1417,90 @@ public class PostReviewIT extends AbstractDaemonTest {
     com.google.gerrit.extensions.common.CommentInfo commentInfo = comments.get(0);
     assertThat(commentInfo.message).isEqualTo("AI draft");
     assertThat(commentInfo.isAi).isTrue();
+  }
+
+  @Test
+  public void updateAiDraftWithIsAiFalseClearsIsAi() throws Exception {
+    PushOneCommit.Result r = createChange();
+    String filePath = r.getChange().currentFilePaths().get(0);
+
+    DraftInput draft = new DraftInput();
+    draft.line = 1;
+    draft.message = "AI draft";
+    draft.path = filePath;
+    draft.isAi = true;
+
+    com.google.gerrit.extensions.common.CommentInfo createdDraft =
+        gApi.changes()
+            .id(r.getChangeId())
+            .revision(r.getCommit().getName())
+            .createDraft(draft)
+            .get();
+    assertThat(createdDraft.isAi).isTrue();
+
+    DraftInput updatedDraft = new DraftInput();
+    updatedDraft.line = 1;
+    updatedDraft.message = "Human-edited draft";
+    updatedDraft.path = filePath;
+    updatedDraft.isAi = false;
+
+    com.google.gerrit.extensions.common.CommentInfo updatedInfo =
+        gApi.changes()
+            .id(r.getChangeId())
+            .revision(r.getCommit().getName())
+            .draft(createdDraft.id)
+            .update(updatedDraft);
+    assertThat(updatedInfo.message).isEqualTo("Human-edited draft");
+    assertThat(updatedInfo.isAi).isNull();
+
+    List<com.google.gerrit.extensions.common.CommentInfo> drafts =
+        gApi.changes().id(r.getChangeId()).draftsAsList();
+    assertThat(drafts).hasSize(1);
+    assertThat(drafts.get(0).isAi).isNull();
+
+    // Publish drafts
+    ReviewInput reviewInput = new ReviewInput();
+    reviewInput.drafts = DraftHandling.PUBLISH;
+    gApi.changes().id(r.getChangeId()).current().review(reviewInput);
+
+    // Verify published comment has isAi = null
+    List<com.google.gerrit.extensions.common.CommentInfo> comments =
+        gApi.changes().id(r.getChangeId()).commentsAsList();
+    assertThat(comments).hasSize(1);
+    assertThat(comments.get(0).message).isEqualTo("Human-edited draft");
+    assertThat(comments.get(0).isAi).isNull();
+  }
+
+  @Test
+  public void commentAndDraftWithIsAiFalseNormalizeToNull() throws Exception {
+    PushOneCommit.Result r = createChange();
+    String filePath = r.getChange().currentFilePaths().get(0);
+
+    DraftInput draft = new DraftInput();
+    draft.line = 1;
+    draft.message = "Draft with isAi=false";
+    draft.path = filePath;
+    draft.isAi = false;
+    gApi.changes().id(r.getChangeId()).revision(r.getCommit().getName()).createDraft(draft);
+
+    CommentInput comment = new CommentInput();
+    comment.line = 1;
+    comment.message = "Comment with isAi=false";
+    comment.path = filePath;
+    comment.isAi = false;
+
+    ReviewInput reviewInput = new ReviewInput();
+    reviewInput.comments = ImmutableMap.of(filePath, ImmutableList.of(comment));
+    gApi.changes().id(r.getChangeId()).current().review(reviewInput);
+
+    ChangeNotes notes = notesFactory.create(project, r.getChange().getId());
+    ImmutableList<HumanComment> storedDrafts = notes.getDraftComments(admin.id());
+    assertThat(storedDrafts).hasSize(1);
+    assertThat(Iterables.getOnlyElement(storedDrafts).isAi).isNull();
+
+    ImmutableCollection<HumanComment> storedComments = notes.getHumanComments().values();
+    assertThat(storedComments).hasSize(1);
+    assertThat(Iterables.getOnlyElement(storedComments).isAi).isNull();
   }
 
   @Test

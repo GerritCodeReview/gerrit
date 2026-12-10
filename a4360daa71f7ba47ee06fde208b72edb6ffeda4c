@@ -1,0 +1,124 @@
+{
+  "comments": [
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "b77ed79e_9c8c1297",
+        "filename": "javatests/com/google/gerrit/acceptance/api/change/PostReviewIT.java",
+        "patchSetId": 2
+      },
+      "lineNbr": 1504,
+      "author": {
+        "id": 1030207
+      },
+      "writtenOn": "2026-12-10T20:04:58Z",
+      "side": 1,
+      "message": "Because `gApi` formats responses through `CommentJson` (which maps `Boolean.FALSE` to `null`), `updateAiDraftWithIsAiFalseClearsIsAi` would still pass even if `PutDraftComment` stored `Boolean.FALSE` or unconditionally cleared `isAi`. Could you also check raw `ChangeNotes` storage after `PutDraftComment`, verify that updating an AI draft with `isAi \u003d null` preserves `isAi \u003d true`, and cover publishing an existing AI draft (by `id`) via `ReviewInput.comments` with `isAi \u003d false`? Also, `CommentInfo` is already imported on line 71, so the `com.google.gerrit.extensions.common.` qualifier on lines 1433, 1447, 1456, and 1467 can be dropped.",
+      "range": {
+        "startLine": 1423,
+        "startChar": 0,
+        "endLine": 1504,
+        "endChar": 9999
+      },
+      "isAi": true,
+      "revId": "a4360daa71f7ba47ee06fde208b72edb6ffeda4c",
+      "serverId": "173816e5-2b9a-37c3-8a2e-48639d4f1153"
+    },
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "f7584a1d_f091f01a",
+        "filename": "polygerrit-ui/app/elements/shared/gr-comment/gr-comment.ts",
+        "patchSetId": 2
+      },
+      "lineNbr": 833,
+      "author": {
+        "id": 1030207
+      },
+      "writtenOn": "2026-12-10T20:04:58Z",
+      "side": 1,
+      "message": "Could you add an `AI draft` test case to `gr-comment_screenshot_test.ts` (alongside the existing `AI comment` test) to cover light and dark theme rendering of this icon? Also note that patchset-level AI drafts in `gr-reply-dialog` render `\u003cgr-comment id\u003d\"patchsetLevelComment\" hide-header\u003e`, so `renderHeader()` returns nothing and reviewers will not see the AI spark icon on an unedited patchset-level draft before publishing (fine as a follow-up to keep this CL minimal).",
+      "range": {
+        "startLine": 827,
+        "startChar": 0,
+        "endLine": 833,
+        "endChar": 9999
+      },
+      "isAi": true,
+      "revId": "a4360daa71f7ba47ee06fde208b72edb6ffeda4c",
+      "serverId": "173816e5-2b9a-37c3-8a2e-48639d4f1153"
+    },
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "abac5628_a947ebba",
+        "filename": "polygerrit-ui/app/elements/shared/gr-comment/gr-comment.ts",
+        "patchSetId": 2
+      },
+      "lineNbr": 1705,
+      "author": {
+        "id": 1030207
+      },
+      "writtenOn": "2026-12-10T20:04:58Z",
+      "side": 1,
+      "message": "Two `editingBaseline` lifecycle edge cases can leave the baseline unset or stale while `editing` stays `true`: clicking Edit during an in-flight save skips baseline initialization in `onEditingChanged()` and skips the refresh at line 1700 when `permanentEditingMode` is false, and discarding a patchset-level AI draft in `gr-reply-dialog`\u0027s `permanent-editing-mode` swaps `this.comment` to a new empty draft without toggling `editing`. Changing `else if (this.permanentEditingMode)` to `else` here (and syncing `originalMessage`/`originalUnresolved`) plus resetting `editingBaseline` in `willUpdate()` when the comment ID changes handles both cases.",
+      "range": {
+        "startLine": 1698,
+        "startChar": 0,
+        "endLine": 1705,
+        "endChar": 9999
+      },
+      "isAi": true,
+      "revId": "a4360daa71f7ba47ee06fde208b72edb6ffeda4c",
+      "serverId": "173816e5-2b9a-37c3-8a2e-48639d4f1153"
+    },
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "e872b452_d861b3bd",
+        "filename": "polygerrit-ui/app/elements/shared/gr-comment/gr-comment.ts",
+        "patchSetId": 2
+      },
+      "lineNbr": 1730,
+      "author": {
+        "id": 1030207
+      },
+      "writtenOn": "2026-12-10T20:04:58Z",
+      "side": 1,
+      "message": "Calling `this.isFixSuggestionChanged()` in `resolveIsAiForSave()` breaks AI drafts that carry `fix_suggestions`: when `ML_SUGGESTED_EDIT_V2` is off (or `previewedGeneratedFixSuggestion` was initialized before `this.comment` was assigned), `getFixSuggestions()` returns `undefined`, so `isFixSuggestionChanged()` returns `true` and clears `is_ai` on resolved-only toggles or `cancel()` after `autoSave()`. Conversely, after a fix-suggestion edit auto-saves, fails to save (`draftError` keeps the updated `fix_suggestions`), or runs through `handleFixSuggestionChanged()` (where `gr-fix-suggestions` mutates `this.comment.fix_suggestions` in place with no `editingBaseline`), `isFixSuggestionChanged()` returns `false` and keeps or re-applies `is_ai: true`. Snapshotting baseline fix suggestions in `editingBaseline` and tracking actual suggestion edits (rather than comparing against `getFixSuggestions()` when suggestion editing is inactive) avoids both issues.",
+      "range": {
+        "startLine": 1718,
+        "startChar": 0,
+        "endLine": 1730,
+        "endChar": 9999
+      },
+      "isAi": true,
+      "revId": "a4360daa71f7ba47ee06fde208b72edb6ffeda4c",
+      "serverId": "173816e5-2b9a-37c3-8a2e-48639d4f1153"
+    },
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "fa32d2b1_bf7444b1",
+        "filename": "polygerrit-ui/app/elements/shared/gr-comment/gr-comment_test.ts",
+        "patchSetId": 2
+      },
+      "lineNbr": 867,
+      "author": {
+        "id": 1030207
+      },
+      "writtenOn": "2026-12-10T20:04:58Z",
+      "side": 1,
+      "message": "In `\u0027save clears is_ai for AI draft\u0027`, `element.save()` on line 830 is not awaited after `savePromise.resolve(...)`, so `await element.updateComplete` can finish before `this.comment` is updated (and the resolved-toggle test below similarly skips waiting for `element.comment` to update). Awaiting `const saveDone \u003d element.save()` (and waiting for the update in the resolved-toggle test) lets both tests also assert post-save `element.comment?.is_ai` and `.headerLeft gr-icon.ai-icon` DOM state.",
+      "range": {
+        "startLine": 830,
+        "startChar": 0,
+        "endLine": 867,
+        "endChar": 9999
+      },
+      "isAi": true,
+      "revId": "a4360daa71f7ba47ee06fde208b72edb6ffeda4c",
+      "serverId": "173816e5-2b9a-37c3-8a2e-48639d4f1153"
+    }
+  ]
+}

@@ -327,4 +327,66 @@ suite('change service tests', () => {
     assert.deepEqual(filteredDrafts, {path1: [draft2]});
     assert.equal(removedCnt, 2);
   });
+
+  test('saveDraft sends is_ai and syncs draftSaved.is_ai from server response', async () => {
+    const model = new CommentsModel(
+      testResolver(changeViewModelToken),
+      testResolver(changeModelToken),
+      testResolver(accountsModelToken),
+      getAppContext().restApiService,
+      getAppContext().reportingService,
+      testResolver(navigationToken)
+    );
+    stubRestApi('getDiffComments').returns(Promise.resolve({}));
+    stubRestApi('getDiffDrafts').returns(Promise.resolve({}));
+    stubRestApi('getPortedComments').returns(Promise.resolve({}));
+    stubRestApi('getPortedDrafts').returns(Promise.resolve({}));
+
+    testResolver(changeViewModelToken).setState(createChangeViewState());
+    testResolver(changeModelToken).updateStateChange(createParsedChange());
+
+    const draft = {
+      ...createDraft(),
+      id: 'draft1' as UrlEncodedCommentId,
+      is_ai: false,
+    };
+    const saveDiffDraftStub = stubRestApi('saveDiffDraft').returns(
+      Promise.resolve({
+        ok: true,
+        text: () =>
+          Promise.resolve(
+            ")]}'\n" +
+              JSON.stringify({
+                id: 'draft1',
+                updated: '2026-09-03 12:21:00.000000000',
+              })
+          ),
+      } as Response)
+    );
+
+    const saved = await model.saveDraft(draft, false);
+
+    assert.isTrue(saveDiffDraftStub.calledOnce);
+    assert.isFalse(saveDiffDraftStub.firstCall.args[2].is_ai);
+    assert.isUndefined(saved.is_ai);
+
+    saveDiffDraftStub.returns(
+      Promise.resolve({
+        ok: true,
+        text: () =>
+          Promise.resolve(
+            ")]}'\n" +
+              JSON.stringify({
+                id: 'draft1',
+                updated: '2026-09-03 12:22:00.000000000',
+                is_ai: true,
+              })
+          ),
+      } as Response)
+    );
+
+    const savedAi = await model.saveDraft({...draft, is_ai: true}, false);
+    assert.isTrue(saveDiffDraftStub.secondCall.args[2].is_ai);
+    assert.isTrue(savedAi.is_ai);
+  });
 });

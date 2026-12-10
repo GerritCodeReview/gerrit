@@ -287,6 +287,35 @@ suite('gr-comment tests', () => {
       );
     });
 
+    test('renders AI spark icon on AI draft', async () => {
+      element.initiallyCollapsed = false;
+      element.comment = {
+        ...createDraft(),
+        is_ai: true,
+      };
+      await element.updateComplete;
+      const aiIcon = queryAndAssert(element, '.headerLeft gr-icon.ai-icon');
+      assert.equal(aiIcon.getAttribute('icon'), 'spark');
+      assert.equal(aiIcon.getAttribute('title'), 'AI designation');
+    });
+
+    test('does not render AI spark icon on non-AI draft', async () => {
+      element.initiallyCollapsed = false;
+      element.comment = {
+        ...createDraft(),
+        is_ai: false,
+      };
+      await element.updateComplete;
+      assert.isUndefined(query(element, '.headerLeft gr-icon.ai-icon'));
+
+      element.comment = {
+        ...createDraft(),
+        is_ai: undefined,
+      };
+      await element.updateComplete;
+      assert.isUndefined(query(element, '.headerLeft gr-icon.ai-icon'));
+    });
+
     test('renders draft in editing mode', async () => {
       element.initiallyCollapsed = false;
       (element.comment as DraftInfo).savingState = SavingState.OK;
@@ -763,6 +792,44 @@ suite('gr-comment tests', () => {
       await element.convertToCommentInputAndOrDiscard();
       assert.isTrue(discardStub.called);
       assert.isFalse(saveStub.called);
+    });
+
+    test('save clears is_ai for AI draft', async () => {
+      const savePromise = mockPromise<DraftInfo>();
+      const saveStub = sinon
+        .stub(commentsModel, 'saveDraft')
+        .returns(savePromise);
+      element.comment = {
+        ...createDraft(),
+        is_ai: true,
+      };
+      element.editing = true;
+      await element.updateComplete;
+      element.messageText = 'human edited message';
+      await element.updateComplete;
+
+      element.save();
+      await element.updateComplete;
+      waitUntilCalled(saveStub, 'saveDraft()');
+      assert.isFalse(saveStub.lastCall.firstArg.is_ai);
+
+      savePromise.resolve({...createDraft(), message: 'human edited message'});
+      await element.updateComplete;
+    });
+
+    test('convertToCommentInputAndOrDiscard clears is_ai for AI draft', async () => {
+      element.comment = {
+        ...createDraft(),
+        is_ai: true,
+      };
+      element.editing = true;
+      await element.updateComplete;
+      element.messageText = 'human edited message';
+      await element.updateComplete;
+
+      const input = await element.convertToCommentInputAndOrDiscard();
+      assert.isDefined(input);
+      assert.isFalse(input?.is_ai);
     });
   });
 

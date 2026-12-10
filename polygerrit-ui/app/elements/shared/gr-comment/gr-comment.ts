@@ -561,6 +561,12 @@ export class GrComment extends LitElement {
         .draftTooltip gr-icon {
           color: var(--info-foreground);
         }
+        .ai-icon {
+          color: var(--primary-text-color);
+          vertical-align: middle;
+          --gr-icon-size: 16px;
+          margin-left: var(--spacing-xs);
+        }
         .date {
           justify-content: flex-end;
           text-align: right;
@@ -811,6 +817,13 @@ export class GrComment extends LitElement {
         <gr-icon filled icon="rate_review"></gr-icon>
         <span class="draftLabel">${label}</span>
       </gr-tooltip-content>
+      ${this.isAiComment()
+        ? html`<gr-icon
+            icon="spark"
+            class="ai-icon"
+            title="AI designation"
+          ></gr-icon>`
+        : ''}
     `;
   }
 
@@ -1638,6 +1651,7 @@ export class GrComment extends LitElement {
         ...this.comment,
         message: this.messageText.trimEnd(),
         unresolved: this.unresolved,
+        ...(this.isAiComment() ? {is_ai: false} : {}),
       });
     }
   }
@@ -1690,6 +1704,7 @@ export class GrComment extends LitElement {
       ...this.comment,
       message: this.messageText.trimEnd(),
       unresolved: this.unresolved,
+      ...(this.isAiComment() ? {is_ai: false} : {}),
     };
 
     if (this.isFixSuggestionChanged()) {

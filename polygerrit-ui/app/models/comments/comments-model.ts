@@ -787,6 +787,7 @@ export class CommentsModel extends Model<CommentState> {
       ...draft,
       id: savedComment.id,
       updated: savedComment.updated,
+      is_ai: savedComment.is_ai,
       savingState: SavingState.OK,
     };
     timer.end({id: draftSaved.id});

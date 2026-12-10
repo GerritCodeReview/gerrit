@@ -9,10 +9,11 @@ import '../test/common-test-setup';
 import {HighlightJS, HighlightJSLanguage} from '../types/types';
 import {embossLanguage} from './syntax-languages/emboss';
 import {gnLanguage} from './syntax-languages/gn';
+import {textprotoLanguage} from './syntax-languages/textproto';
 import {configureSyntaxLanguages} from './syntax-languages-util';
 
 suite('syntax-languages-util tests', () => {
-  test('registers emboss and gn languages when missing', () => {
+  test('registers emboss, gn and textproto languages when missing', () => {
     const registerLanguage = sinon.spy();
     const fakeHljs: HighlightJS = {
       configure: sinon.stub(),
@@ -23,9 +24,12 @@ suite('syntax-languages-util tests', () => {
 
     configureSyntaxLanguages(fakeHljs);
 
-    assert.isTrue(registerLanguage.calledTwice);
+    assert.isTrue(registerLanguage.calledThrice);
     assert.isTrue(registerLanguage.calledWithExactly('emboss', embossLanguage));
     assert.isTrue(registerLanguage.calledWithExactly('gn', gnLanguage));
+    assert.isTrue(
+      registerLanguage.calledWithExactly('textproto', textprotoLanguage)
+    );
   });
 
   test('does not re-register languages that are already registered', () => {
@@ -35,7 +39,7 @@ suite('syntax-languages-util tests', () => {
       getLanguage: sinon
         .stub()
         .callsFake((name: string) =>
-          name === 'emboss' || name === 'gn' ? {} : undefined
+          ['emboss', 'gn', 'textproto'].includes(name) ? {} : undefined
         ),
       highlight: sinon.stub().returns({value: '', top: undefined}),
       registerLanguage,
@@ -59,7 +63,11 @@ suite('syntax-languages-util tests', () => {
 
     configureSyntaxLanguages(fakeHljs);
 
-    assert.isTrue(registerLanguage.calledOnceWithExactly('gn', gnLanguage));
+    assert.isTrue(registerLanguage.calledTwice);
+    assert.isTrue(registerLanguage.calledWithExactly('gn', gnLanguage));
+    assert.isTrue(
+      registerLanguage.calledWithExactly('textproto', textprotoLanguage)
+    );
   });
 
   test('does not throw when registerLanguage is unavailable', () => {

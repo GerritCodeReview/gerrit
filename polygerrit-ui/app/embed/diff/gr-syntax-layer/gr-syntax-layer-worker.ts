@@ -100,6 +100,7 @@ const LANGUAGE_MAP = new Map<string, string>([
   ['text/x-swift', 'swift'],
   ['text/x-systemverilog', 'sv'],
   ['text/x-tcl', 'tcl'],
+  ['text/x-text-proto', 'textproto'],
   ['text/x-toml', 'toml'],
   ['text/x-torque', 'torque'],
   ['text/x-ttcn', 'ttcn3'],

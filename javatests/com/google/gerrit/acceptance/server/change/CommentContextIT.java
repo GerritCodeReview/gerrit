@@ -490,6 +490,27 @@ public class CommentContextIT extends AbstractDaemonTest {
   }
 
   @Test
+  public void commentContextReturnsCorrectContentType_textproto() throws Exception {
+    String textprotoContent =
+        "package: \"com.example.flags\"\n"
+            + "container: \"system\"\n"
+            + "flag {\n"
+            + "  name: \"enable_foo\"\n"
+            + "}\n";
+    for (String fileName : ImmutableList.of("flags.aconfig", "config.pbtxt", "Foo.sysprop")) {
+      String changeId = createChangeWithContent(fileName, textprotoContent, /* line= */ 3);
+
+      List<CommentInfo> comments =
+          gApi.changes().id(changeId).commentsRequest().withContext(true).getAsList();
+
+      assertThat(comments).hasSize(1);
+      assertThat(comments.get(0).path).isEqualTo(fileName);
+      assertThat(comments.get(0).contextLines).isEqualTo(createContextLines("3", "flag {"));
+      assertThat(comments.get(0).sourceContentType).isEqualTo("text/x-text-proto");
+    }
+  }
+
+  @Test
   public void listChangeCommentsWithContextEnabled_twoRangeCommentsWithTheSameContext()
       throws Exception {
     PushOneCommit.Result r1 = createChange();

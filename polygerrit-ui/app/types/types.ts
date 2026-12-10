@@ -89,6 +89,7 @@ export interface HighlightJSLanguage {
 /** https://highlightjs.readthedocs.io/en/latest/api.html */
 export interface HighlightJS {
   BACKSLASH_ESCAPE?: HighlightJSMode;
+  C_NUMBER_MODE?: HighlightJSMode;
   COMMENT?(
     begin: string | RegExp,
     end: string | RegExp,

@@ -1,0 +1,90 @@
+{
+  "comments": [
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "7633ae69_e9a839da",
+        "filename": "/COMMIT_MSG",
+        "patchSetId": 12
+      },
+      "lineNbr": 9,
+      "author": {
+        "id": 1006192
+      },
+      "writtenOn": "2026-12-10T06:38:20Z",
+      "side": 1,
+      "message": "You may want to reduce SPAM, but you may also just want to block users from modifying changes meta-data (see for instance the https://gitenterprise.me/2023/11/21/14-years-of-jgit-egit-code-reviews-migrated-to-gerrithub/ and the inability to make changes read-only).",
+      "range": {
+        "startLine": 9,
+        "startChar": 36,
+        "endLine": 9,
+        "endChar": 49
+      },
+      "revId": "e8a4a93802bf6cd9e0425fb6d6551d7e97cffca8",
+      "serverId": "173816e5-2b9a-37c3-8a2e-48639d4f1153"
+    },
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "412a4db9_a4450f60",
+        "filename": "Documentation/config-project-config.txt",
+        "patchSetId": 12
+      },
+      "lineNbr": 472,
+      "author": {
+        "id": 1006192
+      },
+      "writtenOn": "2026-12-10T06:38:20Z",
+      "side": 1,
+      "message": "```suggestion\nthat permission can write to changes. Everyone else, including server\n```",
+      "range": {
+        "startLine": 472,
+        "startChar": 16,
+        "endLine": 472,
+        "endChar": 19
+      },
+      "revId": "e8a4a93802bf6cd9e0425fb6d6551d7e97cffca8",
+      "serverId": "173816e5-2b9a-37c3-8a2e-48639d4f1153"
+    },
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "1b653d62_5f2a6ff2",
+        "filename": "Documentation/config-project-config.txt",
+        "patchSetId": 12
+      },
+      "lineNbr": 479,
+      "author": {
+        "id": 1006192
+      },
+      "writtenOn": "2026-12-10T06:38:20Z",
+      "side": 1,
+      "message": "Is this the full list? What about reverts and cherry-picks?",
+      "range": {
+        "startLine": 478,
+        "startChar": 28,
+        "endLine": 479,
+        "endChar": 37
+      },
+      "revId": "e8a4a93802bf6cd9e0425fb6d6551d7e97cffca8",
+      "serverId": "173816e5-2b9a-37c3-8a2e-48639d4f1153"
+    },
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "cc540a01_fcbc2eac",
+        "filename": "Documentation/config-project-config.txt",
+        "patchSetId": 12
+      },
+      "lineNbr": 481,
+      "author": {
+        "id": 1006192
+      },
+      "writtenOn": "2026-12-10T06:38:20Z",
+      "side": 1,
+      "message": "We should also define what is expected to happen for topics: if you have one topic covering a project with read-only changes and another one without, what are we supposed to do?\nIs the whole topic locked? Would the topic be automatically broken into two?",
+      "revId": "e8a4a93802bf6cd9e0425fb6d6551d7e97cffca8",
+      "serverId": "173816e5-2b9a-37c3-8a2e-48639d4f1153"
+    }
+  ]
+}

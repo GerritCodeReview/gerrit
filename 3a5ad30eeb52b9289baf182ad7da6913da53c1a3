@@ -1,0 +1,44 @@
+{
+  "comments": [
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "94ea18df_886732db",
+        "filename": "/COMMIT_MSG",
+        "patchSetId": 12
+      },
+      "lineNbr": 21,
+      "author": {
+        "id": 1006192
+      },
+      "writtenOn": "2026-12-10T06:51:14Z",
+      "side": 1,
+      "message": "```suggestion\nA few paths write outside the checkpoint or want an earlier rejection,\n```",
+      "range": {
+        "startLine": 21,
+        "startChar": 30,
+        "endLine": 21,
+        "endChar": 40
+      },
+      "revId": "3a5ad30eeb52b9289baf182ad7da6913da53c1a3",
+      "serverId": "173816e5-2b9a-37c3-8a2e-48639d4f1153"
+    },
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "9eb57d84_966f61e0",
+        "filename": "/PATCHSET_LEVEL",
+        "patchSetId": 12
+      },
+      "lineNbr": 0,
+      "author": {
+        "id": 1006192
+      },
+      "writtenOn": "2026-12-10T06:51:14Z",
+      "side": 1,
+      "message": "I am surprised by how invasive this change is: why don\u0027t we just check at the ref-update level?",
+      "revId": "3a5ad30eeb52b9289baf182ad7da6913da53c1a3",
+      "serverId": "173816e5-2b9a-37c3-8a2e-48639d4f1153"
+    }
+  ]
+}

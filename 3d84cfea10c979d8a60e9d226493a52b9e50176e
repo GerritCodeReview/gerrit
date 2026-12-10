@@ -1,6 +1,41 @@
 {
   "comments": [
     {
+      "unresolved": false,
+      "key": {
+        "uuid": "93b6d0fc_6125879d",
+        "filename": "/PATCHSET_LEVEL",
+        "patchSetId": 2
+      },
+      "lineNbr": 0,
+      "author": {
+        "id": 1085182
+      },
+      "writtenOn": "2026-12-10T11:13:41Z",
+      "side": 1,
+      "message": "I am sorry, I don\u0027t have time these days to review more complex changes. I am not sure if this will be easily imported. Leaving to Becky or others for review. Just sending some AI comments to think about.",
+      "revId": "3d84cfea10c979d8a60e9d226493a52b9e50176e",
+      "serverId": "173816e5-2b9a-37c3-8a2e-48639d4f1153"
+    },
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "95afcd2d_4840f5f5",
+        "filename": "lib/highlightjs/index.js",
+        "patchSetId": 2
+      },
+      "lineNbr": 33,
+      "author": {
+        "id": 1085182
+      },
+      "writtenOn": "2026-12-10T11:13:41Z",
+      "side": 1,
+      "message": "Custom Highlight.js grammars have recently moved out of `lib/highlightjs/` into `polygerrit-ui/app/utils/syntax-languages/` and are registered via `configureSyntaxLanguages()` in `polygerrit-ui/app/utils/syntax-languages-util.ts` (see https://gerrit-review.googlesource.com/c/gerrit/+/661723 and https://gerrit-review.googlesource.com/c/gerrit/+/662424).\n\nDownstream PolyGerrit consumers supply Highlight.js separately from `lib/highlightjs/`, so mapping `text/x-text-proto` -\u003e `textproto` in `gr-syntax-layer-worker.ts` without registering `textproto` in `syntax-worker.ts` causes `hljs.highlight(\"textproto\", ...)` to throw `Unknown language: \"textproto\"` there.\n\nPlease move this grammar to `polygerrit-ui/app/utils/syntax-languages/textproto.ts`, drop the `lib/highlightjs/*` changes (which also resolves the merge conflict, avoids triggering `Library-Compliance`, and matches the short `@license` header convention under `polygerrit-ui/app/`), add `C_NUMBER_MODE?: HighlightJSMode;` to `HighlightJS` in `polygerrit-ui/app/types/types.ts`, and register it in `polygerrit-ui/app/utils/syntax-languages-util.ts`:\n\n```ts\nif (!hljs.getLanguage(\u0027textproto\u0027)) {\n  hljs.registerLanguage(\u0027textproto\u0027, textprotoLanguage);\n}\n```",
+      "isAi": true,
+      "revId": "3d84cfea10c979d8a60e9d226493a52b9e50176e",
+      "serverId": "173816e5-2b9a-37c3-8a2e-48639d4f1153"
+    },
+    {
       "unresolved": true,
       "key": {
         "uuid": "60ce1c2f_8dc1af46",
@@ -20,6 +55,48 @@
         "endLine": 16,
         "endChar": 3
       },
+      "revId": "3d84cfea10c979d8a60e9d226493a52b9e50176e",
+      "serverId": "173816e5-2b9a-37c3-8a2e-48639d4f1153"
+    },
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "20f0d98a_0cf714f2",
+        "filename": "lib/highlightjs/textproto.js",
+        "patchSetId": 2
+      },
+      "lineNbr": 51,
+      "author": {
+        "id": 1085182
+      },
+      "writtenOn": "2026-12-10T11:13:41Z",
+      "side": 1,
+      "message": "When moving this grammar to `polygerrit-ui/app/utils/syntax-languages/textproto.ts`, please replace `scope` -\u003e `className` and `match` -\u003e `begin` (matching `emboss.ts` and `gn.ts`), and add fallbacks for optional `hljs` helpers (`HASH_COMMENT_MODE` and `C_NUMBER_MODE`).\n\n`scope` (Highlight.js v11.0+) and `match` (v11.2+) are silently ignored in Highlight.js v10 (still used by downstream PolyGerrit consumers), leaving all field names and strings completely unhighlighted on v10. Switching to `className` and `begin` produces identical output across both Highlight.js v10 and v11:\n\n```ts\nconst C_NUMBER_RE \u003d\n  \u0027(-?)(\\\\b0[xX][a-fA-F0-9]+|(\\\\b\\\\d+(\\\\.\\\\d*)?|\\\\.\\\\d+)([eE][-+]?\\\\d+)?)\u0027;\n\nexport function textprotoLanguage(hljs: HighlightJS): HighlightJSLanguage {\n  const hashCommentMode: HighlightJSMode \u003d hljs.HASH_COMMENT_MODE ?? {\n    className: \u0027comment\u0027,\n    begin: \u0027#\u0027,\n    end: \u0027$\u0027,\n  };\n  const cNumberMode: HighlightJSMode \u003d hljs.C_NUMBER_MODE ?? {\n    className: \u0027number\u0027,\n    begin: C_NUMBER_RE,\n    relevance: 0,\n  };\n\n  const FIELD_NAME: HighlightJSMode \u003d {\n    className: \u0027attr\u0027,\n    begin: /(\\[[\\w \\t./%~-]+\\]|\\b[A-Za-z_]\\w*)(?\u003d\\s*[:{\u003c])/,\n    relevance: 0,\n  };\n\n  const ESCAPE: HighlightJSMode \u003d {begin: /\\\\./, relevance: 0};\n  const DOUBLE_QUOTED: HighlightJSMode \u003d {\n    className: \u0027string\u0027,\n    begin: \u0027\"\u0027,\n    end: /\"|$/,\n    contains: [ESCAPE],\n  };\n  const SINGLE_QUOTED: HighlightJSMode \u003d {\n    className: \u0027string\u0027,\n    begin: \"\u0027\",\n    end: /\u0027|$/,\n    contains: [ESCAPE],\n  };\n\n  return {\n    name: \u0027Protocol Buffer Text Format\u0027,\n    keywords: {\n      literal: \u0027true false True False\u0027,\n    },\n    contains: [\n      hashCommentMode,\n      DOUBLE_QUOTED,\n      SINGLE_QUOTED,\n      FIELD_NAME,\n      cNumberMode,\n    ],\n  };\n}\n```",
+      "range": {
+        "startLine": 30,
+        "startChar": 0,
+        "endLine": 51,
+        "endChar": 9999
+      },
+      "isAi": true,
+      "revId": "3d84cfea10c979d8a60e9d226493a52b9e50176e",
+      "serverId": "173816e5-2b9a-37c3-8a2e-48639d4f1153"
+    },
+    {
+      "unresolved": false,
+      "key": {
+        "uuid": "e8c3b20e_18b28fcf",
+        "filename": "polygerrit-ui/app/embed/diff/gr-syntax-layer/gr-syntax-layer-worker.ts",
+        "patchSetId": 2
+      },
+      "lineNbr": 100,
+      "author": {
+        "id": 1085182
+      },
+      "writtenOn": "2026-12-10T11:13:41Z",
+      "side": 1,
+      "message": "Suggestion: Please add unit test coverage following the pattern in `emboss` / `gn` (https://gerrit-review.googlesource.com/c/gerrit/+/661723 and https://gerrit-review.googlesource.com/c/gerrit/+/662424):\n\n- `polygerrit-ui/app/utils/syntax-languages/textproto_test.ts` (grammar construction with/without optional `hljs` helpers)\n- `polygerrit-ui/app/utils/syntax-languages-util_test.ts` (registration check for `textproto`)\n- `polygerrit-ui/app/embed/diff/gr-syntax-layer/gr-syntax-layer-worker_test.ts` (`text/x-text-proto` -\u003e `textproto` mapping)\n- (Optional) `javatests/com/google/gerrit/acceptance/server/change/CommentContextIT.java` for the new `.pbtxt`/`.aconfig`/`.sysprop` mappings",
+      "isAi": true,
       "revId": "3d84cfea10c979d8a60e9d226493a52b9e50176e",
       "serverId": "173816e5-2b9a-37c3-8a2e-48639d4f1153"
     }

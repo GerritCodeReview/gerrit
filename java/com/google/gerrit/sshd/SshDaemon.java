@@ -24,6 +24,7 @@ import static org.apache.sshd.core.CoreModuleProperties.NIO2_READ_TIMEOUT;
 import static org.apache.sshd.core.CoreModuleProperties.REKEY_BYTES_LIMIT;
 import static org.apache.sshd.core.CoreModuleProperties.REKEY_TIME_LIMIT;
 import static org.apache.sshd.core.CoreModuleProperties.SERVER_IDENTIFICATION;
+import static org.apache.sshd.core.CoreModuleProperties.SOCKET_KEEPALIVE;
 import static org.apache.sshd.core.CoreModuleProperties.WAIT_FOR_SPACE_TIMEOUT;
 
 import com.google.common.base.Strings;
@@ -65,7 +66,6 @@ import java.util.concurrent.CountDownLatch;
 import java.util.concurrent.ExecutorService;
 import java.util.concurrent.TimeUnit;
 import java.util.concurrent.atomic.AtomicInteger;
-import org.apache.mina.transport.socket.SocketSessionConfig;
 import org.apache.sshd.common.BaseBuilder;
 import org.apache.sshd.common.NamedFactory;
 import org.apache.sshd.common.NamedResource;
@@ -98,7 +98,6 @@ import org.apache.sshd.common.util.buffer.ByteArrayBuffer;
 import org.apache.sshd.common.util.net.SshdSocketAddress;
 import org.apache.sshd.common.util.security.SecurityUtils;
 import org.apache.sshd.mina.MinaServiceFactoryFactory;
-import org.apache.sshd.mina.MinaSession;
 import org.apache.sshd.server.ServerBuilder;
 import org.apache.sshd.server.SshServer;
 import org.apache.sshd.server.auth.UserAuthFactory;
@@ -145,7 +144,6 @@ public class SshDaemon extends SshServer implements SshInfo, LifecycleListener {
 
   private final List<SocketAddress> listen;
   private final List<String> advertised;
-  private final boolean keepAlive;
   private final List<HostKey> hostKeys;
   private volatile IoAcceptor daemonAcceptor;
   private final Config cfg;
@@ -170,7 +168,7 @@ public class SshDaemon extends SshServer implements SshInfo, LifecycleListener {
     this.cfg = cfg;
     this.listen = listen;
     this.advertised = advertised;
-    keepAlive = cfg.getBoolean("sshd", "tcpkeepalive", true);
+    SOCKET_KEEPALIVE.set(this, cfg.getBoolean("sshd", "tcpKeepAlive", true));
 
     SERVER_IDENTIFICATION.set(
         this,
@@ -260,13 +258,6 @@ public class SshDaemon extends SshServer implements SshInfo, LifecycleListener {
           protected ServerSessionImpl createSession(IoSession io) throws Exception {
             connected.incrementAndGet();
             sessionsCreated.increment();
-            if (io instanceof MinaSession) {
-              if (((MinaSession) io).getSession().getConfig() instanceof SocketSessionConfig) {
-                ((SocketSessionConfig) ((MinaSession) io).getSession().getConfig())
-                    .setKeepAlive(keepAlive);
-              }
-            }
-
             ServerSessionImpl s = super.createSession(io);
             int id = idGenerator.next();
             SocketAddress peer = io.getRemoteAddress();

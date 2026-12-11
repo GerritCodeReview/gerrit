@@ -1,0 +1,27 @@
+{
+  "comments": [
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "aa73b8db_213d3079",
+        "filename": "polygerrit-ui/app/elements/shared/gr-avatar/gr-avatar_test.ts",
+        "patchSetId": 1
+      },
+      "lineNbr": 215,
+      "author": {
+        "id": 1030207
+      },
+      "writtenOn": "2026-12-11T04:38:12Z",
+      "side": 1,
+      "message": "Please fix this INFO reported by CL Review Agent: [Gerrit Review Agent] **Suggestion (non-blocking):** Use `queryAndAssert\u003cGrAvata...\n\n[Gerrit Review Agent] **Suggestion (non-blocking):** Use `queryAndAssert\u003cGrAvatar\u003e(container, \u0027gr-avatar\u0027)` (exported by `../../../test/test-utils`) instead of `container.querySelector(\u0027gr-avatar\u0027) as GrAvatar` so a missing element fails fast with a clear assertion error rather than a `TypeError` on `avatar.updateComplete`.\n\n[🔗](http://go/tj/cns/gg-d/home/groupagent-grev-review/review_trajectories/2026-12-11/cl663243_fe9c37f0-c123-46b3-be61-c069b9ceb0a2.pb?v\u003drefs%2Fheads%2Fmaster)",
+      "range": {
+        "startLine": 214,
+        "startChar": 0,
+        "endLine": 215,
+        "endChar": 0
+      },
+      "revId": "6c845ed273b81e4fcc89e0437d22702affb452fe",
+      "serverId": "173816e5-2b9a-37c3-8a2e-48639d4f1153"
+    }
+  ]
+}

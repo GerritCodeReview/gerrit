@@ -191,5 +191,32 @@ suite('gr-avatar tests', () => {
       assert.isTrue(isVisible(element));
       assert.equal(generatedUrl, '/accounts/123/avatar?s=16');
     });
+
+    test('does not shrink horizontally in a constrained flex container', async () => {
+      const accountWithId = {
+        ...createAccountWithId(123),
+        avatars: defaultAvatars,
+      };
+      const container = await fixture<HTMLDivElement>(html`
+        <div style="display: flex; width: 150px; gap: 3px;">
+          <gr-avatar
+            style="width: 18px; height: 18px;"
+            .account=${accountWithId}
+          ></gr-avatar>
+          <span
+            style="overflow: hidden; text-overflow: ellipsis; white-space: nowrap; max-width: 130px;"
+          >
+            very-long-account-name-that-overflows-container
+          </span>
+          <span style="width: 16px; flex-shrink: 0;">*</span>
+        </div>
+      `);
+      const avatar = container.querySelector('gr-avatar') as GrAvatar;
+      await avatar.updateComplete;
+
+      const rect = avatar.getBoundingClientRect();
+      assert.equal(rect.width, 18);
+      assert.equal(rect.height, 18);
+    });
   });
 });

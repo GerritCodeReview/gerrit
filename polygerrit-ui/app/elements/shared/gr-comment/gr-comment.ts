@@ -32,6 +32,7 @@ import {
   isSaving,
   NumericChangeId,
   RepoName,
+  UrlEncodedCommentId,
 } from '../../../types/common';
 import {GrConfirmDeleteCommentDialog} from '../gr-confirm-delete-comment-dialog/gr-confirm-delete-comment-dialog';
 import {
@@ -77,7 +78,7 @@ import {getDocUrl} from '../../../utils/url-util';
 import {configModelToken} from '../../../models/config/config-model';
 import {getFileExtension} from '../../../utils/file-util';
 import {storageServiceToken} from '../../../services/storage/gr-storage_impl';
-import {deepEqual} from '../../../utils/deep-util';
+import {deepClone, deepEqual} from '../../../utils/deep-util';
 import {
   GrSuggestionDiffPreview,
   PreviewLoadedDetail,
@@ -104,6 +105,12 @@ export const GENERATE_SUGGESTION_DEBOUNCE_DELAY_MS = 500;
 export const AUTOCOMPLETE_DEBOUNCE_DELAY_MS = 200;
 export const ENABLE_GENERATE_SUGGESTION_STORAGE_KEY =
   'enableGenerateSuggestionStorageKeyForCommentWithId-';
+
+function commentKey(comment?: Comment): UrlEncodedCommentId | undefined {
+  if (!comment) return undefined;
+  if (isDraft(comment) && comment.client_id) return comment.client_id;
+  return comment.id;
+}
 
 declare global {
   interface HTMLElementEventMap {
@@ -353,6 +360,27 @@ export class GrComment extends LitElement {
    */
   private originalUnresolved = false;
 
+  /**
+   * Set alongside `originalMessage` when entering editing mode so retries after
+   * a failed save and reverts via `cancel()` can tell whether content was
+   * edited from the original AI draft.
+   */
+  private editingBaseline?: {
+    message: string;
+    isAi?: boolean;
+    fixSuggestions?: FixSuggestionInfo[];
+    generateSuggestion: boolean;
+    generatedFixSuggestion?: FixSuggestionInfo;
+    previewedGeneratedFixSuggestion?: FixSuggestionInfo;
+  };
+
+  /**
+   * Tracks whether the user explicitly unchecked the generated suggestion
+   * checkbox in edit mode so `isFixSuggestionChanged()` does not treat an
+   * inactive suggestion feature flag as clearing existing `fix_suggestions`.
+   */
+  private suggestionToggledOff = false;
+
   constructor() {
     super();
     provide(this, commentModelToken, () => this.commentModel);
@@ -560,6 +588,12 @@ export class GrComment extends LitElement {
         }
         .draftTooltip gr-icon {
           color: var(--info-foreground);
+        }
+        .ai-icon {
+          color: var(--primary-text-color);
+          vertical-align: middle;
+          --gr-icon-size: 16px;
+          margin-left: var(--spacing-xs);
         }
         .date {
           justify-content: flex-end;
@@ -811,6 +845,13 @@ export class GrComment extends LitElement {
         <gr-icon filled icon="rate_review"></gr-icon>
         <span class="draftLabel">${label}</span>
       </gr-tooltip-content>
+      ${this.isAiComment()
+        ? html`<gr-icon
+            icon="spark"
+            class="ai-icon"
+            title="AI designation"
+          ></gr-icon>`
+        : nothing}
     `;
   }
 
@@ -1204,8 +1245,10 @@ export class GrComment extends LitElement {
               }
               const suggestionToReport = this.generatedFixSuggestion;
               if (this.generateSuggestion) {
+                this.suggestionToggledOff = false;
                 this.generateSuggestionTrigger$.next();
               } else {
+                this.suggestionToggledOff = true;
                 this.generatedFixSuggestion = undefined;
                 this.autoSaveTrigger$.next();
               }
@@ -1422,6 +1465,18 @@ export class GrComment extends LitElement {
   override willUpdate(changed: PropertyValues) {
     this.firstWillUpdate();
     if (changed.has('comment')) {
+      const prevComment = changed.get('comment') as Comment | undefined;
+      if (prevComment && commentKey(prevComment) !== commentKey(this.comment)) {
+        this.wasSuggestionEdited = false;
+        this.suggestionToggledOff = false;
+        this.editingBaseline =
+          this.editing &&
+          this.comment &&
+          !isError(this.comment) &&
+          !isSaving(this.comment)
+            ? this.createEditingBaseline(this.comment)
+            : undefined;
+      }
       if (isDraft(this.comment) && isError(this.comment)) {
         this.edit();
       }
@@ -1520,6 +1575,9 @@ export class GrComment extends LitElement {
       if (!isError(this.comment) && !isSaving(this.comment)) {
         this.originalMessage = this.messageText;
         this.originalUnresolved = this.unresolved;
+        this.editingBaseline = this.comment
+          ? this.createEditingBaseline(this.comment)
+          : undefined;
       }
     }
 
@@ -1602,6 +1660,23 @@ export class GrComment extends LitElement {
     assert(isDraft(this.comment), 'only drafts are editable');
     this.messageText = this.originalMessage;
     this.unresolved = this.originalUnresolved;
+    this.suggestionToggledOff = false;
+    if (this.editingBaseline) {
+      this.generateSuggestion = this.editingBaseline.generateSuggestion;
+      if (this.comment?.id) {
+        this.getStorage().setEditableContentItem(
+          ENABLE_GENERATE_SUGGESTION_STORAGE_KEY + this.comment.id,
+          this.generateSuggestion.toString()
+        );
+      }
+    }
+    this.generatedFixSuggestion = this.editingBaseline?.generatedFixSuggestion
+      ? deepClone(this.editingBaseline.generatedFixSuggestion)
+      : undefined;
+    this.previewedGeneratedFixSuggestion = this.editingBaseline
+      ?.previewedGeneratedFixSuggestion
+      ? deepClone(this.editingBaseline.previewedGeneratedFixSuggestion)
+      : undefined;
     this.save();
   }
 
@@ -1634,10 +1709,12 @@ export class GrComment extends LitElement {
       await this.getCommentsModel().discardDraft(id(this.comment));
       return undefined;
     } else {
+      const isAi = this.resolveIsAiForSave();
       return convertToCommentInput({
         ...this.comment,
         message: this.messageText.trimEnd(),
         unresolved: this.unresolved,
+        ...(isAi !== undefined ? {is_ai: isAi} : {}),
       });
     }
   }
@@ -1665,10 +1742,61 @@ export class GrComment extends LitElement {
     } else {
       // No need to make a backend call when nothing has changed.
       while (this.somethingToSave()) {
+        const wasToggledOffBeforeSave = this.suggestionToggledOff;
         this.comment = await this.rawSave({showToast: true});
         if (isError(this.comment)) return;
+        if (this.editing) {
+          if (
+            wasToggledOffBeforeSave ||
+            !this.comment.fix_suggestions?.length
+          ) {
+            this.suggestionToggledOff = false;
+          }
+          this.refreshEditingBaseline(this.comment);
+        }
       }
     }
+    if (!this.editing) {
+      this.editingBaseline = undefined;
+      this.suggestionToggledOff = false;
+    } else {
+      this.refreshEditingBaseline(this.comment);
+    }
+  }
+
+  private refreshEditingBaseline(comment: Comment) {
+    const prevBaseline = this.editingBaseline;
+    this.originalMessage = comment.message ?? '';
+    this.originalUnresolved = comment.unresolved ?? true;
+    this.editingBaseline = this.createEditingBaseline(comment);
+    if (this.suggestionToggledOff && prevBaseline) {
+      this.editingBaseline.generateSuggestion = prevBaseline.generateSuggestion;
+      this.editingBaseline.generatedFixSuggestion =
+        prevBaseline.generatedFixSuggestion
+          ? deepClone(prevBaseline.generatedFixSuggestion)
+          : undefined;
+      this.editingBaseline.previewedGeneratedFixSuggestion =
+        prevBaseline.previewedGeneratedFixSuggestion
+          ? deepClone(prevBaseline.previewedGeneratedFixSuggestion)
+          : undefined;
+    }
+  }
+
+  private createEditingBaseline(comment: Comment) {
+    return {
+      message: comment.message ?? '',
+      isAi: comment.is_ai,
+      fixSuggestions: comment.fix_suggestions
+        ? deepClone(comment.fix_suggestions)
+        : undefined,
+      generateSuggestion: this.generateSuggestion,
+      generatedFixSuggestion: this.generatedFixSuggestion
+        ? deepClone(this.generatedFixSuggestion)
+        : undefined,
+      previewedGeneratedFixSuggestion: this.previewedGeneratedFixSuggestion
+        ? deepClone(this.previewedGeneratedFixSuggestion)
+        : undefined,
+    };
   }
 
   private somethingToSave() {
@@ -1681,18 +1809,47 @@ export class GrComment extends LitElement {
     );
   }
 
+  private resolveIsAiForSave(forceContentEdited = false): boolean | undefined {
+    const baselineMessage = this.editingBaseline
+      ? this.editingBaseline.message
+      : this.comment?.message ?? '';
+    const baselineIsAi = this.editingBaseline
+      ? this.editingBaseline.isAi
+      : this.comment?.is_ai;
+    if (!baselineIsAi) return this.comment?.is_ai;
+    if (forceContentEdited || this.wasSuggestionEdited) return false;
+    const baselineFixSuggestions = this.editingBaseline
+      ? this.editingBaseline.fixSuggestions
+      : this.comment?.fix_suggestions;
+    const draftFixSuggestions = this.isFixSuggestionChanged()
+      ? this.getFixSuggestions()
+      : this.comment?.fix_suggestions;
+    const isContentEdited =
+      this.messageText.trimEnd() !== baselineMessage.trimEnd() ||
+      !deepEqual(draftFixSuggestions, baselineFixSuggestions);
+    return isContentEdited ? false : true;
+  }
+
   /** For sharing between save() and autoSave(). */
-  private rawSave(options: {showToast: boolean}) {
+  private rawSave(options: {
+    showToast: boolean;
+    contentEdited?: boolean;
+    fixSuggestions?: FixSuggestionInfo[];
+  }) {
     assert(isDraft(this.comment), 'only drafts are editable');
     assert(!isSaving(this.comment), 'saving already in progress');
 
+    const isAi = this.resolveIsAiForSave(options.contentEdited);
     const draft: DraftInfo = {
       ...this.comment,
       message: this.messageText.trimEnd(),
       unresolved: this.unresolved,
+      ...(isAi !== undefined ? {is_ai: isAi} : {}),
     };
 
-    if (this.isFixSuggestionChanged()) {
+    if (options.fixSuggestions !== undefined) {
+      draft.fix_suggestions = options.fixSuggestions;
+    } else if (this.isFixSuggestionChanged()) {
       draft.fix_suggestions = this.getFixSuggestions();
     }
 
@@ -1702,7 +1859,9 @@ export class GrComment extends LitElement {
   }
 
   isFixSuggestionChanged(): boolean {
-    return !deepEqual(this.comment?.fix_suggestions, this.getFixSuggestions());
+    const generated = this.getFixSuggestions();
+    if (!generated && !this.suggestionToggledOff) return false;
+    return !deepEqual(this.comment?.fix_suggestions, generated);
   }
 
   getFixSuggestions(): FixSuggestionInfo[] | undefined {
@@ -1721,13 +1880,27 @@ export class GrComment extends LitElement {
   private handleFixSuggestionChanged(
     e: CustomEvent<{suggestions: FixSuggestionInfo[]}>
   ) {
-    if (!this.comment || !isDraft(this.comment)) return;
-    if (!this.previewedGeneratedFixSuggestion) return;
+    if (!this.comment || !isDraft(this.comment) || isSaving(this.comment)) {
+      return;
+    }
+    if (
+      !this.previewedGeneratedFixSuggestion &&
+      !this.comment.fix_suggestions?.length
+    ) {
+      return;
+    }
     // Since it's user edited suggestion, it's already previewed.
     this.previewedGeneratedFixSuggestion = e.detail.suggestions?.[0];
     this.generatedFixSuggestion = e.detail.suggestions?.[0];
     this.wasSuggestionEdited = true;
-    this.rawSave({showToast: false});
+    // messageText and unresolved may not be synced outside editing mode.
+    this.messageText = this.comment.message ?? '';
+    this.unresolved = this.comment.unresolved ?? true;
+    this.rawSave({
+      showToast: false,
+      contentEdited: true,
+      fixSuggestions: e.detail.suggestions,
+    });
   }
 
   private handleToggleResolved() {

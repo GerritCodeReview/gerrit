@@ -1,0 +1,27 @@
+{
+  "comments": [
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "194f81e0_d37f19cc",
+        "filename": "/COMMIT_MSG",
+        "patchSetId": 10
+      },
+      "lineNbr": 21,
+      "author": {
+        "id": 1002666
+      },
+      "writtenOn": "2026-12-11T18:59:50Z",
+      "side": 1,
+      "message": "Can we split this into two changes? I want to add more to include core full-text predicates in the scope and an admin config to control what happens in the case of `NEEDS_INDEX`.\n\nTwo changes will separate the API/core policy from the Lucene algorithm, making them both easier to review.\n\nChange 1. **API, policy, and core integration**\n   - Add `FullTextMatcher`, `Index#getFullTextMatcher()`, and `FullTextPredicate`.\n   - Add admin configuration for `NEEDS_INDEX`, disabled by default.\n   - Default `NEEDS_INDEX` cases to the original predicate’s `match(doc)`; query the index only when enabled in the config.\n   - Wire core callers to use the matcher when present (might be able to centralize this?).\n   - Test both policies using a fake matcher.\n   - With no core index implementing the matcher, existing behavior remains unchanged.\n\nChange 2. **Lucene implementation**\n   - Add `LucuceneFullTextMatcher`, its unit tests, and `LuceneChangeIndex#getFullTextMatcher()`.\n   - Include the analyzer refactoring, plugin exports, and index-agreement integration tests.\n   - This is where Lucene-backed core behavior actually changes—even with index fallback disabled.\n\nIf wiring core predicates makes change 1 too large, that can split into a separate change. Still keep `FullTextPredicate` alongside its API and policy tests in change 1.",
+      "range": {
+        "startLine": 21,
+        "startChar": 0,
+        "endLine": 21,
+        "endChar": 37
+      },
+      "revId": "8c23eb4a91d306e06c336db089d04baf12d80e92",
+      "serverId": "173816e5-2b9a-37c3-8a2e-48639d4f1153"
+    }
+  ]
+}

@@ -19,6 +19,24 @@
       "serverId": "173816e5-2b9a-37c3-8a2e-48639d4f1153"
     },
     {
+      "unresolved": false,
+      "key": {
+        "uuid": "8b18e67f_32cef577",
+        "filename": "/PATCHSET_LEVEL",
+        "patchSetId": 1
+      },
+      "lineNbr": 0,
+      "author": {
+        "id": 1003873
+      },
+      "writtenOn": "2026-12-11T16:05:40Z",
+      "side": 1,
+      "message": "Done",
+      "parentUuid": "bb1a9fe4_30b50e5b",
+      "revId": "62200cda2d3f0a46dd732484d653719d56ceba39",
+      "serverId": "173816e5-2b9a-37c3-8a2e-48639d4f1153"
+    },
+    {
       "unresolved": true,
       "key": {
         "uuid": "1a63bac1_20ef3730",
@@ -33,6 +51,24 @@
       "side": 1,
       "message": "Do we need this single-use `getDuration` wrapper? The command can call `getTimeUnit(value, 0, MILLISECONDS)` and require a positive result directly; `--deadline` is the precedent (`SshCommand.java:59`, `DeadlineChecker.java:276`). Also decide/document the bare-number policy: the code accepts `30` as 30 ms, while the doc describes a unit suffix. (Separately, `getTimeUnit` has no overflow guard at `ConfigUtil.java:263`, so very large values wrap negative; pre-existing, not for this change.)",
       "isAi": true,
+      "revId": "62200cda2d3f0a46dd732484d653719d56ceba39",
+      "serverId": "173816e5-2b9a-37c3-8a2e-48639d4f1153"
+    },
+    {
+      "unresolved": false,
+      "key": {
+        "uuid": "99cb087c_6b78909a",
+        "filename": "java/com/google/gerrit/server/config/ConfigUtil.java",
+        "patchSetId": 1
+      },
+      "lineNbr": 277,
+      "author": {
+        "id": 1003873
+      },
+      "writtenOn": "2026-12-11T16:05:40Z",
+      "side": 1,
+      "message": "Removed it",
+      "parentUuid": "1a63bac1_20ef3730",
       "revId": "62200cda2d3f0a46dd732484d653719d56ceba39",
       "serverId": "173816e5-2b9a-37c3-8a2e-48639d4f1153"
     },
@@ -55,6 +91,24 @@
       "serverId": "173816e5-2b9a-37c3-8a2e-48639d4f1153"
     },
     {
+      "unresolved": false,
+      "key": {
+        "uuid": "2fcb5a3b_48eedc27",
+        "filename": "java/com/google/gerrit/sshd/commands/SetLoggingLevelCommand.java",
+        "patchSetId": 1
+      },
+      "lineNbr": 95,
+      "author": {
+        "id": 1003873
+      },
+      "writtenOn": "2026-12-11T16:05:40Z",
+      "side": 1,
+      "message": "Done",
+      "parentUuid": "79ce0213_f9ea1a02",
+      "revId": "62200cda2d3f0a46dd732484d653719d56ceba39",
+      "serverId": "173816e5-2b9a-37c3-8a2e-48639d4f1153"
+    },
+    {
       "unresolved": true,
       "key": {
         "uuid": "1a755441_5e00d3d7",
@@ -69,6 +123,24 @@
       "side": 1,
       "message": "Levels change here, before `schedule()` below. If scheduling is rejected (e.g. a shutting-down queue) the new levels stay installed with no reset. Roll back the captured levels and fail the command if scheduling throws, using the same synchronization as the reset registry so rollback can\u0027t overwrite a newer change. Minor, same file: compute `Level.toLevel(level.name())` once rather than per logger, and use `.toList()` instead of `.collect(Collectors.toList())` at line 91.",
       "isAi": true,
+      "revId": "62200cda2d3f0a46dd732484d653719d56ceba39",
+      "serverId": "173816e5-2b9a-37c3-8a2e-48639d4f1153"
+    },
+    {
+      "unresolved": false,
+      "key": {
+        "uuid": "45e8f7d3_d276d03a",
+        "filename": "java/com/google/gerrit/sshd/commands/SetLoggingLevelCommand.java",
+        "patchSetId": 1
+      },
+      "lineNbr": 104,
+      "author": {
+        "id": 1003873
+      },
+      "writtenOn": "2026-12-11T16:05:40Z",
+      "side": 1,
+      "message": "Done",
+      "parentUuid": "1a755441_5e00d3d7",
       "revId": "62200cda2d3f0a46dd732484d653719d56ceba39",
       "serverId": "173816e5-2b9a-37c3-8a2e-48639d4f1153"
     },
@@ -91,6 +163,24 @@
       "serverId": "173816e5-2b9a-37c3-8a2e-48639d4f1153"
     },
     {
+      "unresolved": false,
+      "key": {
+        "uuid": "9dfbb974_8278bde0",
+        "filename": "java/com/google/gerrit/sshd/commands/SetLoggingLevelCommand.java",
+        "patchSetId": 1
+      },
+      "lineNbr": 108,
+      "author": {
+        "id": 1003873
+      },
+      "writtenOn": "2026-12-11T16:05:40Z",
+      "side": 1,
+      "message": "Done",
+      "parentUuid": "28c50414_f42b93df",
+      "revId": "62200cda2d3f0a46dd732484d653719d56ceba39",
+      "serverId": "173816e5-2b9a-37c3-8a2e-48639d4f1153"
+    },
+    {
       "unresolved": true,
       "key": {
         "uuid": "b1e1e60d_d7f17fb2",
@@ -105,6 +195,24 @@
       "side": 1,
       "message": "`setLevel(null)` enables inheritance, it does not restore the previous level the doc promises (\"back to their previous level\"). With an ERROR parent and an explicit WARN logger, temporary DEBUG expires to ERROR, not WARN. Capture each logger\u0027s explicit `getLevel()` (including `null`) before changing it and restore that. Use `getLevel()`, not `getEffectiveLevel()`, so inherited loggers keep inheriting. A `HashMap\u003cLogger, Level\u003e` holds the `null` values; `Collectors.toMap`/`Map.copyOf` do not.",
       "isAi": true,
+      "revId": "62200cda2d3f0a46dd732484d653719d56ceba39",
+      "serverId": "173816e5-2b9a-37c3-8a2e-48639d4f1153"
+    },
+    {
+      "unresolved": false,
+      "key": {
+        "uuid": "8647dfb0_37bf84a8",
+        "filename": "java/com/google/gerrit/sshd/commands/SetLoggingLevelCommand.java",
+        "patchSetId": 1
+      },
+      "lineNbr": 112,
+      "author": {
+        "id": 1003873
+      },
+      "writtenOn": "2026-12-11T16:05:40Z",
+      "side": 1,
+      "message": "Done",
+      "parentUuid": "b1e1e60d_d7f17fb2",
       "revId": "62200cda2d3f0a46dd732484d653719d56ceba39",
       "serverId": "173816e5-2b9a-37c3-8a2e-48639d4f1153"
     }

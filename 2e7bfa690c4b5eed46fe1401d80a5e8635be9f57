@@ -1,0 +1,21 @@
+{
+  "comments": [
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "94d57cb7_617b1695",
+        "filename": "java/com/google/gerrit/server/restapi/change/CommentPorter.java",
+        "patchSetId": 4
+      },
+      "lineNbr": 324,
+      "author": {
+        "id": 1162625
+      },
+      "writtenOn": "2026-12-11T19:23:28Z",
+      "side": 1,
+      "message": "This applies to every change, not only merges, and I think it\u0027s a performance regression for ordinary rebased changes.\n\nWith skipRebaseFiltering, DiffOperationsImpl#getModifiedFiles returns every file that differs between the two commits and builds a FileDiffCacheKey for each one. When porting comments from PS1 to PS2 of a single-parent change that was rebased across N target-branch commits, we now compute full file diffs for every file those N commits touched. The commits are unrelated, so FileDiffCacheImpl#wrapKeys also computes the three extra rebase diffs for each of those files. ported_comments and ported_drafts are loaded on change page load, so on busy repos this can mean thousands of file diffs per request, plus churn in gerrit_file_diff.\n\nFor non-merge changes this doesn\u0027t make revision-side porting more correct: a file with a revision-side comment was touched by that patch set, so the touched-files filter already keeps it.\n\nCould we limit the scope? Options:\n1. Only diff the paths that have comments being ported (cheapest, and also correct for merges).\n2. Only skip rebase filtering when either commit has more than one parent.\n\n(Side note: for parent-side comments, P1_A and P1_B are usually unrelated, so the old filtering may have been dropping mappings there. If fixing that is intended, a PortedCommentsIT test for it would help.)",
+      "revId": "2e7bfa690c4b5eed46fe1401d80a5e8635be9f57",
+      "serverId": "173816e5-2b9a-37c3-8a2e-48639d4f1153"
+    }
+  ]
+}

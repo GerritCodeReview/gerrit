@@ -25,6 +25,30 @@
       "serverId": "173816e5-2b9a-37c3-8a2e-48639d4f1153"
     },
     {
+      "unresolved": false,
+      "key": {
+        "uuid": "b2c2a0ff_3cf9e0a4",
+        "filename": "javatests/com/google/gerrit/acceptance/api/change/PostReviewIT.java",
+        "patchSetId": 2
+      },
+      "lineNbr": 1504,
+      "author": {
+        "id": 5401528
+      },
+      "writtenOn": "2026-12-11T07:21:45Z",
+      "side": 1,
+      "message": "Done — dropped the redundant CommentInfo qualifier, checked raw ChangeNotes storage after PutDraftComment (including verifying isAi \u003d null preserves isAi \u003d true), and added publishAiDraftViaReviewInputCommentsWithIsAiFalseClearsIsAi.",
+      "parentUuid": "b77ed79e_9c8c1297",
+      "range": {
+        "startLine": 1423,
+        "startChar": 0,
+        "endLine": 1504,
+        "endChar": 9999
+      },
+      "revId": "a4360daa71f7ba47ee06fde208b72edb6ffeda4c",
+      "serverId": "173816e5-2b9a-37c3-8a2e-48639d4f1153"
+    },
+    {
       "unresolved": true,
       "key": {
         "uuid": "f7584a1d_f091f01a",
@@ -45,6 +69,30 @@
         "endChar": 9999
       },
       "isAi": true,
+      "revId": "a4360daa71f7ba47ee06fde208b72edb6ffeda4c",
+      "serverId": "173816e5-2b9a-37c3-8a2e-48639d4f1153"
+    },
+    {
+      "unresolved": false,
+      "key": {
+        "uuid": "55e5ab87_357505ef",
+        "filename": "polygerrit-ui/app/elements/shared/gr-comment/gr-comment.ts",
+        "patchSetId": 2
+      },
+      "lineNbr": 833,
+      "author": {
+        "id": 5401528
+      },
+      "writtenOn": "2026-12-11T07:21:45Z",
+      "side": 1,
+      "message": "Done — added an AI draft screenshot test case (light and dark themes) to gr-comment_screenshot_test.ts. Agreed on leaving the hide-header patchset-level draft indicator for a follow-up.",
+      "parentUuid": "f7584a1d_f091f01a",
+      "range": {
+        "startLine": 827,
+        "startChar": 0,
+        "endLine": 833,
+        "endChar": 9999
+      },
       "revId": "a4360daa71f7ba47ee06fde208b72edb6ffeda4c",
       "serverId": "173816e5-2b9a-37c3-8a2e-48639d4f1153"
     },
@@ -73,6 +121,30 @@
       "serverId": "173816e5-2b9a-37c3-8a2e-48639d4f1153"
     },
     {
+      "unresolved": false,
+      "key": {
+        "uuid": "64ed8638_149c5f81",
+        "filename": "polygerrit-ui/app/elements/shared/gr-comment/gr-comment.ts",
+        "patchSetId": 2
+      },
+      "lineNbr": 1705,
+      "author": {
+        "id": 5401528
+      },
+      "writtenOn": "2026-12-11T07:21:45Z",
+      "side": 1,
+      "message": "Done — changed else if (this.permanentEditingMode) to else (syncing originalMessage, originalUnresolved, and editingBaseline), reset editingBaseline in willUpdate() on comment key changes, and added unit tests for both cases.",
+      "parentUuid": "abac5628_a947ebba",
+      "range": {
+        "startLine": 1698,
+        "startChar": 0,
+        "endLine": 1705,
+        "endChar": 9999
+      },
+      "revId": "a4360daa71f7ba47ee06fde208b72edb6ffeda4c",
+      "serverId": "173816e5-2b9a-37c3-8a2e-48639d4f1153"
+    },
+    {
       "unresolved": true,
       "key": {
         "uuid": "e872b452_d861b3bd",
@@ -97,6 +169,30 @@
       "serverId": "173816e5-2b9a-37c3-8a2e-48639d4f1153"
     },
     {
+      "unresolved": false,
+      "key": {
+        "uuid": "a073f02f_15713641",
+        "filename": "polygerrit-ui/app/elements/shared/gr-comment/gr-comment.ts",
+        "patchSetId": 2
+      },
+      "lineNbr": 1730,
+      "author": {
+        "id": 5401528
+      },
+      "writtenOn": "2026-12-11T07:21:45Z",
+      "side": 1,
+      "message": "Done — snapshotted deep-cloned fix_suggestions in editingBaseline, guarded isFixSuggestionChanged() when suggestion editing is inactive, and tracked explicit fix-suggestion edits in handleFixSuggestionChanged() (with unit tests for resolved-toggle, suggestion edit, and retry after failure).",
+      "parentUuid": "e872b452_d861b3bd",
+      "range": {
+        "startLine": 1718,
+        "startChar": 0,
+        "endLine": 1730,
+        "endChar": 9999
+      },
+      "revId": "a4360daa71f7ba47ee06fde208b72edb6ffeda4c",
+      "serverId": "173816e5-2b9a-37c3-8a2e-48639d4f1153"
+    },
+    {
       "unresolved": true,
       "key": {
         "uuid": "fa32d2b1_bf7444b1",
@@ -117,6 +213,30 @@
         "endChar": 9999
       },
       "isAi": true,
+      "revId": "a4360daa71f7ba47ee06fde208b72edb6ffeda4c",
+      "serverId": "173816e5-2b9a-37c3-8a2e-48639d4f1153"
+    },
+    {
+      "unresolved": false,
+      "key": {
+        "uuid": "c7f9e65b_a7dbc66c",
+        "filename": "polygerrit-ui/app/elements/shared/gr-comment/gr-comment_test.ts",
+        "patchSetId": 2
+      },
+      "lineNbr": 867,
+      "author": {
+        "id": 5401528
+      },
+      "writtenOn": "2026-12-11T07:21:45Z",
+      "side": 1,
+      "message": "Done — awaited save completion and resolved-toggle updates, and added post-save assertions on element.comment?.is_ai and .headerLeft gr-icon.ai-icon.",
+      "parentUuid": "fa32d2b1_bf7444b1",
+      "range": {
+        "startLine": 830,
+        "startChar": 0,
+        "endLine": 867,
+        "endChar": 9999
+      },
       "revId": "a4360daa71f7ba47ee06fde208b72edb6ffeda4c",
       "serverId": "173816e5-2b9a-37c3-8a2e-48639d4f1153"
     }

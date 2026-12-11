@@ -3482,6 +3482,14 @@ to permit fast restarts.
 +
 By default, `true`.
 
+[[httpd.tcpKeepAlive]]httpd.tcpKeepAlive::
++
+If `true`, enables TCP keepalive messages on all connections accepted
+by the HTTP daemon, including HTTPS and reverse-proxy connections.
+The operating system controls the timing and number of keepalive probes.
++
+By default, `true`.
+
 [[httpd.gracefulStopTimeout]]httpd.gracefulStopTimeout::
 +
 Set a graceful stop time. If set, the daemon ensures that all incoming

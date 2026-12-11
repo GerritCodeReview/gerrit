@@ -1,0 +1,21 @@
+{
+  "comments": [
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "ba075cb8_d0f6fd82",
+        "filename": "/COMMIT_MSG",
+        "patchSetId": 1
+      },
+      "lineNbr": 31,
+      "author": {
+        "id": 1002666
+      },
+      "writtenOn": "2026-12-11T17:50:18Z",
+      "side": 1,
+      "message": "The opt-in restriction prevents moving full-text predicates themselves, but I think this can still indirectly change their matching behavior.\n\nFor example, after post-filtering an oversized branch set in `destination:large OR message:foo`, the `OR` no longer provides a `ChangeDataSource`, so rewriting falls back to a full-status scan. Its indexed `message:foo` sibling is then evaluated through `IndexedChangeQuery.match()` on changes not read from that sibling\u0027s source, which invokes `IndexPredicate.match()` rather than the index\u0027s analyzer. As we know (and as change 661224  starts trying to solve) that `match()` isn\u0027t the same as what the index does. For Lucene, a commit message containing `foo;bar` should match `message:foo`, while the simplified in-memory tokenizer does not split on `;`.\n\nThis goes contrary to the claim that results stay the same. Could we add a regression test for this mixed-OR case and either preserve index matching semantics (might depend on change 661224 + follow on changes) or explicitly address the limitation in some other way? I don\u0027t think we want to introduce it as a regression for anyone using these opted-in predicates.",
+      "revId": "ee079bd364d5f00b10bfebf89ca9ecbf0b07c9f7",
+      "serverId": "173816e5-2b9a-37c3-8a2e-48639d4f1153"
+    }
+  ]
+}

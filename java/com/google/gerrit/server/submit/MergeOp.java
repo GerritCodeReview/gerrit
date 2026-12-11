@@ -853,37 +853,52 @@ public class MergeOp implements AutoCloseable {
         SubmissionExecutor submissionExecutor =
             new SubmissionExecutor(batchUpdates, dryrun, superprojectUpdateSubmissionListeners);
         RetryTracker retryTracker = new RetryTracker();
-        var _ =
-            retryHelper
-                .changeUpdate(
-                    "integrateIntoHistory",
-                    updateFactory -> {
-                      long attempt = retryTracker.lastAttemptNumber + 1;
-                      boolean isRetry = attempt > 1;
-                      if (isRetry) {
-                        logger.atFine().log(
-                            "Retrying, attempt #%d; skipping merged changes", attempt);
-                        this.ts = TimeUtil.now();
-                        openRepoManager();
-                      }
-                      this.commitStatus = new CommitStatus(filteredNoteDbChangeSet, isRetry);
-                      if (checkSubmitRules) {
-                        logger.atFine().log("Checking submit rules and state");
-                        checkSubmitRulesAndState(change, filteredNoteDbChangeSet, isRetry);
-                      } else {
-                        logger.atFine().log("Bypassing submit rules");
-                        bypassSubmitRulesAndRequirements(filteredNoteDbChangeSet);
-                      }
-                      integrateIntoHistory(
-                          filteredNoteDbChangeSet, submissionExecutor, checkSubmitRules);
-                      return null;
-                    })
-                .listener(retryTracker)
-                // Up to the entire submit operation is retried, including possibly many projects.
-                // Multiply the timeout by the number of projects we're actually attempting to
-                // submit. Times 2 to retry more persistently, to increase success rate.
-                .defaultTimeoutMultiplier(filteredNoteDbChangeSet.projects().size() * 2)
-                .call();
+        try {
+          var _ =
+              retryHelper
+                  .changeUpdate(
+                      "integrateIntoHistory",
+                      updateFactory -> {
+                        long attempt = retryTracker.lastAttemptNumber + 1;
+                        boolean isRetry = attempt > 1;
+                        if (isRetry) {
+                          logger.atFine().log(
+                              "Retrying, attempt #%d; skipping merged changes", attempt);
+                          this.ts = TimeUtil.now();
+                          openRepoManager();
+                        }
+                        this.commitStatus = new CommitStatus(filteredNoteDbChangeSet, isRetry);
+                        if (checkSubmitRules) {
+                          logger.atFine().log("Checking submit rules and state");
+                          checkSubmitRulesAndState(change, filteredNoteDbChangeSet, isRetry);
+                        } else {
+                          logger.atFine().log("Bypassing submit rules");
+                          bypassSubmitRulesAndRequirements(filteredNoteDbChangeSet);
+                        }
+                        integrateIntoHistory(
+                            filteredNoteDbChangeSet, submissionExecutor, checkSubmitRules);
+                        return null;
+                      })
+                  .listener(retryTracker)
+                  // Up to the entire submit operation is retried, including possibly many
+                  // projects. Multiply the timeout by the number of projects we're actually
+                  // attempting to submit. Times 2 to retry more persistently, to increase success
+                  // rate.
+                  .defaultTimeoutMultiplier(filteredNoteDbChangeSet.projects().size() * 2)
+                  .call();
+        } catch (Exception e) {
+          // Giving up. Some projects may have been updated in this or in a previous attempt (torn
+          // topic), so the submission listeners must still learn that the submission is over.
+          // Their failures must not hide why the submission failed.
+          try {
+            submissionExecutor.afterExecutions(orm);
+          } catch (RuntimeException listenerFailure) {
+            logger.atWarning().withCause(listenerFailure).log(
+                "Submission listener failed after giving up on submission %s", submissionId);
+            e.addSuppressed(listenerFailure);
+          }
+          throw e;
+        }
         submissionExecutor.afterExecutions(orm);
 
         if (projects > 1) {

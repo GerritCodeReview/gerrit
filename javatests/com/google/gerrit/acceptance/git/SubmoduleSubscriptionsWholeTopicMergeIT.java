@@ -22,6 +22,7 @@ import static com.google.gerrit.testing.GerritJUnit.assertThrows;
 
 import com.google.common.collect.ImmutableList;
 import com.google.gerrit.acceptance.NoHttpd;
+import com.google.gerrit.acceptance.config.GerritConfig;
 import com.google.gerrit.acceptance.testsuite.ThrowingConsumer;
 import com.google.gerrit.acceptance.testsuite.project.ProjectOperations;
 import com.google.gerrit.entities.Permission;
@@ -30,6 +31,7 @@ import com.google.gerrit.extensions.api.changes.ReviewInput;
 import com.google.gerrit.extensions.client.ChangeStatus;
 import com.google.gerrit.extensions.client.SubmitType;
 import com.google.gerrit.extensions.restapi.ResourceConflictException;
+import com.google.gerrit.extensions.restapi.RestApiException;
 import com.google.gerrit.server.change.TestSubmitInput;
 import com.google.gerrit.testing.ConfigSuite;
 import com.google.inject.Inject;
@@ -858,6 +860,58 @@ public class SubmoduleSubscriptionsWholeTopicMergeIT extends AbstractSubmoduleSu
     assertWithMessage("submodule subscription update should have made one commit")
         .that(superRepo.getRepository().resolve("origin/master^"))
         .isEqualTo(superPreviousId);
+  }
+
+  @Test
+  @GerritConfig(name = "retry.timeout", value = "1s")
+  public void updateSuperprojectForMergedSubmoduleWhenGivingUpOnTornTopic() throws Exception {
+    Project.NameKey subKey1 = createProjectForPush(getSubmitType());
+    TestRepository<?> sub1 = cloneProject(subKey1);
+    Project.NameKey subKey2 = createProjectForPush(getSubmitType());
+    TestRepository<?> sub2 = cloneProject(subKey2);
+
+    allowMatchingSubmoduleSubscription(subKey1, "refs/heads/master", superKey, "refs/heads/master");
+    allowMatchingSubmoduleSubscription(subKey2, "refs/heads/master", superKey, "refs/heads/master");
+
+    Config config = new Config();
+    prepareSubmoduleConfigEntry(config, subKey1, "master");
+    prepareSubmoduleConfigEntry(config, subKey2, "master");
+    pushSubmoduleConfig(superRepo, "master", config);
+
+    String topic = "same-topic";
+    ObjectId sub1Id = pushChangeTo(sub1, "refs/for/master", "some message", topic);
+    ObjectId sub2Id = pushChangeTo(sub2, "refs/for/master", "some message", topic);
+
+    String changeId1 = getChangeId(sub1, sub1Id).get();
+    String changeId2 = getChangeId(sub2, sub2Id).get();
+    approve(changeId1);
+    approve(changeId2);
+
+    // In every attempt the first project is updated and the second one hits a lock failure, until
+    // the submission gives up retrying.
+    TestSubmitInput input = new TestSubmitInput();
+    input.generateLockFailures = new ArrayDeque<>();
+    for (int attempt = 0; attempt < 1000; attempt++) {
+      input.generateLockFailures.add(false);
+      input.generateLockFailures.add(true);
+    }
+    assertThrows(
+        RestApiException.class, () -> gApi.changes().id(changeId1).current().submit(input));
+    assertThat(input.generateLockFailures).isNotEmpty();
+
+    // Torn topic: one change is merged, the other one is still open.
+    boolean change1Merged = info(changeId1).status == ChangeStatus.MERGED;
+    assertThat(info(change1Merged ? changeId1 : changeId2).status).isEqualTo(ChangeStatus.MERGED);
+    assertThat(info(change1Merged ? changeId2 : changeId1).status).isEqualTo(ChangeStatus.NEW);
+
+    // The superproject follows the submodule that was updated.
+    expectToHaveSubmoduleState(
+        superRepo,
+        "master",
+        change1Merged ? subKey1 : subKey2,
+        change1Merged ? sub1 : sub2,
+        "master");
+    assertThat(hasSubmodule(superRepo, "master", change1Merged ? subKey2 : subKey1)).isFalse();
   }
 
   @Test

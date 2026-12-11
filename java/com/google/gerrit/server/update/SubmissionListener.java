@@ -58,7 +58,11 @@ public interface SubmissionListener {
    * Submission completed (either success or giving up retrying).
    *
    * <p>This is called after all (successfull) updates have been committed to storage and there
-   * won't be more retries.
+   * won't be more retries. When giving up, some of the updates may have been committed (in this or
+   * in a previous try) and others not.
+   *
+   * <p>This is not called if {@link #beforeBatchUpdates(Collection)} was never called, i.e. if the
+   * submission failed before trying to execute any update.
    *
    * @param orm the orm to use if the after submission steps need to read from the repositories.
    *     This could be a pristine repo manager (if the previous op didn't use MergeOpRepoManager) or

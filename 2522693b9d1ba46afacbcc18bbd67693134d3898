@@ -1,0 +1,67 @@
+{
+  "comments": [
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "1e5b6c87_da6ef289",
+        "filename": "/PATCHSET_LEVEL",
+        "patchSetId": 6
+      },
+      "lineNbr": 0,
+      "author": {
+        "id": 1030207
+      },
+      "writtenOn": "2026-12-11T22:46:35Z",
+      "side": 1,
+      "message": "Could you split the Java changes (CommentJson, CreateDraftComment, PostReviewOp, PutDraftComment, and their tests) into a separate CL first? Since backend and frontend deploy separately, we should land and wait for the Java normalization changes to roll out to prod before deploying the PolyGerrit change, so edited AI drafts do not get `\"isAi\": false` written to NoteDb during the skew window.",
+      "revId": "2522693b9d1ba46afacbcc18bbd67693134d3898",
+      "serverId": "173816e5-2b9a-37c3-8a2e-48639d4f1153"
+    },
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "f0f6815d_fb023a79",
+        "filename": "polygerrit-ui/app/elements/shared/gr-comment/gr-comment.ts",
+        "patchSetId": 6
+      },
+      "lineNbr": 1728,
+      "author": {
+        "id": 1030207
+      },
+      "writtenOn": "2026-12-11T22:46:35Z",
+      "side": 1,
+      "message": "Please fix this WARNING reported by CL Review Agent: [Gerrit Review Agent] In `save()`, `editingBaseline` is only refreshed after the...\n\n[Gerrit Review Agent] In `save()`, `editingBaseline` is only refreshed after the `while (this.somethingToSave())` loop exits (lines 1731–1735). If a user clicks **Edit** during an in-flight `rawSave()` and reverts `messageText` back to `\u0027AI draft\u0027` before the first `rawSave()` resolves, `onEditingChanged()` skips refreshing `editingBaseline` because `isSaving(this.comment)` is true, and the `while` loop runs a second `rawSave()` against the stale `editingBaseline` (`isAi: true`), resurrecting `is_ai: true` after the human edit has already saved.\n\nRefresh `editingBaseline`, `originalMessage`, and `originalUnresolved` inside the `while` loop whenever `this.editing \u0026\u0026 !isError(this.comment)` (before the next `somethingToSave()` iteration), and cover mid-flight edits made before the first save resolves in `gr-comment_test.ts`.\n\n[🔗](http://go/tj/cns/gg-d/home/groupagent-grev-review/review_trajectories/2026-12-11/cl663023_21daca17-c22f-4ffb-be4a-236f5ad9c544.pb?v\u003drefs%2Fheads%2Fmaster)",
+      "range": {
+        "startLine": 1724,
+        "startChar": 0,
+        "endLine": 1728,
+        "endChar": 0
+      },
+      "revId": "2522693b9d1ba46afacbcc18bbd67693134d3898",
+      "serverId": "173816e5-2b9a-37c3-8a2e-48639d4f1153"
+    },
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "a5b241de_387e7929",
+        "filename": "polygerrit-ui/app/elements/shared/gr-comment/gr-comment.ts",
+        "patchSetId": 6
+      },
+      "lineNbr": 1736,
+      "author": {
+        "id": 1030207
+      },
+      "writtenOn": "2026-12-11T22:46:35Z",
+      "side": 1,
+      "message": "Please fix this WARNING reported by CL Review Agent: [Gerrit Review Agent] `suggestionToggledOff` (set when unchecking `#generateSugg...\n\n[Gerrit Review Agent] `suggestionToggledOff` (set when unchecking `#generateSuggestCheckbox`) and `wasSuggestionEdited` are not reset when exiting edit mode in `save()` (`!this.editing`) or in `cancel()` (where `generatedFixSuggestion` / `editingBaseline.fixSuggestions` are also not restored). Unchecking `#generateSuggestCheckbox` on an AI draft with `fix_suggestions` and clicking **Cancel** before `autoSave()` runs causes `isFixSuggestionChanged()` to return `true`, so `cancel()` persists `fix_suggestions: undefined` and `is_ai: false` instead of reverting; leaving `suggestionToggledOff` or `wasSuggestionEdited` set after `save()` exits edit mode also leaks that state into subsequent saves for the same comment key.\n\nReset `suggestionToggledOff` and `wasSuggestionEdited` in `save()` when `!this.editing`, and reset/restore suggestion preview state in `cancel()` before calling `save()`.\n\nOther locations:\n- Line **1653**: `cancel()` does not reset `suggestionToggledOff`, `wasSuggestionEdited`, or restore suggestion preview state before calling `this.save()`.\n\n[🔗](http://go/tj/cns/gg-d/home/groupagent-grev-review/review_trajectories/2026-12-11/cl663023_21daca17-c22f-4ffb-be4a-236f5ad9c544.pb?v\u003drefs%2Fheads%2Fmaster)",
+      "range": {
+        "startLine": 1729,
+        "startChar": 0,
+        "endLine": 1736,
+        "endChar": 0
+      },
+      "revId": "2522693b9d1ba46afacbcc18bbd67693134d3898",
+      "serverId": "173816e5-2b9a-37c3-8a2e-48639d4f1153"
+    }
+  ]
+}

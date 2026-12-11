@@ -1,0 +1,52 @@
+{
+  "comments": [
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "4e5fcd4c_08136d14",
+        "filename": "polygerrit-ui/app/elements/shared/gr-comment/gr-comment.ts",
+        "patchSetId": 5
+      },
+      "lineNbr": 1845,
+      "author": {
+        "id": 1030207
+      },
+      "writtenOn": "2026-12-11T16:40:43Z",
+      "side": 1,
+      "message": "Because `gr-fix-suggestions` only renders when `!this.editing` (line 1173), `this.messageText` is still `\u0027\u0027` on a loaded draft that has never entered comment edit mode. Calling `rawSave()` here therefore sends `message: \u0027\u0027` and crashes `CommentsModel.saveDraft()` on `assert(!!draft.message?.trim(), \u0027cannot save empty draft\u0027)` (masked in `gr-comment_test.ts:1141-1192` because `saveDraft` is stubbed and `draft.message` is not asserted). Please guard `if (isSaving(this.comment)) return;`, sync `this.messageText \u003d this.comment.message ?? \u0027\u0027` and `this.unresolved \u003d this.comment.unresolved ?? true` before `rawSave()` (matching `handleToggleResolved()`), and assert the saved `message` in the unit test.",
+      "range": {
+        "startLine": 1829,
+        "startChar": 0,
+        "endLine": 1845,
+        "endChar": 9999
+      },
+      "isAi": true,
+      "revId": "e5dc1e035ee7b48b6fed0be986c7a58803a73fe1",
+      "serverId": "173816e5-2b9a-37c3-8a2e-48639d4f1153"
+    },
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "49660876_33edb8a4",
+        "filename": "polygerrit-ui/app/elements/shared/gr-comment/gr-comment_test.ts",
+        "patchSetId": 5
+      },
+      "lineNbr": 1041,
+      "author": {
+        "id": 1030207
+      },
+      "writtenOn": "2026-12-11T16:40:43Z",
+      "side": 1,
+      "message": "Calling `element.cancel()` then `element.edit()` here exits edit mode (clearing `editingBaseline`) and rebuilds `editingBaseline` fresh in `onEditingChanged()`, so lines 1035-1041 would still pass even without the `editingBaseline` refresh in `save()` at `gr-comment.ts:1734`. Moving the `\u0027AI draft\u0027` save check directly after `await saveDone` (before calling `cancel()`) or splitting the `cancel()` check into a second test makes this test actually verify line 1734.",
+      "range": {
+        "startLine": 1027,
+        "startChar": 0,
+        "endLine": 1041,
+        "endChar": 9999
+      },
+      "isAi": true,
+      "revId": "e5dc1e035ee7b48b6fed0be986c7a58803a73fe1",
+      "serverId": "173816e5-2b9a-37c3-8a2e-48639d4f1153"
+    }
+  ]
+}

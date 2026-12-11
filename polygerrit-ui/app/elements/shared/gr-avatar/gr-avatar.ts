@@ -39,6 +39,7 @@ export class GrAvatar extends LitElement {
           display: inline-block;
           border-radius: 50%;
           background-size: cover;
+          flex-shrink: 0;
           background-color: var(
             --avatar-background-color,
             var(--gray-background)

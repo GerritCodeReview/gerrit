@@ -25,6 +25,30 @@
       "serverId": "173816e5-2b9a-37c3-8a2e-48639d4f1153"
     },
     {
+      "unresolved": false,
+      "key": {
+        "uuid": "06f8325a_e8f24896",
+        "filename": "polygerrit-ui/app/elements/shared/gr-comment/gr-comment.ts",
+        "patchSetId": 5
+      },
+      "lineNbr": 1845,
+      "author": {
+        "id": 5401528
+      },
+      "writtenOn": "2026-12-11T18:18:29Z",
+      "side": 1,
+      "message": "Done — added the isSaving(this.comment) guard, synced messageText and unresolved from this.comment before rawSave(), and asserted both saved fields plus the saving guard in gr-comment_test.ts.",
+      "parentUuid": "4e5fcd4c_08136d14",
+      "range": {
+        "startLine": 1829,
+        "startChar": 0,
+        "endLine": 1845,
+        "endChar": 9999
+      },
+      "revId": "e5dc1e035ee7b48b6fed0be986c7a58803a73fe1",
+      "serverId": "173816e5-2b9a-37c3-8a2e-48639d4f1153"
+    },
+    {
       "unresolved": true,
       "key": {
         "uuid": "49660876_33edb8a4",
@@ -45,6 +69,30 @@
         "endChar": 9999
       },
       "isAi": true,
+      "revId": "e5dc1e035ee7b48b6fed0be986c7a58803a73fe1",
+      "serverId": "173816e5-2b9a-37c3-8a2e-48639d4f1153"
+    },
+    {
+      "unresolved": false,
+      "key": {
+        "uuid": "ce57dd30_301d6205",
+        "filename": "polygerrit-ui/app/elements/shared/gr-comment/gr-comment_test.ts",
+        "patchSetId": 5
+      },
+      "lineNbr": 1041,
+      "author": {
+        "id": 5401528
+      },
+      "writtenOn": "2026-12-11T18:18:29Z",
+      "side": 1,
+      "message": "Done — split into two tests so the editingBaseline refresh is asserted directly after await saveDone without calling cancel() first.",
+      "parentUuid": "49660876_33edb8a4",
+      "range": {
+        "startLine": 1027,
+        "startChar": 0,
+        "endLine": 1041,
+        "endChar": 9999
+      },
       "revId": "e5dc1e035ee7b48b6fed0be986c7a58803a73fe1",
       "serverId": "173816e5-2b9a-37c3-8a2e-48639d4f1153"
     }

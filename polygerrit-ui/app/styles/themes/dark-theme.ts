@@ -20,6 +20,25 @@ const darkThemeCss = safeStyleSheet`
        * you probably want to override all.
        */
 
+    /* Settings-specific surfaces and controls. */
+    --settings-content-background: #161b22;
+    --settings-card-background: #222a33;
+    --settings-card-header-background: #222c36;
+    --settings-sidebar-background: #202a34;
+    --settings-profile-background: #2d3b48;
+    --settings-row-background: #29343f;
+    --settings-note-background: #283844;
+    --settings-table-header-background: #2b3b4a;
+    --settings-border-color: #465461;
+    --settings-field-border-color: #728391;
+    --settings-text-color: #e6edf3;
+    --settings-secondary-text-color: #b0beca;
+    --settings-accent-color: #9bc9f3;
+    --settings-on-accent-color: #15334c;
+    --settings-selected-background: #304b65;
+    --settings-disabled-background: #353f49;
+    --settings-disabled-text-color: #8696a4;
+
     --error-foreground: var(--red-200);
     --error-background: var(--red-tonal);
     --error-background-hover: linear-gradient(var(--white-04), var(--white-04)),
@@ -288,6 +307,9 @@ const darkThemeCss = safeStyleSheet`
 
     /* rules applied to html */
     background-color: var(--view-background-color);
+
+    /* Native number input controls follow the selected Gerrit theme. */
+    --gr-number-input-color-scheme: dark;
 
     /* md-filled-card */
     --card-surface-container-highest: #2f3034;

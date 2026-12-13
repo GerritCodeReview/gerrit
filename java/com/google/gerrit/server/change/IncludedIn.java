@@ -16,7 +16,6 @@ package com.google.gerrit.server.change;
 
 import static com.google.common.collect.ImmutableList.toImmutableList;
 import static com.google.common.collect.ImmutableSortedSet.toImmutableSortedSet;
-import static java.util.Comparator.naturalOrder;
 
 import com.google.common.collect.ImmutableList;
 import com.google.common.collect.ImmutableSortedSet;
@@ -122,9 +121,9 @@ public class IncludedIn {
             filteredTagsStream.filter(pluginFilter.get().getTagFilter(project, rev));
       }
       ImmutableSortedSet<String> filteredBranches =
-          filteredBranchesStream.collect(toImmutableSortedSet(naturalOrder()));
+          filteredBranchesStream.collect(toImmutableSortedSet(IncludedInUtil.REF_NAME_ORDER));
       ImmutableSortedSet<String> filteredTags =
-          filteredTagsStream.collect(toImmutableSortedSet(naturalOrder()));
+          filteredTagsStream.collect(toImmutableSortedSet(IncludedInUtil.REF_NAME_ORDER));
 
       ListMultimap<String, String> external = MultimapBuilder.hashKeys().arrayListValues().build();
       externalIncludedIn.runEach(
@@ -176,6 +175,6 @@ public class IncludedIn {
   }
 
   private Stream<String> sortedShortNames(Collection<String> refs) {
-    return refs.stream().map(Repository::shortenRefName).sorted(naturalOrder());
+    return refs.stream().map(Repository::shortenRefName).sorted(IncludedInUtil.REF_NAME_ORDER);
   }
 }

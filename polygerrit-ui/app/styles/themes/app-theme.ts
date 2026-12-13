@@ -17,6 +17,25 @@ const appThemeCss = safeStyleSheet`
        * can be a breaking change that should go into the release notes.
        */
 
+    /* Settings-specific surfaces and controls. */
+    --settings-content-background: #e7edf2;
+    --settings-card-background: #ffffff;
+    --settings-card-header-background: #f1f5f8;
+    --settings-sidebar-background: #f1f5f8;
+    --settings-profile-background: #e1ebf3;
+    --settings-row-background: #f5f8fa;
+    --settings-note-background: #edf3f7;
+    --settings-table-header-background: #e1ebf3;
+    --settings-border-color: #cedae3;
+    --settings-field-border-color: #95a7b5;
+    --settings-text-color: #172b3c;
+    --settings-secondary-text-color: #526577;
+    --settings-accent-color: #005a8d;
+    --settings-on-accent-color: #ffffff;
+    --settings-selected-background: #d7e7f5;
+    --settings-disabled-background: #dfe6ec;
+    --settings-disabled-text-color: #8997a3;
+
     /* color palette */
     --gerrit-blue-light: #1565c0;
     --gerrit-blue-dark: #90caf9;
@@ -530,6 +549,9 @@ const appThemeCss = safeStyleSheet`
     /* misc */
     --border-radius: 4px;
     --line-length-indicator-color: #681da8;
+
+    /* Native number input controls follow the selected Gerrit theme. */
+    --gr-number-input-color-scheme: light;
 
     /* md-filled-card */
     --card-surface-container-highest: #f8f9fa;

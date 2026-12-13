@@ -190,4 +190,31 @@ suite('gr-syntax-layer-worker tests', () => {
     assert.equal(highlightStub.getCall(0).args[0], 'emboss');
     assert.equal(highlightStub.getCall(1).args[0], 'emboss');
   });
+
+  test('maps text/x-text-proto content type to textproto language', async () => {
+    const highlightStub = sinon
+      .stub(highlightService, 'highlight')
+      .resolves([{ranges: []}]);
+    const textprotoDiff: DiffInfo = {
+      meta_a: {
+        name: 'flags.aconfig',
+        content_type: 'text/x-text-proto',
+        lines: 1,
+      },
+      meta_b: {
+        name: 'flags.aconfig',
+        content_type: 'text/x-text-proto',
+        lines: 1,
+      },
+      change_type: 'MODIFIED',
+      intraline_status: 'OK',
+      content: [{ab: ['package: "com.example.flags"']}],
+    };
+
+    await layer.process(textprotoDiff);
+
+    assert.isTrue(highlightStub.calledTwice);
+    assert.equal(highlightStub.getCall(0).args[0], 'textproto');
+    assert.equal(highlightStub.getCall(1).args[0], 'textproto');
+  });
 });

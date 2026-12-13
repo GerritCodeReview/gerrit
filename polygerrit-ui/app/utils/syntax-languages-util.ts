@@ -7,6 +7,7 @@ import {HighlightJS} from '../types/types';
 import {embossLanguage} from './syntax-languages/emboss';
 import {gnLanguage} from './syntax-languages/gn';
 import {patchObjectiveCLanguage} from './syntax-languages/objectivec';
+import {textprotoLanguage} from './syntax-languages/textproto';
 
 /**
  * Registers custom Highlight.js language grammars and applies language
@@ -20,6 +21,9 @@ export function configureSyntaxLanguages(hljs: HighlightJS): void {
     }
     if (!hljs.getLanguage('gn')) {
       hljs.registerLanguage('gn', gnLanguage);
+    }
+    if (!hljs.getLanguage('textproto')) {
+      hljs.registerLanguage('textproto', textprotoLanguage);
     }
   }
   patchObjectiveCLanguage(hljs);

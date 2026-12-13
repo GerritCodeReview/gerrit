@@ -64,6 +64,18 @@ const c_ai: CommentInfo = {
   is_ai: true,
 };
 
+const c_long_inline_code: CommentInfo = {
+  author: createAccountDetailWithId(3),
+  id: 'the-long-inline-code-comment' as UrlEncodedCommentId,
+  message:
+    'Sources:\n' +
+    '`vendor/unbundled_google/packages/SystemUIGoogle/src/com/google/android/systemui/qs/launcher/LauncherTileService.kt:951-957`, ' +
+    '`vendor/unbundled_google/packages/NexusLauncher/src/com/google/android/apps/nexuslauncher/allapps/SearchResultQSTile.java:400-404`\n\n' +
+    'Unbroken token: `super_long_unbroken_identifier_without_spaces_or_slashes_that_must_wrap_cleanly_inside_comment_box` and short `b/<id>`.',
+  updated: '2021-11-05 10:11:12.000000000' as Timestamp,
+  is_ai: true,
+};
+
 suite('gr-comment-thread screenshot tests', () => {
   let element: GrCommentThread;
 
@@ -133,5 +145,18 @@ suite('gr-comment-thread screenshot tests', () => {
 
     await visualDiff(element, 'gr-comment-thread-unresolved-inline');
     await visualDiffDarkTheme(element, 'gr-comment-thread-unresolved-inline');
+  });
+
+  test('wraps long inline code inside comment box', async () => {
+    // Also verify no leakage when overflow-x is overridden to visible.
+    element.style.setProperty(
+      '--gr-formatted-text-markdown-html-overflow-x',
+      'visible'
+    );
+    element.thread = createThread({...c_long_inline_code, unresolved: true});
+    await element.updateComplete;
+
+    await visualDiff(element, 'gr-comment-thread-long-inline-code');
+    await visualDiffDarkTheme(element, 'gr-comment-thread-long-inline-code');
   });
 });

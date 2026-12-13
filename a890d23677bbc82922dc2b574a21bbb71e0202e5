@@ -1,0 +1,21 @@
+{
+  "comments": [
+    {
+      "unresolved": false,
+      "key": {
+        "uuid": "a521f206_f21f03f7",
+        "filename": "/PATCHSET_LEVEL",
+        "patchSetId": 3
+      },
+      "lineNbr": 0,
+      "author": {
+        "id": 5410348
+      },
+      "writtenOn": "2026-12-13T09:07:24Z",
+      "side": 1,
+      "message": "Highlight text-format protobuf files\n\nGerrit already types .textproto, .textpb, .txtpb and .text_proto files\nas text/x-text-proto. Highlight.js ships no grammar for the text\nformat, so these files render as plain text.\n\nAdd a small grammar for # comments, strings, numbers, booleans and\nfield names, including [extension] and Any type URL names. Register it\nin the syntax worker, like the Emboss and GN grammars. Strings end at\nthe end of a line, so a stray quote can\u0027t color the rest of the file.\n\nAlso map .pbtxt, common in TensorFlow and Perfetto, and Android\u0027s\n.aconfig and .sysprop files, which use the same syntax.\n\nRelease-Notes: Highlight text-format protobuf files\nChange-Id: I5e16d927a31ad432353003804a205485bead8d9f",
+      "revId": "a890d23677bbc82922dc2b574a21bbb71e0202e5",
+      "serverId": "173816e5-2b9a-37c3-8a2e-48639d4f1153"
+    }
+  ]
+}

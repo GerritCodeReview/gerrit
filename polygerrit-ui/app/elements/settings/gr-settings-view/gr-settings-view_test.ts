@@ -42,6 +42,7 @@ import {
   createServerInfo,
 } from '../../../test/test-data-generators';
 import {assert, fixture, html} from '@open-wc/testing';
+import {LitElement} from 'lit';
 
 suite('gr-settings-view tests', () => {
   let element: GrSettingsView;
@@ -93,6 +94,52 @@ suite('gr-settings-view tests', () => {
       await element._testOnly_loadingPromise;
     }
     await element.updateComplete;
+  });
+
+  test('watched repository changes control the notification actions', async () => {
+    const editor = element.watchedProjectsEditor;
+    const heading =
+      element.shadowRoot!.querySelector<HTMLElement>('#Notifications')!;
+    const save = element.shadowRoot!.querySelector<
+      HTMLElement & {disabled: boolean}
+    >('#_handleSaveWatchedProjects')!;
+    const reset = element.shadowRoot!.querySelector<
+      HTMLElement & {disabled: boolean}
+    >('#resetWatchedProjects')!;
+    editor.dispatchEvent(
+      new CustomEvent('has-unsaved-changes-changed', {
+        detail: {value: true},
+      })
+    );
+    await element.updateComplete;
+    assert.isTrue(heading.classList.contains('edited'));
+    assert.equal(
+      getComputedStyle(heading.querySelector('.unsaved-marker')!).visibility,
+      'visible'
+    );
+    assert.equal(
+      heading.querySelector('.unsaved-marker')?.textContent?.trim(),
+      '*'
+    );
+    assert.isFalse(save.disabled);
+    assert.isFalse(reset.disabled);
+    const resetStub = sinon.stub(editor, 'reset').callsFake(() => {
+      editor.dispatchEvent(
+        new CustomEvent('has-unsaved-changes-changed', {
+          detail: {value: false},
+        })
+      );
+    });
+    reset.click();
+    await element.updateComplete;
+    assert.isTrue(resetStub.calledOnce);
+    assert.isFalse(heading.classList.contains('edited'));
+    assert.equal(
+      getComputedStyle(heading.querySelector('.unsaved-marker')!).visibility,
+      'hidden'
+    );
+    assert.isTrue(save.disabled);
+    assert.isTrue(reset.disabled);
   });
 
   test('keeps editor instances when a section becomes unsaved', async () => {
@@ -379,15 +426,26 @@ suite('gr-settings-view tests', () => {
               </p>
               <fieldset id="watchedProjects">
                 <gr-watched-projects-editor id="watchedProjectsEditor"></gr-watched-projects-editor>
-                <gr-button
-                  aria-disabled="true"
-                  disabled=""
-                  id="_handleSaveWatchedProjects"
-                  role="button"
-                  tabindex="-1"
-                >
-                  Save Changes
-                </gr-button>
+                <div class="settings-actions notification-actions">
+                  <md-filled-button
+                    disabled=""
+                    id="_handleSaveWatchedProjects"
+                    value=""
+                    has-icon=""
+                  >
+                    <gr-icon aria-hidden="true" icon="check" slot="icon"></gr-icon>
+                    Save Changes
+                  </md-filled-button>
+                  <md-outlined-button
+                    disabled=""
+                    id="resetWatchedProjects"
+                    value=""
+                    has-icon=""
+                  >
+                    <gr-icon aria-hidden="true" icon="refresh" slot="icon"></gr-icon>
+                    Reset
+                  </md-outlined-button>
+                </div>
               </fieldset>
             </section>
             <section class="settings-card" aria-labelledby="EmailAddresses">
@@ -459,6 +517,71 @@ suite('gr-settings-view tests', () => {
       `,
       {ignoreTags: ['md-menu', 'md-ripple']}
     );
+  });
+
+  test('all built-in section headings use their navigation icons', async () => {
+    element.serverConfig = {
+      ...config,
+      auth: {
+        ...config.auth,
+        git_basic_auth_policy: 'HTTP',
+        use_contributor_agreements: true,
+      },
+      gerrit: {...config.gerrit, edit_gpg_keys: true},
+      // SSH settings are enabled by the presence of this object.
+      sshd: config.sshd ?? {},
+    };
+    await element.updateComplete;
+
+    const expectedIcons = [
+      ['Profile', 'person'],
+      ['Preferences', 'tune'],
+      ['DiffPreferences', 'code'],
+      ['EditPreferences', 'edit_note'],
+      ['Menu', 'format_list_bulleted'],
+      ['ChangeTableColumns', 'table_chart'],
+      ['Notifications', 'notifications'],
+      ['EmailAddresses', 'mail'],
+      ['HTTPCredentials', 'key'],
+      ['SSHKeys', 'terminal'],
+      ['GPGKeys', 'shield'],
+      ['Groups', 'group'],
+      ['Identities', 'fingerprint'],
+      ['Agreements', 'description'],
+    ];
+    const links =
+      element.shadowRoot!.querySelectorAll<HTMLAnchorElement>(
+        '#sectionLinks li a'
+      );
+    assert.deepEqual(
+      Array.from(links, link => link.hash.slice(1)),
+      expectedIcons.map(([id]) => id)
+    );
+
+    const headingIconSize = getComputedStyle(element)
+      .getPropertyValue('--settings-heading-icon-size')
+      .trim();
+    assert.isNotEmpty(headingIconSize);
+
+    for (const [id, icon] of expectedIcons) {
+      const link = queryAndAssert(element, `#sectionLinks a[href="#${id}"]`);
+      const target = section(id);
+      if (target instanceof LitElement) await target.updateComplete;
+      const heading = target.shadowRoot?.getElementById(id) ?? target;
+      assert.equal(heading.tagName, 'H2');
+
+      const navIcon = queryAndAssert(link, 'gr-icon');
+      const headingIcon = queryAndAssert(heading, 'gr-icon');
+      assert.equal(navIcon.getAttribute('icon'), icon);
+      assert.equal(headingIcon.getAttribute('icon'), icon);
+      assert.equal(headingIcon.getAttribute('aria-hidden'), 'true');
+      assert.equal(headingIcon.parentElement, heading);
+      assert.equal(
+        getComputedStyle(headingIcon).getPropertyValue('--gr-icon-size').trim(),
+        headingIconSize,
+        `Heading icon size for ${id}`
+      );
+    }
   });
 
   function section(id: string) {

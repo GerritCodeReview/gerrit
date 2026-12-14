@@ -24,6 +24,30 @@
       "serverId": "173816e5-2b9a-37c3-8a2e-48639d4f1153"
     },
     {
+      "unresolved": false,
+      "key": {
+        "uuid": "0ae3fb93_d9089d1e",
+        "filename": "/COMMIT_MSG",
+        "patchSetId": 1
+      },
+      "lineNbr": 23,
+      "author": {
+        "id": 3255163
+      },
+      "writtenOn": "2026-12-14T08:35:00Z",
+      "side": 1,
+      "message": "Agreed, dropped from this change.",
+      "parentUuid": "de3d7e4c_2899e66a",
+      "range": {
+        "startLine": 22,
+        "startChar": 0,
+        "endLine": 23,
+        "endChar": 45
+      },
+      "revId": "be7aef13155178662379f29f12dfdf61303b17ed",
+      "serverId": "173816e5-2b9a-37c3-8a2e-48639d4f1153"
+    },
+    {
       "unresolved": true,
       "key": {
         "uuid": "bb2abdfe_99addf39",
@@ -47,6 +71,30 @@
       "serverId": "173816e5-2b9a-37c3-8a2e-48639d4f1153"
     },
     {
+      "unresolved": false,
+      "key": {
+        "uuid": "079ed86b_865ac76f",
+        "filename": "Documentation/config-gerrit.txt",
+        "patchSetId": 1
+      },
+      "lineNbr": 4259,
+      "author": {
+        "id": 3255163
+      },
+      "writtenOn": "2026-12-14T08:35:00Z",
+      "side": 1,
+      "message": "Rewritten for admins: it now says which queries are affected, which INFO log line to look for, and to raise index.maxTerms above the reported term count if that line is frequent",
+      "parentUuid": "bb2abdfe_99addf39",
+      "range": {
+        "startLine": 4253,
+        "startChar": 0,
+        "endLine": 4259,
+        "endChar": 1
+      },
+      "revId": "be7aef13155178662379f29f12dfdf61303b17ed",
+      "serverId": "173816e5-2b9a-37c3-8a2e-48639d4f1153"
+    },
+    {
       "unresolved": true,
       "key": {
         "uuid": "3a3f7d6b_6788e6dd",
@@ -60,6 +108,24 @@
       "writtenOn": "2026-12-11T17:50:31Z",
       "side": 1,
       "message": "nit: remove the AI comment noise",
+      "revId": "be7aef13155178662379f29f12dfdf61303b17ed",
+      "serverId": "173816e5-2b9a-37c3-8a2e-48639d4f1153"
+    },
+    {
+      "unresolved": false,
+      "key": {
+        "uuid": "bcd4424c_8a9494b1",
+        "filename": "java/com/google/gerrit/server/query/change/BranchSetIndexPredicate.java",
+        "patchSetId": 1
+      },
+      "lineNbr": 57,
+      "author": {
+        "id": 3255163
+      },
+      "writtenOn": "2026-12-14T08:35:00Z",
+      "side": 1,
+      "message": "Done; removed together with the getCost() override.",
+      "parentUuid": "3a3f7d6b_6788e6dd",
       "revId": "be7aef13155178662379f29f12dfdf61303b17ed",
       "serverId": "173816e5-2b9a-37c3-8a2e-48639d4f1153"
     }

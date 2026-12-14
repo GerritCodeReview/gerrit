@@ -18,6 +18,24 @@
       "serverId": "173816e5-2b9a-37c3-8a2e-48639d4f1153"
     },
     {
+      "unresolved": false,
+      "key": {
+        "uuid": "19b91705_0724c7b0",
+        "filename": "/PATCHSET_LEVEL",
+        "patchSetId": 6
+      },
+      "lineNbr": 0,
+      "author": {
+        "id": 5401528
+      },
+      "writtenOn": "2026-12-14T08:30:02Z",
+      "side": 1,
+      "message": "Done — split the Java backend changes into https://gerrit-review.googlesource.com/c/gerrit/+/663642 (parent CL) so they can land and roll out first. CL 663023 is now PolyGerrit-only.",
+      "parentUuid": "1e5b6c87_da6ef289",
+      "revId": "2522693b9d1ba46afacbcc18bbd67693134d3898",
+      "serverId": "173816e5-2b9a-37c3-8a2e-48639d4f1153"
+    },
+    {
       "unresolved": true,
       "key": {
         "uuid": "f0f6815d_fb023a79",
@@ -41,6 +59,30 @@
       "serverId": "173816e5-2b9a-37c3-8a2e-48639d4f1153"
     },
     {
+      "unresolved": false,
+      "key": {
+        "uuid": "0e70b021_b6cf4aa5",
+        "filename": "polygerrit-ui/app/elements/shared/gr-comment/gr-comment.ts",
+        "patchSetId": 6
+      },
+      "lineNbr": 1728,
+      "author": {
+        "id": 5401528
+      },
+      "writtenOn": "2026-12-14T08:30:02Z",
+      "side": 1,
+      "message": "Done — refreshed editingBaseline, originalMessage, originalUnresolved, and suggestion flags inside save() while loop whenever editing \u0026\u0026 !isError, and added a unit test covering reverting to AI text during an in-flight save.",
+      "parentUuid": "f0f6815d_fb023a79",
+      "range": {
+        "startLine": 1724,
+        "startChar": 0,
+        "endLine": 1728,
+        "endChar": 0
+      },
+      "revId": "2522693b9d1ba46afacbcc18bbd67693134d3898",
+      "serverId": "173816e5-2b9a-37c3-8a2e-48639d4f1153"
+    },
+    {
       "unresolved": true,
       "key": {
         "uuid": "a5b241de_387e7929",
@@ -54,6 +96,30 @@
       "writtenOn": "2026-12-11T22:46:35Z",
       "side": 1,
       "message": "Please fix this WARNING reported by CL Review Agent: [Gerrit Review Agent] `suggestionToggledOff` (set when unchecking `#generateSugg...\n\n[Gerrit Review Agent] `suggestionToggledOff` (set when unchecking `#generateSuggestCheckbox`) and `wasSuggestionEdited` are not reset when exiting edit mode in `save()` (`!this.editing`) or in `cancel()` (where `generatedFixSuggestion` / `editingBaseline.fixSuggestions` are also not restored). Unchecking `#generateSuggestCheckbox` on an AI draft with `fix_suggestions` and clicking **Cancel** before `autoSave()` runs causes `isFixSuggestionChanged()` to return `true`, so `cancel()` persists `fix_suggestions: undefined` and `is_ai: false` instead of reverting; leaving `suggestionToggledOff` or `wasSuggestionEdited` set after `save()` exits edit mode also leaks that state into subsequent saves for the same comment key.\n\nReset `suggestionToggledOff` and `wasSuggestionEdited` in `save()` when `!this.editing`, and reset/restore suggestion preview state in `cancel()` before calling `save()`.\n\nOther locations:\n- Line **1653**: `cancel()` does not reset `suggestionToggledOff`, `wasSuggestionEdited`, or restore suggestion preview state before calling `this.save()`.\n\n[🔗](http://go/tj/cns/gg-d/home/groupagent-grev-review/review_trajectories/2026-12-11/cl663023_21daca17-c22f-4ffb-be4a-236f5ad9c544.pb?v\u003drefs%2Fheads%2Fmaster)",
+      "range": {
+        "startLine": 1729,
+        "startChar": 0,
+        "endLine": 1736,
+        "endChar": 0
+      },
+      "revId": "2522693b9d1ba46afacbcc18bbd67693134d3898",
+      "serverId": "173816e5-2b9a-37c3-8a2e-48639d4f1153"
+    },
+    {
+      "unresolved": false,
+      "key": {
+        "uuid": "06b0de2d_3bcbe8e0",
+        "filename": "polygerrit-ui/app/elements/shared/gr-comment/gr-comment.ts",
+        "patchSetId": 6
+      },
+      "lineNbr": 1736,
+      "author": {
+        "id": 5401528
+      },
+      "writtenOn": "2026-12-14T08:30:02Z",
+      "side": 1,
+      "message": "Done — reset suggestionToggledOff and wasSuggestionEdited when exiting edit mode in save(), restored generateSuggestion and suggestion preview state from editingBaseline in cancel() before saving, and added a unit test for unchecking #generateSuggestCheckbox and canceling before autoSave.",
+      "parentUuid": "a5b241de_387e7929",
       "range": {
         "startLine": 1729,
         "startChar": 0,

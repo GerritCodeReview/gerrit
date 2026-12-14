@@ -96,6 +96,52 @@ suite('gr-settings-view tests', () => {
     await element.updateComplete;
   });
 
+  test('watched repository changes control the notification actions', async () => {
+    const editor = element.watchedProjectsEditor;
+    const heading =
+      element.shadowRoot!.querySelector<HTMLElement>('#Notifications')!;
+    const save = element.shadowRoot!.querySelector<
+      HTMLElement & {disabled: boolean}
+    >('#_handleSaveWatchedProjects')!;
+    const reset = element.shadowRoot!.querySelector<
+      HTMLElement & {disabled: boolean}
+    >('#resetWatchedProjects')!;
+    editor.dispatchEvent(
+      new CustomEvent('has-unsaved-changes-changed', {
+        detail: {value: true},
+      })
+    );
+    await element.updateComplete;
+    assert.isTrue(heading.classList.contains('edited'));
+    assert.equal(
+      getComputedStyle(heading.querySelector('.unsaved-marker')!).visibility,
+      'visible'
+    );
+    assert.equal(
+      heading.querySelector('.unsaved-marker')?.textContent?.trim(),
+      '*'
+    );
+    assert.isFalse(save.disabled);
+    assert.isFalse(reset.disabled);
+    const resetStub = sinon.stub(editor, 'reset').callsFake(() => {
+      editor.dispatchEvent(
+        new CustomEvent('has-unsaved-changes-changed', {
+          detail: {value: false},
+        })
+      );
+    });
+    reset.click();
+    await element.updateComplete;
+    assert.isTrue(resetStub.calledOnce);
+    assert.isFalse(heading.classList.contains('edited'));
+    assert.equal(
+      getComputedStyle(heading.querySelector('.unsaved-marker')!).visibility,
+      'hidden'
+    );
+    assert.isTrue(save.disabled);
+    assert.isTrue(reset.disabled);
+  });
+
   test('keeps editor instances when a section becomes unsaved', async () => {
     const editorIds = [
       'accountInfo',
@@ -380,15 +426,26 @@ suite('gr-settings-view tests', () => {
               </p>
               <fieldset id="watchedProjects">
                 <gr-watched-projects-editor id="watchedProjectsEditor"></gr-watched-projects-editor>
-                <gr-button
-                  aria-disabled="true"
-                  disabled=""
-                  id="_handleSaveWatchedProjects"
-                  role="button"
-                  tabindex="-1"
-                >
-                  Save Changes
-                </gr-button>
+                <div class="settings-actions notification-actions">
+                  <md-filled-button
+                    disabled=""
+                    id="_handleSaveWatchedProjects"
+                    value=""
+                    has-icon=""
+                  >
+                    <gr-icon aria-hidden="true" icon="check" slot="icon"></gr-icon>
+                    Save Changes
+                  </md-filled-button>
+                  <md-outlined-button
+                    disabled=""
+                    id="resetWatchedProjects"
+                    value=""
+                    has-icon=""
+                  >
+                    <gr-icon aria-hidden="true" icon="refresh" slot="icon"></gr-icon>
+                    Reset
+                  </md-outlined-button>
+                </div>
               </fieldset>
             </section>
             <section class="settings-card" aria-labelledby="EmailAddresses">

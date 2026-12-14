@@ -1051,7 +1051,9 @@ export class GrSettingsView extends LitElement {
           margin: 0;
         }
         .profile-actions md-filled-button,
-        .profile-actions md-outlined-button {
+        .profile-actions md-outlined-button,
+        .notification-actions md-filled-button,
+        .notification-actions md-outlined-button {
           flex: 0 0 auto;
           max-width: 100%;
           --md-filled-button-leading-space: 16px;
@@ -1068,6 +1070,36 @@ export class GrSettingsView extends LitElement {
           --md-outlined-button-label-text-color: var(--link-color);
           --md-sys-color-primary: var(--link-color);
           --md-sys-typescale-label-large-font: var(--font-family);
+        }
+        .notification-actions md-filled-button {
+          --md-filled-button-container-height: 40px;
+          --md-filled-button-hover-label-text-color: var(
+            --primary-button-text-color
+          );
+          --md-filled-button-focus-label-text-color: var(
+            --primary-button-text-color
+          );
+          --md-filled-button-pressed-label-text-color: var(
+            --primary-button-text-color
+          );
+          --md-filled-button-hover-state-layer-color: var(
+            --primary-button-text-color
+          );
+          --md-filled-button-pressed-state-layer-color: var(
+            --primary-button-text-color
+          );
+        }
+        .notification-actions md-outlined-button {
+          --md-outlined-button-container-height: 40px;
+          --md-outlined-button-outline-color: var(
+            --prominent-border-color,
+            var(--border-color)
+          );
+          --md-outlined-button-hover-label-text-color: var(--link-color);
+          --md-outlined-button-focus-label-text-color: var(--link-color);
+          --md-outlined-button-pressed-label-text-color: var(--link-color);
+          --md-outlined-button-hover-state-layer-color: var(--link-color);
+          --md-outlined-button-pressed-state-layer-color: var(--link-color);
         }
         .account-deletion .delete-account {
           margin-inline-start: auto;
@@ -1088,7 +1120,8 @@ export class GrSettingsView extends LitElement {
             flex-direction: column;
             gap: var(--spacing-s);
           }
-          .profile-actions {
+          .profile-actions,
+          .notification-actions {
             flex-direction: row;
             align-items: center;
             justify-content: flex-start;
@@ -1101,7 +1134,9 @@ export class GrSettingsView extends LitElement {
             margin-inline-start: 0;
           }
           .profile-actions md-filled-button,
-          .profile-actions md-outlined-button {
+          .profile-actions md-outlined-button,
+          .notification-actions md-filled-button,
+          .notification-actions md-outlined-button {
             width: auto;
             margin-inline-end: 0;
             --md-filled-button-container-height: 40px;
@@ -1505,14 +1540,24 @@ export class GrSettingsView extends LitElement {
             }}
             id="watchedProjectsEditor"
           ></gr-watched-projects-editor>
-          <gr-button
-            @click=${() => {
-              this.watchedProjectsEditor.save();
-            }}
-            ?disabled=${!this.watchedProjectsChanged}
-            id="_handleSaveWatchedProjects"
-            >Save Changes</gr-button
-          >
+          <div class="settings-actions notification-actions">
+            <md-filled-button
+              id="_handleSaveWatchedProjects"
+              ?disabled=${!this.watchedProjectsChanged}
+              @click=${() => this.watchedProjectsEditor.save()}
+            >
+              <gr-icon icon="check" slot="icon" aria-hidden="true"></gr-icon>
+              Save Changes
+            </md-filled-button>
+            <md-outlined-button
+              id="resetWatchedProjects"
+              ?disabled=${!this.watchedProjectsChanged}
+              @click=${() => this.watchedProjectsEditor.reset()}
+            >
+              <gr-icon icon="refresh" slot="icon" aria-hidden="true"></gr-icon>
+              Reset
+            </md-outlined-button>
+          </div>
         </fieldset>
       </section>
     `;

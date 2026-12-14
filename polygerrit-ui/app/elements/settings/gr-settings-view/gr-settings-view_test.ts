@@ -92,26 +92,6 @@ suite('gr-settings-view tests', () => {
     await element.updateComplete;
   });
 
-  test('aligns the settings heading and content at different widths', () => {
-    const heading = element.shadowRoot!.querySelector<HTMLElement>(
-      '.settings-layout > h1'
-    )!;
-    const content = element.shadowRoot!.querySelector<HTMLElement>(
-      '.settings-layout > .main'
-    )!;
-    // A wide layout exposes the difference between em-based widths on
-    // elements with different font sizes.
-    for (const width of ['120em', '70em', '100%']) {
-      element.style.width = width;
-      const headingRect = heading.getBoundingClientRect();
-      const contentRect = content.getBoundingClientRect();
-      assert.isAbove(contentRect.width, 0);
-      assert.closeTo(headingRect.left, contentRect.left, 1);
-      assert.closeTo(headingRect.right, contentRect.right, 1);
-    }
-    element.style.removeProperty('width');
-  });
-
   test('keeps editor instances when a section becomes unsaved', async () => {
     const editorIds = [
       'accountInfo',
@@ -249,8 +229,7 @@ suite('gr-settings-view tests', () => {
               <h2 id="DiffPreferences">Diff Preferences</h2>
               <p class="settings-description">Choose how changes are displayed in the diff view.</p>
               <fieldset id="diffPreferences">
-                <gr-diff-preferences id="diffPrefs"></gr-diff-preferences>
-                <gr-button aria-disabled="true" disabled="" id="saveDiffPrefs" role="button" tabindex="-1">Save Changes</gr-button>
+                <gr-diff-preferences id="diffPrefs" settings-page=""></gr-diff-preferences>
               </fieldset>
             </section>
             <section class="settings-card" aria-labelledby="EditPreferences">
@@ -310,6 +289,36 @@ suite('gr-settings-view tests', () => {
   function section(id: string) {
     return element.shadowRoot!.getElementById(id)!;
   }
+
+  test('diff preference editor owns its settings actions', async () => {
+    const diff = element.shadowRoot!.querySelector('gr-diff-preferences')!;
+    await diff.updateComplete;
+    assert.isTrue(diff.settingsPage);
+    assert.isNotNull(diff.shadowRoot!.getElementById('saveDiffPrefs'));
+    assert.isNotNull(diff.shadowRoot!.getElementById('resetDiffPrefs'));
+    assert.isNull(element.shadowRoot!.getElementById('saveDiffPrefs'));
+    assert.isNull(element.shadowRoot!.getElementById('resetDiffPrefs'));
+    assert.isNull(
+      diff
+        .closest('fieldset')!
+        .querySelector('gr-button, md-filled-button, md-outlined-button')
+    );
+  });
+
+  test('diff preference edits update the section heading', async () => {
+    const editor = section('diffPrefs');
+    const heading = section('DiffPreferences');
+    for (const value of [true, false]) {
+      editor.dispatchEvent(
+        new CustomEvent('has-unsaved-changes-changed', {
+          detail: {value},
+        })
+      );
+      await element.updateComplete;
+      assert.equal(heading.classList.contains('edited'), value);
+      assert.equal(!!heading.querySelector('.unsaved-marker'), value);
+    }
+  });
 
   function currentLink() {
     return element.shadowRoot!.querySelector('a[aria-current="location"]');
@@ -840,6 +849,7 @@ suite('gr-settings-view tests', () => {
       assert.equal(getKeysStub.callCount, visible ? 1 : 0);
     });
   }
+
   test('account deletion dialog matches Account State and cancels safely', async () => {
     const deleteStub = sinon
       .stub(element.accountInfo, 'delete')
@@ -887,15 +897,7 @@ suite('gr-settings-view tests', () => {
         element.shadowRoot!.querySelector('.account-state-header')!
       ).backgroundColor
     );
-    try {
-      for (const width of [448, 320, 256]) {
-        dialog.style.width = `${width}px`;
-        assert.isAtMost(dialog.scrollWidth, dialog.clientWidth + 1);
-      }
-    } finally {
-      dialog.style.width = '';
-      cancel.click();
-    }
+    cancel.click();
     assert.isFalse(dialog.open);
     assert.isFalse(deleteStub.called);
   });

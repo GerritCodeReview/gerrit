@@ -92,6 +92,7 @@ suite('gr-settings-view tests', () => {
     await element.updateComplete;
   });
 
+
   test('keeps editor instances when a section becomes unsaved', async () => {
     const editorIds = [
       'accountInfo',
@@ -109,7 +110,7 @@ suite('gr-settings-view tests', () => {
     const editors = editorIds.map(id => {
       const editor = root.getElementById(id);
       assert.isNotNull(editor, id);
-      return editor;
+      return editor!;
     });
     const diffEditor = root.getElementById('diffPrefs')!;
 
@@ -236,8 +237,7 @@ suite('gr-settings-view tests', () => {
               <h2 id="EditPreferences">Edit Preferences</h2>
               <p class="settings-description">Configure the integrated code editor.</p>
               <fieldset id="editPreferences">
-                <gr-edit-preferences id="editPrefs"></gr-edit-preferences>
-                <gr-button aria-disabled="true" disabled="" id="saveEditPrefs" role="button" tabindex="-1">Save Changes</gr-button>
+                <gr-edit-preferences id="editPrefs" settings-page=""></gr-edit-preferences>
               </fieldset>
             </section>
             <gr-menu-editor id="Menu"></gr-menu-editor>
@@ -290,33 +290,38 @@ suite('gr-settings-view tests', () => {
     return element.shadowRoot!.getElementById(id)!;
   }
 
-  test('diff preference editor owns its settings actions', async () => {
+  test('preference editors own their settings actions', async () => {
     const diff = element.shadowRoot!.querySelector('gr-diff-preferences')!;
-    await diff.updateComplete;
+    const edit = element.shadowRoot!.querySelector('gr-edit-preferences')!;
+    await Promise.all([diff.updateComplete, edit.updateComplete]);
     assert.isTrue(diff.settingsPage);
-    assert.isNotNull(diff.shadowRoot!.getElementById('saveDiffPrefs'));
-    assert.isNotNull(diff.shadowRoot!.getElementById('resetDiffPrefs'));
-    assert.isNull(element.shadowRoot!.getElementById('saveDiffPrefs'));
-    assert.isNull(element.shadowRoot!.getElementById('resetDiffPrefs'));
-    assert.isNull(
-      diff
-        .closest('fieldset')!
-        .querySelector('gr-button, md-filled-button, md-outlined-button')
-    );
+    assert.isTrue(edit.settingsPage);
+    for (const [editor, saveId, resetId] of [
+      [diff, 'saveDiffPrefs', 'resetDiffPrefs'],
+      [edit, 'saveEditPrefs', 'resetEditPrefs'],
+    ] as const) {
+      assert.isNotNull(editor.shadowRoot!.getElementById(saveId));
+      assert.isNotNull(editor.shadowRoot!.getElementById(resetId));
+      assert.isNull(element.shadowRoot!.getElementById(saveId));
+      assert.isNull(element.shadowRoot!.getElementById(resetId));
+      assert.isNull(editor.closest('fieldset')!.querySelector('gr-button, md-filled-button, md-outlined-button'));
+    }
   });
 
-  test('diff preference edits update the section heading', async () => {
-    const editor = section('diffPrefs');
-    const heading = section('DiffPreferences');
-    for (const value of [true, false]) {
-      editor.dispatchEvent(
-        new CustomEvent('has-unsaved-changes-changed', {
+  test('preference edits update the section heading', async () => {
+    for (const [id, heading] of [
+      ['diffPrefs', 'DiffPreferences'],
+      ['editPrefs', 'EditPreferences'],
+    ]) {
+      const editor = section(id);
+      for (const value of [true, false]) {
+        editor.dispatchEvent(new CustomEvent('has-unsaved-changes-changed', {
           detail: {value},
-        })
-      );
-      await element.updateComplete;
-      assert.equal(heading.classList.contains('edited'), value);
-      assert.equal(!!heading.querySelector('.unsaved-marker'), value);
+        }));
+        await element.updateComplete;
+        assert.equal(section(heading).classList.contains('edited'), value);
+        assert.equal(!!section(heading).querySelector('.unsaved-marker'), value);
+      }
     }
   });
 
@@ -327,14 +332,12 @@ suite('gr-settings-view tests', () => {
   suite('account state dialog', () => {
     let dialog: HTMLDialogElement;
     let trigger: HTMLElement;
-    const createState = () => {
-      return {
-        account,
-        groups: [],
-        external_ids: [],
-        metadata: [],
-      };
-    };
+    const createState = () => ({
+      account,
+      groups: [],
+      external_ids: [],
+      metadata: [],
+    });
 
     setup(() => {
       dialog = element.shadowRoot!.querySelector<HTMLDialogElement>(
@@ -365,7 +368,7 @@ suite('gr-settings-view tests', () => {
       assert.isTrue(request.calledOnce);
       assert.isTrue(output.readOnly);
       assert.equal(output.value, JSON.stringify(state, null, 2));
-      assert.include(dialog.textContent, 'may contain sensitive data');
+      assert.include(dialog.textContent!, 'may contain sensitive data');
       dialog.querySelector<HTMLElement>('#close-account-state')!.click();
       assert.isFalse(dialog.open);
       await waitUntil(() => element.accountState === undefined);
@@ -381,7 +384,7 @@ suite('gr-settings-view tests', () => {
       await openDialog();
       dialog.querySelector<HTMLElement>('#copy-account-state')!.click();
       await waitUntil(() =>
-        dialog.textContent.includes('JSON copied to clipboard.')
+        dialog.textContent!.includes('JSON copied to clipboard.')
       );
       assert.isTrue(copy.calledOnceWithExactly(JSON.stringify(state, null, 2)));
     });
@@ -392,7 +395,7 @@ suite('gr-settings-view tests', () => {
       await openDialog();
       dialog.querySelector<HTMLElement>('#copy-account-state')!.click();
       await waitUntil(() =>
-        dialog.textContent.includes('Copy the selected text manually.')
+        dialog.textContent!.includes('Copy the selected text manually.')
       );
       const output = dialog.querySelector<HTMLTextAreaElement>(
         '.account-state-output'
@@ -407,7 +410,7 @@ suite('gr-settings-view tests', () => {
         if (rejected) request.rejects();
         else request.resolves(undefined);
         await openDialog();
-        assert.include(dialog.textContent, 'Failed to get account state.');
+        assert.include(dialog.textContent!, 'Failed to get account state.');
         assert.isNull(dialog.querySelector('.account-state-output'));
         assert.isTrue(
           dialog.querySelector('#copy-account-state')!.hasAttribute('disabled')
@@ -419,29 +422,17 @@ suite('gr-settings-view tests', () => {
   test('updates navigation when scrolling in either direction', async () => {
     sinon.stub(element, 'isAtPageEnd').returns(false);
     const ids = [
-      'Profile',
-      'Preferences',
-      'DiffPreferences',
-      'EditPreferences',
-      'Menu',
-      'ChangeTableColumns',
-      'Notifications',
-      'EmailAddresses',
-      'Groups',
-      'Identities',
+      'Profile', 'Preferences', 'DiffPreferences', 'EditPreferences',
+      'Menu', 'ChangeTableColumns', 'Notifications', 'EmailAddresses',
+      'Groups', 'Identities',
     ];
     let current = 0;
     for (const [index, id] of ids.entries()) {
-      const target =
-        section(id).closest<HTMLElement>('.settings-card') ?? section(id);
-      sinon
-        .stub(target, 'getClientRects')
-        .returns([{}] as unknown as DOMRectList);
-      sinon
-        .stub(target, 'getBoundingClientRect')
-        .callsFake(
-          () => new DOMRect(0, (index - current) * 1000 - 100, 100, 100)
-        );
+      const target = section(id).closest<HTMLElement>('.settings-card') ?? section(id);
+      sinon.stub(target, 'getClientRects').returns([{}] as unknown as DOMRectList);
+      sinon.stub(target, 'getBoundingClientRect').callsFake(
+        () => new DOMRect(0, (index - current) * 1000 - 100, 100, 100)
+      );
     }
     current = 4;
     window.dispatchEvent(new Event('scroll'));
@@ -451,8 +442,7 @@ suite('gr-settings-view tests', () => {
     window.dispatchEvent(new Event('scroll'));
     await element.updateComplete;
     assert.equal(currentLink()?.getAttribute('href'), '#Preferences');
-    const select =
-      element.shadowRoot!.querySelector<MdOutlinedSelect>('#sectionSelect')!;
+    const select = element.shadowRoot!.querySelector<MdOutlinedSelect>('#sectionSelect')!;
     await select.updateComplete;
     assert.equal(select.value, 'Preferences');
   });
@@ -468,9 +458,7 @@ suite('gr-settings-view tests', () => {
     sinon.stub(element, 'isAtPageEnd').returns(true);
     sinon.stub(window.history, 'pushState');
     sinon.stub(window, 'scrollTo');
-    element
-      .shadowRoot!.querySelector<HTMLAnchorElement>('a[href="#Groups"]')!
-      .click();
+    element.shadowRoot!.querySelector<HTMLAnchorElement>('a[href="#Groups"]')!.click();
     window.dispatchEvent(new Event('scroll'));
     await element.updateComplete;
     assert.equal(currentLink()?.getAttribute('href'), '#Groups');
@@ -493,10 +481,8 @@ suite('gr-settings-view tests', () => {
       assert.isTrue(rect.called);
       assert.equal(currentLink()?.getAttribute('href'), `#${id}`);
       assert.equal(history.lastCall.args[2], `#${id}`);
-      assert.equal(
-        history.lastCall.args[0].path,
-        `${window.location.pathname}${window.location.search}#${id}`
-      );
+      assert.equal(history.lastCall.args[0].path,
+        `${window.location.pathname}${window.location.search}#${id}`);
     }
     assert.equal(scroll.callCount, 3);
   });
@@ -504,15 +490,17 @@ suite('gr-settings-view tests', () => {
   test('returns to the page heading when Profile is clicked', async () => {
     const scroll = sinon.stub(window, 'scrollTo');
     sinon.stub(window.history, 'pushState');
-    element
-      .shadowRoot!.querySelector<HTMLAnchorElement>('a[href="#Preferences"]')!
+    element.shadowRoot!
+      .querySelector<HTMLAnchorElement>('a[href="#Preferences"]')!
       .click();
     scroll.resetHistory();
-    element
-      .shadowRoot!.querySelector<HTMLAnchorElement>('a[href="#Profile"]')!
+    element.shadowRoot!
+      .querySelector<HTMLAnchorElement>('a[href="#Profile"]')!
       .click();
     await element.updateComplete;
-    assert.deepEqual<unknown>(scroll.args, [[{top: 0, behavior: 'instant'}]]);
+    assert.deepEqual<unknown>(scroll.args, [
+      [{top: 0, behavior: 'instant'}],
+    ]);
     assert.equal(currentLink()?.getAttribute('href'), '#Profile');
     const heading = element.shadowRoot!.querySelector<HTMLElement>(
       '.settings-layout > h1'
@@ -524,8 +512,9 @@ suite('gr-settings-view tests', () => {
   test('returns to the page heading when Profile is selected on mobile', async () => {
     const scroll = sinon.stub(window, 'scrollTo');
     sinon.stub(window.history, 'pushState');
-    const select =
-      element.shadowRoot!.querySelector<MdOutlinedSelect>('#sectionSelect')!;
+    const select = element.shadowRoot!.querySelector<MdOutlinedSelect>(
+      '#sectionSelect'
+    )!;
     await select.updateComplete;
     select.value = 'Preferences';
     select.dispatchEvent(new Event('change', {bubbles: true}));
@@ -535,7 +524,9 @@ suite('gr-settings-view tests', () => {
     select.value = 'Profile';
     select.dispatchEvent(new Event('change', {bubbles: true}));
     await element.updateComplete;
-    assert.deepEqual<unknown>(scroll.args, [[{top: 0, behavior: 'instant'}]]);
+    assert.deepEqual<unknown>(scroll.args, [
+      [{top: 0, behavior: 'instant'}],
+    ]);
     assert.equal(currentLink()?.getAttribute('href'), '#Profile');
   });
 
@@ -549,11 +540,11 @@ suite('gr-settings-view tests', () => {
       );
       await view._testOnly_loadingPromise;
       await view.updateComplete;
-      assert.deepInclude<unknown>(scroll.args, [{top: 0, behavior: 'instant'}]);
+      assert.deepInclude<unknown>(scroll.args, [
+        {top: 0, behavior: 'instant'},
+      ]);
       assert.equal(
-        view
-          .shadowRoot!.querySelector('a[aria-current="location"]')
-          ?.getAttribute('href'),
+        view.shadowRoot!.querySelector('a[aria-current="location"]')?.getAttribute('href'),
         '#Profile'
       );
     } finally {
@@ -566,31 +557,23 @@ suite('gr-settings-view tests', () => {
     const target = heading.closest<HTMLElement>('.settings-card') ?? heading;
     const scroll = sinon.stub(window, 'scrollTo');
     const pushState = sinon.stub(window.history, 'pushState');
-    const top = sinon
-      .stub(target, 'getBoundingClientRect')
-      .returns(new DOMRect(0, 1000, 400, 300));
-    element
-      .shadowRoot!.querySelector<HTMLAnchorElement>('a[href="#Menu"]')!
-      .click();
+    const top = sinon.stub(target, 'getBoundingClientRect').returns(
+      new DOMRect(0, 1000, 400, 300)
+    );
+    element.shadowRoot!.querySelector<HTMLAnchorElement>('a[href="#Menu"]')!.click();
     await element.updateComplete;
     assert.isTrue(top.called);
     const navigation = element.shadowRoot!.querySelector<HTMLElement>(
       '.settings-navigation'
     )!;
     const select = element.shadowRoot!.getElementById('sectionSelect')!;
-    const offset =
-      (parseFloat(getComputedStyle(navigation).top) || 0) +
-      (select.getClientRects().length
-        ? navigation.getBoundingClientRect().height
-        : 0) +
-      8;
+    const offset = (parseFloat(getComputedStyle(navigation).top) || 0) +
+      (select.getClientRects().length ? navigation.getBoundingClientRect().height : 0) + 8;
     assert.deepEqual<unknown>(scroll.args, [
       [{top: window.scrollY + 1000 - offset, behavior: 'instant'}],
     ]);
-    assert.equal(
-      pushState.firstCall.args[0].path,
-      `${window.location.pathname}${window.location.search}#Menu`
-    );
+    assert.equal(pushState.firstCall.args[0].path,
+      `${window.location.pathname}${window.location.search}#Menu`);
     assert.equal(pushState.firstCall.args[2], '#Menu');
     assert.equal(currentLink()?.getAttribute('href'), '#Menu');
   });
@@ -601,8 +584,7 @@ suite('gr-settings-view tests', () => {
     const scroll = sinon.stub(window, 'scrollTo');
     const rect = sinon.spy(target, 'getBoundingClientRect');
     sinon.stub(window.history, 'pushState');
-    const select =
-      element.shadowRoot!.querySelector<MdOutlinedSelect>('#sectionSelect')!;
+    const select = element.shadowRoot!.querySelector<MdOutlinedSelect>('#sectionSelect')!;
     await select.updateComplete;
     select.value = 'DiffPreferences';
     select.dispatchEvent(new Event('change', {bubbles: true}));
@@ -655,16 +637,12 @@ suite('gr-settings-view tests', () => {
     const scroll = sinon.stub(window, 'scrollTo');
     try {
       window.history.replaceState(window.history.state, '', '#Menu');
-      const view = await fixture<GrSettingsView>(
-        html`<gr-settings-view></gr-settings-view>`
-      );
+      const view = await fixture<GrSettingsView>(html`<gr-settings-view></gr-settings-view>`);
       await view._testOnly_loadingPromise;
       await view.updateComplete;
       assert.isTrue(scroll.called);
       assert.equal(
-        view
-          .shadowRoot!.querySelector('a[aria-current="location"]')
-          ?.getAttribute('href'),
+        view.shadowRoot!.querySelector('a[aria-current="location"]')?.getAttribute('href'),
         '#Menu'
       );
     } finally {
@@ -779,22 +757,16 @@ suite('gr-settings-view tests', () => {
     };
     await element.updateComplete;
     assert.isNotOk(deleteAccountButton());
-    assert.isNotOk(
-      element.shadowRoot!.querySelector('#confirm-account-deletion')
-    );
+    assert.isNotOk(element.shadowRoot!.querySelector('#confirm-account-deletion'));
   });
 
   suite('when email verification token is provided', () => {
-    let resolveConfirm: (
-      value: string | PromiseLike<string | null> | null
-    ) => void;
+    let resolveConfirm: (value: string | PromiseLike<string | null> | null) => void;
     let confirmEmailStub: sinon.SinonStub;
 
     setup(() => {
       confirmEmailStub = stubRestApi('confirmEmail').returns(
-        new Promise(resolve => {
-          resolveConfirm = resolve;
-        })
+        new Promise(resolve => {resolveConfirm = resolve;})
       );
       element.emailToken = 'foo';
       element.confirmEmail();
@@ -809,10 +781,7 @@ suite('gr-settings-view tests', () => {
       const dispatchEventSpy = sinon.spy(element, 'dispatchEvent');
       resolveConfirm('bar');
       await element._testOnly_loadingPromise;
-      assert.equal(
-        (dispatchEventSpy.lastCall.args[0] as CustomEvent).type,
-        'show-alert'
-      );
+      assert.equal((dispatchEventSpy.lastCall.args[0] as CustomEvent).type, 'show-alert');
       assert.deepEqual(
         (dispatchEventSpy.lastCall.args[0] as CustomEvent).detail,
         {message: 'bar', showDismiss: true}
@@ -837,37 +806,25 @@ suite('gr-settings-view tests', () => {
       element = await fixture(html`<gr-settings-view></gr-settings-view>`);
       await element._testOnly_loadingPromise;
       await element.updateComplete;
-      assert.equal(
-        !!element.shadowRoot!.querySelector('a[href="#GPGKeys"]'),
-        visible
-      );
+      assert.equal(!!element.shadowRoot!.querySelector('a[href="#GPGKeys"]'), visible);
       assert.equal(!!element.shadowRoot!.querySelector('#GPGKeys'), visible);
-      assert.equal(
-        !!element.shadowRoot!.querySelector('gr-gpg-editor'),
-        visible
-      );
+      assert.equal(!!element.shadowRoot!.querySelector('gr-gpg-editor'), visible);
       assert.equal(getKeysStub.callCount, visible ? 1 : 0);
     });
   }
 
   test('account deletion dialog matches Account State and cancels safely', async () => {
-    const deleteStub = sinon
-      .stub(element.accountInfo, 'delete')
-      .resolves(new Response(null, {status: 204}));
+    const deleteStub = sinon.stub(element.accountInfo, 'delete').resolves(
+      new Response(null, {status: 204})
+    );
     element.shadowRoot!.querySelector<HTMLElement>('.delete-account')!.click();
     await element.updateComplete;
-    const dialog = element.shadowRoot!.querySelector<HTMLDialogElement>(
-      '#confirm-account-deletion'
-    )!;
-    const cancel = dialog.querySelector<HTMLElement>(
-      '#cancel-account-deletion'
-    )!;
+    const dialog = element.shadowRoot!.querySelector<HTMLDialogElement>('#confirm-account-deletion')!;
+    const cancel = dialog.querySelector<HTMLElement>('#cancel-account-deletion')!;
     assert.isTrue(dialog.open);
     assert.isTrue(cancel.hasAttribute('autofocus'));
     assert.equal(dialog.querySelector('h2')!.textContent, 'Delete account?');
-    assert.isNull(
-      dialog.querySelector('.dialogHeader #delete-account-warning')
-    );
+    assert.isNull(dialog.querySelector('.dialogHeader #delete-account-warning'));
     const warnings = dialog.querySelectorAll(
       '.dialogBody #delete-account-warning > li'
     );
@@ -887,15 +844,10 @@ suite('gr-settings-view tests', () => {
       assert.isAbove(warning.getBoundingClientRect().height, 0);
       assert.isAbove(warning.getBoundingClientRect().width, 0);
     }
-    assert.equal(
-      dialog.getAttribute('aria-describedby'),
-      'delete-account-description'
-    );
+    assert.equal(dialog.getAttribute('aria-describedby'), 'delete-account-description');
     assert.equal(
       getComputedStyle(dialog.querySelector('header')!).backgroundColor,
-      getComputedStyle(
-        element.shadowRoot!.querySelector('.account-state-header')!
-      ).backgroundColor
+      getComputedStyle(element.shadowRoot!.querySelector('.account-state-header')!).backgroundColor
     );
     cancel.click();
     assert.isFalse(dialog.open);
@@ -907,10 +859,7 @@ suite('gr-settings-view tests', () => {
     const deleteStub = sinon
       .stub(element.accountInfo, 'delete')
       .returns(response);
-    const trigger = queryAndAssert<MdOutlinedButton>(
-      element,
-      '.delete-account'
-    );
+    const trigger = queryAndAssert<MdOutlinedButton>(element, '.delete-account');
     const dialog = queryAndAssert<HTMLDialogElement>(
       element,
       '#confirm-account-deletion'
@@ -953,11 +902,9 @@ suite('gr-settings-view tests', () => {
   test('profile heading shows and clears the unsaved marker', async () => {
     const heading = element.shadowRoot!.querySelector<HTMLElement>('#Profile')!;
     for (const value of [true, false]) {
-      element.accountInfo.dispatchEvent(
-        new CustomEvent('unsaved-changes-changed', {
-          detail: {value},
-        })
-      );
+      element.accountInfo.dispatchEvent(new CustomEvent('unsaved-changes-changed', {
+        detail: {value},
+      }));
       await element.updateComplete;
       const marker = heading.querySelector<HTMLElement>('.unsaved-marker');
       assert.equal(!!marker, value);
@@ -967,4 +914,5 @@ suite('gr-settings-view tests', () => {
       }
     }
   });
+
 });

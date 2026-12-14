@@ -16,6 +16,24 @@
       "message": "If the superproject itself has a change in the failed batch, its BatchUpdate didn\u0027t execute, so `orm.resetUpdates()` leaves it in the `OpenRepo` (`resetExecutedUpdates` only drops executed ones). `SubmoduleOp.updateSuperProjects` then gets it back from `or.getUpdate()`, adds the `GitlinkOp` on top of the old submit ops and runs them all again. That fails with \"cannot chain ref update\", so for a topic like sub1 + super the superproject is still not updated, only a warning gets logged. Can we start from a fresh repo manager before notifying? Probably worth an IT where the superproject change is in the topic too.\n```suggestion\n\t    openRepoManager();\n            submissionExecutor.afterExecutions(orm);\n```",
       "revId": "696402263f4f03c75f15ccbebb9ef42caafaf2d7",
       "serverId": "173816e5-2b9a-37c3-8a2e-48639d4f1153"
+    },
+    {
+      "unresolved": false,
+      "key": {
+        "uuid": "18e4bf47_7347beb7",
+        "filename": "java/com/google/gerrit/server/submit/MergeOp.java",
+        "patchSetId": 1
+      },
+      "lineNbr": 894,
+      "author": {
+        "id": 1072453
+      },
+      "writtenOn": "2026-12-14T18:39:13Z",
+      "side": 1,
+      "message": "Done",
+      "parentUuid": "cf158754_7f313f01",
+      "revId": "696402263f4f03c75f15ccbebb9ef42caafaf2d7",
+      "serverId": "173816e5-2b9a-37c3-8a2e-48639d4f1153"
     }
   ]
 }

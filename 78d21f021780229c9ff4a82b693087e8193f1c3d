@@ -33,6 +33,23 @@
       "message": "@sjoshbrown@google.com can you do LC+1 please?",
       "revId": "78d21f021780229c9ff4a82b693087e8193f1c3d",
       "serverId": "173816e5-2b9a-37c3-8a2e-48639d4f1153"
+    },
+    {
+      "unresolved": false,
+      "key": {
+        "uuid": "f5e6a16a_e6543f84",
+        "filename": "/PATCHSET_LEVEL",
+        "patchSetId": 1
+      },
+      "lineNbr": 0,
+      "author": {
+        "id": 1011323
+      },
+      "writtenOn": "2026-12-14T05:37:50Z",
+      "side": 1,
+      "message": "@milutin@google.com @ifrade@google.com @beckysiegel@google.com\n\nCould you please review this change for LC+1? No external dependencies were changed. This is only Bazel rules cleanup.\n\nLibrary-Compliance is required because the change touches `lib/prolog/prolog.bzl`:\n\n```\n-         cmd \u003d \"$(location //lib/prolog:compiler-bin) \" +\n+         cmd \u003d \"$(execpath //lib/prolog:compiler-bin) \" +\n```\n\nWould you prefer that I split this cleanup into a separate change, or can it be reviewed for LC+1 here?",
+      "revId": "78d21f021780229c9ff4a82b693087e8193f1c3d",
+      "serverId": "173816e5-2b9a-37c3-8a2e-48639d4f1153"
     }
   ]
 }

@@ -24,11 +24,12 @@
       "updated": "2026-12-14T17:20:56Z"
     },
     "gerritforge:rbe-a6a0e4682515f3521897c5f950d1394f4619d928": {
-      "state": "RUNNING",
-      "url": "https://gerrit-ci.gerritforge.com/job/Gerrit-verifier-pipeline/job/40%252F663640%252F2/1/console",
+      "state": "SUCCESSFUL",
+      "url": "https://gerrit-ci.gerritforge.com/job/Gerrit-verifier-chrome-latest/4956/console",
       "started": "2026-12-14T17:20:53Z",
+      "finished": "2026-12-14T17:38:17Z",
       "created": "2026-12-14T17:20:54Z",
-      "updated": "2026-12-14T17:20:54Z"
+      "updated": "2026-12-14T17:38:18Z"
     }
   }
 }

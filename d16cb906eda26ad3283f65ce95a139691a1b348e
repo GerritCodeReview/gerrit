@@ -46,6 +46,30 @@
       },
       "revId": "d16cb906eda26ad3283f65ce95a139691a1b348e",
       "serverId": "173816e5-2b9a-37c3-8a2e-48639d4f1153"
+    },
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "47228936_2edfef84",
+        "filename": "polygerrit-ui/app/elements/shared/gr-formatted-text/gr-formatted-text.ts",
+        "patchSetId": 7
+      },
+      "lineNbr": 41,
+      "author": {
+        "id": 1006192
+      },
+      "writtenOn": "2026-12-14T17:44:14Z",
+      "side": 1,
+      "message": "This validates href against UNSAFE_IMAGE_URL_PATTERN before calling new URL(href, base) at L47.\n`new URL()` silently strips ASCII tab (`\\t`), LF (`\\n`), and CR (`\\r`) characters anywhere in the input.\n\nAn attacker can split encoded traversal sequences with a tab and bypass the unsafe chars check.",
+      "parentUuid": "9fd90870_1c4c7298",
+      "range": {
+        "startLine": 41,
+        "startChar": 6,
+        "endLine": 41,
+        "endChar": 41
+      },
+      "revId": "d16cb906eda26ad3283f65ce95a139691a1b348e",
+      "serverId": "173816e5-2b9a-37c3-8a2e-48639d4f1153"
     }
   ]
 }

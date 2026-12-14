@@ -26,6 +26,13 @@ Set the logging level of specified loggers.
   Set the level of the loggers which contain the input argument in their name.
   If this argument is not provided, all loggers will have their level changed.
   Note that this argument has no effect if 'reset' is passed in LEVEL.
++
+Only loggers that already exist at the time the command runs are affected.
+Loggers are created lazily, typically when the class that declares them is first
+loaded, so a logger whose declaring class has not been loaded yet does not exist
+and cannot be matched.  If such a class is loaded later, its logger is created
+with its configured or inherited level; a previously issued `set-level` command
+does not apply to it retroactively.
 
 == ACCESS
 Caller must have the ADMINISTRATE_SERVER capability.

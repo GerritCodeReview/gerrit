@@ -6,188 +6,243 @@
 import '../../../test/common-test-setup';
 import './gr-change-table-editor';
 import {GrChangeTableEditor} from './gr-change-table-editor';
-import {queryAndAssert} from '../../../test/test-utils';
-import {createServerInfo} from '../../../test/test-data-generators';
+import {queryAndAssert, stubRestApi, waitUntil} from '../../../test/test-utils';
+import {
+  createPreferences,
+  createServerInfo,
+} from '../../../test/test-data-generators';
 import {assert, fixture, html} from '@open-wc/testing';
 import {ColumnNames} from '../../../constants/constants';
 import {MdCheckbox} from '@material/web/checkbox/checkbox';
+import {MdOutlinedTextField} from '@material/web/textfield/outlined-text-field';
+import {MdFilledButton} from '@material/web/button/filled-button';
+import {MdOutlinedButton} from '@material/web/button/outlined-button';
+import {PreferencesInfo} from '../../../types/common';
+import {testResolver} from '../../../test/common-test-setup';
+import {userModelToken} from '../../../models/user/user-model';
 
 suite('gr-change-table-editor tests', () => {
   let element: GrChangeTableEditor;
+  let preferences: PreferencesInfo;
   let columns: string[];
 
   setup(async () => {
+    columns = Object.values(ColumnNames).filter(
+      c => c !== ColumnNames.HASHTAGS
+    );
+    preferences = {
+      ...createPreferences(),
+      change_table: [...columns],
+      legacycid_in_change_table: false,
+      label_filter: '',
+    };
+    stubRestApi('getPreferences').resolves(preferences);
     element = await fixture<GrChangeTableEditor>(
       html`<gr-change-table-editor></gr-change-table-editor>`
     );
-
-    columns = [
-      ColumnNames.SUBJECT,
-      ColumnNames.OWNER,
-      ColumnNames.REVIEWERS,
-      ColumnNames.REPO,
-      ColumnNames.BRANCH,
-      ColumnNames.UPDATED,
-      ColumnNames.SIZE,
-      // ColumnNames.STATUS omitted for testing
-    ];
-
-    element.localChangeTableColumns = columns;
-    element.showNumber = false;
     element.serverConfig = createServerInfo();
+    testResolver(userModelToken).setPreferences(preferences);
     await element.updateComplete;
   });
 
+  function getCheckbox(id: string) {
+    return queryAndAssert<MdCheckbox>(element, `#${id}`);
+  }
+
+  function getSaveButton() {
+    return queryAndAssert<MdFilledButton>(element, '#saveChangeTable');
+  }
+
+  function getResetButton() {
+    return queryAndAssert<MdOutlinedButton>(element, '#resetChangeTable');
+  }
+
+  async function setCheckbox(id: string, selected: boolean) {
+    const control = getCheckbox(id);
+    control.checked = selected;
+    control.dispatchEvent(new Event('change', {bubbles: true}));
+    await element.updateComplete;
+  }
+
+  async function setLabels(value: string) {
+    const field = queryAndAssert<MdOutlinedTextField>(element, '#labelsFilter');
+    field.value = value;
+    field.dispatchEvent(new Event('input', {bubbles: true}));
+    await element.updateComplete;
+  }
+
   test('renders', () => {
+    // prettier-ignore
     assert.shadowDom.equal(
       element,
-      /* HTML */ ` <div class="gr-form-styles">
-        <h2 class="edited heading-2" id="ChangeTableColumns">
-          Change Table Columns
-        </h2>
-        <fieldset id="changeTableColumns">
-          <table id="changeCols">
-            <thead>
-              <tr>
-                <th class="nameHeader">Column</th>
-                <th class="visibleHeader">Visible</th>
-              </tr>
-            </thead>
-            <tbody>
-              <tr>
-                <td>
-                  <label for="numberCheckbox"> Number </label>
-                </td>
-                <td class="checkboxContainer">
-                  <md-checkbox id="numberCheckbox" name="number"> </md-checkbox>
-                </td>
-              </tr>
-              <tr>
-                <td>
-                  <label for="Subject"> Subject </label>
-                </td>
-                <td class="checkboxContainer">
-                  <md-checkbox id="Subject" name="Subject"> </md-checkbox>
-                </td>
-              </tr>
-              <tr>
-                <td>
-                  <label for="Owner"> Owner </label>
-                </td>
-                <td class="checkboxContainer">
-                  <md-checkbox id="Owner" name="Owner"> </md-checkbox>
-                </td>
-              </tr>
-              <tr>
-                <td>
-                  <label for="Reviewers"> Reviewers </label>
-                </td>
-                <td class="checkboxContainer">
-                  <md-checkbox id="Reviewers" name="Reviewers"> </md-checkbox>
-                </td>
-              </tr>
-              <tr>
-                <td>
-                  <label for="Repo"> Repo </label>
-                </td>
-                <td class="checkboxContainer">
-                  <md-checkbox id="Repo" name="Repo"> </md-checkbox>
-                </td>
-              </tr>
-              <tr>
-                <td>
-                  <label for="Branch"> Branch </label>
-                </td>
-                <td class="checkboxContainer">
-                  <md-checkbox id="Branch" name="Branch"> </md-checkbox>
-                </td>
-              </tr>
-              <tr>
-                <td>
-                  <label for="Hashtags"> Hashtags </label>
-                </td>
-                <td class="checkboxContainer">
-                  <md-checkbox id="Hashtags" name="Hashtags"> </md-checkbox>
-                </td>
-              </tr>
-              <tr>
-                <td>
-                  <label for="Updated"> Updated </label>
-                </td>
-                <td class="checkboxContainer">
-                  <md-checkbox id="Updated" name="Updated"> </md-checkbox>
-                </td>
-              </tr>
-              <tr>
-                <td>
-                  <label for="Size"> Size </label>
-                </td>
-                <td class="checkboxContainer">
-                  <md-checkbox id="Size" name="Size"> </md-checkbox>
-                </td>
-              </tr>
-              <tr>
-                <td>
-                  <label for="Status"> Status </label>
-                </td>
-                <td class="checkboxContainer">
-                  <md-checkbox id="Status" name="Status"> </md-checkbox>
-                </td>
-              </tr>
-              <tr>
-                <td>
-                  <label for="labelsFilter"> Shown Labels </label>
-                </td>
-                <td class="labelsFilterCell">
-                  <md-outlined-text-field
-                    class="labelsFilterInput showBlueFocusBorder"
-                    id="labelsFilter"
-                    placeholder="CR,V (leave empty to see all labels)"
-                  >
-                  </md-outlined-text-field>
-                </td>
-              </tr>
-            </tbody>
-          </table>
-          <gr-button
-            aria-disabled="false"
-            id="saveChangeTable"
-            role="button"
-            tabindex="0"
-          >
-            Save Changes
-          </gr-button>
-        </fieldset>
-      </div>`
+      /* HTML */ `
+        <div class="gr-form-styles">
+          <h2 class="heading-2" id="ChangeTableColumns">
+            <gr-icon aria-hidden="true" icon="table_chart"></gr-icon>
+            <span class="editable-heading-title">Change Table Columns<span
+              class="unsaved-marker"
+              role="img"
+              aria-label="Unsaved changes"
+            >*</span></span>
+          </h2>
+          <fieldset aria-labelledby="ChangeTableColumns" id="changeTableColumns">
+            <p class="description">
+              Choose which columns and labels are shown in the change table.
+            </p>
+            <h3 id="visibleColumnsHeading">Visible columns</h3>
+            <div aria-labelledby="visibleColumnsHeading" id="changeCols" role="group">
+              <div class="columnOption">
+                <label class="columnLabel" for="numberSwitch">
+                  <span class="columnIcon">
+                    <gr-icon aria-hidden="true" icon="tag"></gr-icon>
+                  </span>
+                  <span class="columnName">Number</span>
+                </label>
+                <md-checkbox aria-label="Number" id="numberSwitch" name="number"></md-checkbox>
+              </div>
+              <div class="columnOption">
+                <label class="columnLabel" for="Subject">
+                  <span class="columnIcon">
+                    <gr-icon aria-hidden="true" icon="subject"></gr-icon>
+                  </span>
+                  <span class="columnName">Subject</span>
+                </label>
+                <md-checkbox aria-label="Subject" id="Subject" name="Subject" checked=""></md-checkbox>
+              </div>
+              <div class="columnOption">
+                <label class="columnLabel" for="Owner">
+                  <span class="columnIcon">
+                    <gr-icon aria-hidden="true" icon="person"></gr-icon>
+                  </span>
+                  <span class="columnName">Owner</span>
+                </label>
+                <md-checkbox aria-label="Owner" id="Owner" name="Owner" checked=""></md-checkbox>
+              </div>
+              <div class="columnOption">
+                <label class="columnLabel" for="Reviewers">
+                  <span class="columnIcon">
+                    <gr-icon aria-hidden="true" icon="group"></gr-icon>
+                  </span>
+                  <span class="columnName">Reviewers</span>
+                </label>
+                <md-checkbox
+                  aria-label="Reviewers"
+                  id="Reviewers"
+                  name="Reviewers"
+                  checked=""
+                ></md-checkbox>
+              </div>
+              <div class="columnOption">
+                <label class="columnLabel" for="Repo">
+                  <span class="columnIcon">
+                    <gr-icon aria-hidden="true" icon="folder"></gr-icon>
+                  </span>
+                  <span class="columnName">Repo</span>
+                </label>
+                <md-checkbox aria-label="Repo" id="Repo" name="Repo" checked=""></md-checkbox>
+              </div>
+              <div class="columnOption">
+                <label class="columnLabel" for="Branch">
+                  <span class="columnIcon">
+                    <gr-icon aria-hidden="true" icon="account_tree"></gr-icon>
+                  </span>
+                  <span class="columnName">Branch</span>
+                </label>
+                <md-checkbox aria-label="Branch" id="Branch" name="Branch" checked=""></md-checkbox>
+              </div>
+              <div class="columnOption">
+                <label class="columnLabel" for="Hashtags">
+                  <span class="columnIcon">
+                    <gr-icon aria-hidden="true" icon="tag"></gr-icon>
+                  </span>
+                  <span class="columnName">Hashtags</span>
+                </label>
+                <md-checkbox aria-label="Hashtags" id="Hashtags" name="Hashtags"></md-checkbox>
+              </div>
+              <div class="columnOption">
+                <label class="columnLabel" for="Updated">
+                  <span class="columnIcon">
+                    <gr-icon aria-hidden="true" icon="schedule"></gr-icon>
+                  </span>
+                  <span class="columnName">Updated</span>
+                </label>
+                <md-checkbox aria-label="Updated" id="Updated" name="Updated" checked=""></md-checkbox>
+              </div>
+              <div class="columnOption">
+                <label class="columnLabel" for="Size">
+                  <span class="columnIcon">
+                    <gr-icon aria-hidden="true" icon="straighten"></gr-icon>
+                  </span>
+                  <span class="columnName">Size</span>
+                </label>
+                <md-checkbox aria-label="Size" id="Size" name="Size" checked=""></md-checkbox>
+              </div>
+              <div class="columnOption">
+                <label class="columnLabel" for="Status">
+                  <span class="columnIcon">
+                    <gr-icon aria-hidden="true" icon="flag"></gr-icon>
+                  </span>
+                  <span class="columnName">Status</span>
+                </label>
+                <md-checkbox aria-label="Status" id="Status" name="Status" checked=""></md-checkbox>
+              </div>
+            </div>
+            <div class="labelsSection">
+              <label class="labelsHeading" for="labelsFilter">Shown Labels</label>
+              <md-outlined-text-field
+                aria-describedby="labelsHelp"
+                aria-label="Shown Labels"
+                autocomplete=""
+                class="labelsFilterInput showBlueFocusBorder"
+                id="labelsFilter"
+                inputmode=""
+                placeholder="CR,V"
+                type="text"
+              ></md-outlined-text-field>
+              <p class="labelsHelp" id="labelsHelp">
+                Enter comma-separated label names. Leave empty to see all labels.
+              </p>
+            </div>
+            <div class="actions">
+              <md-filled-button disabled="" id="saveChangeTable" value="" has-icon="">
+                <gr-icon aria-hidden="true" icon="check" slot="icon"></gr-icon>
+                Save Changes
+              </md-filled-button>
+              <md-outlined-button
+                disabled=""
+                id="resetChangeTable"
+                value=""
+                has-icon=""
+              >
+                <gr-icon aria-hidden="true" icon="refresh" slot="icon"></gr-icon>
+                Reset
+              </md-outlined-button>
+            </div>
+          </fieldset>
+        </div>
+      `
     );
   });
 
-  test('renders', () => {
-    const rows = queryAndAssert(element, 'tbody').querySelectorAll('tr');
-    let tds;
-
-    // The `+ 2` is for the number column and the labels column, which aren't
-    // included in the change table behavior's list.
-    assert.equal(rows.length, element.defaultColumns.length + 2);
-    for (let i = 0; i < element.defaultColumns.length; i++) {
-      tds = rows[i + 1].querySelectorAll('td');
-      assert.equal(tds[0].textContent, element.defaultColumns[i]);
-    }
+  test('renders all columns in their original order', () => {
+    const grid = queryAndAssert(element, '#changeCols');
+    const names = Array.from(grid.querySelectorAll('.columnName')).map(name =>
+      name.textContent?.trim()
+    );
+    // Number is stored separately from the other columns.
+    assert.deepEqual(names, ['Number', ...element.defaultColumns]);
+    assert.lengthOf(
+      grid.querySelectorAll('md-checkbox'),
+      element.defaultColumns.length + 1
+    );
   });
 
   test('hide item', async () => {
-    const checkbox = queryAndAssert<MdCheckbox>(
-      element,
-      'table tr:nth-child(2) md-checkbox'
-    );
-    const isChecked = checkbox.checked;
     const displayedLength = element.localChangeTableColumns.length;
-    assert.isTrue(isChecked);
-
-    checkbox.click();
-    await element.updateComplete;
-
-    assert.equal(element.localChangeTableColumns.length, displayedLength - 1);
+    assert.isTrue(getCheckbox(ColumnNames.SUBJECT).checked);
+    await setCheckbox(ColumnNames.SUBJECT, false);
+    assert.lengthOf(element.localChangeTableColumns, displayedLength - 1);
+    assert.notInclude(element.localChangeTableColumns, ColumnNames.SUBJECT);
   });
 
   test('show and hide item', async () => {
@@ -198,77 +253,184 @@ suite('gr-change-table-editor tests', () => {
       ColumnNames.BRANCH,
       ColumnNames.UPDATED,
     ];
-    // trigger computation of enabled displayed columns
-    element.serverConfig = createServerInfo();
     await element.updateComplete;
-
-    const checkboxSubject = queryAndAssert<MdCheckbox>(
-      element,
-      'table tr:nth-child(2) md-checkbox'
-    );
-    assert.equal(checkboxSubject.name, 'Subject');
-    const checkboxOwner = queryAndAssert<MdCheckbox>(
-      element,
-      'table tr:nth-child(3) md-checkbox'
-    );
-    assert.equal(checkboxOwner.name, 'Owner');
-
-    assert.equal(element.localChangeTableColumns.length, 5);
-    assert.isFalse(checkboxSubject.checked);
-    assert.isTrue(checkboxOwner.checked);
-
-    checkboxSubject.click();
-    await element.updateComplete;
-
-    assert.equal(element.localChangeTableColumns.length, 6);
-    assert.isTrue(checkboxSubject.checked);
-    assert.isTrue(checkboxOwner.checked);
-
-    checkboxOwner.click();
-    await element.updateComplete;
-
-    assert.equal(element.localChangeTableColumns.length, 5);
-    assert.isTrue(checkboxSubject.checked);
-    assert.isFalse(checkboxOwner.checked);
+    assert.isFalse(getCheckbox(ColumnNames.SUBJECT).checked);
+    assert.isTrue(getCheckbox(ColumnNames.OWNER).checked);
+    await setCheckbox(ColumnNames.SUBJECT, true);
+    assert.lengthOf(element.localChangeTableColumns, 6);
+    await setCheckbox(ColumnNames.OWNER, false);
+    assert.lengthOf(element.localChangeTableColumns, 5);
+    assert.isTrue(getCheckbox(ColumnNames.SUBJECT).checked);
+    assert.isFalse(getCheckbox(ColumnNames.OWNER).checked);
+    assert.deepEqual(element.localChangeTableColumns, [
+      ColumnNames.SUBJECT,
+      ColumnNames.REPO,
+      ColumnNames.BRANCH,
+      ColumnNames.UPDATED,
+      ColumnNames.STATUS,
+    ]);
   });
 
-  test('handleNumberCheckboxClick', async () => {
-    const numberInput = queryAndAssert<MdCheckbox>(
-      element,
-      '.checkboxContainer md-checkbox[name=number]'
-    );
-    numberInput.click();
-    await element.updateComplete;
+  test('number switch changes only the number preference', async () => {
+    await setCheckbox('numberSwitch', true);
     assert.isTrue(element.showNumber);
-
-    numberInput.click();
-    await element.updateComplete;
+    assert.deepEqual(element.localChangeTableColumns, columns);
+    await setCheckbox('numberSwitch', false);
     assert.isFalse(element.showNumber);
   });
 
-  test('handleTargetClick', () => {
-    assert.include(element.localChangeTableColumns, 'Subject');
-    const subjectInput = queryAndAssert<MdCheckbox>(
-      element,
-      '.checkboxContainer md-checkbox[name=Subject]'
-    );
-    subjectInput.click();
-    assert.notInclude(element.localChangeTableColumns, 'Subject');
+  test('a switch can be clicked', async () => {
+    getCheckbox(ColumnNames.SUBJECT).click();
+    await element.updateComplete;
+    assert.notInclude(element.localChangeTableColumns, ColumnNames.SUBJECT);
   });
 
-  test('handleSaveChangeTable', async () => {
-    let newColumns = ['Owner', 'Project', 'Branch'];
-    element.localChangeTableColumns = newColumns.slice(0);
-    element.showNumber = false;
+  test('handleSaveChangeTable saves columns, number and trimmed labels', async () => {
+    const saveStub = stubRestApi('savePreferences').callsFake(async prefs => {
+      return {
+        ...preferences,
+        ...prefs,
+      };
+    });
+    await setCheckbox(ColumnNames.SUBJECT, false);
+    await setCheckbox('numberSwitch', true);
+    await setLabels(' CR,V ');
+    const expected = columns.filter(c => c !== ColumnNames.SUBJECT);
+    assert.isFalse(getSaveButton().disabled);
     await element.handleSaveChangeTable();
-    assert.deepEqual(element.prefs.change_table, newColumns);
-    assert.isNotOk(element.prefs.legacycid_in_change_table);
+    assert.deepEqual(saveStub.firstCall.args[0].change_table, expected);
+    assert.isTrue(saveStub.firstCall.args[0].legacycid_in_change_table);
+    assert.equal(saveStub.firstCall.args[0].label_filter, 'CR,V');
+    await waitUntil(() => element.prefs.label_filter === 'CR,V');
+    await element.updateComplete;
+    assert.isTrue(getSaveButton().disabled);
+    assert.isTrue(getResetButton().disabled);
 
-    newColumns = ['Size'];
-    element.localChangeTableColumns = newColumns;
-    element.showNumber = true;
+    await setCheckbox('numberSwitch', false);
     await element.handleSaveChangeTable();
-    assert.deepEqual(element.prefs.change_table, newColumns);
-    assert.isTrue(element.prefs.legacycid_in_change_table);
+    assert.isFalse(saveStub.secondCall.args[0].legacycid_in_change_table);
+  });
+
+  test('Reset restores saved settings without saving', async () => {
+    const saveStub = stubRestApi('savePreferences').resolves(preferences);
+    await setCheckbox(ColumnNames.OWNER, false);
+    await setCheckbox('numberSwitch', true);
+    await setLabels('CR,V');
+    assert.isFalse(getSaveButton().disabled);
+    assert.isFalse(getResetButton().disabled);
+    getResetButton().click();
+    await element.updateComplete;
+    assert.deepEqual(element.localChangeTableColumns, columns);
+    assert.isFalse(element.showNumber);
+    assert.equal(element.labelFilterInput, '');
+    assert.isTrue(getCheckbox(ColumnNames.OWNER).checked);
+    assert.isTrue(getSaveButton().disabled);
+    assert.isTrue(getResetButton().disabled);
+    assert.isFalse(saveStub.called);
+  });
+
+  test('restores the last saved labels, not factory defaults', async () => {
+    testResolver(userModelToken).setPreferences({
+      ...preferences,
+      label_filter: 'V',
+    });
+    await element.updateComplete;
+    await setLabels('CR');
+    getResetButton().click();
+    await element.updateComplete;
+    assert.equal(element.labelFilterInput, 'V');
+    assert.equal(
+      queryAndAssert<MdOutlinedTextField>(element, '#labelsFilter').value,
+      'V'
+    );
+  });
+
+  test('supports additional columns without changing the fixed order', async () => {
+    element.defaultColumns = [...element.defaultColumns, 'Additional'];
+    await element.updateComplete;
+    const option = getCheckbox('Additional').closest('.columnOption')!;
+    assert.equal(
+      option.querySelector('gr-icon')?.getAttribute('icon'),
+      'view_column'
+    );
+    await setCheckbox('Additional', true);
+    assert.deepEqual(element.localChangeTableColumns, [
+      ...columns,
+      'Additional',
+    ]);
+  });
+
+  test('Save and Reset icons follow their actual disabled state', async () => {
+    const save = getSaveButton();
+    const reset = getResetButton();
+    const saveIcon = save.querySelector('gr-icon')!;
+    const resetIcon = reset.querySelector('gr-icon')!;
+    const disabled = 'rgba(232, 234, 237, 0.38)';
+    const onPrimary = 'rgb(0, 0, 0)';
+    const link = 'rgb(138, 180, 248)';
+    element.style.setProperty('--disabled-foreground', disabled);
+    element.style.setProperty('--primary-button-text-color', onPrimary);
+    element.style.setProperty('--link-color', link);
+    await Promise.all([save.updateComplete, reset.updateComplete]);
+    assert.isTrue(save.disabled);
+    assert.isTrue(reset.disabled);
+    assert.equal(getComputedStyle(saveIcon).color, disabled);
+    assert.equal(getComputedStyle(resetIcon).color, disabled);
+
+    await setCheckbox('numberSwitch', true);
+    await Promise.all([save.updateComplete, reset.updateComplete]);
+    assert.isFalse(save.disabled);
+    assert.isFalse(reset.disabled);
+    assert.equal(getComputedStyle(saveIcon).color, onPrimary);
+    assert.equal(getComputedStyle(resetIcon).color, link);
+
+    reset.click();
+    await element.updateComplete;
+    await Promise.all([save.updateComplete, reset.updateComplete]);
+    assert.isTrue(save.disabled);
+    assert.isTrue(reset.disabled);
+    assert.equal(getComputedStyle(saveIcon).color, disabled);
+    assert.equal(getComputedStyle(resetIcon).color, disabled);
+  });
+
+  test('Number checkbox, other columns and labels update the visible unsaved marker', async () => {
+    const heading = queryAndAssert<HTMLElement>(element, '#ChangeTableColumns');
+    const assertMarker = (dirty: boolean) => {
+      const marker = heading.querySelector<HTMLElement>('.unsaved-marker')!;
+      assert.equal(getComputedStyle(marker).position, 'absolute');
+      const headingHeight = heading.getBoundingClientRect().height;
+      marker.style.display = 'none';
+      assert.closeTo(
+        heading.getBoundingClientRect().height,
+        headingHeight,
+        0.1
+      );
+      marker.style.removeProperty('display');
+      assert.equal(
+        getComputedStyle(marker).visibility,
+        dirty ? 'visible' : 'hidden'
+      );
+      assert.equal(getSaveButton().disabled, !dirty);
+      assert.equal(getResetButton().disabled, !dirty);
+      assert.equal(marker.textContent?.trim(), '*');
+      assert.isAbove(marker.getBoundingClientRect().width, 0);
+    };
+    assertMarker(false);
+    getCheckbox('numberSwitch').click();
+    await element.updateComplete;
+    assertMarker(true);
+    getCheckbox('numberSwitch').click();
+    await element.updateComplete;
+    assertMarker(false);
+    await setCheckbox(ColumnNames.SUBJECT, false);
+    assertMarker(true);
+    getResetButton().click();
+    await element.updateComplete;
+    assertMarker(false);
+    await setLabels('CR,V');
+    assertMarker(true);
+    getResetButton().click();
+    await element.updateComplete;
+    assertMarker(false);
   });
 });

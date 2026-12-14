@@ -50,12 +50,6 @@ suite('gr-settings-view tests', () => {
   let preferences: PreferencesInfo;
   let config: ServerInfo;
 
-  function stubAddAccountEmail(statusCode: number) {
-    return stubRestApi('addAccountEmail').callsFake(() =>
-      Promise.resolve({status: statusCode} as Response)
-    );
-  }
-
   setup(async () => {
     account = {
       ...createAccountDetailWithId(123),
@@ -460,34 +454,7 @@ suite('gr-settings-view tests', () => {
               <p class="settings-description">
                 Manage the email addresses associated with your account.
               </p>
-              <fieldset id="email">
-                <gr-email-editor id="emailEditor"></gr-email-editor>
-                <gr-button aria-disabled="true" disabled="" role="button" tabindex="-1">
-                  Save Changes
-                </gr-button>
-              </fieldset>
-              <fieldset id="newEmail">
-                <section>
-                  <span class="title">New email address</span>
-                  <span class="value">
-                    <md-outlined-text-field
-                      autocomplete=""
-                      class="newEmailInput showBlueFocusBorder"
-                      inputmode=""
-                      placeholder="email@example.com"
-                      type="text"
-                    ></md-outlined-text-field>
-                  </span>
-                </section>
-                <section hidden="" id="verificationSentMessage">
-                  <p>
-                    A verification email was sent to <em></em>. Please check your inbox.
-                  </p>
-                </section>
-                <gr-button aria-disabled="true" disabled="" role="button" tabindex="-1">
-                  Send Verification
-                </gr-button>
-              </fieldset>
+              <gr-email-editor id="emailEditor"></gr-email-editor>
             </section>
             <section class="settings-card" aria-labelledby="Groups">
               <h2 id="Groups">
@@ -1353,57 +1320,26 @@ suite('gr-settings-view tests', () => {
     assert.equal(titleChangedStub.getCall(0).args[0].detail.title, 'Settings');
   });
 
-  test('add email validation', async () => {
-    assert.isFalse(element.isNewEmailValid('invalid email'));
-    assert.isTrue(element.isNewEmailValid('vaguely@valid.email'));
-
-    element.newEmail = 'invalid email';
-    element.addingEmail = true;
-    await element.updateComplete;
-    assert.isFalse(element.computeAddEmailButtonEnabled());
-    element.newEmail = 'vaguely@valid.email';
-    element.addingEmail = true;
-    await element.updateComplete;
-    assert.isFalse(element.computeAddEmailButtonEnabled());
-    element.newEmail = 'vaguely@valid.email';
-    element.addingEmail = false;
-    await element.updateComplete;
-    assert.isTrue(element.computeAddEmailButtonEnabled());
-  });
-
-  test('add email does not save invalid', () => {
-    const addEmailStub = stubAddAccountEmail(201);
-    assert.isFalse(element.addingEmail);
-    assert.isNotOk(element.lastSentVerificationEmail);
-    element.newEmail = 'invalid email';
-    element.handleAddEmailButton();
-    assert.isFalse(element.addingEmail);
-    assert.isFalse(addEmailStub.called);
-    assert.isNotOk(element.lastSentVerificationEmail);
-    assert.isFalse(addEmailStub.called);
-  });
-
-  test('add email does save valid', async () => {
-    const addEmailStub = stubAddAccountEmail(201);
-    assert.isFalse(element.addingEmail);
-    assert.isNotOk(element.lastSentVerificationEmail);
-    element.newEmail = 'valid@email.com';
-    element.handleAddEmailButton();
-    assert.isTrue(element.addingEmail);
-    assert.isTrue(addEmailStub.called);
-    assert.isTrue(addEmailStub.called);
-    await addEmailStub.lastCall.returnValue;
-    assert.isOk(element.lastSentVerificationEmail);
-  });
-
-  test('add email does not set last-email if error', async () => {
-    const addEmailStub = stubAddAccountEmail(500);
-    assert.isNotOk(element.lastSentVerificationEmail);
-    element.newEmail = 'valid@email.com';
-    element.handleAddEmailButton();
-    assert.isTrue(addEmailStub.called);
-    await addEmailStub.lastCall.returnValue;
-    assert.isNotOk(element.lastSentVerificationEmail);
+  test('email edits update the section heading', async () => {
+    const editor = element.shadowRoot!.querySelector('gr-email-editor')!;
+    for (const value of [true, false]) {
+      editor.dispatchEvent(
+        new CustomEvent('has-unsaved-changes-changed', {
+          detail: {value},
+        })
+      );
+      await element.updateComplete;
+      assert.equal(
+        section('EmailAddresses').classList.contains('edited'),
+        value
+      );
+      assert.equal(
+        getComputedStyle(
+          section('EmailAddresses').querySelector('.unsaved-marker')!
+        ).visibility,
+        value ? 'visible' : 'hidden'
+      );
+    }
   });
 
   test('showHttpAuth', async () => {

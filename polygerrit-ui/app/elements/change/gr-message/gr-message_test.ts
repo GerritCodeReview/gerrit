@@ -24,7 +24,9 @@ import {
   query,
   queryAndAssert,
   stubRestApi,
+  waitUntilCalled,
 } from '../../../test/test-utils';
+import {highlightServiceToken} from '../../../services/highlight/highlight-service';
 import {GrMessage} from './gr-message';
 import {
   AccountId,
@@ -48,6 +50,30 @@ import {testResolver} from '../../../test/common-test-setup';
 
 suite('gr-message tests', () => {
   let element: GrMessage;
+
+  test('requests syntax highlighting only for expanded messages', async () => {
+    const highlight = sinon
+      .stub(testResolver(highlightServiceToken), 'highlight')
+      .resolves([]);
+    const message = {
+      ...createChangeMessage(),
+      message: '~~~js\nconst value = 42;\n~~~',
+    };
+    element = await fixture<GrMessage>(
+      html`<gr-message .message=${message}></gr-message>`
+    );
+    assert.isFalse(highlight.called);
+
+    element.message = {...message, expanded: true};
+    await waitUntilCalled(highlight, 'highlight');
+    assert.isTrue(highlight.calledOnceWith('js', 'const value = 42;\n'));
+    const signal = highlight.firstCall.args[2]?.signal;
+    assert.isFalse(signal?.aborted);
+
+    element.message = message;
+    await element.updateComplete;
+    assert.isTrue(signal?.aborted);
+  });
 
   suite('when admin and logged in', () => {
     setup(async () => {

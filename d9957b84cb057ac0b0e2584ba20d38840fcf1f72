@@ -68,6 +68,29 @@
       },
       "revId": "d9957b84cb057ac0b0e2584ba20d38840fcf1f72",
       "serverId": "173816e5-2b9a-37c3-8a2e-48639d4f1153"
+    },
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "bff543af_73d173c7",
+        "filename": "javatests/com/google/gerrit/acceptance/ssh/ReadAsProjectsIT.java",
+        "patchSetId": 4
+      },
+      "lineNbr": 104,
+      "author": {
+        "id": 3255163
+      },
+      "writtenOn": "2026-12-14T06:27:56Z",
+      "side": 1,
+      "message": "createAmbiguousAccounts(), privateProject() and allowReadAs() are copied word for word from the REST ReadAsProjectsIT. Could these go into a shared test helper, so the two suites set up the same fixtures and don\u0027t drift apart?",
+      "range": {
+        "startLine": 80,
+        "startChar": 0,
+        "endLine": 104,
+        "endChar": 3
+      },
+      "revId": "d9957b84cb057ac0b0e2584ba20d38840fcf1f72",
+      "serverId": "173816e5-2b9a-37c3-8a2e-48639d4f1153"
     }
   ]
 }

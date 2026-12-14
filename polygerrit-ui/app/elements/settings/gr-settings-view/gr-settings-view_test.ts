@@ -127,7 +127,7 @@ suite('gr-settings-view tests', () => {
     const editors = editorIds.map(id => {
       const editor = root.getElementById(id);
       assert.isNotNull(editor, id);
-      return editor;
+      return editor!;
     });
     const diffEditor = root.getElementById('diffPrefs')!;
 
@@ -157,6 +157,7 @@ suite('gr-settings-view tests', () => {
         <div class="settings-layout">
           <h1 class="heading-1">User Settings</h1>
           <nav aria-label="Settings sections" class="settings-navigation">
+            <div class="navigation-heading">Settings</div>
             <span class="section-select-label" aria-hidden="true">Jump to section</span>
             <md-outlined-select id="sectionSelect" aria-label="Jump to section">
               <md-select-option md-menu-item="" tabindex="0" value="Profile" data-aria-selected="true"><div slot="headline">Profile</div></md-select-option>
@@ -185,72 +186,118 @@ suite('gr-settings-view tests', () => {
             </ul>
           </nav>
           <div class="gr-form-styles main">
-            <h2 id="Profile">Profile</h2>
-            <fieldset id="profile">
-              <gr-account-info id="accountInfo"></gr-account-info>
-              <gr-button aria-disabled="true" disabled="" role="button" tabindex="-1">Save Changes</gr-button>
-              <gr-button aria-disabled="false" class="account-button" role="button" tabindex="0">Delete Account</gr-button>
-              <gr-button aria-disabled="false" class="account-button" role="button" tabindex="0">Dump Account State</gr-button>
-              <dialog id="confirm-account-deletion">
-                <gr-dialog role="dialog">
-                  <div class="confirm-account-deletion-header" slot="header">Are you sure you wish to delete your account?</div>
-                  <div class="confirm-account-deletion-main" slot="main">
-                    <ul>
+            <section class="settings-card" aria-labelledby="Profile">
+              <h2 id="Profile">Profile</h2>
+              <p class="settings-description">Your public profile information shown to other users in the code review.</p>
+              <fieldset id="profile">
+                <gr-account-info id="accountInfo"></gr-account-info>
+                <div class="settings-actions profile-actions">
+                <md-filled-button disabled="">Save Changes</md-filled-button>
+                <md-outlined-button id="dump-account-state-button">Dump Account State</md-outlined-button>
+                <md-outlined-button class="delete-account">Delete Account</md-outlined-button>
+                </div>
+                <dialog aria-describedby="delete-account-description" aria-labelledby="delete-account-title" class="confirmationDialog" id="confirm-account-deletion">
+                  <header class="dialogHeader">
+                    <h2 id="delete-account-title">Delete account?</h2>
+                  </header>
+                  <div class="dialogBody" id="delete-account-description">
+                    <ul id="delete-account-warning">
                       <li>Deleting your account is not reversible.</li>
                       <li>Deleting your account will not delete your changes.</li>
                     </ul>
                   </div>
-                </gr-dialog>
-              </dialog>
-              <dialog id="dump-account-state">
-                <gr-dialog cancel-label="" confirm-label="OK" confirm-on-enter="" role="dialog">
-                  <div slot="header">Account State:</div>
-                  <div slot="main">
-                    <textarea class="account-state-output" readonly=""></textarea>
-                    <p class="account-state-note">Note: The account state may contain sensitive data (e.g. deadnames). Share it with others only on a need to know basis (e.g. for debugging account or permission issues).</p>
+                  <footer class="dialogActions">
+                    <md-outlined-button autofocus="" id="cancel-account-deletion">Cancel</md-outlined-button>
+                    <md-outlined-button class="destructiveAction" id="delete-account-confirm">
+                      <gr-icon aria-hidden="true" icon="delete" slot="icon"></gr-icon>
+                      Delete account
+                    </md-outlined-button>
+                  </footer>
+                </dialog>
+                <dialog id="dump-account-state" aria-labelledby="account-state-title" aria-describedby="account-state-warning">
+                  <div class="account-state-panel">
+                    <header class="account-state-header">
+                      <h2 id="account-state-title">Account State</h2>
+                      <p>View diagnostic information for your account.</p>
+                    </header>
+                    <div class="account-state-body">
+                      <div class="account-state-note" id="account-state-warning">
+                        <gr-icon icon="info" aria-hidden="true"></gr-icon>
+                        <p>Note: The account state may contain sensitive data (e.g. deadnames). Share it with others only on a need to know basis (e.g. for debugging account or permission issues).</p>
+                      </div>
+                      <div class="account-state-viewer">
+                        <div class="account-state-viewer-heading">JSON · Read-only</div>
+                        <p class="account-state-error" role="alert">Failed to get account state. Close this dialog and try again.</p>
+                      </div>
+                    </div>
+                    <footer class="account-state-footer">
+                      <span class="account-state-copy-message" role="status"></span>
+                      <md-outlined-button id="copy-account-state" disabled="">
+                        <gr-icon slot="icon" icon="content_copy"></gr-icon>Copy JSON
+                      </md-outlined-button>
+                      <md-filled-button id="close-account-state" autofocus="">Close</md-filled-button>
+                    </footer>
                   </div>
-                </gr-dialog>
-              </dialog>
-            </fieldset>
+                </dialog>
+              </fieldset>
+            </section>
             <gr-preferences id="Preferences"></gr-preferences>
-            <h2 id="DiffPreferences">Diff Preferences</h2>
-            <fieldset id="diffPreferences">
-              <gr-diff-preferences id="diffPrefs"></gr-diff-preferences>
-              <gr-button aria-disabled="true" disabled="" id="saveDiffPrefs" role="button" tabindex="-1">Save Changes</gr-button>
-            </fieldset>
-            <h2 id="EditPreferences">Edit Preferences</h2>
-            <fieldset id="editPreferences">
-              <gr-edit-preferences id="editPrefs"></gr-edit-preferences>
-              <gr-button aria-disabled="true" disabled="" id="saveEditPrefs" role="button" tabindex="-1">Save Changes</gr-button>
-            </fieldset>
+            <section class="settings-card" aria-labelledby="DiffPreferences">
+              <h2 id="DiffPreferences">Diff Preferences</h2>
+              <p class="settings-description">Choose how changes are displayed in the diff view.</p>
+              <fieldset id="diffPreferences">
+                <gr-diff-preferences id="diffPrefs"></gr-diff-preferences>
+                <gr-button aria-disabled="true" disabled="" id="saveDiffPrefs" role="button" tabindex="-1">Save Changes</gr-button>
+              </fieldset>
+            </section>
+            <section class="settings-card" aria-labelledby="EditPreferences">
+              <h2 id="EditPreferences">Edit Preferences</h2>
+              <p class="settings-description">Configure the integrated code editor.</p>
+              <fieldset id="editPreferences">
+                <gr-edit-preferences id="editPrefs"></gr-edit-preferences>
+                <gr-button aria-disabled="true" disabled="" id="saveEditPrefs" role="button" tabindex="-1">Save Changes</gr-button>
+              </fieldset>
+            </section>
             <gr-menu-editor id="Menu"></gr-menu-editor>
             <gr-change-table-editor id="ChangeTableColumns"></gr-change-table-editor>
-            <h2 id="Notifications">Notifications</h2>
-            <fieldset id="watchedProjects">
-              <gr-watched-projects-editor id="watchedProjectsEditor"></gr-watched-projects-editor>
-              <gr-button aria-disabled="true" disabled="" id="_handleSaveWatchedProjects" role="button" tabindex="-1">Save Changes</gr-button>
-            </fieldset>
-            <h2 id="EmailAddresses">Email Addresses</h2>
-            <fieldset id="email">
-              <gr-email-editor id="emailEditor"></gr-email-editor>
-              <gr-button aria-disabled="true" disabled="" role="button" tabindex="-1">Save Changes</gr-button>
-            </fieldset>
-            <fieldset id="newEmail">
-              <section>
-                <span class="title">New email address</span>
-                <span class="value">
-                  <md-outlined-text-field autocomplete="" class="newEmailInput showBlueFocusBorder" inputmode="" placeholder="email@example.com" type="text"></md-outlined-text-field>
-                </span>
-              </section>
-              <section hidden="" id="verificationSentMessage">
-                <p>A verification email was sent to <em></em>. Please check your inbox.</p>
-              </section>
-              <gr-button aria-disabled="true" disabled="" role="button" tabindex="-1">Send Verification</gr-button>
-            </fieldset>
-            <h2 id="Groups">Groups</h2>
-            <fieldset><gr-group-list id="groupList"></gr-group-list></fieldset>
-            <h2 id="Identities">Identities</h2>
-            <fieldset><gr-identities id="identities"></gr-identities></fieldset>
+            <section class="settings-card" aria-labelledby="Notifications">
+              <h2 id="Notifications">Notifications</h2>
+              <p class="settings-description">Choose which repositories and events send email notifications.</p>
+              <fieldset id="watchedProjects">
+                <gr-watched-projects-editor id="watchedProjectsEditor"></gr-watched-projects-editor>
+                <gr-button aria-disabled="true" disabled="" id="_handleSaveWatchedProjects" role="button" tabindex="-1">Save Changes</gr-button>
+              </fieldset>
+            </section>
+            <section class="settings-card" aria-labelledby="EmailAddresses">
+              <h2 id="EmailAddresses">Email Addresses</h2>
+              <p class="settings-description">Manage the email addresses associated with your account.</p>
+              <fieldset id="email">
+                <gr-email-editor id="emailEditor"></gr-email-editor>
+                <gr-button aria-disabled="true" disabled="" role="button" tabindex="-1">Save Changes</gr-button>
+              </fieldset>
+              <fieldset id="newEmail">
+                <section>
+                  <span class="title">New email address</span>
+                  <span class="value">
+                    <md-outlined-text-field autocomplete="" class="newEmailInput showBlueFocusBorder" inputmode="" placeholder="email@example.com" type="text"></md-outlined-text-field>
+                  </span>
+                </section>
+                <section hidden="" id="verificationSentMessage">
+                  <p>A verification email was sent to <em></em>. Please check your inbox.</p>
+                </section>
+                <gr-button aria-disabled="true" disabled="" role="button" tabindex="-1">Send Verification</gr-button>
+              </fieldset>
+            </section>
+            <section class="settings-card" aria-labelledby="Groups">
+              <h2 id="Groups">Groups</h2>
+              <p class="settings-description">Groups that you are a member of.</p>
+              <fieldset><gr-group-list id="groupList"></gr-group-list></fieldset>
+            </section>
+            <section class="settings-card" aria-labelledby="Identities">
+              <h2 id="Identities">Identities</h2>
+              <p class="settings-description">External identities associated with your account.</p>
+              <fieldset><gr-identities id="identities"></gr-identities></fieldset>
+            </section>
             <gr-endpoint-decorator name="settings-screen"></gr-endpoint-decorator>
           </div>
         </div>`
@@ -265,32 +312,110 @@ suite('gr-settings-view tests', () => {
     return element.shadowRoot!.querySelector('a[aria-current="location"]');
   }
 
+  suite('account state dialog', () => {
+    let dialog: HTMLDialogElement;
+    let trigger: HTMLElement;
+    const createState = () => ({
+      account,
+      groups: [],
+      external_ids: [],
+      metadata: [],
+    });
+
+    setup(() => {
+      dialog = element.shadowRoot!.querySelector<HTMLDialogElement>(
+        '#dump-account-state'
+      )!;
+      trigger = element.shadowRoot!.querySelector<HTMLElement>(
+        '#dump-account-state-button'
+      )!;
+    });
+
+    teardown(() => {
+      if (dialog.open) dialog.close();
+    });
+
+    async function openDialog() {
+      trigger.click();
+      await waitUntil(() => dialog.open);
+      await element.updateComplete;
+    }
+
+    test('shows the complete read-only JSON and retains the privacy warning', async () => {
+      const state = createState();
+      const request = stubRestApi('getAccountState').resolves(state);
+      await openDialog();
+      const output = dialog.querySelector<HTMLTextAreaElement>(
+        '.account-state-output'
+      )!;
+      assert.isTrue(request.calledOnce);
+      assert.isTrue(output.readOnly);
+      assert.equal(output.value, JSON.stringify(state, null, 2));
+      assert.include(dialog.textContent!, 'may contain sensitive data');
+      dialog.querySelector<HTMLElement>('#close-account-state')!.click();
+      assert.isFalse(dialog.open);
+      await waitUntil(() => element.accountState === undefined);
+      await element.updateComplete;
+      assert.isNull(dialog.querySelector('.account-state-output'));
+      assert.equal(element.shadowRoot!.activeElement, trigger);
+    });
+
+    test('copies the complete JSON and confirms success', async () => {
+      const state = createState();
+      stubRestApi('getAccountState').resolves(state);
+      const copy = sinon.stub(navigator.clipboard, 'writeText').resolves();
+      await openDialog();
+      dialog.querySelector<HTMLElement>('#copy-account-state')!.click();
+      await waitUntil(() =>
+        dialog.textContent!.includes('JSON copied to clipboard.')
+      );
+      assert.isTrue(copy.calledOnceWithExactly(JSON.stringify(state, null, 2)));
+    });
+
+    test('selects the JSON when clipboard access fails', async () => {
+      stubRestApi('getAccountState').resolves(createState());
+      sinon.stub(navigator.clipboard, 'writeText').rejects();
+      await openDialog();
+      dialog.querySelector<HTMLElement>('#copy-account-state')!.click();
+      await waitUntil(() =>
+        dialog.textContent!.includes('Copy the selected text manually.')
+      );
+      const output = dialog.querySelector<HTMLTextAreaElement>(
+        '.account-state-output'
+      )!;
+      assert.equal(output.selectionStart, 0);
+      assert.equal(output.selectionEnd, output.value.length);
+    });
+
+    for (const rejected of [false, true]) {
+      test(`does not allow copying when loading fails (rejected=${rejected})`, async () => {
+        const request = stubRestApi('getAccountState');
+        if (rejected) request.rejects();
+        else request.resolves(undefined);
+        await openDialog();
+        assert.include(dialog.textContent!, 'Failed to get account state.');
+        assert.isNull(dialog.querySelector('.account-state-output'));
+        assert.isTrue(
+          dialog.querySelector('#copy-account-state')!.hasAttribute('disabled')
+        );
+      });
+    }
+  });
+
   test('updates navigation when scrolling in either direction', async () => {
     sinon.stub(element, 'isAtPageEnd').returns(false);
     const ids = [
-      'Profile',
-      'Preferences',
-      'DiffPreferences',
-      'EditPreferences',
-      'Menu',
-      'ChangeTableColumns',
-      'Notifications',
-      'EmailAddresses',
-      'Groups',
-      'Identities',
+      'Profile', 'Preferences', 'DiffPreferences', 'EditPreferences',
+      'Menu', 'ChangeTableColumns', 'Notifications', 'EmailAddresses',
+      'Groups', 'Identities',
     ];
     let current = 0;
     for (const [index, id] of ids.entries()) {
-      const target =
-        section(id).closest<HTMLElement>('.settings-card') ?? section(id);
-      sinon
-        .stub(target, 'getClientRects')
-        .returns([{}] as unknown as DOMRectList);
-      sinon
-        .stub(target, 'getBoundingClientRect')
-        .callsFake(
-          () => new DOMRect(0, (index - current) * 1000 - 100, 100, 100)
-        );
+      const target = section(id).closest<HTMLElement>('.settings-card') ?? section(id);
+      sinon.stub(target, 'getClientRects').returns([{}] as unknown as DOMRectList);
+      sinon.stub(target, 'getBoundingClientRect').callsFake(
+        () => new DOMRect(0, (index - current) * 1000 - 100, 100, 100)
+      );
     }
     current = 4;
     window.dispatchEvent(new Event('scroll'));
@@ -300,8 +425,7 @@ suite('gr-settings-view tests', () => {
     window.dispatchEvent(new Event('scroll'));
     await element.updateComplete;
     assert.equal(currentLink()?.getAttribute('href'), '#Preferences');
-    const select =
-      element.shadowRoot!.querySelector<MdOutlinedSelect>('#sectionSelect')!;
+    const select = element.shadowRoot!.querySelector<MdOutlinedSelect>('#sectionSelect')!;
     await select.updateComplete;
     assert.equal(select.value, 'Preferences');
   });
@@ -317,9 +441,7 @@ suite('gr-settings-view tests', () => {
     sinon.stub(element, 'isAtPageEnd').returns(true);
     sinon.stub(window.history, 'pushState');
     sinon.stub(window, 'scrollTo');
-    element
-      .shadowRoot!.querySelector<HTMLAnchorElement>('a[href="#Groups"]')!
-      .click();
+    element.shadowRoot!.querySelector<HTMLAnchorElement>('a[href="#Groups"]')!.click();
     window.dispatchEvent(new Event('scroll'));
     await element.updateComplete;
     assert.equal(currentLink()?.getAttribute('href'), '#Groups');
@@ -342,10 +464,8 @@ suite('gr-settings-view tests', () => {
       assert.isTrue(rect.called);
       assert.equal(currentLink()?.getAttribute('href'), `#${id}`);
       assert.equal(history.lastCall.args[2], `#${id}`);
-      assert.equal(
-        history.lastCall.args[0].path,
-        `${window.location.pathname}${window.location.search}#${id}`
-      );
+      assert.equal(history.lastCall.args[0].path,
+        `${window.location.pathname}${window.location.search}#${id}`);
     }
     assert.equal(scroll.callCount, 3);
   });
@@ -353,15 +473,17 @@ suite('gr-settings-view tests', () => {
   test('returns to the page heading when Profile is clicked', async () => {
     const scroll = sinon.stub(window, 'scrollTo');
     sinon.stub(window.history, 'pushState');
-    element
-      .shadowRoot!.querySelector<HTMLAnchorElement>('a[href="#Preferences"]')!
+    element.shadowRoot!
+      .querySelector<HTMLAnchorElement>('a[href="#Preferences"]')!
       .click();
     scroll.resetHistory();
-    element
-      .shadowRoot!.querySelector<HTMLAnchorElement>('a[href="#Profile"]')!
+    element.shadowRoot!
+      .querySelector<HTMLAnchorElement>('a[href="#Profile"]')!
       .click();
     await element.updateComplete;
-    assert.deepEqual<unknown>(scroll.args, [[{top: 0, behavior: 'instant'}]]);
+    assert.deepEqual<unknown>(scroll.args, [
+      [{top: 0, behavior: 'instant'}],
+    ]);
     assert.equal(currentLink()?.getAttribute('href'), '#Profile');
     const heading = element.shadowRoot!.querySelector<HTMLElement>(
       '.settings-layout > h1'
@@ -373,8 +495,9 @@ suite('gr-settings-view tests', () => {
   test('returns to the page heading when Profile is selected on mobile', async () => {
     const scroll = sinon.stub(window, 'scrollTo');
     sinon.stub(window.history, 'pushState');
-    const select =
-      element.shadowRoot!.querySelector<MdOutlinedSelect>('#sectionSelect')!;
+    const select = element.shadowRoot!.querySelector<MdOutlinedSelect>(
+      '#sectionSelect'
+    )!;
     await select.updateComplete;
     select.value = 'Preferences';
     select.dispatchEvent(new Event('change', {bubbles: true}));
@@ -384,7 +507,9 @@ suite('gr-settings-view tests', () => {
     select.value = 'Profile';
     select.dispatchEvent(new Event('change', {bubbles: true}));
     await element.updateComplete;
-    assert.deepEqual<unknown>(scroll.args, [[{top: 0, behavior: 'instant'}]]);
+    assert.deepEqual<unknown>(scroll.args, [
+      [{top: 0, behavior: 'instant'}],
+    ]);
     assert.equal(currentLink()?.getAttribute('href'), '#Profile');
   });
 
@@ -398,11 +523,11 @@ suite('gr-settings-view tests', () => {
       );
       await view._testOnly_loadingPromise;
       await view.updateComplete;
-      assert.deepInclude<unknown>(scroll.args, [{top: 0, behavior: 'instant'}]);
+      assert.deepInclude<unknown>(scroll.args, [
+        {top: 0, behavior: 'instant'},
+      ]);
       assert.equal(
-        view
-          .shadowRoot!.querySelector('a[aria-current="location"]')
-          ?.getAttribute('href'),
+        view.shadowRoot!.querySelector('a[aria-current="location"]')?.getAttribute('href'),
         '#Profile'
       );
     } finally {
@@ -415,31 +540,23 @@ suite('gr-settings-view tests', () => {
     const target = heading.closest<HTMLElement>('.settings-card') ?? heading;
     const scroll = sinon.stub(window, 'scrollTo');
     const pushState = sinon.stub(window.history, 'pushState');
-    const top = sinon
-      .stub(target, 'getBoundingClientRect')
-      .returns(new DOMRect(0, 1000, 400, 300));
-    element
-      .shadowRoot!.querySelector<HTMLAnchorElement>('a[href="#Menu"]')!
-      .click();
+    const top = sinon.stub(target, 'getBoundingClientRect').returns(
+      new DOMRect(0, 1000, 400, 300)
+    );
+    element.shadowRoot!.querySelector<HTMLAnchorElement>('a[href="#Menu"]')!.click();
     await element.updateComplete;
     assert.isTrue(top.called);
     const navigation = element.shadowRoot!.querySelector<HTMLElement>(
       '.settings-navigation'
     )!;
     const select = element.shadowRoot!.getElementById('sectionSelect')!;
-    const offset =
-      (parseFloat(getComputedStyle(navigation).top) || 0) +
-      (select.getClientRects().length
-        ? navigation.getBoundingClientRect().height
-        : 0) +
-      8;
+    const offset = (parseFloat(getComputedStyle(navigation).top) || 0) +
+      (select.getClientRects().length ? navigation.getBoundingClientRect().height : 0) + 8;
     assert.deepEqual<unknown>(scroll.args, [
       [{top: window.scrollY + 1000 - offset, behavior: 'instant'}],
     ]);
-    assert.equal(
-      pushState.firstCall.args[0].path,
-      `${window.location.pathname}${window.location.search}#Menu`
-    );
+    assert.equal(pushState.firstCall.args[0].path,
+      `${window.location.pathname}${window.location.search}#Menu`);
     assert.equal(pushState.firstCall.args[2], '#Menu');
     assert.equal(currentLink()?.getAttribute('href'), '#Menu');
   });
@@ -450,8 +567,7 @@ suite('gr-settings-view tests', () => {
     const scroll = sinon.stub(window, 'scrollTo');
     const rect = sinon.spy(target, 'getBoundingClientRect');
     sinon.stub(window.history, 'pushState');
-    const select =
-      element.shadowRoot!.querySelector<MdOutlinedSelect>('#sectionSelect')!;
+    const select = element.shadowRoot!.querySelector<MdOutlinedSelect>('#sectionSelect')!;
     await select.updateComplete;
     select.value = 'DiffPreferences';
     select.dispatchEvent(new Event('change', {bubbles: true}));
@@ -504,16 +620,12 @@ suite('gr-settings-view tests', () => {
     const scroll = sinon.stub(window, 'scrollTo');
     try {
       window.history.replaceState(window.history.state, '', '#Menu');
-      const view = await fixture<GrSettingsView>(
-        html`<gr-settings-view></gr-settings-view>`
-      );
+      const view = await fixture<GrSettingsView>(html`<gr-settings-view></gr-settings-view>`);
       await view._testOnly_loadingPromise;
       await view.updateComplete;
       assert.isTrue(scroll.called);
       assert.equal(
-        view
-          .shadowRoot!.querySelector('a[aria-current="location"]')
-          ?.getAttribute('href'),
+        view.shadowRoot!.querySelector('a[aria-current="location"]')?.getAttribute('href'),
         '#Menu'
       );
     } finally {
@@ -612,7 +724,7 @@ suite('gr-settings-view tests', () => {
 
   test('delete account action depends on enable_delete', async () => {
     const deleteAccountButton = () =>
-      [...element.shadowRoot!.querySelectorAll('gr-button')].find(
+      [...element.shadowRoot!.querySelectorAll('md-outlined-button')].find(
         button => button.textContent?.trim() === 'Delete Account'
       );
     assert.isOk(deleteAccountButton());
@@ -628,22 +740,16 @@ suite('gr-settings-view tests', () => {
     };
     await element.updateComplete;
     assert.isNotOk(deleteAccountButton());
-    assert.isNotOk(
-      element.shadowRoot!.querySelector('#confirm-account-deletion')
-    );
+    assert.isNotOk(element.shadowRoot!.querySelector('#confirm-account-deletion'));
   });
 
   suite('when email verification token is provided', () => {
-    let resolveConfirm: (
-      value: string | PromiseLike<string | null> | null
-    ) => void;
+    let resolveConfirm: (value: string | PromiseLike<string | null> | null) => void;
     let confirmEmailStub: sinon.SinonStub;
 
     setup(() => {
       confirmEmailStub = stubRestApi('confirmEmail').returns(
-        new Promise(resolve => {
-          resolveConfirm = resolve;
-        })
+        new Promise(resolve => {resolveConfirm = resolve;})
       );
       element.emailToken = 'foo';
       element.confirmEmail();
@@ -658,10 +764,7 @@ suite('gr-settings-view tests', () => {
       const dispatchEventSpy = sinon.spy(element, 'dispatchEvent');
       resolveConfirm('bar');
       await element._testOnly_loadingPromise;
-      assert.equal(
-        (dispatchEventSpy.lastCall.args[0] as CustomEvent).type,
-        'show-alert'
-      );
+      assert.equal((dispatchEventSpy.lastCall.args[0] as CustomEvent).type, 'show-alert');
       assert.deepEqual(
         (dispatchEventSpy.lastCall.args[0] as CustomEvent).detail,
         {message: 'bar', showDismiss: true}
@@ -686,26 +789,79 @@ suite('gr-settings-view tests', () => {
       element = await fixture(html`<gr-settings-view></gr-settings-view>`);
       await element._testOnly_loadingPromise;
       await element.updateComplete;
-      assert.equal(
-        !!element.shadowRoot!.querySelector('a[href="#GPGKeys"]'),
-        visible
-      );
+      assert.equal(!!element.shadowRoot!.querySelector('a[href="#GPGKeys"]'), visible);
       assert.equal(!!element.shadowRoot!.querySelector('#GPGKeys'), visible);
-      assert.equal(
-        !!element.shadowRoot!.querySelector('gr-gpg-editor'),
-        visible
-      );
+      assert.equal(!!element.shadowRoot!.querySelector('gr-gpg-editor'), visible);
       assert.equal(getKeysStub.callCount, visible ? 1 : 0);
     });
   }
+  test('account deletion dialog matches Account State and cancels safely', async () => {
+    const deleteStub = sinon.stub(element.accountInfo, 'delete').resolves(
+      new Response(null, {status: 204})
+    );
+    element.shadowRoot!.querySelector<HTMLElement>('.delete-account')!.click();
+    await element.updateComplete;
+    const dialog = element.shadowRoot!.querySelector<HTMLDialogElement>('#confirm-account-deletion')!;
+    const cancel = dialog.querySelector<HTMLElement>('#cancel-account-deletion')!;
+    assert.isTrue(dialog.open);
+    assert.isTrue(cancel.hasAttribute('autofocus'));
+    assert.equal(dialog.querySelector('h2')!.textContent, 'Delete account?');
+    assert.isNull(dialog.querySelector('.dialogHeader #delete-account-warning'));
+    const warnings = dialog.querySelectorAll(
+      '.dialogBody #delete-account-warning > li'
+    );
+    assert.deepEqual(
+      Array.from(warnings, warning => warning.textContent?.trim()),
+      [
+        'Deleting your account is not reversible.',
+        'Deleting your account will not delete your changes.',
+      ]
+    );
+    // Check the original warnings are visible list items, not just DOM text.
+    for (const warning of warnings) {
+      const style = getComputedStyle(warning);
+      assert.equal(style.display, 'list-item');
+      assert.equal(style.listStyleType, 'disc');
+      assert.equal(style.visibility, 'visible');
+      assert.isAbove(warning.getBoundingClientRect().height, 0);
+      assert.isAbove(warning.getBoundingClientRect().width, 0);
+    }
+    assert.equal(dialog.getAttribute('aria-describedby'), 'delete-account-description');
+    assert.equal(
+      getComputedStyle(dialog.querySelector('header')!).backgroundColor,
+      getComputedStyle(element.shadowRoot!.querySelector('.account-state-header')!).backgroundColor
+    );
+    try {
+      for (const width of [448, 320, 256]) {
+        dialog.style.width = `${width}px`;
+        assert.isAtMost(dialog.scrollWidth, dialog.clientWidth + 1);
+      }
+    } finally {
+      dialog.style.width = '';
+      cancel.click();
+    }
+    assert.isFalse(dialog.open);
+    assert.isFalse(deleteStub.called);
+  });
+
+  test('failed account deletion keeps the dialog open', async () => {
+    const deleteStub = sinon.stub(element.accountInfo, 'delete').resolves(
+      new Response(null, {status: 403})
+    );
+    element.shadowRoot!.querySelector<HTMLElement>('.delete-account')!.click();
+    const dialog = element.shadowRoot!.querySelector<HTMLDialogElement>('#confirm-account-deletion')!;
+    dialog.querySelector<HTMLElement>('#delete-account-confirm')!.click();
+    await waitUntil(() => deleteStub.called && !element.isDeletingAccount);
+    assert.isTrue(dialog.open);
+    dialog.close();
+  });
+
   test('profile heading shows and clears the unsaved marker', async () => {
     const heading = element.shadowRoot!.querySelector<HTMLElement>('#Profile')!;
     for (const value of [true, false]) {
-      element.accountInfo.dispatchEvent(
-        new CustomEvent('unsaved-changes-changed', {
-          detail: {value},
-        })
-      );
+      element.accountInfo.dispatchEvent(new CustomEvent('unsaved-changes-changed', {
+        detail: {value},
+      }));
       await element.updateComplete;
       const marker = heading.querySelector<HTMLElement>('.unsaved-marker');
       assert.equal(!!marker, value);
@@ -715,4 +871,5 @@ suite('gr-settings-view tests', () => {
       }
     }
   });
+
 });

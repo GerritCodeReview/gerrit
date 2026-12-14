@@ -325,16 +325,7 @@ suite('gr-settings-view tests', () => {
               <h2 id="EditPreferences">Edit Preferences</h2>
               <p class="settings-description">Configure the integrated code editor.</p>
               <fieldset id="editPreferences">
-                <gr-edit-preferences id="editPrefs"></gr-edit-preferences>
-                <gr-button
-                  aria-disabled="true"
-                  disabled=""
-                  id="saveEditPrefs"
-                  role="button"
-                  tabindex="-1"
-                >
-                  Save Changes
-                </gr-button>
+                <gr-edit-preferences id="editPrefs" settings-page=""></gr-edit-preferences>
               </fieldset>
             </section>
             <gr-menu-editor id="Menu"></gr-menu-editor>
@@ -418,33 +409,47 @@ suite('gr-settings-view tests', () => {
     return element.shadowRoot!.getElementById(id)!;
   }
 
-  test('diff preference editor owns its settings actions', async () => {
+  test('preference editors own their settings actions', async () => {
     const diff = element.shadowRoot!.querySelector('gr-diff-preferences')!;
-    await diff.updateComplete;
+    const edit = element.shadowRoot!.querySelector('gr-edit-preferences')!;
+    await Promise.all([diff.updateComplete, edit.updateComplete]);
     assert.isTrue(diff.settingsPage);
-    assert.isNotNull(diff.shadowRoot!.getElementById('saveDiffPrefs'));
-    assert.isNotNull(diff.shadowRoot!.getElementById('resetDiffPrefs'));
-    assert.isNull(element.shadowRoot!.getElementById('saveDiffPrefs'));
-    assert.isNull(element.shadowRoot!.getElementById('resetDiffPrefs'));
-    assert.isNull(
-      diff
-        .closest('fieldset')!
-        .querySelector('gr-button, md-filled-button, md-outlined-button')
-    );
+    assert.isTrue(edit.settingsPage);
+    for (const [editor, saveId, resetId] of [
+      [diff, 'saveDiffPrefs', 'resetDiffPrefs'],
+      [edit, 'saveEditPrefs', 'resetEditPrefs'],
+    ] as const) {
+      assert.isNotNull(editor.shadowRoot!.getElementById(saveId));
+      assert.isNotNull(editor.shadowRoot!.getElementById(resetId));
+      assert.isNull(element.shadowRoot!.getElementById(saveId));
+      assert.isNull(element.shadowRoot!.getElementById(resetId));
+      assert.isNull(
+        editor
+          .closest('fieldset')!
+          .querySelector('gr-button, md-filled-button, md-outlined-button')
+      );
+    }
   });
 
-  test('diff preference edits update the section heading', async () => {
-    const editor = section('diffPrefs');
-    const heading = section('DiffPreferences');
-    for (const value of [true, false]) {
-      editor.dispatchEvent(
-        new CustomEvent('has-unsaved-changes-changed', {
-          detail: {value},
-        })
-      );
-      await element.updateComplete;
-      assert.equal(heading.classList.contains('edited'), value);
-      assert.equal(!!heading.querySelector('.unsaved-marker'), value);
+  test('preference edits update the section heading', async () => {
+    for (const [id, heading] of [
+      ['diffPrefs', 'DiffPreferences'],
+      ['editPrefs', 'EditPreferences'],
+    ]) {
+      const editor = section(id);
+      for (const value of [true, false]) {
+        editor.dispatchEvent(
+          new CustomEvent('has-unsaved-changes-changed', {
+            detail: {value},
+          })
+        );
+        await element.updateComplete;
+        assert.equal(section(heading).classList.contains('edited'), value);
+        assert.equal(
+          !!section(heading).querySelector('.unsaved-marker'),
+          value
+        );
+      }
     }
   });
 

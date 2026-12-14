@@ -16,6 +16,7 @@ import {
 import {GrButton} from '../../shared/gr-button/gr-button';
 import {assert, fixture, html} from '@open-wc/testing';
 import {EditPreferencesInfo} from '../../../types/common';
+import {MdSwitch} from '@material/web/switch/switch';
 
 suite('gr-edit-preferences-dialog', () => {
   let element: GrEditPreferencesDialog;
@@ -37,6 +38,7 @@ suite('gr-edit-preferences-dialog', () => {
   });
 
   test('render', () => {
+    // prettier-ignore
     assert.shadowDom.equal(
       element,
       /* HTML */ `
@@ -77,16 +79,16 @@ suite('gr-edit-preferences-dialog', () => {
   test('changes applies only on save', async () => {
     element.open();
     await element.updateComplete;
-    assert.isUndefined(element.editPrefsChanged);
-    const editShowLineWrapping = queryAndAssert<HTMLInputElement>(
+    assert.isFalse(element.editPrefsChanged);
+    const editShowLineWrapping = queryAndAssert<MdSwitch>(
       queryAndAssert(element, '#editPreferences'),
       '#editShowLineWrapping'
     );
-    assert.isTrue(editShowLineWrapping.checked);
-
+    await editShowLineWrapping.updateComplete;
+    assert.isTrue(editShowLineWrapping.selected);
     editShowLineWrapping.click();
     await element.updateComplete;
-    assert.isFalse(editShowLineWrapping.checked);
+    assert.isFalse(editShowLineWrapping.selected);
     assert.isTrue(element.editPrefsChanged);
     assert.isTrue(originalEditPrefs.line_wrapping);
 
@@ -98,7 +100,6 @@ suite('gr-edit-preferences-dialog', () => {
         })
       )
     );
-
     queryAndAssert<GrButton>(element, '#saveButton').click();
     await element.updateComplete;
     // Original prefs must remains unchanged, dialog must expose a new object

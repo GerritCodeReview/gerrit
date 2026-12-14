@@ -42,6 +42,7 @@ import {
   createServerInfo,
 } from '../../../test/test-data-generators';
 import {assert, fixture, html} from '@open-wc/testing';
+import {LitElement} from 'lit';
 
 suite('gr-settings-view tests', () => {
   let element: GrSettingsView;
@@ -459,6 +460,71 @@ suite('gr-settings-view tests', () => {
       `,
       {ignoreTags: ['md-menu', 'md-ripple']}
     );
+  });
+
+  test('all built-in section headings use their navigation icons', async () => {
+    element.serverConfig = {
+      ...config,
+      auth: {
+        ...config.auth,
+        git_basic_auth_policy: 'HTTP',
+        use_contributor_agreements: true,
+      },
+      gerrit: {...config.gerrit, edit_gpg_keys: true},
+      // SSH settings are enabled by the presence of this object.
+      sshd: config.sshd ?? {},
+    };
+    await element.updateComplete;
+
+    const expectedIcons = [
+      ['Profile', 'person'],
+      ['Preferences', 'tune'],
+      ['DiffPreferences', 'code'],
+      ['EditPreferences', 'edit_note'],
+      ['Menu', 'format_list_bulleted'],
+      ['ChangeTableColumns', 'table_chart'],
+      ['Notifications', 'notifications'],
+      ['EmailAddresses', 'mail'],
+      ['HTTPCredentials', 'key'],
+      ['SSHKeys', 'terminal'],
+      ['GPGKeys', 'shield'],
+      ['Groups', 'group'],
+      ['Identities', 'fingerprint'],
+      ['Agreements', 'description'],
+    ];
+    const links =
+      element.shadowRoot!.querySelectorAll<HTMLAnchorElement>(
+        '#sectionLinks li a'
+      );
+    assert.deepEqual(
+      Array.from(links, link => link.hash.slice(1)),
+      expectedIcons.map(([id]) => id)
+    );
+
+    const headingIconSize = getComputedStyle(element)
+      .getPropertyValue('--settings-heading-icon-size')
+      .trim();
+    assert.isNotEmpty(headingIconSize);
+
+    for (const [id, icon] of expectedIcons) {
+      const link = queryAndAssert(element, `#sectionLinks a[href="#${id}"]`);
+      const target = section(id);
+      if (target instanceof LitElement) await target.updateComplete;
+      const heading = target.shadowRoot?.getElementById(id) ?? target;
+      assert.equal(heading.tagName, 'H2');
+
+      const navIcon = queryAndAssert(link, 'gr-icon');
+      const headingIcon = queryAndAssert(heading, 'gr-icon');
+      assert.equal(navIcon.getAttribute('icon'), icon);
+      assert.equal(headingIcon.getAttribute('icon'), icon);
+      assert.equal(headingIcon.getAttribute('aria-hidden'), 'true');
+      assert.equal(headingIcon.parentElement, heading);
+      assert.equal(
+        getComputedStyle(headingIcon).getPropertyValue('--gr-icon-size').trim(),
+        headingIconSize,
+        `Heading icon size for ${id}`
+      );
+    }
   });
 
   function section(id: string) {

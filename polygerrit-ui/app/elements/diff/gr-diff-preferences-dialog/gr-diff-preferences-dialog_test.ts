@@ -17,7 +17,6 @@ import {DiffPreferencesInfo} from '../../../api/diff';
 import {GrButton} from '../../shared/gr-button/gr-button';
 import {assert, fixture, html} from '@open-wc/testing';
 import {MdOutlinedSelect} from '@material/web/select/outlined-select';
-
 suite('gr-diff-preferences-dialog', () => {
   let element: GrDiffPreferencesDialog;
   let originalDiffPrefs: DiffPreferencesInfo;
@@ -32,12 +31,10 @@ suite('gr-diff-preferences-dialog', () => {
       stubRestApi('getDiffPreferences').returns(
         Promise.resolve(originalDiffPrefs)
       );
-
       element = await fixture<GrDiffPreferencesDialog>(html`
         <gr-diff-preferences-dialog></gr-diff-preferences-dialog>
       `);
     });
-
     test('render', () => {
       assert.shadowDom.equal(
         element,
@@ -75,11 +72,10 @@ suite('gr-diff-preferences-dialog', () => {
         `
       );
     });
-
     test('changes applies only on save', async () => {
       element.open();
       await element.updateComplete;
-      assert.isUndefined(element.diffPrefsChanged);
+      assert.isFalse(element.diffPrefsChanged);
       assert.equal(
         queryAndAssert<MdOutlinedSelect>(
           queryAndAssert(element, '#diffPreferences'),
@@ -87,7 +83,6 @@ suite('gr-diff-preferences-dialog', () => {
         ).value,
         'FULL_RESPONSIVE'
       );
-
       const select = queryAndAssert<MdOutlinedSelect>(
         queryAndAssert(element, '#diffPreferences'),
         '#lineWrappingSelect'
@@ -104,7 +99,6 @@ suite('gr-diff-preferences-dialog', () => {
       );
       assert.isTrue(element.diffPrefsChanged);
       assert.equal(originalDiffPrefs.responsive_mode, 'FULL_RESPONSIVE');
-
       stubRestApi('saveDiffPreferences').resolves(
         new Response(
           makePrefixedJSON({
@@ -113,7 +107,6 @@ suite('gr-diff-preferences-dialog', () => {
           })
         )
       );
-
       queryAndAssert<GrButton>(element, '#saveButton').click();
       await element.updateComplete;
       // Original prefs must remains unchanged, dialog must expose a new object
@@ -125,7 +118,6 @@ suite('gr-diff-preferences-dialog', () => {
   suite('legacy tests', () => {
     let element: GrDiffPreferencesDialog;
     let legacyPrefs: DiffPreferencesInfo;
-
     setup(async () => {
       legacyPrefs = {
         ...createDefaultDiffPrefs(),
@@ -137,18 +129,16 @@ suite('gr-diff-preferences-dialog', () => {
         <gr-diff-preferences-dialog></gr-diff-preferences-dialog>
       `);
     });
-
     test('legacy changes applies only on save', async () => {
       element.open();
       await element.updateComplete;
-      assert.isUndefined(element.diffPrefsChanged);
+      assert.isFalse(element.diffPrefsChanged);
       assert.isTrue(
         queryAndAssert<HTMLInputElement>(
           queryAndAssert(element, '#diffPreferences'),
           '#lineWrappingInput'
         ).checked
       );
-
       queryAndAssert<HTMLInputElement>(
         queryAndAssert(element, '#diffPreferences'),
         '#lineWrappingInput'
@@ -162,7 +152,6 @@ suite('gr-diff-preferences-dialog', () => {
       );
       assert.isTrue(element.diffPrefsChanged);
       assert.isTrue(legacyPrefs.line_wrapping);
-
       stubRestApi('saveDiffPreferences').resolves(
         new Response(
           makePrefixedJSON({

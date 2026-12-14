@@ -289,6 +289,9 @@ const darkThemeCss = safeStyleSheet`
     /* rules applied to html */
     background-color: var(--view-background-color);
 
+    /* Native number input controls follow the selected Gerrit theme. */
+    --gr-number-input-color-scheme: dark;
+
     /* md-filled-card */
     --card-surface-container-highest: #2f3034;
 

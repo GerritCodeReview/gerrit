@@ -15,6 +15,7 @@ import {
   waitUntil,
 } from '../../../test/test-utils';
 import {MdOutlinedSelect} from '@material/web/select/outlined-select';
+import {MdOutlinedButton} from '@material/web/button/outlined-button';
 import {
   AccountDetailInfo,
   AuthInfo,
@@ -139,6 +140,7 @@ suite('gr-settings-view tests', () => {
         <div class="settings-layout">
           <h1 class="heading-1">User Settings</h1>
           <nav aria-label="Settings sections" class="settings-navigation">
+            <div class="navigation-heading">Settings</div>
             <span class="section-select-label" aria-hidden="true">Jump to section</span>
             <md-outlined-select id="sectionSelect" aria-label="Jump to section">
               <md-select-option
@@ -246,137 +248,231 @@ suite('gr-settings-view tests', () => {
             </ul>
           </nav>
           <div class="gr-form-styles main">
-            <h2 id="Profile">Profile</h2>
-            <fieldset id="profile">
-              <gr-account-info id="accountInfo"></gr-account-info>
-              <gr-button aria-disabled="true" disabled="" role="button" tabindex="-1">
-                Save Changes
-              </gr-button>
-              <gr-button
-                aria-disabled="false"
-                class="account-button"
-                role="button"
-                tabindex="0"
-              >
-                Delete Account
-              </gr-button>
-              <gr-button
-                aria-disabled="false"
-                class="account-button"
-                role="button"
-                tabindex="0"
-              >
-                Dump Account State
-              </gr-button>
-              <dialog id="confirm-account-deletion">
-                <gr-dialog role="dialog">
-                  <div class="confirm-account-deletion-header" slot="header">
-                    Are you sure you wish to delete your account?
+            <section class="settings-card" aria-labelledby="Profile">
+              <h2 id="Profile">
+                <gr-icon aria-hidden="true" icon="person"></gr-icon>
+                <span>Profile</span>
+              </h2>
+              <p class="settings-description">
+                Your public profile information shown to other users in the code review.
+              </p>
+              <fieldset id="profile">
+                <gr-account-info id="accountInfo"></gr-account-info>
+                <div class="settings-actions profile-actions">
+                  <md-filled-button disabled="" value="">Save Changes</md-filled-button>
+                  <md-outlined-button id="dump-account-state-button" value="">
+                    Dump Account State
+                  </md-outlined-button>
+                </div>
+                <div class="account-deletion">
+                  <div class="account-deletion-description">
+                    <h3>Account deletion</h3>
+                    <p>Permanently delete your account. Existing changes will not be deleted.</p>
                   </div>
-                  <div class="confirm-account-deletion-main" slot="main">
-                    <ul>
+                  <md-outlined-button class="delete-account" value="" has-icon="">
+                    <gr-icon aria-hidden="true" icon="delete" slot="icon"></gr-icon>
+                    Delete account
+                  </md-outlined-button>
+                </div>
+                <dialog
+                  aria-describedby="delete-account-description"
+                  aria-labelledby="delete-account-title"
+                  class="confirmationDialog"
+                  id="confirm-account-deletion"
+                >
+                  <header class="dialogHeader">
+                    <h2 id="delete-account-title">Delete account?</h2>
+                  </header>
+                  <div class="dialogBody" id="delete-account-description">
+                    <ul id="delete-account-warning">
                       <li>Deleting your account is not reversible.</li>
                       <li>Deleting your account will not delete your changes.</li>
                     </ul>
                   </div>
-                </gr-dialog>
-              </dialog>
-              <dialog id="dump-account-state">
-                <gr-dialog
-                  cancel-label=""
-                  confirm-label="OK"
-                  confirm-on-enter=""
-                  role="dialog"
+                  <footer class="dialogActions">
+                    <md-outlined-button
+                      autofocus=""
+                      id="cancel-account-deletion"
+                      value=""
+                    >
+                      Cancel
+                    </md-outlined-button>
+                    <md-outlined-button
+                      class="destructiveAction"
+                      id="delete-account-confirm"
+                      value=""
+                      has-icon=""
+                    >
+                      <gr-icon aria-hidden="true" icon="delete" slot="icon"></gr-icon>
+                      Delete account
+                    </md-outlined-button>
+                  </footer>
+                </dialog>
+                <dialog
+                  id="dump-account-state"
+                  aria-labelledby="account-state-title"
+                  aria-describedby="account-state-warning"
                 >
-                  <div slot="header">Account State:</div>
-                  <div slot="main">
-                    <textarea class="account-state-output" readonly=""></textarea>
-                    <p class="account-state-note">
-                      Note: The account state may contain sensitive data (e.g. deadnames). Share it with others only on a need to know basis (e.g. for debugging account or permission issues).
-                    </p>
+                  <div class="account-state-panel">
+                    <header class="account-state-header">
+                      <h2 id="account-state-title">Account State</h2>
+                    </header>
+                    <div class="account-state-body">
+                      <div class="account-state-note" id="account-state-warning">
+                        <gr-icon icon="info" aria-hidden="true"></gr-icon>
+                        <div><strong>Sensitive account information</strong><p>
+                          Note: The account state may contain sensitive data (e.g. deadnames). Share it with others only on a need to know basis (e.g. for debugging account or permission issues).
+                        </p></div>
+                      </div>
+                      <div class="account-state-viewer">
+                        <div class="account-state-viewer-heading">Account state (JSON)</div>
+                        <p class="account-state-error" role="alert">
+                          Failed to get account state. Close this dialog and try again.
+                        </p>
+                      </div>
+                    </div>
+                    <footer class="account-state-footer">
+                      <span class="account-state-copy-message" role="status"></span>
+                      <md-outlined-button
+                        id="copy-account-state"
+                        disabled=""
+                        value=""
+                        has-icon=""
+                      >
+                        <gr-icon slot="icon" icon="content_copy"></gr-icon>
+                        Copy JSON
+                      </md-outlined-button>
+                      <md-filled-button id="close-account-state" autofocus="" value="">
+                        Close
+                      </md-filled-button>
+                    </footer>
                   </div>
-                </gr-dialog>
-              </dialog>
-            </fieldset>
+                </dialog>
+              </fieldset>
+            </section>
             <gr-preferences id="Preferences"></gr-preferences>
-            <h2 id="DiffPreferences">Diff Preferences</h2>
-            <fieldset id="diffPreferences">
-              <gr-diff-preferences id="diffPrefs"></gr-diff-preferences>
-              <gr-button
-                aria-disabled="true"
-                disabled=""
-                id="saveDiffPrefs"
-                role="button"
-                tabindex="-1"
-              >
-                Save Changes
-              </gr-button>
-            </fieldset>
-            <h2 id="EditPreferences">Edit Preferences</h2>
-            <fieldset id="editPreferences">
-              <gr-edit-preferences id="editPrefs"></gr-edit-preferences>
-              <gr-button
-                aria-disabled="true"
-                disabled=""
-                id="saveEditPrefs"
-                role="button"
-                tabindex="-1"
-              >
-                Save Changes
-              </gr-button>
-            </fieldset>
+            <section class="settings-card" aria-labelledby="DiffPreferences">
+              <h2 id="DiffPreferences">
+                <gr-icon aria-hidden="true" icon="code"></gr-icon>
+                <span>Diff Preferences</span>
+              </h2>
+              <p class="settings-description">
+                Choose how changes are displayed in the diff view.
+              </p>
+              <fieldset id="diffPreferences">
+                <gr-diff-preferences id="diffPrefs"></gr-diff-preferences>
+                <gr-button
+                  aria-disabled="true"
+                  disabled=""
+                  id="saveDiffPrefs"
+                  role="button"
+                  tabindex="-1"
+                >
+                  Save Changes
+                </gr-button>
+              </fieldset>
+            </section>
+            <section class="settings-card" aria-labelledby="EditPreferences">
+              <h2 id="EditPreferences">
+                <gr-icon aria-hidden="true" icon="edit_note"></gr-icon>
+                <span>Edit Preferences</span>
+              </h2>
+              <p class="settings-description">Configure the integrated code editor.</p>
+              <fieldset id="editPreferences">
+                <gr-edit-preferences id="editPrefs"></gr-edit-preferences>
+                <gr-button
+                  aria-disabled="true"
+                  disabled=""
+                  id="saveEditPrefs"
+                  role="button"
+                  tabindex="-1"
+                >
+                  Save Changes
+                </gr-button>
+              </fieldset>
+            </section>
             <gr-menu-editor id="Menu"></gr-menu-editor>
             <gr-change-table-editor id="ChangeTableColumns"></gr-change-table-editor>
-            <h2 id="Notifications">Notifications</h2>
-            <fieldset id="watchedProjects">
-              <gr-watched-projects-editor id="watchedProjectsEditor"></gr-watched-projects-editor>
-              <gr-button
-                aria-disabled="true"
-                disabled=""
-                id="_handleSaveWatchedProjects"
-                role="button"
-                tabindex="-1"
-              >
-                Save Changes
-              </gr-button>
-            </fieldset>
-            <h2 id="EmailAddresses">Email Addresses</h2>
-            <fieldset id="email">
-              <gr-email-editor id="emailEditor"></gr-email-editor>
-              <gr-button aria-disabled="true" disabled="" role="button" tabindex="-1">
-                Save Changes
-              </gr-button>
-            </fieldset>
-            <fieldset id="newEmail">
-              <section>
-                <span class="title">New email address</span>
-                <span class="value">
-                  <md-outlined-text-field
-                    autocomplete=""
-                    class="newEmailInput showBlueFocusBorder"
-                    inputmode=""
-                    placeholder="email@example.com"
-                    type="text"
-                  ></md-outlined-text-field>
-                </span>
-              </section>
-              <section hidden="" id="verificationSentMessage">
-                <p>
-                  A verification email was sent to <em></em>. Please check your inbox.
-                </p>
-              </section>
-              <gr-button aria-disabled="true" disabled="" role="button" tabindex="-1">
-                Send Verification
-              </gr-button>
-            </fieldset>
-            <h2 id="Groups">Groups</h2>
-            <fieldset>
-              <gr-group-list id="groupList"></gr-group-list>
-            </fieldset>
-            <h2 id="Identities">Identities</h2>
-            <fieldset>
-              <gr-identities id="identities"></gr-identities>
-            </fieldset>
+            <section class="settings-card" aria-labelledby="Notifications">
+              <h2 id="Notifications">
+                <gr-icon aria-hidden="true" icon="notifications"></gr-icon>
+                <span>Notifications</span>
+              </h2>
+              <p class="settings-description">
+                Choose which repositories and events send email notifications.
+              </p>
+              <fieldset id="watchedProjects">
+                <gr-watched-projects-editor id="watchedProjectsEditor"></gr-watched-projects-editor>
+                <gr-button
+                  aria-disabled="true"
+                  disabled=""
+                  id="_handleSaveWatchedProjects"
+                  role="button"
+                  tabindex="-1"
+                >
+                  Save Changes
+                </gr-button>
+              </fieldset>
+            </section>
+            <section class="settings-card" aria-labelledby="EmailAddresses">
+              <h2 id="EmailAddresses">
+                <gr-icon aria-hidden="true" icon="mail"></gr-icon>
+                <span>Email Addresses</span>
+              </h2>
+              <p class="settings-description">
+                Manage the email addresses associated with your account.
+              </p>
+              <fieldset id="email">
+                <gr-email-editor id="emailEditor"></gr-email-editor>
+                <gr-button aria-disabled="true" disabled="" role="button" tabindex="-1">
+                  Save Changes
+                </gr-button>
+              </fieldset>
+              <fieldset id="newEmail">
+                <section>
+                  <span class="title">New email address</span>
+                  <span class="value">
+                    <md-outlined-text-field
+                      autocomplete=""
+                      class="newEmailInput showBlueFocusBorder"
+                      inputmode=""
+                      placeholder="email@example.com"
+                      type="text"
+                    ></md-outlined-text-field>
+                  </span>
+                </section>
+                <section hidden="" id="verificationSentMessage">
+                  <p>
+                    A verification email was sent to <em></em>. Please check your inbox.
+                  </p>
+                </section>
+                <gr-button aria-disabled="true" disabled="" role="button" tabindex="-1">
+                  Send Verification
+                </gr-button>
+              </fieldset>
+            </section>
+            <section class="settings-card" aria-labelledby="Groups">
+              <h2 id="Groups">
+                <gr-icon aria-hidden="true" icon="group"></gr-icon>
+                <span>Groups</span>
+              </h2>
+              <p class="settings-description">Groups that you are a member of.</p>
+              <fieldset>
+                <gr-group-list id="groupList"></gr-group-list>
+              </fieldset>
+            </section>
+            <section class="settings-card" aria-labelledby="Identities">
+              <h2 id="Identities">
+                <gr-icon aria-hidden="true" icon="fingerprint"></gr-icon>
+                <span>Identities</span>
+              </h2>
+              <p class="settings-description">
+                External identities associated with your account.
+              </p>
+              <fieldset>
+                <gr-identities id="identities"></gr-identities>
+              </fieldset>
+            </section>
             <gr-endpoint-decorator name="settings-screen"></gr-endpoint-decorator>
           </div>
         </div>
@@ -391,6 +487,98 @@ suite('gr-settings-view tests', () => {
   function currentLink() {
     return element.shadowRoot!.querySelector('a[aria-current="location"]');
   }
+
+  suite('account state dialog', () => {
+    let dialog: HTMLDialogElement;
+    let trigger: HTMLElement;
+    const createState = () => {
+      return {
+        account,
+        groups: [],
+        external_ids: [],
+        metadata: [],
+      };
+    };
+
+    setup(() => {
+      dialog = element.shadowRoot!.querySelector<HTMLDialogElement>(
+        '#dump-account-state'
+      )!;
+      trigger = element.shadowRoot!.querySelector<HTMLElement>(
+        '#dump-account-state-button'
+      )!;
+    });
+
+    teardown(() => {
+      if (dialog.open) dialog.close();
+    });
+
+    async function openDialog() {
+      trigger.click();
+      await waitUntil(() => dialog.open);
+      await element.updateComplete;
+    }
+
+    test('shows the complete read-only JSON and retains the privacy warning', async () => {
+      const state = createState();
+      const request = stubRestApi('getAccountState').resolves(state);
+      await openDialog();
+      const output = dialog.querySelector<HTMLTextAreaElement>(
+        '.account-state-output'
+      )!;
+      assert.isTrue(request.calledOnce);
+      assert.isTrue(output.readOnly);
+      assert.equal(output.value, JSON.stringify(state, null, 2));
+      assert.include(dialog.textContent, 'may contain sensitive data');
+      dialog.querySelector<HTMLElement>('#close-account-state')!.click();
+      assert.isFalse(dialog.open);
+      await waitUntil(() => element.accountState === undefined);
+      await element.updateComplete;
+      assert.isNull(dialog.querySelector('.account-state-output'));
+      assert.equal(element.shadowRoot!.activeElement, trigger);
+    });
+
+    test('copies the complete JSON and confirms success', async () => {
+      const state = createState();
+      stubRestApi('getAccountState').resolves(state);
+      const copy = sinon.stub(navigator.clipboard, 'writeText').resolves();
+      await openDialog();
+      dialog.querySelector<HTMLElement>('#copy-account-state')!.click();
+      await waitUntil(() =>
+        dialog.textContent.includes('JSON copied to clipboard.')
+      );
+      assert.isTrue(copy.calledOnceWithExactly(JSON.stringify(state, null, 2)));
+    });
+
+    test('selects the JSON when clipboard access fails', async () => {
+      stubRestApi('getAccountState').resolves(createState());
+      sinon.stub(navigator.clipboard, 'writeText').rejects();
+      await openDialog();
+      dialog.querySelector<HTMLElement>('#copy-account-state')!.click();
+      await waitUntil(() =>
+        dialog.textContent.includes('Copy the selected text manually.')
+      );
+      const output = dialog.querySelector<HTMLTextAreaElement>(
+        '.account-state-output'
+      )!;
+      assert.equal(output.selectionStart, 0);
+      assert.equal(output.selectionEnd, output.value.length);
+    });
+
+    for (const rejected of [false, true]) {
+      test(`does not allow copying when loading fails (rejected=${rejected})`, async () => {
+        const request = stubRestApi('getAccountState');
+        if (rejected) request.rejects();
+        else request.resolves(undefined);
+        await openDialog();
+        assert.include(dialog.textContent, 'Failed to get account state.');
+        assert.isNull(dialog.querySelector('.account-state-output'));
+        assert.isTrue(
+          dialog.querySelector('#copy-account-state')!.hasAttribute('disabled')
+        );
+      });
+    }
+  });
 
   test('updates navigation when scrolling in either direction', async () => {
     sinon.stub(element, 'getRemainingScroll').returns(10000);
@@ -842,10 +1030,11 @@ suite('gr-settings-view tests', () => {
 
   test('delete account action depends on enable_delete', async () => {
     const deleteAccountButton = () =>
-      [...element.shadowRoot!.querySelectorAll('gr-button')].find(
-        button => button.textContent?.trim() === 'Delete Account'
+      element.shadowRoot!.querySelector<MdOutlinedButton>(
+        '.account-deletion .delete-account'
       );
-    assert.isOk(deleteAccountButton());
+    assert.isNotNull(deleteAccountButton());
+    assert.equal(deleteAccountButton()?.textContent?.trim(), 'Delete account');
     // Servers that don't return the field keep the old behaviour.
     const serverInfo = createServerInfo();
     delete serverInfo.accounts.enable_delete;
@@ -857,8 +1046,9 @@ suite('gr-settings-view tests', () => {
       accounts: {...serverInfo.accounts, enable_delete: false},
     };
     await element.updateComplete;
-    assert.isNotOk(deleteAccountButton());
-    assert.isNotOk(
+    assert.isNull(deleteAccountButton());
+    assert.isNull(element.shadowRoot!.querySelector('.account-deletion'));
+    assert.isNull(
       element.shadowRoot!.querySelector('#confirm-account-deletion')
     );
   });
@@ -928,6 +1118,106 @@ suite('gr-settings-view tests', () => {
       assert.equal(getKeysStub.callCount, visible ? 1 : 0);
     });
   }
+
+  test('account deletion dialog matches Account State and cancels safely', async () => {
+    const deleteStub = sinon
+      .stub(element.accountInfo, 'delete')
+      .resolves(new Response(null, {status: 204}));
+    element.shadowRoot!.querySelector<HTMLElement>('.delete-account')!.click();
+    await element.updateComplete;
+    const dialog = element.shadowRoot!.querySelector<HTMLDialogElement>(
+      '#confirm-account-deletion'
+    )!;
+    const cancel = dialog.querySelector<HTMLElement>(
+      '#cancel-account-deletion'
+    )!;
+    assert.isTrue(dialog.open);
+    assert.isTrue(cancel.hasAttribute('autofocus'));
+    assert.equal(dialog.querySelector('h2')!.textContent, 'Delete account?');
+    assert.isNull(
+      dialog.querySelector('.dialogHeader #delete-account-warning')
+    );
+    const warnings = dialog.querySelectorAll(
+      '.dialogBody #delete-account-warning > li'
+    );
+    assert.deepEqual(
+      Array.from(warnings, warning => warning.textContent?.trim()),
+      [
+        'Deleting your account is not reversible.',
+        'Deleting your account will not delete your changes.',
+      ]
+    );
+    // Check the original warnings are visible list items, not just DOM text.
+    for (const warning of warnings) {
+      const style = getComputedStyle(warning);
+      assert.equal(style.display, 'list-item');
+      assert.equal(style.listStyleType, 'disc');
+      assert.equal(style.visibility, 'visible');
+      assert.isAbove(warning.getBoundingClientRect().height, 0);
+      assert.isAbove(warning.getBoundingClientRect().width, 0);
+    }
+    assert.equal(
+      dialog.getAttribute('aria-describedby'),
+      'delete-account-description'
+    );
+    assert.equal(
+      getComputedStyle(dialog.querySelector('header')!).backgroundColor,
+      getComputedStyle(
+        element.shadowRoot!.querySelector('.account-state-header')!
+      ).backgroundColor
+    );
+    cancel.click();
+    assert.isFalse(dialog.open);
+    assert.isFalse(deleteStub.called);
+  });
+
+  test('failed account deletion keeps the dialog open', async () => {
+    const response = mockPromise<Response>();
+    const deleteStub = sinon
+      .stub(element.accountInfo, 'delete')
+      .returns(response);
+    const trigger = queryAndAssert<MdOutlinedButton>(
+      element,
+      '.delete-account'
+    );
+    const dialog = queryAndAssert<HTMLDialogElement>(
+      element,
+      '#confirm-account-deletion'
+    );
+    const confirm = dialog.querySelector<MdOutlinedButton>(
+      '#delete-account-confirm'
+    )!;
+
+    try {
+      await trigger.updateComplete;
+      trigger.click();
+      await element.updateComplete;
+      await confirm.updateComplete;
+      assert.isTrue(dialog.open);
+      assert.isFalse(confirm.disabled);
+
+      // Click the native button to exercise its normal activation behavior.
+      queryAndAssert<HTMLButtonElement>(confirm, 'button').click();
+      assert.isTrue(deleteStub.calledOnce);
+      assert.isTrue(element.isDeletingAccount);
+      await element.updateComplete;
+      await confirm.updateComplete;
+      assert.isTrue(confirm.disabled);
+
+      response.resolve(new Response(null, {status: 403}));
+      await response;
+      await element.updateComplete;
+      await confirm.updateComplete;
+      assert.isFalse(element.isDeletingAccount);
+      assert.isTrue(dialog.open);
+      assert.isFalse(confirm.disabled);
+      assert.isTrue(deleteStub.calledOnce);
+    } finally {
+      response.resolve(new Response(null, {status: 403}));
+      await response;
+      if (dialog.open) dialog.close();
+    }
+  });
 
   test('profile heading shows and clears the unsaved marker', async () => {
     const heading = element.shadowRoot!.querySelector<HTMLElement>('#Profile')!;

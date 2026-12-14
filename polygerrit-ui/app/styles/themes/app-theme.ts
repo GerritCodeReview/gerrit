@@ -471,6 +471,7 @@ const appThemeCss = safeStyleSheet`
     --token-highlighting-color: #fffd54;
 
     /* syntax colors */
+    --syntax-addition-color: var(--green-900);
     --syntax-attr-color: #219;
     --syntax-attribute-color: var(--primary-text-color);
     --syntax-built_in-color: #30a;
@@ -478,6 +479,7 @@ const appThemeCss = safeStyleSheet`
     --syntax-code-color: var(--syntax-literal-color);
     --syntax-comment-color: #3f7f5f;
     --syntax-default-color: var(--primary-text-color);
+    --syntax-deletion-color: var(--red-800);
     --syntax-doctag-weight: bold;
     --syntax-emphasis-color: var(--primary-text-color);
     --syntax-emphasis-style: italic;

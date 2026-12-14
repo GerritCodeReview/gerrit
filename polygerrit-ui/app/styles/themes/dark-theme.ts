@@ -253,11 +253,13 @@ const darkThemeCss = safeStyleSheet`
     --token-highlighting-color: var(--yellow-tonal);
 
     /* syntax colors */
+    --syntax-addition-color: var(--green-200);
     --syntax-attr-color: #80cbbf;
     --syntax-attribute-color: var(--primary-text-color);
     --syntax-built_in-color: #f7c369;
     --syntax-comment-color: var(--deemphasized-text-color);
     --syntax-default-color: var(--primary-text-color);
+    --syntax-deletion-color: var(--red-100);
     --syntax-doctag-weight: bold;
     --syntax-function-color: var(--primary-text-color);
     --syntax-keyword-color: #cd4cf0;

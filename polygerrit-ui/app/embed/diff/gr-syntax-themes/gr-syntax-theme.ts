@@ -11,12 +11,14 @@ const CLASS_PREFIX = 'gr-syntax gr-syntax-';
 // `title.function` produces `title function_`, which needs its own entry.
 // https://highlightjs.readthedocs.io/en/latest/css-classes-reference.html
 const CLASS_SAFELIST = new Set<string>([
+  'addition',
   'attr',
   'attribute',
   'built_in',
   'bullet',
   'code',
   'comment',
+  'deletion',
   'doctag',
   'emphasis',
   'formula',
@@ -57,6 +59,12 @@ export function getSyntaxClassName(token: string): string | undefined {
 export const grSyntaxTheme = css`
   .contentText {
     color: var(--syntax-default-color);
+  }
+  .gr-syntax-addition {
+    color: var(--syntax-addition-color);
+  }
+  .gr-syntax-deletion {
+    color: var(--syntax-deletion-color);
   }
   .gr-syntax-attr {
     color: var(--syntax-attr-color);

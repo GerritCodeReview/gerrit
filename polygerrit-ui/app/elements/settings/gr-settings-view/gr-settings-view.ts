@@ -20,7 +20,6 @@ import '../gr-menu-editor/gr-menu-editor';
 import '../gr-preferences/gr-preferences';
 import '../gr-ssh-editor/gr-ssh-editor';
 import '../gr-watched-projects-editor/gr-watched-projects-editor';
-import '../../shared/gr-dialog/gr-dialog';
 import {GrAccountInfo} from '../gr-account-info/gr-account-info';
 import {GrWatchedProjectsEditor} from '../gr-watched-projects-editor/gr-watched-projects-editor';
 import {GrGroupList} from '../gr-group-list/gr-group-list';
@@ -55,6 +54,8 @@ import {GrAuthToken} from '../gr-auth-token/gr-auth-token';
 import '@material/web/textfield/outlined-text-field';
 import '@material/web/select/outlined-select';
 import '@material/web/select/select-option';
+import '@material/web/button/filled-button';
+import '@material/web/button/outlined-button';
 import {MdOutlinedSelect} from '@material/web/select/outlined-select';
 
 const HTTP_AUTH = ['HTTP', 'HTTP_LDAP'];
@@ -164,6 +165,10 @@ export class GrSettingsView extends LitElement {
 
   @state() accountState?: string;
 
+  @state() private accountStateLoading = false;
+
+  @state() private accountStateCopyMessage = '';
+
   // private but used in test
   public _testOnly_loadingPromise?: Promise<void>;
 
@@ -202,9 +207,7 @@ export class GrSettingsView extends LitElement {
     document.addEventListener('location-change', this.handleLocationChange);
     window.addEventListener('hashchange', this.handleLocationChange);
     window.addEventListener('popstate', this.handleLocationChange);
-    window.addEventListener('scroll', this.updateActiveSection, {
-      passive: true,
-    });
+    window.addEventListener('scroll', this.updateActiveSection, {passive: true});
     window.addEventListener('resize', this.updateActiveSection);
     if (this.hasUpdated) {
       this.observePluginSections();
@@ -311,39 +314,321 @@ export class GrSettingsView extends LitElement {
           margin-bottom: var(--spacing-l);
           margin-right: var(--spacing-l);
         }
-        .account-button {
-          margin-left: var(--spacing-l);
+        #dump-account-state {
+          box-sizing: border-box;
+          width: min(56rem, calc(100% - 32px));
+          max-width: calc(100% - 32px);
+          max-height: calc(100% - 32px);
+          padding: 0;
+          border: 1px solid var(--border-color);
+          border-radius: 16px;
+          background: var(--background-color-primary);
+          color: var(--primary-text-color);
+          overflow: auto;
         }
-        .account-state-output {
-          width: 100vh;
-          max-width: calc(100% - var(--spacing-xl));
-          height: 50vh;
-          margin-bottom: var(--spacing-l);
+        .account-state-panel {
+          display: flex;
+          flex-direction: column;
+          box-sizing: border-box;
+          height: min(42rem, calc(100vh - 34px));
+          height: min(42rem, calc(100dvh - 34px));
+          min-height: 0;
+        }
+        .account-state-header {
+          flex: none;
+          padding: var(--spacing-xl);
+          background: var(--settings-card-header-background);
+          border-bottom: 1px solid var(--border-color);
+        }
+        .account-state-header h2 {
+          font-size: var(--font-size-h2);
+          font-weight: var(--font-weight-bold);
+          margin: 0 0 var(--spacing-s);
+        }
+        .account-state-header p {
+          margin: 0;
+          color: var(--deemphasized-text-color);
+        }
+        .account-state-body {
+          display: flex;
+          flex-direction: column;
+          flex: 1 1 auto;
+          min-height: 0;
+          padding: var(--spacing-xl);
+          gap: var(--spacing-l);
+          overflow: auto;
         }
         .account-state-note {
-          width: 100vh;
-          max-width: calc(100% - var(--spacing-xl));
+          display: flex;
+          align-items: flex-start;
+          gap: var(--spacing-m);
+          padding: var(--spacing-m);
+          background: var(--background-color-secondary);
+          border: 1px solid var(--border-color);
+          border-radius: 8px;
         }
-        .confirm-account-deletion-main ul {
-          list-style: disc inside;
-          margin-left: var(--spacing-l);
+        .account-state-note gr-icon {
+          flex: none;
+          color: var(--deemphasized-text-color);
+        }
+        .account-state-note p {
+          margin: 0;
+          overflow-wrap: anywhere;
+        }
+        .account-state-viewer {
+          display: flex;
+          flex-direction: column;
+          flex: 1 1 auto;
+          min-height: 6rem;
+          min-width: 0;
+          border: 1px solid var(--border-color);
+          border-radius: 8px;
+          overflow: hidden;
+        }
+        .account-state-viewer-heading {
+          flex: none;
+          padding: var(--spacing-s) var(--spacing-l);
+          border-bottom: 1px solid var(--border-color);
+          background: var(--background-color-secondary);
+          color: var(--deemphasized-text-color);
+          font-weight: var(--font-weight-medium);
+        }
+        #dump-account-state .account-state-output {
+          box-sizing: border-box;
+          flex: 1 1 auto;
+          width: 100%;
+          max-width: none;
+          min-height: 0;
+          height: auto;
+          margin: 0;
+          padding: var(--spacing-l);
+          border: 0;
+          border-radius: 0;
+          background: var(--view-background-color);
+          color: var(--primary-text-color);
+          font-family: var(--monospace-font-family);
+          font-size: var(--font-size-mono);
+          line-height: var(--line-height-mono);
+          resize: none;
+          overflow: auto;
+          white-space: pre-wrap;
+          overflow-wrap: anywhere;
+        }
+        #dump-account-state .account-state-output:focus-visible {
+          outline: 2px solid var(--link-color);
+          outline-offset: -2px;
+        }
+        .account-state-error {
+          color: var(--error-text-color);
+          padding: var(--spacing-l);
+        }
+        .account-state-footer {
+          flex: none;
+          display: flex;
+          flex-wrap: wrap;
+          align-items: center;
+          justify-content: flex-end;
+          gap: var(--spacing-m);
+          padding: var(--spacing-l) var(--spacing-xl);
+          border-top: 1px solid var(--border-color);
+        }
+        .account-state-copy-message {
+          flex: 1 1 12rem;
+          min-width: 0;
+          color: var(--deemphasized-text-color);
+          overflow-wrap: anywhere;
+        }
+        .account-state-footer md-outlined-button,
+        .account-state-footer md-filled-button {
+          --md-sys-color-primary: var(--link-color);
+          --md-focus-ring-color: var(--link-color);
+          --md-outlined-button-container-height: 40px;
+          --md-filled-button-container-height: 40px;
+          --md-outlined-button-outline-color: var(--border-color);
+          --md-outlined-button-label-text-color: var(--link-color);
+          --md-filled-button-container-color: var(--primary-button-background-color);
+          --md-filled-button-label-text-color: var(--primary-button-text-color);
+          --md-outlined-button-container-shape: 6px;
+          --md-filled-button-container-shape: 6px;
+          --md-sys-typescale-label-large-font: var(--font-family);
+        }
+        .account-state-footer gr-icon {
+          --gr-icon-size: 18px;
+        }
+        @media only screen and (max-width: 53em) {
+          #dump-account-state {
+            width: calc(100% - 24px);
+            max-width: calc(100% - 24px);
+            max-height: calc(100% - 24px);
+            border-radius: 12px;
+          }
+          .account-state-panel {
+            height: min(42rem, calc(100vh - 26px));
+            height: min(42rem, calc(100dvh - 26px));
+          }
+          .account-state-header,
+          .account-state-body,
+          .account-state-footer {
+            padding: max(16px, var(--spacing-l));
+          }
+          .account-state-copy-message {
+            flex-basis: 100%;
+          }
+          .account-state-copy-message:empty {
+            display: none;
+          }
+          .account-state-footer md-outlined-button {
+            --md-outlined-button-container-height: 44px;
+          }
+          .account-state-footer md-filled-button {
+            --md-filled-button-container-height: 44px;
+          }
+        }
+        #confirm-account-deletion {
+          box-sizing: border-box;
+          max-width: calc(100vw - 32px);
+          max-height: calc(100vh - 32px);
+          max-height: calc(100dvh - 32px);
+          padding: 0;
+          border: 1px solid var(--border-color);
+          border-radius: 16px;
+          overflow: hidden;
+          background: var(--background-color-primary);
+          color: var(--primary-text-color);
+          --md-sys-color-primary: var(--link-color);
+          --md-focus-ring-color: var(--link-color);
+        }
+        #confirm-account-deletion[open] {
+          display: flex;
+          flex-direction: column;
+        }
+        .dialogHeader {
+          flex: none;
+          padding: var(--spacing-xl);
+          background: var(--settings-card-header-background, var(--background-color-tertiary));
+          border-bottom: 1px solid var(--border-color);
+        }
+        .dialogHeader h2 {
+          font-family: var(--header-font-family);
+          font-size: var(--font-size-h2);
+          font-weight: var(--font-weight-bold);
+          line-height: 1.3;
+          margin: 0;
+          overflow-wrap: anywhere;
+        }
+        .dialogHeader p {
+          color: var(--deemphasized-text-color);
+          margin: var(--spacing-s) 0 0;
+          overflow-wrap: anywhere;
+        }
+        .dialogBody {
+          flex: 1 1 auto;
+          min-height: 0;
+          min-width: 0;
+          padding: var(--spacing-xl);
+          overflow: auto;
+          overflow-wrap: anywhere;
+        }
+        .dialogActions {
+          flex: none;
+          display: flex;
+          flex-wrap: wrap;
+          justify-content: flex-end;
+          align-items: center;
+          gap: var(--spacing-m);
+          padding: var(--spacing-l) var(--spacing-xl);
+          border-top: 1px solid var(--border-color);
+        }
+        .dialogActions md-filled-button,
+        .dialogActions md-outlined-button {
+          max-width: 100%;
+          --md-filled-button-container-height: 40px;
+          --md-outlined-button-container-height: 40px;
+
+          --md-filled-button-container-shape: 6px;
+          --md-outlined-button-container-shape: 6px;
+
+          --md-filled-button-container-color: var(--primary-button-background-color);
+          --md-filled-button-label-text-color: var(--primary-button-text-color);
+          --md-outlined-button-outline-color: var(--border-color);
+          --md-outlined-button-label-text-color: var(--link-color);
+
+          --md-sys-typescale-label-large-font: var(--font-family);
+        }
+        .dialogActions .destructiveAction {
+          --md-sys-color-primary: var(--error-text-color);
+          --md-focus-ring-color: var(--error-text-color);
+          --md-outlined-button-outline-color: var(--error-text-color);
+          --md-outlined-button-label-text-color: var(--error-text-color);
+          --md-outlined-button-hover-label-text-color: var(--error-text-color);
+          --md-outlined-button-focus-label-text-color: var(--error-text-color);
+          --md-outlined-button-pressed-label-text-color: var(--error-text-color);
+          --md-outlined-button-hover-state-layer-color: var(--error-text-color);
+          --md-outlined-button-pressed-state-layer-color: var(--error-text-color);
+        }
+        @media (max-width: 53em) {
+          #confirm-account-deletion {
+            max-width: calc(100vw - 24px);
+            max-height: calc(100vh - 24px);
+            max-height: calc(100dvh - 24px);
+            border-radius: 12px;
+          }
+          .dialogHeader,
+          .dialogBody,
+          .dialogActions {
+            padding: max(16px, var(--spacing-l));
+          }
+          .dialogActions md-filled-button,
+          .dialogActions md-outlined-button {
+            --md-filled-button-container-height: 44px;
+            --md-outlined-button-container-height: 44px;
+          }
+          .confirmationDialog .dialogActions > * {
+            flex: 1 1 100px;
+          }
+        }
+        #confirm-account-deletion {
+          width: 28rem;
+        }
+        #delete-account-warning {
+          margin: 0;
+          padding-inline-start: 1.25em;
+          list-style: disc outside;
+          line-height: 1.5;
+        }
+        #delete-account-warning > li {
+          display: list-item;
+          list-style-type: disc;
+          list-style-position: outside;
+        }
+        #delete-account-warning > li + li {
+          margin-top: var(--spacing-s);
         }
 
         /* Settings layout and responsive navigation. */
         :host {
           display: block;
           background: var(--background-color-secondary);
-          --settings-content-width: 64em;
+          --settings-content-width: 80rem;
           --settings-gutter: var(--spacing-xl);
+          --settings-card-header-background: var(--background-color-tertiary);
+        }
+        @supports (color: color-mix(in srgb, black, white)) {
+          :host {
+            /* Give section headings a subtle cool-grey tint in both themes. */
+            --settings-card-header-background: color-mix(
+              in srgb,
+              var(--background-color-tertiary) 75%,
+              var(--section-header-background-color)
+            );
+          }
         }
         .settings-layout {
           display: grid;
-          grid-template-columns:
-            14em minmax(var(--settings-gutter), 1fr)
+          grid-template-columns: 14em minmax(var(--settings-gutter), 1fr)
             minmax(0, var(--settings-content-width))
             minmax(var(--settings-gutter), 1fr);
-          grid-template-areas:
-            'nav . heading .'
+          grid-template-areas: 'nav . heading .'
             'nav . content .';
           grid-template-rows: auto 1fr;
           min-height: calc(100vh - var(--main-header-height, 0px));
@@ -389,20 +674,23 @@ export class GrSettingsView extends LitElement {
              A viewport-height sticky item would slide under the header at
              the end of the page. Only long navigation lists need scrolling. */
           --settings-footer-space: calc(
-            var(--main-footer-height, 36px) + var(--spacing-xxl) + 2 *
-              var(--spacing-m) + 1px
+            var(--main-footer-height, 36px) + var(--spacing-xxl) +
+            2 * var(--spacing-m) + 1px
           );
           max-height: calc(
-            100vh - var(--main-header-height, 0px) -
-              var(--settings-footer-space)
+            100vh - var(--main-header-height, 0px) - var(--settings-footer-space)
           );
           max-height: calc(
-            100dvh - var(--main-header-height, 0px) -
-              var(--settings-footer-space)
+            100dvh - var(--main-header-height, 0px) - var(--settings-footer-space)
           );
           box-sizing: border-box;
           overflow-y: auto;
           padding: var(--spacing-l) var(--spacing-s);
+        }
+        .navigation-heading {
+          margin: 0 var(--spacing-l) var(--spacing-l);
+          font-size: var(--font-size-h2);
+          font-weight: var(--font-weight-bold);
         }
         .settings-navigation ul {
           list-style: none;
@@ -442,12 +730,10 @@ export class GrSettingsView extends LitElement {
             --settings-jump-height: 84px;
           }
           .settings-layout {
-            grid-template-columns:
-              minmax(var(--settings-gutter), 1fr)
+            grid-template-columns: minmax(var(--settings-gutter), 1fr)
               minmax(0, var(--settings-content-width))
               minmax(var(--settings-gutter), 1fr);
-            grid-template-areas:
-              '. heading .'
+            grid-template-areas: '. heading .'
               'nav nav nav'
               '. content .';
             grid-template-rows: auto auto 1fr;
@@ -489,14 +775,141 @@ export class GrSettingsView extends LitElement {
             --md-outlined-field-bottom-space: 10px;
             --md-outlined-select-text-field-container-shape: 6px;
             --md-outlined-select-text-field-input-text-font: var(--font-family);
-            --md-outlined-select-text-field-input-text-size: var(
-              --font-size-normal
-            );
+            --md-outlined-select-text-field-input-text-size: var(--font-size-normal);
             --md-outlined-select-text-field-input-text-line-height: 24px;
             --md-outlined-select-text-field-outline-color: var(--border-color);
           }
+          .navigation-heading,
           #sectionLinks {
             display: none;
+          }
+        }
+
+        /* Settings cards and section actions. */
+        .main .settings-card,
+        .main > gr-preferences,
+        .main > gr-menu-editor,
+        .main > gr-change-table-editor {
+          display: block;
+          box-sizing: border-box;
+          min-width: 0;
+          margin: 0 0 var(--spacing-l);
+          --settings-card-padding: var(--spacing-xl);
+          padding: var(--settings-card-padding);
+          border: 1px solid var(--border-color);
+          border-radius: 12px;
+          background: var(--background-color-primary);
+          box-shadow: 0 1px 2px rgb(0 0 0 / 8%);
+        }
+        .main > .settings-card:last-of-type {
+          margin-bottom: 0;
+        }
+        .main .settings-card {
+          align-items: stretch;
+          min-height: 0;
+        }
+        .main .settings-card > h2 {
+          margin: calc(-1 * var(--settings-card-padding));
+          margin-bottom: var(--spacing-l);
+          padding: var(--spacing-m) var(--settings-card-padding);
+          border-radius: 11px 11px 0 0;
+          background: var(--settings-card-header-background);
+          font-size: 1.375rem;
+          line-height: 1.3;
+          font-weight: var(--font-weight-bold);
+        }
+        .settings-description {
+          color: var(--deemphasized-text-color);
+          margin: 0 0 var(--spacing-l);
+          overflow-wrap: anywhere;
+        }
+        .settings-card fieldset {
+          min-inline-size: 0;
+          border: 0;
+          margin: 0;
+          padding: 0;
+        }
+        .settings-card #newEmail {
+          margin-top: var(--spacing-l);
+        }
+        .settings-card > gr-ssh-editor,
+        .settings-card > gr-gpg-editor,
+        .settings-card fieldset > :not(dialog) {
+          max-width: 100%;
+        }
+        .settings-actions {
+          display: flex;
+          flex-wrap: wrap;
+          align-items: center;
+          gap: var(--spacing-m);
+          border-top: 1px solid var(--border-color);
+          padding-top: var(--spacing-m);
+          margin-top: var(--spacing-l);
+        }
+        .settings-actions gr-button {
+          margin: 0;
+        }
+        .profile-actions md-filled-button,
+        .profile-actions md-outlined-button {
+          flex: 0 0 auto;
+          max-width: 100%;
+          --md-filled-button-leading-space: 16px;
+          --md-filled-button-trailing-space: 16px;
+          --md-outlined-button-leading-space: 12px;
+          --md-outlined-button-trailing-space: 12px;
+          --md-filled-button-container-shape: 6px;
+          --md-outlined-button-container-shape: 6px;
+          --md-filled-button-container-color: var(--primary-button-background-color);
+          --md-filled-button-label-text-color: var(--primary-button-text-color);
+          --md-outlined-button-outline-color: var(--link-color);
+          --md-outlined-button-label-text-color: var(--link-color);
+          --md-sys-color-primary: var(--link-color);
+          --md-sys-typescale-label-large-font: var(--font-family);
+        }
+        .profile-actions .delete-account {
+          margin-inline-start: auto;
+          --md-outlined-button-outline-color: transparent;
+          --md-outlined-button-label-text-color: var(--error-text-color);
+          --md-sys-color-primary: var(--error-text-color);
+        }
+        @media only screen and (max-width: 53em) {
+          .main .settings-card,
+          .main > gr-preferences,
+          .main > gr-menu-editor,
+          .main > gr-change-table-editor {
+            --settings-card-padding: max(16px, var(--spacing-xl));
+          }
+          .settings-actions {
+            align-items: stretch;
+            flex-direction: column;
+            gap: var(--spacing-s);
+          }
+          .profile-actions {
+            flex-direction: row;
+            align-items: center;
+            justify-content: flex-start;
+            gap: var(--spacing-m);
+          }
+          .profile-actions .delete-account {
+            margin-inline-start: 0;
+          }
+          .profile-actions md-filled-button,
+          .profile-actions md-outlined-button {
+            width: auto;
+            margin-inline-end: 0;
+            --md-filled-button-container-height: 40px;
+            --md-outlined-button-container-height: 40px;
+          }
+          .settings-card #newEmail section:not([hidden]) {
+            display: flex;
+            flex-direction: column;
+            align-items: stretch;
+            gap: var(--spacing-xs);
+          }
+          .settings-card #newEmail .title,
+          .settings-card #newEmail .value,
+          .settings-card #newEmail .newEmailInput {
+            width: 100%;
           }
         }
       `,
@@ -516,14 +929,15 @@ export class GrSettingsView extends LitElement {
           ${this.renderDiffPreferencesSection()}
           ${this.renderEditPreferencesSection()}
           <gr-menu-editor id="Menu"></gr-menu-editor>
-          <gr-change-table-editor
-            id="ChangeTableColumns"
-          ></gr-change-table-editor>
+          <gr-change-table-editor id="ChangeTableColumns"></gr-change-table-editor>
           ${this.renderNotificationsSection()}
           ${this.renderEmailAddressesSection()}
-          ${this.renderHttpCredentialsSection()} ${this.renderSshKeysSection()}
-          ${this.renderGpgKeysSection()} ${this.renderGroupsSection()}
-          ${this.renderIdentitiesSection()} ${this.renderAgreementsSection()}
+          ${this.renderHttpCredentialsSection()}
+          ${this.renderSshKeysSection()}
+          ${this.renderGpgKeysSection()}
+          ${this.renderGroupsSection()}
+          ${this.renderIdentitiesSection()}
+          ${this.renderAgreementsSection()}
           <gr-endpoint-decorator name="settings-screen"></gr-endpoint-decorator>
         </div>
       </div>
@@ -534,6 +948,7 @@ export class GrSettingsView extends LitElement {
     const sections = this.getNavigationSections();
     return html`
       <nav class="settings-navigation" aria-label="Settings sections">
+        <div class="navigation-heading">Settings</div>
         <span class="section-select-label" aria-hidden="true">
           Jump to section
         </span>
@@ -543,31 +958,24 @@ export class GrSettingsView extends LitElement {
           .value=${live(this.activeSection)}
           @change=${this.handleSectionSelect}
         >
-          ${sections.map(
-            section => html`
-              <md-select-option value=${section.id}>
-                <div slot="headline">${section.title}</div>
-              </md-select-option>
-            `
-          )}
+          ${sections.map(section => html`
+            <md-select-option
+              value=${section.id}
+            >
+              <div slot="headline">${section.title}</div>
+            </md-select-option>
+          `)}
         </md-outlined-select>
         <ul id="sectionLinks" @click=${this.handleSectionClick}>
-          ${this.getSections().map(
-            section => html`
-              <li>
-                <a
-                  href=${`#${section.id}`}
-                  aria-current=${section.id === this.activeSection
-                    ? 'location'
-                    : nothing}
-                  >${section.title}</a
-                >
-              </li>
-            `
-          )}
-          <gr-endpoint-decorator
-            name="settings-menu-item"
-          ></gr-endpoint-decorator>
+          ${this.getSections().map(section => html`
+            <li>
+              <a
+                href=${`#${section.id}`}
+                aria-current=${section.id === this.activeSection ? 'location' : nothing}
+              >${section.title}</a>
+            </li>
+          `)}
+          <gr-endpoint-decorator name="settings-menu-item"></gr-endpoint-decorator>
         </ul>
       </nav>
     `;
@@ -575,231 +983,231 @@ export class GrSettingsView extends LitElement {
 
   private renderProfileSection() {
     return html`
-      <h2
-        id="Profile"
-        class=${this.computeHeaderClass(this.accountInfoChanged)}
-      >
-        Profile${this.renderUnsavedMarker(this.accountInfoChanged)}
-      </h2>
-      <fieldset id="profile">
-        <gr-account-info
-          id="accountInfo"
-          ?hasUnsavedChanges=${this.accountInfoChanged}
-          @unsaved-changes-changed=${(e: ValueChangedEvent<boolean>) => {
-            this.accountInfoChanged = e.detail.value;
-          }}
-          @account-detail-update=${() => {
-            fire(this, 'account-detail-update', {});
-          }}
-        ></gr-account-info>
-        <gr-button
-          @click=${() => {
-            this.accountInfo.save();
-          }}
-          ?disabled=${!this.accountInfoChanged}
-          >Save Changes</gr-button
-        >
-        ${when(
-          this.deleteAccountEnabled(),
-          () => html`
-            <gr-button
-              class="account-button"
+      <section class="settings-card" aria-labelledby="Profile">
+        <h2
+          id="Profile"
+          class=${this.computeHeaderClass(this.accountInfoChanged)}
+        >Profile${this.renderUnsavedMarker(this.accountInfoChanged)}</h2>
+        <p class="settings-description">
+          Your public profile information shown to other users in the code review.
+        </p>
+        <fieldset id="profile">
+          <gr-account-info
+            id="accountInfo"
+            ?hasUnsavedChanges=${this.accountInfoChanged}
+            @unsaved-changes-changed=${(e: ValueChangedEvent<boolean>) => {
+              this.accountInfoChanged = e.detail.value;
+            }}
+            @account-detail-update=${() => {
+              fire(this, 'account-detail-update', {});
+            }}
+          ></gr-account-info>
+          <div class="settings-actions profile-actions">
+            <md-filled-button
               @click=${() => {
-                this.confirmDeleteAccount();
+                this.accountInfo.save();
               }}
-              >Delete Account</gr-button
-            >
-          `
-        )}
-        <gr-button
-          class="account-button"
-          @click=${() => {
-            this.dumpAccountState();
-          }}
-          >Dump Account State</gr-button
-        >
-        ${when(
-          this.deleteAccountEnabled(),
-          () => html`
-            <dialog id="confirm-account-deletion">
-              <gr-dialog
-                @cancel=${() => this.deleteAccountConfirmationDialog?.close()}
-                @confirm=${() => this.deleteAccount()}
-                .loading=${this.isDeletingAccount}
-                .loadingLabel=${'Deleting account'}
-                .confirmLabel=${'Delete account'}
+              ?disabled=${!this.accountInfoChanged}
+            >Save Changes</md-filled-button>
+            <md-outlined-button
+              id="dump-account-state-button"
+              ?disabled=${this.accountStateLoading}
+              @click=${this.dumpAccountState}
+            >${this.accountStateLoading ? 'Loading…' : 'Dump Account State'}</md-outlined-button>
+          ${when(
+            this.deleteAccountEnabled(),
+            () => html`
+              <md-outlined-button
+                class="delete-account"
+                @click=${() => {
+                  this.confirmDeleteAccount();
+                }}
+              >Delete Account</md-outlined-button>
+            `
+          )}
+          </div>
+          ${when(
+            this.deleteAccountEnabled(),
+            () => html`
+              <dialog
+                id="confirm-account-deletion"
+                class="confirmationDialog"
+                aria-labelledby="delete-account-title"
+                aria-describedby="delete-account-description"
+                @cancel=${(event: Event) => {
+                  if (this.isDeletingAccount) event.preventDefault();
+                }}
               >
-                <div class="confirm-account-deletion-header" slot="header">
-                  Are you sure you wish to delete your account?
-                </div>
-                <div class="confirm-account-deletion-main" slot="main">
-                  <ul>
+                <header class="dialogHeader">
+                  <h2 id="delete-account-title">Delete account?</h2>
+                </header>
+                <div class="dialogBody" id="delete-account-description">
+                  <ul id="delete-account-warning">
                     <li>Deleting your account is not reversible.</li>
                     <li>Deleting your account will not delete your changes.</li>
                   </ul>
                 </div>
-              </gr-dialog>
-            </dialog>
-          `
-        )}
-        <dialog id="dump-account-state">
-          <gr-dialog
-            cancel-label=""
-            @confirm=${() => this.dumpAccountStateConfirmationDialog?.close()}
-            confirm-label="OK"
-            confirm-on-enter=""
-          >
-            <div slot="header">Account State:</div>
-            <div slot="main">
-              <textarea
-                class="account-state-output"
-                readonly
-                .value=${this.accountState ?? ''}
-              ></textarea>
-              <p class="account-state-note">${ACCOUNT_STATE_WARNING}</p>
-            </div>
-          </gr-dialog>
-        </dialog>
-      </fieldset>
+                <footer class="dialogActions">
+                  <md-outlined-button
+                    id="cancel-account-deletion"
+                    autofocus
+                    ?disabled=${this.isDeletingAccount}
+                    @click=${() => this.deleteAccountConfirmationDialog?.close()}
+                  >Cancel</md-outlined-button>
+                  <md-outlined-button
+                    id="delete-account-confirm"
+                    class="destructiveAction"
+                    ?disabled=${this.isDeletingAccount}
+                    @click=${() => this.deleteAccount()}
+                  >
+                    <gr-icon icon="delete" slot="icon" aria-hidden="true"></gr-icon>
+                    ${this.isDeletingAccount ? 'Deleting account…' : 'Delete account'}
+                  </md-outlined-button>
+                </footer>
+              </dialog>
+            `
+          )}
+          ${this.renderAccountStateDialog()}
+        </fieldset>
+      </section>
     `;
   }
 
   private renderDiffPreferencesSection() {
     return html`
-      <h2
-        id="DiffPreferences"
-        class=${this.computeHeaderClass(this.diffPrefsChanged)}
-      >
-        Diff Preferences${this.renderUnsavedMarker(this.diffPrefsChanged)}
-      </h2>
-      <fieldset id="diffPreferences">
-        <gr-diff-preferences
-          id="diffPrefs"
-          @has-unsaved-changes-changed=${(e: ValueChangedEvent<boolean>) => {
-            this.diffPrefsChanged = e.detail.value;
-          }}
-        ></gr-diff-preferences>
-        <gr-button
-          id="saveDiffPrefs"
-          @click=${() => {
-            this.diffPrefs.save();
-          }}
-          ?disabled=${!this.diffPrefsChanged}
-          >Save Changes</gr-button
-        >
-      </fieldset>
+      <section class="settings-card" aria-labelledby="DiffPreferences">
+        <h2
+          id="DiffPreferences"
+          class=${this.computeHeaderClass(this.diffPrefsChanged)}
+        >Diff Preferences${this.renderUnsavedMarker(this.diffPrefsChanged)}</h2>
+        <p class="settings-description">Choose how changes are displayed in the diff view.</p>
+        <fieldset id="diffPreferences">
+          <gr-diff-preferences
+            id="diffPrefs"
+            @has-unsaved-changes-changed=${(e: ValueChangedEvent<boolean>) => {
+              this.diffPrefsChanged = e.detail.value;
+            }}
+          ></gr-diff-preferences>
+          <gr-button
+            id="saveDiffPrefs"
+            @click=${() => {
+              this.diffPrefs.save();
+            }}
+            ?disabled=${!this.diffPrefsChanged}
+          >Save Changes</gr-button>
+        </fieldset>
+      </section>
     `;
   }
 
   private renderEditPreferencesSection() {
     return html`
-      <h2
-        id="EditPreferences"
-        class=${this.computeHeaderClass(this.editPrefsChanged)}
-      >
-        Edit Preferences${this.renderUnsavedMarker(this.editPrefsChanged)}
-      </h2>
-      <fieldset id="editPreferences">
-        <gr-edit-preferences
-          id="editPrefs"
-          @has-unsaved-changes-changed=${(e: ValueChangedEvent<boolean>) => {
-            this.editPrefsChanged = e.detail.value;
-          }}
-        ></gr-edit-preferences>
-        <gr-button
-          id="saveEditPrefs"
-          @click=${() => {
-            this.editPrefs.save();
-          }}
-          ?disabled=${!this.editPrefsChanged}
-          >Save Changes</gr-button
-        >
-      </fieldset>
+      <section class="settings-card" aria-labelledby="EditPreferences">
+        <h2
+          id="EditPreferences"
+          class=${this.computeHeaderClass(this.editPrefsChanged)}
+        >Edit Preferences${this.renderUnsavedMarker(this.editPrefsChanged)}</h2>
+        <p class="settings-description">Configure the integrated code editor.</p>
+        <fieldset id="editPreferences">
+          <gr-edit-preferences
+            id="editPrefs"
+            @has-unsaved-changes-changed=${(e: ValueChangedEvent<boolean>) => {
+              this.editPrefsChanged = e.detail.value;
+            }}
+          ></gr-edit-preferences>
+          <gr-button
+            id="saveEditPrefs"
+            @click=${() => {
+              this.editPrefs.save();
+            }}
+            ?disabled=${!this.editPrefsChanged}
+          >Save Changes</gr-button>
+        </fieldset>
+      </section>
     `;
   }
 
   private renderNotificationsSection() {
     return html`
-      <h2
-        id="Notifications"
-        class=${this.computeHeaderClass(this.watchedProjectsChanged)}
-      >
-        Notifications${this.renderUnsavedMarker(this.watchedProjectsChanged)}
-      </h2>
-      <fieldset id="watchedProjects">
-        <gr-watched-projects-editor
-          @has-unsaved-changes-changed=${(e: ValueChangedEvent<boolean>) => {
-            this.watchedProjectsChanged = e.detail.value;
-          }}
-          id="watchedProjectsEditor"
-        ></gr-watched-projects-editor>
-        <gr-button
-          @click=${() => {
-            this.watchedProjectsEditor.save();
-          }}
-          ?disabled=${!this.watchedProjectsChanged}
-          id="_handleSaveWatchedProjects"
-          >Save Changes</gr-button
-        >
-      </fieldset>
+      <section class="settings-card" aria-labelledby="Notifications">
+        <h2
+          id="Notifications"
+          class=${this.computeHeaderClass(this.watchedProjectsChanged)}
+        >Notifications${this.renderUnsavedMarker(this.watchedProjectsChanged)}</h2>
+        <p class="settings-description">Choose which repositories and events send email notifications.</p>
+        <fieldset id="watchedProjects">
+          <gr-watched-projects-editor
+            @has-unsaved-changes-changed=${(e: ValueChangedEvent<boolean>) => {
+              this.watchedProjectsChanged = e.detail.value;
+            }}
+            id="watchedProjectsEditor"
+          ></gr-watched-projects-editor>
+          <gr-button
+            @click=${() => {
+              this.watchedProjectsEditor.save();
+            }}
+            ?disabled=${!this.watchedProjectsChanged}
+            id="_handleSaveWatchedProjects"
+          >Save Changes</gr-button>
+        </fieldset>
+      </section>
     `;
   }
 
   private renderEmailAddressesSection() {
     return html`
-      <h2
-        id="EmailAddresses"
-        class=${this.computeHeaderClass(this.emailsChanged)}
-      >
-        Email Addresses${this.renderUnsavedMarker(this.emailsChanged)}
-      </h2>
-      <fieldset id="email">
-        <gr-email-editor
-          id="emailEditor"
-          @has-unsaved-changes-changed=${(e: ValueChangedEvent<boolean>) => {
-            this.emailsChanged = e.detail.value;
-          }}
-        ></gr-email-editor>
-        <gr-button
-          @click=${async () => {
-            await this.emailEditor.save();
-          }}
-          ?disabled=${!this.emailsChanged}
-          >Save Changes</gr-button
-        >
-      </fieldset>
-      <fieldset id="newEmail">
-        <section>
-          <span class="title">New email address</span>
-          <span class="value">
-            <md-outlined-text-field
-              class="newEmailInput showBlueFocusBorder"
-              placeholder="email@example.com"
-              ?disabled=${this.addingEmail}
-              .value=${this.newEmail ?? ''}
-              @input=${(e: InputEvent) => {
-                const target = e.target as HTMLInputElement;
-                this.newEmail = target.value;
-              }}
-              @keydown=${this.handleNewEmailKeydown}
-            ></md-outlined-text-field>
-          </span>
-        </section>
-        <section
-          id="verificationSentMessage"
-          ?hidden=${!this.lastSentVerificationEmail}
-        >
-          <p>
-            A verification email was sent to
-            <em>${this.lastSentVerificationEmail}</em>. Please check your inbox.
-          </p>
-        </section>
-        <gr-button
-          ?disabled=${!this.computeAddEmailButtonEnabled()}
-          @click=${this.handleAddEmailButton}
-          >Send Verification</gr-button
-        >
-      </fieldset>
+      <section class="settings-card" aria-labelledby="EmailAddresses">
+        <h2
+          id="EmailAddresses"
+          class=${this.computeHeaderClass(this.emailsChanged)}
+        >Email Addresses${this.renderUnsavedMarker(this.emailsChanged)}</h2>
+        <p class="settings-description">Manage the email addresses associated with your account.</p>
+        <fieldset id="email">
+          <gr-email-editor
+            id="emailEditor"
+            @has-unsaved-changes-changed=${(e: ValueChangedEvent<boolean>) => {
+              this.emailsChanged = e.detail.value;
+            }}
+          ></gr-email-editor>
+          <gr-button
+            @click=${async () => {
+              await this.emailEditor.save();
+            }}
+            ?disabled=${!this.emailsChanged}
+          >Save Changes</gr-button>
+        </fieldset>
+        <fieldset id="newEmail">
+          <section>
+            <span class="title">New email address</span>
+            <span class="value">
+              <md-outlined-text-field
+                class="newEmailInput showBlueFocusBorder"
+                placeholder="email@example.com"
+                ?disabled=${this.addingEmail}
+                .value=${this.newEmail ?? ''}
+                @input=${(e: InputEvent) => {
+                  const target = e.target as HTMLInputElement;
+                  this.newEmail = target.value;
+                }}
+                @keydown=${this.handleNewEmailKeydown}
+              ></md-outlined-text-field>
+            </span>
+          </section>
+          <section
+            id="verificationSentMessage"
+            ?hidden=${!this.lastSentVerificationEmail}
+          >
+            <p>
+              A verification email was sent to
+              <em>${this.lastSentVerificationEmail}</em>. Please check your inbox.
+            </p>
+          </section>
+          <gr-button
+            ?disabled=${!this.computeAddEmailButtonEnabled()}
+            @click=${this.handleAddEmailButton}
+          >Send Verification</gr-button>
+        </fieldset>
+      </section>
     `;
   }
 
@@ -807,10 +1215,11 @@ export class GrSettingsView extends LitElement {
     return when(
       this.showHttpAuth(),
       () => html`
-        <div>
+        <section class="settings-card" aria-labelledby="HTTPCredentials">
           <h2 id="HTTPCredentials">HTTP Credentials</h2>
+          <p class="settings-description">Create and manage HTTP access tokens.</p>
           <fieldset><gr-auth-token id="authToken"></gr-auth-token></fieldset>
-        </div>
+        </section>
       `
     );
   }
@@ -819,16 +1228,20 @@ export class GrSettingsView extends LitElement {
     return when(
       this.serverConfig?.sshd,
       () => html`
-        <h2 id="SSHKeys" class=${this.computeHeaderClass(this.keysChanged)}>
-          SSH keys${this.renderUnsavedMarker(this.keysChanged)}
-        </h2>
-        <gr-ssh-editor
-          id="sshEditor"
-          ?hasUnsavedChanges=${this.keysChanged}
-          @has-unsaved-changes-changed=${(e: ValueChangedEvent<boolean>) => {
-            this.keysChanged = e.detail.value;
-          }}
-        ></gr-ssh-editor>
+        <section class="settings-card" aria-labelledby="SSHKeys">
+          <h2
+            id="SSHKeys"
+            class=${this.computeHeaderClass(this.keysChanged)}
+          >SSH keys${this.renderUnsavedMarker(this.keysChanged)}</h2>
+          <p class="settings-description">Manage your SSH public keys.</p>
+          <gr-ssh-editor
+            id="sshEditor"
+            ?hasUnsavedChanges=${this.keysChanged}
+            @has-unsaved-changes-changed=${(e: ValueChangedEvent<boolean>) => {
+              this.keysChanged = e.detail.value;
+            }}
+          ></gr-ssh-editor>
+        </section>
       `
     );
   }
@@ -837,13 +1250,12 @@ export class GrSettingsView extends LitElement {
     return when(
       this.serverConfig?.gerrit?.edit_gpg_keys,
       () => html`
-        <div>
+        <section class="settings-card" aria-labelledby="GPGKeys">
           <h2
             id="GPGKeys"
             class=${this.computeHeaderClass(this.gpgKeysChanged)}
-          >
-            GPG keys${this.renderUnsavedMarker(this.gpgKeysChanged)}
-          </h2>
+          >GPG keys${this.renderUnsavedMarker(this.gpgKeysChanged)}</h2>
+          <p class="settings-description">Manage your GPG public keys for signed commits.</p>
           <gr-gpg-editor
             id="gpgEditor"
             ?hasUnsavedChanges=${this.gpgKeysChanged}
@@ -851,27 +1263,31 @@ export class GrSettingsView extends LitElement {
               this.gpgKeysChanged = e.detail.value;
             }}
           ></gr-gpg-editor>
-        </div>
+        </section>
       `
     );
   }
 
   private renderGroupsSection() {
     return html`
-      <h2 id="Groups">Groups</h2>
-      <fieldset><gr-group-list id="groupList"></gr-group-list></fieldset>
+      <section class="settings-card" aria-labelledby="Groups">
+        <h2 id="Groups">Groups</h2>
+        <p class="settings-description">Groups that you are a member of.</p>
+        <fieldset><gr-group-list id="groupList"></gr-group-list></fieldset>
+      </section>
     `;
   }
 
   private renderIdentitiesSection() {
     return html`
-      <h2 id="Identities">Identities</h2>
-      <fieldset>
-        <gr-identities
+      <section class="settings-card" aria-labelledby="Identities">
+        <h2 id="Identities">Identities</h2>
+        <p class="settings-description">External identities associated with your account.</p>
+        <fieldset><gr-identities
           id="identities"
           .serverConfig=${this.serverConfig}
-        ></gr-identities>
-      </fieldset>
+        ></gr-identities></fieldset>
+      </section>
     `;
   }
 
@@ -879,23 +1295,18 @@ export class GrSettingsView extends LitElement {
     return when(
       this.serverConfig?.auth.use_contributor_agreements,
       () => html`
-        <h2 id="Agreements">Agreements</h2>
-        <fieldset>
-          <gr-agreements-list id="agreementsList"></gr-agreements-list>
-        </fieldset>
+        <section class="settings-card" aria-labelledby="Agreements">
+          <h2 id="Agreements">Agreements</h2>
+          <p class="settings-description">Manage contributor agreements.</p>
+          <fieldset><gr-agreements-list id="agreementsList"></gr-agreements-list></fieldset>
+        </section>
       `
     );
   }
 
   private renderUnsavedMarker(changed: boolean) {
     return changed
-      ? html`<span
-          class="unsaved-marker"
-          role="img"
-          aria-label="Unsaved changes"
-        >
-          *</span
-        >`
+      ? html`<span class="unsaved-marker" role="img" aria-label="Unsaved changes"> *</span>`
       : nothing;
   }
 
@@ -958,9 +1369,9 @@ export class GrSettingsView extends LitElement {
     ) {
       return;
     }
-    const link = event
-      .composedPath()
-      .find(node => node instanceof HTMLAnchorElement);
+    const link = event.composedPath().find(
+      node => node instanceof HTMLAnchorElement
+    );
     if (!(link instanceof HTMLAnchorElement)) return;
     const id = this.sectionId(link.getAttribute('href') ?? '');
     if (!id) return;
@@ -1001,12 +1412,12 @@ export class GrSettingsView extends LitElement {
         this.shadowRoot?.querySelectorAll<HTMLElement & {anchor?: string}>(
           'gr-endpoint-decorator[name="settings-screen"] gr-settings-item'
         ) ?? []
-      ).find(item => item.anchor === id || item.getAttribute('anchor') === id);
+      ).find(
+        item => item.anchor === id || item.getAttribute('anchor') === id
+      );
     // Later settings cards use the heading as their accessible label.
     // Scroll to the card's top rather than cutting off its border.
-    return (
-      target?.closest<HTMLElement>('.settings-card') ?? target ?? undefined
-    );
+    return target?.closest<HTMLElement>('.settings-card') ?? target ?? undefined;
   }
 
   private scrollToSection(id: string) {
@@ -1113,7 +1524,7 @@ export class GrSettingsView extends LitElement {
     return Array.from(
       this.shadowRoot?.querySelectorAll<HTMLElement>(
         'gr-endpoint-decorator[name="settings-menu-item"] a[href], ' +
-          'gr-endpoint-decorator[name="settings-menu-item"] gr-settings-menu-item[href]'
+        'gr-endpoint-decorator[name="settings-menu-item"] gr-settings-menu-item[href]'
       ) ?? []
     );
   }
@@ -1142,11 +1553,9 @@ export class GrSettingsView extends LitElement {
     for (const link of this.pluginLinks()) {
       link.removeAttribute('data-section-option');
       const id = this.sectionId(link.getAttribute('href') ?? '');
-      const title = (
-        link.localName === 'gr-settings-menu-item'
-          ? link.title
-          : link.textContent
-      )?.trim();
+      const title = (link.localName === 'gr-settings-menu-item'
+        ? link.title
+        : link.textContent)?.trim();
       if (!id || !title) continue;
       if (this.getSections().some(section => section.id === id)) continue;
       if (sections.some(section => section.id === id)) continue;
@@ -1221,24 +1630,148 @@ export class GrSettingsView extends LitElement {
   }
 
   private async deleteAccount() {
+    if (this.isDeletingAccount) return;
     this.isDeletingAccount = true;
-    await this.accountInfo.delete();
-    this.isDeletingAccount = false;
-    this.deleteAccountConfirmationDialog?.close();
-    this.getNavigation().setUrl(rootUrl());
+    try {
+      const response = await this.accountInfo.delete();
+      if (!response.ok) {
+        fireAlert(this, 'Unable to delete account.');
+        return;
+      }
+      this.deleteAccountConfirmationDialog?.close();
+      this.getNavigation().setUrl(rootUrl());
+    } catch {
+      fireAlert(this, 'Unable to delete account.');
+    } finally {
+      this.isDeletingAccount = false;
+    }
+  }
+
+  private renderAccountStateDialog() {
+    return html`
+      <dialog
+        id="dump-account-state"
+        aria-labelledby="account-state-title"
+        aria-describedby="account-state-warning"
+        @close=${this.handleAccountStateClose}
+      >
+        <div class="account-state-panel">
+          <header class="account-state-header">
+            <h2 id="account-state-title">Account State</h2>
+            <p>View diagnostic information for your account.</p>
+          </header>
+          <div class="account-state-body">
+            <div class="account-state-note" id="account-state-warning">
+              <gr-icon icon="info" aria-hidden="true"></gr-icon>
+              <p>${ACCOUNT_STATE_WARNING}</p>
+            </div>
+            <div class="account-state-viewer">
+              <div class="account-state-viewer-heading">JSON · Read-only</div>
+              ${when(
+                this.accountState,
+                () => html`
+                  <textarea
+                    class="account-state-output"
+                    aria-label="Account state JSON"
+                    readonly
+                    spellcheck="false"
+                    .value=${this.accountState ?? ''}
+                  ></textarea>
+                `,
+                () => html`
+                  <p class="account-state-error" role="alert">
+                    Failed to get account state. Close this dialog and try again.
+                  </p>
+                `
+              )}
+            </div>
+          </div>
+          <footer class="account-state-footer">
+            <span
+              class="account-state-copy-message"
+              role="status"
+            >${this.accountStateCopyMessage}</span
+            >
+            <md-outlined-button
+              id="copy-account-state"
+              ?disabled=${!this.accountState}
+              @click=${this.copyAccountState}
+            >
+              <gr-icon slot="icon" icon="content_copy"></gr-icon>
+              Copy JSON
+            </md-outlined-button>
+            <md-filled-button
+              id="close-account-state"
+              autofocus
+              @click=${() => this.dumpAccountStateConfirmationDialog?.close()}
+            >Close</md-filled-button
+            >
+          </footer>
+        </div>
+      </dialog>
+    `;
   }
 
   private async dumpAccountState() {
-    await this.getAccountState();
-    this.dumpAccountStateConfirmationDialog?.showModal();
+    if (
+      this.accountStateLoading ||
+      this.dumpAccountStateConfirmationDialog?.open
+    ) {
+      return;
+    }
+    this.clearAccountState();
+    this.accountStateLoading = true;
+    try {
+      const state = await this.restApiService.getAccountState();
+      if (state) this.accountState = JSON.stringify(state, null, 2);
+    } catch {
+      // Show the error in the dialog instead of displaying stale account data.
+      this.accountState = undefined;
+    } finally {
+      this.accountStateLoading = false;
+    }
+    await this.updateComplete;
+    if (this.isConnected) this.dumpAccountStateConfirmationDialog?.showModal();
   }
 
-  private async getAccountState() {
-    const state = await this.restApiService.getAccountState();
-    if (state) {
-      this.accountState = JSON.stringify(state, null, 2);
-    } else {
-      this.accountState = 'ERROR: failed to get account state';
+  private handleAccountStateClose() {
+    this.clearAccountState();
+    this.shadowRoot
+      ?.querySelector<HTMLElement>('#dump-account-state-button')
+      ?.focus();
+  }
+
+  private clearAccountState() {
+    this.accountState = undefined;
+    this.accountStateCopyMessage = '';
+  }
+
+  private async copyAccountState() {
+    const state = this.accountState;
+    if (!state) return;
+    try {
+      await navigator.clipboard.writeText(state);
+      if (
+        this.dumpAccountStateConfirmationDialog?.open &&
+        this.accountState === state
+      ) {
+        this.accountStateCopyMessage = 'JSON copied to clipboard.';
+      }
+    } catch {
+      if (
+        !this.dumpAccountStateConfirmationDialog?.open ||
+        this.accountState !== state
+      ) {
+        return;
+      }
+      // Clipboard access may be unavailable on HTTP or denied by the browser.
+      const output = this.shadowRoot?.querySelector<HTMLTextAreaElement>(
+        '.account-state-output'
+      );
+      output?.focus();
+      output?.select();
+      this.accountStateCopyMessage =
+        'Automatic copy unavailable. Copy the selected text manually.';
     }
   }
 

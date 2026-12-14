@@ -24,7 +24,6 @@ import {GrAccountInfo} from '../gr-account-info/gr-account-info';
 import {GrWatchedProjectsEditor} from '../gr-watched-projects-editor/gr-watched-projects-editor';
 import {GrGroupList} from '../gr-group-list/gr-group-list';
 import {GrIdentities} from '../gr-identities/gr-identities';
-import {GrDiffPreferences} from '../../shared/gr-diff-preferences/gr-diff-preferences';
 import {AccountDetailInfo, ServerInfo} from '../../../types/common';
 import {GrSshEditor} from '../gr-ssh-editor/gr-ssh-editor';
 import {GrGpgEditor} from '../gr-gpg-editor/gr-gpg-editor';
@@ -110,8 +109,6 @@ export class GrSettingsView extends LitElement {
   @query('#groupList', true) groupList!: GrGroupList;
 
   @query('#identities', true) identities!: GrIdentities;
-
-  @query('#diffPrefs') diffPrefs!: GrDiffPreferences;
 
   @query('#editPrefs') editPrefs!: GrEditPreferences;
 
@@ -1447,18 +1444,11 @@ export class GrSettingsView extends LitElement {
         <fieldset id="diffPreferences">
           <gr-diff-preferences
             id="diffPrefs"
+            settings-page
             @has-unsaved-changes-changed=${(e: ValueChangedEvent<boolean>) => {
               this.diffPrefsChanged = e.detail.value;
             }}
           ></gr-diff-preferences>
-          <gr-button
-            id="saveDiffPrefs"
-            @click=${() => {
-              this.diffPrefs.save();
-            }}
-            ?disabled=${!this.diffPrefsChanged}
-            >Save Changes</gr-button
-          >
         </fieldset>
       </section>
     `;

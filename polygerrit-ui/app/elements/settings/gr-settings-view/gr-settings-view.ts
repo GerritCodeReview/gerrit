@@ -24,7 +24,6 @@ import {GrAccountInfo} from '../gr-account-info/gr-account-info';
 import {GrWatchedProjectsEditor} from '../gr-watched-projects-editor/gr-watched-projects-editor';
 import {GrGroupList} from '../gr-group-list/gr-group-list';
 import {GrIdentities} from '../gr-identities/gr-identities';
-import {GrDiffPreferences} from '../../shared/gr-diff-preferences/gr-diff-preferences';
 import {AccountDetailInfo, ServerInfo} from '../../../types/common';
 import {GrSshEditor} from '../gr-ssh-editor/gr-ssh-editor';
 import {GrGpgEditor} from '../gr-gpg-editor/gr-gpg-editor';
@@ -98,8 +97,6 @@ export class GrSettingsView extends LitElement {
   @query('#groupList', true) groupList!: GrGroupList;
 
   @query('#identities', true) identities!: GrIdentities;
-
-  @query('#diffPrefs') diffPrefs!: GrDiffPreferences;
 
   @query('#editPrefs') editPrefs!: GrEditPreferences;
 
@@ -207,9 +204,7 @@ export class GrSettingsView extends LitElement {
     document.addEventListener('location-change', this.handleLocationChange);
     window.addEventListener('hashchange', this.handleLocationChange);
     window.addEventListener('popstate', this.handleLocationChange);
-    window.addEventListener('scroll', this.updateActiveSection, {
-      passive: true,
-    });
+    window.addEventListener('scroll', this.updateActiveSection, {passive: true});
     window.addEventListener('resize', this.updateActiveSection);
     if (this.hasUpdated) {
       this.observePluginSections();
@@ -448,9 +443,7 @@ export class GrSettingsView extends LitElement {
           --md-filled-button-container-height: 40px;
           --md-outlined-button-outline-color: var(--border-color);
           --md-outlined-button-label-text-color: var(--link-color);
-          --md-filled-button-container-color: var(
-            --primary-button-background-color
-          );
+          --md-filled-button-container-color: var(--primary-button-background-color);
           --md-filled-button-label-text-color: var(--primary-button-text-color);
           --md-outlined-button-container-shape: 6px;
           --md-filled-button-container-shape: 6px;
@@ -509,10 +502,7 @@ export class GrSettingsView extends LitElement {
         .dialogHeader {
           flex: none;
           padding: var(--spacing-xl);
-          background: var(
-            --settings-card-header-background,
-            var(--background-color-tertiary)
-          );
+          background: var(--settings-card-header-background, var(--background-color-tertiary));
           border-bottom: 1px solid var(--border-color);
         }
         .dialogHeader h2 {
@@ -555,9 +545,7 @@ export class GrSettingsView extends LitElement {
           --md-filled-button-container-shape: 6px;
           --md-outlined-button-container-shape: 6px;
 
-          --md-filled-button-container-color: var(
-            --primary-button-background-color
-          );
+          --md-filled-button-container-color: var(--primary-button-background-color);
           --md-filled-button-label-text-color: var(--primary-button-text-color);
           --md-outlined-button-outline-color: var(--border-color);
           --md-outlined-button-label-text-color: var(--link-color);
@@ -571,13 +559,9 @@ export class GrSettingsView extends LitElement {
           --md-outlined-button-label-text-color: var(--error-text-color);
           --md-outlined-button-hover-label-text-color: var(--error-text-color);
           --md-outlined-button-focus-label-text-color: var(--error-text-color);
-          --md-outlined-button-pressed-label-text-color: var(
-            --error-text-color
-          );
+          --md-outlined-button-pressed-label-text-color: var(--error-text-color);
           --md-outlined-button-hover-state-layer-color: var(--error-text-color);
-          --md-outlined-button-pressed-state-layer-color: var(
-            --error-text-color
-          );
+          --md-outlined-button-pressed-state-layer-color: var(--error-text-color);
         }
         @media (max-width: 53em) {
           #confirm-account-deletion {
@@ -638,12 +622,10 @@ export class GrSettingsView extends LitElement {
         }
         .settings-layout {
           display: grid;
-          grid-template-columns:
-            14em minmax(var(--settings-gutter), 1fr)
+          grid-template-columns: 14em minmax(var(--settings-gutter), 1fr)
             minmax(0, var(--settings-content-width))
             minmax(var(--settings-gutter), 1fr);
-          grid-template-areas:
-            'nav . heading .'
+          grid-template-areas: 'nav . heading .'
             'nav . content .';
           grid-template-rows: auto 1fr;
           min-height: calc(100vh - var(--main-header-height, 0px));
@@ -689,16 +671,14 @@ export class GrSettingsView extends LitElement {
              A viewport-height sticky item would slide under the header at
              the end of the page. Only long navigation lists need scrolling. */
           --settings-footer-space: calc(
-            var(--main-footer-height, 36px) + var(--spacing-xxl) + 2 *
-              var(--spacing-m) + 1px
+            var(--main-footer-height, 36px) + var(--spacing-xxl) +
+            2 * var(--spacing-m) + 1px
           );
           max-height: calc(
-            100vh - var(--main-header-height, 0px) -
-              var(--settings-footer-space)
+            100vh - var(--main-header-height, 0px) - var(--settings-footer-space)
           );
           max-height: calc(
-            100dvh - var(--main-header-height, 0px) -
-              var(--settings-footer-space)
+            100dvh - var(--main-header-height, 0px) - var(--settings-footer-space)
           );
           box-sizing: border-box;
           overflow-y: auto;
@@ -747,12 +727,10 @@ export class GrSettingsView extends LitElement {
             --settings-jump-height: 84px;
           }
           .settings-layout {
-            grid-template-columns:
-              minmax(var(--settings-gutter), 1fr)
+            grid-template-columns: minmax(var(--settings-gutter), 1fr)
               minmax(0, var(--settings-content-width))
               minmax(var(--settings-gutter), 1fr);
-            grid-template-areas:
-              '. heading .'
+            grid-template-areas: '. heading .'
               'nav nav nav'
               '. content .';
             grid-template-rows: auto auto 1fr;
@@ -794,9 +772,7 @@ export class GrSettingsView extends LitElement {
             --md-outlined-field-bottom-space: 10px;
             --md-outlined-select-text-field-container-shape: 6px;
             --md-outlined-select-text-field-input-text-font: var(--font-family);
-            --md-outlined-select-text-field-input-text-size: var(
-              --font-size-normal
-            );
+            --md-outlined-select-text-field-input-text-size: var(--font-size-normal);
             --md-outlined-select-text-field-input-text-line-height: 24px;
             --md-outlined-select-text-field-outline-color: var(--border-color);
           }
@@ -880,9 +856,7 @@ export class GrSettingsView extends LitElement {
           --md-outlined-button-trailing-space: 12px;
           --md-filled-button-container-shape: 6px;
           --md-outlined-button-container-shape: 6px;
-          --md-filled-button-container-color: var(
-            --primary-button-background-color
-          );
+          --md-filled-button-container-color: var(--primary-button-background-color);
           --md-filled-button-label-text-color: var(--primary-button-text-color);
           --md-outlined-button-outline-color: var(--link-color);
           --md-outlined-button-label-text-color: var(--link-color);
@@ -952,14 +926,15 @@ export class GrSettingsView extends LitElement {
           ${this.renderDiffPreferencesSection()}
           ${this.renderEditPreferencesSection()}
           <gr-menu-editor id="Menu"></gr-menu-editor>
-          <gr-change-table-editor
-            id="ChangeTableColumns"
-          ></gr-change-table-editor>
+          <gr-change-table-editor id="ChangeTableColumns"></gr-change-table-editor>
           ${this.renderNotificationsSection()}
           ${this.renderEmailAddressesSection()}
-          ${this.renderHttpCredentialsSection()} ${this.renderSshKeysSection()}
-          ${this.renderGpgKeysSection()} ${this.renderGroupsSection()}
-          ${this.renderIdentitiesSection()} ${this.renderAgreementsSection()}
+          ${this.renderHttpCredentialsSection()}
+          ${this.renderSshKeysSection()}
+          ${this.renderGpgKeysSection()}
+          ${this.renderGroupsSection()}
+          ${this.renderIdentitiesSection()}
+          ${this.renderAgreementsSection()}
           <gr-endpoint-decorator name="settings-screen"></gr-endpoint-decorator>
         </div>
       </div>
@@ -980,31 +955,24 @@ export class GrSettingsView extends LitElement {
           .value=${live(this.activeSection)}
           @change=${this.handleSectionSelect}
         >
-          ${sections.map(
-            section => html`
-              <md-select-option value=${section.id}>
-                <div slot="headline">${section.title}</div>
-              </md-select-option>
-            `
-          )}
+          ${sections.map(section => html`
+            <md-select-option
+              value=${section.id}
+            >
+              <div slot="headline">${section.title}</div>
+            </md-select-option>
+          `)}
         </md-outlined-select>
         <ul id="sectionLinks" @click=${this.handleSectionClick}>
-          ${this.getSections().map(
-            section => html`
-              <li>
-                <a
-                  href=${`#${section.id}`}
-                  aria-current=${section.id === this.activeSection
-                    ? 'location'
-                    : nothing}
-                  >${section.title}</a
-                >
-              </li>
-            `
-          )}
-          <gr-endpoint-decorator
-            name="settings-menu-item"
-          ></gr-endpoint-decorator>
+          ${this.getSections().map(section => html`
+            <li>
+              <a
+                href=${`#${section.id}`}
+                aria-current=${section.id === this.activeSection ? 'location' : nothing}
+              >${section.title}</a>
+            </li>
+          `)}
+          <gr-endpoint-decorator name="settings-menu-item"></gr-endpoint-decorator>
         </ul>
       </nav>
     `;
@@ -1016,9 +984,7 @@ export class GrSettingsView extends LitElement {
         <h2
           id="Profile"
           class=${this.computeHeaderClass(this.accountInfoChanged)}
-        >
-          Profile${this.renderUnsavedMarker(this.accountInfoChanged)}
-        </h2>
+        >Profile${this.renderUnsavedMarker(this.accountInfoChanged)}</h2>
         <p class="settings-description">
           Your public profile information shown to other users in the code
           review.
@@ -1040,28 +1006,23 @@ export class GrSettingsView extends LitElement {
                 this.accountInfo.save();
               }}
               ?disabled=${!this.accountInfoChanged}
-              >Save Changes</md-filled-button
-            >
+            >Save Changes</md-filled-button>
             <md-outlined-button
               id="dump-account-state-button"
               ?disabled=${this.accountStateLoading}
               @click=${this.dumpAccountState}
-              >${this.accountStateLoading
-                ? 'Loading…'
-                : 'Dump Account State'}</md-outlined-button
-            >
-            ${when(
-              this.deleteAccountEnabled(),
-              () => html`
-                <md-outlined-button
-                  class="delete-account"
-                  @click=${() => {
-                    this.confirmDeleteAccount();
-                  }}
-                  >Delete Account</md-outlined-button
-                >
-              `
-            )}
+            >${this.accountStateLoading ? 'Loading…' : 'Dump Account State'}</md-outlined-button>
+          ${when(
+            this.deleteAccountEnabled(),
+            () => html`
+              <md-outlined-button
+                class="delete-account"
+                @click=${() => {
+                  this.confirmDeleteAccount();
+                }}
+              >Delete Account</md-outlined-button>
+            `
+          )}
           </div>
           ${when(
             this.deleteAccountEnabled(),
@@ -1089,24 +1050,16 @@ export class GrSettingsView extends LitElement {
                     id="cancel-account-deletion"
                     autofocus
                     ?disabled=${this.isDeletingAccount}
-                    @click=${() =>
-                      this.deleteAccountConfirmationDialog?.close()}
-                    >Cancel</md-outlined-button
-                  >
+                    @click=${() => this.deleteAccountConfirmationDialog?.close()}
+                  >Cancel</md-outlined-button>
                   <md-outlined-button
                     id="delete-account-confirm"
                     class="destructiveAction"
                     ?disabled=${this.isDeletingAccount}
                     @click=${() => this.deleteAccount()}
                   >
-                    <gr-icon
-                      icon="delete"
-                      slot="icon"
-                      aria-hidden="true"
-                    ></gr-icon>
-                    ${this.isDeletingAccount
-                      ? 'Deleting account…'
-                      : 'Delete account'}
+                    <gr-icon icon="delete" slot="icon" aria-hidden="true"></gr-icon>
+                    ${this.isDeletingAccount ? 'Deleting account…' : 'Delete account'}
                   </md-outlined-button>
                 </footer>
               </dialog>
@@ -1124,27 +1077,16 @@ export class GrSettingsView extends LitElement {
         <h2
           id="DiffPreferences"
           class=${this.computeHeaderClass(this.diffPrefsChanged)}
-        >
-          Diff Preferences${this.renderUnsavedMarker(this.diffPrefsChanged)}
-        </h2>
-        <p class="settings-description">
-          Choose how changes are displayed in the diff view.
-        </p>
+        >Diff Preferences${this.renderUnsavedMarker(this.diffPrefsChanged)}</h2>
+        <p class="settings-description">Choose how changes are displayed in the diff view.</p>
         <fieldset id="diffPreferences">
           <gr-diff-preferences
             id="diffPrefs"
+            settings-page
             @has-unsaved-changes-changed=${(e: ValueChangedEvent<boolean>) => {
               this.diffPrefsChanged = e.detail.value;
             }}
           ></gr-diff-preferences>
-          <gr-button
-            id="saveDiffPrefs"
-            @click=${() => {
-              this.diffPrefs.save();
-            }}
-            ?disabled=${!this.diffPrefsChanged}
-            >Save Changes</gr-button
-          >
         </fieldset>
       </section>
     `;
@@ -1156,12 +1098,8 @@ export class GrSettingsView extends LitElement {
         <h2
           id="EditPreferences"
           class=${this.computeHeaderClass(this.editPrefsChanged)}
-        >
-          Edit Preferences${this.renderUnsavedMarker(this.editPrefsChanged)}
-        </h2>
-        <p class="settings-description">
-          Configure the integrated code editor.
-        </p>
+        >Edit Preferences${this.renderUnsavedMarker(this.editPrefsChanged)}</h2>
+        <p class="settings-description">Configure the integrated code editor.</p>
         <fieldset id="editPreferences">
           <gr-edit-preferences
             id="editPrefs"
@@ -1175,8 +1113,7 @@ export class GrSettingsView extends LitElement {
               this.editPrefs.save();
             }}
             ?disabled=${!this.editPrefsChanged}
-            >Save Changes</gr-button
-          >
+          >Save Changes</gr-button>
         </fieldset>
       </section>
     `;
@@ -1188,12 +1125,8 @@ export class GrSettingsView extends LitElement {
         <h2
           id="Notifications"
           class=${this.computeHeaderClass(this.watchedProjectsChanged)}
-        >
-          Notifications${this.renderUnsavedMarker(this.watchedProjectsChanged)}
-        </h2>
-        <p class="settings-description">
-          Choose which repositories and events send email notifications.
-        </p>
+        >Notifications${this.renderUnsavedMarker(this.watchedProjectsChanged)}</h2>
+        <p class="settings-description">Choose which repositories and events send email notifications.</p>
         <fieldset id="watchedProjects">
           <gr-watched-projects-editor
             @has-unsaved-changes-changed=${(e: ValueChangedEvent<boolean>) => {
@@ -1207,8 +1140,7 @@ export class GrSettingsView extends LitElement {
             }}
             ?disabled=${!this.watchedProjectsChanged}
             id="_handleSaveWatchedProjects"
-            >Save Changes</gr-button
-          >
+          >Save Changes</gr-button>
         </fieldset>
       </section>
     `;
@@ -1220,12 +1152,8 @@ export class GrSettingsView extends LitElement {
         <h2
           id="EmailAddresses"
           class=${this.computeHeaderClass(this.emailsChanged)}
-        >
-          Email Addresses${this.renderUnsavedMarker(this.emailsChanged)}
-        </h2>
-        <p class="settings-description">
-          Manage the email addresses associated with your account.
-        </p>
+        >Email Addresses${this.renderUnsavedMarker(this.emailsChanged)}</h2>
+        <p class="settings-description">Manage the email addresses associated with your account.</p>
         <fieldset id="email">
           <gr-email-editor
             id="emailEditor"
@@ -1238,8 +1166,7 @@ export class GrSettingsView extends LitElement {
               await this.emailEditor.save();
             }}
             ?disabled=${!this.emailsChanged}
-            >Save Changes</gr-button
-          >
+          >Save Changes</gr-button>
         </fieldset>
         <fieldset id="newEmail">
           <section>
@@ -1271,8 +1198,7 @@ export class GrSettingsView extends LitElement {
           <gr-button
             ?disabled=${!this.computeAddEmailButtonEnabled()}
             @click=${this.handleAddEmailButton}
-            >Send Verification</gr-button
-          >
+          >Send Verification</gr-button>
         </fieldset>
       </section>
     `;
@@ -1284,9 +1210,7 @@ export class GrSettingsView extends LitElement {
       () => html`
         <section class="settings-card" aria-labelledby="HTTPCredentials">
           <h2 id="HTTPCredentials">HTTP Credentials</h2>
-          <p class="settings-description">
-            Create and manage HTTP access tokens.
-          </p>
+          <p class="settings-description">Create and manage HTTP access tokens.</p>
           <fieldset><gr-auth-token id="authToken"></gr-auth-token></fieldset>
         </section>
       `
@@ -1298,9 +1222,10 @@ export class GrSettingsView extends LitElement {
       this.serverConfig?.sshd,
       () => html`
         <section class="settings-card" aria-labelledby="SSHKeys">
-          <h2 id="SSHKeys" class=${this.computeHeaderClass(this.keysChanged)}>
-            SSH keys${this.renderUnsavedMarker(this.keysChanged)}
-          </h2>
+          <h2
+            id="SSHKeys"
+            class=${this.computeHeaderClass(this.keysChanged)}
+          >SSH keys${this.renderUnsavedMarker(this.keysChanged)}</h2>
           <p class="settings-description">Manage your SSH public keys.</p>
           <gr-ssh-editor
             id="sshEditor"
@@ -1322,12 +1247,8 @@ export class GrSettingsView extends LitElement {
           <h2
             id="GPGKeys"
             class=${this.computeHeaderClass(this.gpgKeysChanged)}
-          >
-            GPG keys${this.renderUnsavedMarker(this.gpgKeysChanged)}
-          </h2>
-          <p class="settings-description">
-            Manage your GPG public keys for signed commits.
-          </p>
+          >GPG keys${this.renderUnsavedMarker(this.gpgKeysChanged)}</h2>
+          <p class="settings-description">Manage your GPG public keys for signed commits.</p>
           <gr-gpg-editor
             id="gpgEditor"
             ?hasUnsavedChanges=${this.gpgKeysChanged}
@@ -1354,15 +1275,11 @@ export class GrSettingsView extends LitElement {
     return html`
       <section class="settings-card" aria-labelledby="Identities">
         <h2 id="Identities">Identities</h2>
-        <p class="settings-description">
-          External identities associated with your account.
-        </p>
-        <fieldset>
-          <gr-identities
-            id="identities"
-            .serverConfig=${this.serverConfig}
-          ></gr-identities>
-        </fieldset>
+        <p class="settings-description">External identities associated with your account.</p>
+        <fieldset><gr-identities
+          id="identities"
+          .serverConfig=${this.serverConfig}
+        ></gr-identities></fieldset>
       </section>
     `;
   }
@@ -1374,9 +1291,7 @@ export class GrSettingsView extends LitElement {
         <section class="settings-card" aria-labelledby="Agreements">
           <h2 id="Agreements">Agreements</h2>
           <p class="settings-description">Manage contributor agreements.</p>
-          <fieldset>
-            <gr-agreements-list id="agreementsList"></gr-agreements-list>
-          </fieldset>
+          <fieldset><gr-agreements-list id="agreementsList"></gr-agreements-list></fieldset>
         </section>
       `
     );
@@ -1384,13 +1299,7 @@ export class GrSettingsView extends LitElement {
 
   private renderUnsavedMarker(changed: boolean) {
     return changed
-      ? html`<span
-          class="unsaved-marker"
-          role="img"
-          aria-label="Unsaved changes"
-        >
-          *</span
-        >`
+      ? html`<span class="unsaved-marker" role="img" aria-label="Unsaved changes"> *</span>`
       : nothing;
   }
 
@@ -1453,9 +1362,9 @@ export class GrSettingsView extends LitElement {
     ) {
       return;
     }
-    const link = event
-      .composedPath()
-      .find(node => node instanceof HTMLAnchorElement);
+    const link = event.composedPath().find(
+      node => node instanceof HTMLAnchorElement
+    );
     if (!(link instanceof HTMLAnchorElement)) return;
     const id = this.sectionId(link.getAttribute('href') ?? '');
     if (!id) return;
@@ -1496,12 +1405,12 @@ export class GrSettingsView extends LitElement {
         this.shadowRoot?.querySelectorAll<HTMLElement & {anchor?: string}>(
           'gr-endpoint-decorator[name="settings-screen"] gr-settings-item'
         ) ?? []
-      ).find(item => item.anchor === id || item.getAttribute('anchor') === id);
+      ).find(
+        item => item.anchor === id || item.getAttribute('anchor') === id
+      );
     // Later settings cards use the heading as their accessible label.
     // Scroll to the card's top rather than cutting off its border.
-    return (
-      target?.closest<HTMLElement>('.settings-card') ?? target ?? undefined
-    );
+    return target?.closest<HTMLElement>('.settings-card') ?? target ?? undefined;
   }
 
   private scrollToSection(id: string) {
@@ -1608,7 +1517,7 @@ export class GrSettingsView extends LitElement {
     return Array.from(
       this.shadowRoot?.querySelectorAll<HTMLElement>(
         'gr-endpoint-decorator[name="settings-menu-item"] a[href], ' +
-          'gr-endpoint-decorator[name="settings-menu-item"] gr-settings-menu-item[href]'
+        'gr-endpoint-decorator[name="settings-menu-item"] gr-settings-menu-item[href]'
       ) ?? []
     );
   }
@@ -1637,11 +1546,9 @@ export class GrSettingsView extends LitElement {
     for (const link of this.pluginLinks()) {
       link.removeAttribute('data-section-option');
       const id = this.sectionId(link.getAttribute('href') ?? '');
-      const title = (
-        link.localName === 'gr-settings-menu-item'
-          ? link.title
-          : link.textContent
-      )?.trim();
+      const title = (link.localName === 'gr-settings-menu-item'
+        ? link.title
+        : link.textContent)?.trim();
       if (!id || !title) continue;
       if (this.getSections().some(section => section.id === id)) continue;
       if (sections.some(section => section.id === id)) continue;
@@ -1774,8 +1681,10 @@ export class GrSettingsView extends LitElement {
             </div>
           </div>
           <footer class="account-state-footer">
-            <span class="account-state-copy-message" role="status"
-              >${this.accountStateCopyMessage}</span
+            <span
+              class="account-state-copy-message"
+              role="status"
+            >${this.accountStateCopyMessage}</span
             >
             <md-outlined-button
               id="copy-account-state"
@@ -1789,7 +1698,7 @@ export class GrSettingsView extends LitElement {
               id="close-account-state"
               autofocus
               @click=${() => this.dumpAccountStateConfirmationDialog?.close()}
-              >Close</md-filled-button
+            >Close</md-filled-button
             >
           </footer>
         </div>

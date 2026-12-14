@@ -27,7 +27,6 @@ import {GrIdentities} from '../gr-identities/gr-identities';
 import {AccountDetailInfo, ServerInfo} from '../../../types/common';
 import {GrSshEditor} from '../gr-ssh-editor/gr-ssh-editor';
 import {GrGpgEditor} from '../gr-gpg-editor/gr-gpg-editor';
-import {GrEmailEditor} from '../gr-email-editor/gr-email-editor';
 import {fire, fireAlert, fireTitleChange} from '../../../utils/event-util';
 import {getAppContext} from '../../../services/app-context';
 import {ValueChangedEvent} from '../../../types/events';
@@ -48,7 +47,6 @@ import {modalStyles} from '../../../styles/gr-modal-styles';
 import {navigationToken} from '../../core/gr-navigation/gr-navigation';
 import {rootUrl} from '../../../utils/url-util';
 import {GrAuthToken} from '../gr-auth-token/gr-auth-token';
-import '@material/web/textfield/outlined-text-field';
 import '@material/web/divider/divider';
 import '@material/web/menu/menu-item';
 import '@material/web/ripple/ripple';
@@ -66,8 +64,6 @@ const ACCOUNT_DELETION_DESCRIPTION =
 
 const ACCOUNT_STATE_ERROR =
   'Failed to get account state. Close this dialog and try again.';
-
-const VERIFICATION_EMAIL_INSTRUCTIONS = '. Please check your inbox.';
 
 const ACCOUNT_STATE_WARNING =
   'Note: The account state may contain sensitive data (e.g. deadnames). ' +
@@ -115,8 +111,6 @@ export class GrSettingsView extends LitElement {
 
   @queryAsync('#gpgEditor') gpgEditorPromise!: Promise<GrGpgEditor>;
 
-  @query('#emailEditor', true) emailEditor!: GrEmailEditor;
-
   @query('#sectionSelect') private sectionSelect?: HTMLButtonElement;
 
   @query('#sectionMenu') private sectionMenu?: MdMenu;
@@ -150,15 +144,6 @@ export class GrSettingsView extends LitElement {
   @state() private keysChanged = false;
 
   @state() private gpgKeysChanged = false;
-
-  // private but used in test
-  @state() newEmail?: string;
-
-  // private but used in test
-  @state() addingEmail = false;
-
-  // private but used in test
-  @state() lastSentVerificationEmail?: string | null = null;
 
   // private but used in test
   @state() serverConfig?: ServerInfo;
@@ -327,13 +312,6 @@ export class GrSettingsView extends LitElement {
           font-size: var(--font-size-h2);
           font-weight: var(--font-weight-h2);
           line-height: var(--line-height-h2);
-        }
-        .newEmailInput {
-          width: 20em;
-          max-width: 100%;
-        }
-        #email {
-          margin-bottom: var(--spacing-l);
         }
         .filters p {
           margin-bottom: var(--spacing-l);
@@ -1026,9 +1004,6 @@ export class GrSettingsView extends LitElement {
           margin: 0;
           padding: 0;
         }
-        .settings-card #newEmail {
-          margin-top: var(--spacing-l);
-        }
         .settings-card > gr-ssh-editor,
         .settings-card > gr-gpg-editor,
         .settings-card fieldset > :not(dialog) {
@@ -1137,17 +1112,6 @@ export class GrSettingsView extends LitElement {
             margin-inline-end: 0;
             --md-filled-button-container-height: 40px;
             --md-outlined-button-container-height: 40px;
-          }
-          .settings-card #newEmail section:not([hidden]) {
-            display: flex;
-            flex-direction: column;
-            align-items: stretch;
-            gap: var(--spacing-xs);
-          }
-          .settings-card #newEmail .title,
-          .settings-card #newEmail .value,
-          .settings-card #newEmail .newEmailInput {
-            width: 100%;
           }
         }
 
@@ -1574,54 +1538,12 @@ export class GrSettingsView extends LitElement {
         <p class="settings-description">
           Manage the email addresses associated with your account.
         </p>
-        <fieldset id="email">
-          <gr-email-editor
-            id="emailEditor"
-            @has-unsaved-changes-changed=${(e: ValueChangedEvent<boolean>) => {
-              this.emailsChanged = e.detail.value;
-            }}
-          ></gr-email-editor>
-          <gr-button
-            @click=${async () => {
-              await this.emailEditor.save();
-            }}
-            ?disabled=${!this.emailsChanged}
-            >Save Changes</gr-button
-          >
-        </fieldset>
-        <fieldset id="newEmail">
-          <section>
-            <span class="title">New email address</span>
-            <span class="value">
-              <md-outlined-text-field
-                class="newEmailInput showBlueFocusBorder"
-                placeholder="email@example.com"
-                ?disabled=${this.addingEmail}
-                .value=${this.newEmail ?? ''}
-                @input=${(e: InputEvent) => {
-                  const target = e.target as HTMLInputElement;
-                  this.newEmail = target.value;
-                }}
-                @keydown=${this.handleNewEmailKeydown}
-              ></md-outlined-text-field>
-            </span>
-          </section>
-          <section
-            id="verificationSentMessage"
-            ?hidden=${!this.lastSentVerificationEmail}
-          >
-            <p>
-              A verification email was sent to
-              <em>${this.lastSentVerificationEmail}</em
-              >${VERIFICATION_EMAIL_INSTRUCTIONS}
-            </p>
-          </section>
-          <gr-button
-            ?disabled=${!this.computeAddEmailButtonEnabled()}
-            @click=${this.handleAddEmailButton}
-            >Send Verification</gr-button
-          >
-        </fieldset>
+        <gr-email-editor
+          id="emailEditor"
+          @has-unsaved-changes-changed=${(e: ValueChangedEvent<boolean>) => {
+            this.emailsChanged = e.detail.value;
+          }}
+        ></gr-email-editor>
       </section>
     `;
   }
@@ -2097,44 +2019,6 @@ export class GrSettingsView extends LitElement {
 
   reloadAccountDetail() {
     Promise.all([this.accountInfo.loadData()]);
-  }
-
-  // private but used in test
-  handleNewEmailKeydown(e: KeyboardEvent) {
-    if (e.key === 'Enter') {
-      e.stopPropagation();
-      this.handleAddEmailButton();
-    }
-  }
-
-  // private but used in test
-  isNewEmailValid(newEmail?: string): newEmail is string {
-    return !!newEmail && newEmail.includes('@');
-  }
-
-  // private but used in test
-  computeAddEmailButtonEnabled() {
-    return this.isNewEmailValid(this.newEmail) && !this.addingEmail;
-  }
-
-  // private but used in test
-  handleAddEmailButton() {
-    if (!this.isNewEmailValid(this.newEmail)) return;
-
-    this.addingEmail = true;
-    this.restApiService.addAccountEmail(this.newEmail).then(async response => {
-      this.addingEmail = false;
-
-      // If it was unsuccessful.
-      if (response.status < 200 || response.status >= 300) {
-        return;
-      }
-
-      this.lastSentVerificationEmail = this.newEmail;
-      this.newEmail = '';
-
-      await this.getUserModel().loadEmails(true);
-    });
   }
 
   private confirmDeleteAccount() {

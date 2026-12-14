@@ -346,16 +346,7 @@ suite('gr-settings-view tests', () => {
                 Choose how changes are displayed in the diff view.
               </p>
               <fieldset id="diffPreferences">
-                <gr-diff-preferences id="diffPrefs"></gr-diff-preferences>
-                <gr-button
-                  aria-disabled="true"
-                  disabled=""
-                  id="saveDiffPrefs"
-                  role="button"
-                  tabindex="-1"
-                >
-                  Save Changes
-                </gr-button>
+                <gr-diff-preferences id="diffPrefs" settings-page=""></gr-diff-preferences>
               </fieldset>
             </section>
             <section class="settings-card" aria-labelledby="EditPreferences">
@@ -482,6 +473,39 @@ suite('gr-settings-view tests', () => {
   function section(id: string) {
     return element.shadowRoot!.getElementById(id)!;
   }
+
+  test('diff preference editor owns its settings actions', async () => {
+    const diff = element.shadowRoot!.querySelector('gr-diff-preferences')!;
+    await diff.updateComplete;
+    assert.isTrue(diff.settingsPage);
+    assert.isNotNull(diff.shadowRoot!.getElementById('saveDiffPrefs'));
+    assert.isNotNull(diff.shadowRoot!.getElementById('resetDiffPrefs'));
+    assert.isNull(element.shadowRoot!.getElementById('saveDiffPrefs'));
+    assert.isNull(element.shadowRoot!.getElementById('resetDiffPrefs'));
+    assert.isNull(
+      diff
+        .closest('fieldset')!
+        .querySelector('gr-button, md-filled-button, md-outlined-button')
+    );
+  });
+
+  test('diff preference edits update the section heading', async () => {
+    const editor = section('diffPrefs');
+    const heading = section('DiffPreferences');
+    for (const value of [true, false]) {
+      editor.dispatchEvent(
+        new CustomEvent('has-unsaved-changes-changed', {
+          detail: {value},
+        })
+      );
+      await element.updateComplete;
+      assert.equal(heading.classList.contains('edited'), value);
+      assert.equal(
+        getComputedStyle(heading.querySelector('.unsaved-marker')!).visibility,
+        value ? 'visible' : 'hidden'
+      );
+    }
+  });
 
   function currentLink() {
     return element.shadowRoot!.querySelector('a[aria-current="location"]');

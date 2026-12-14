@@ -101,6 +101,9 @@ export class GrFormattedText extends LitElement {
          a whole row */
         :not(pre) > code {
           display: inline;
+          /* Wrap long inline code spans instead of overflowing their container */
+          overflow-wrap: break-word;
+          white-space: pre-wrap;
         }
         /* Indent on the list element, the way GitHub's markdown css does, so
          every nesting level adds one step instead of stacking the browser's
@@ -146,11 +149,9 @@ export class GrFormattedText extends LitElement {
           word-wrap: var(--linked-text-word-wrap, break-word);
         }
         .markdown-html {
-          /* code overrides white-space to pre, everything else should wrap as
-           normal. */
+          /* Multiline pre > code overrides white-space to pre; prose and inline
+           code wrap normally. */
           white-space: normal;
-          /* prose will automatically wrap but inline <code> blocks won't and we
-           should overflow in that case rather than wrapping or leaking out */
           overflow-x: var(--gr-formatted-text-markdown-html-overflow-x, auto);
           overflow-wrap: break-word;
         }

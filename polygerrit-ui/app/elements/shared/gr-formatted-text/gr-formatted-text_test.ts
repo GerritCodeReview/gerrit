@@ -329,6 +329,66 @@ suite('gr-formatted-text tests', () => {
       assert.equal(style.overflowWrap, 'break-word');
     });
 
+    test('wraps long inline code without overflowing container', async () => {
+      const container = document.createElement('div');
+      container.style.width = '300px';
+      container.style.setProperty(
+        '--gr-formatted-text-markdown-html-overflow-x',
+        'visible'
+      );
+      element.parentElement?.insertBefore(container, element);
+      container.appendChild(element);
+
+      element.content =
+        'Sources:\n' +
+        '`packages/example/src/com/example/component/feature/submodule/launcher/LongExampleTileServiceImplementation.kt:951-957`, ' +
+        '`super_long_unbroken_identifier_without_spaces_or_slashes_that_must_wrap_cleanly`';
+      await element.updateComplete;
+
+      const div = queryAndAssert<HTMLElement>(element, 'div.markdown-html');
+      const codeElements = element.renderRoot.querySelectorAll('p > code');
+      assert.equal(codeElements.length, 2);
+
+      const containerRight = container.getBoundingClientRect().right;
+      for (const code of codeElements) {
+        const style = window.getComputedStyle(code);
+        assert.equal(style.whiteSpace, 'pre-wrap');
+        assert.equal(style.overflowWrap, 'break-word');
+        assert.isAbove(
+          code.getClientRects().length,
+          1,
+          'expected long inline code to wrap onto multiple lines'
+        );
+        assert.isAtMost(
+          code.getBoundingClientRect().right,
+          containerRight + 1,
+          'expected inline code not to overflow its container'
+        );
+      }
+      assert.isAtMost(div.scrollWidth, div.clientWidth + 1);
+    });
+
+    test('preserves white-space: pre and horizontal scroll on multiline code blocks', async () => {
+      const container = document.createElement('div');
+      container.style.width = '300px';
+      element.parentElement?.insertBefore(container, element);
+      container.appendChild(element);
+
+      element.content = `\`\`\`\n${'a'.repeat(200)}\n\`\`\``;
+      await element.updateComplete;
+
+      const code = queryAndAssert<HTMLElement>(element, 'pre > code');
+      const style = window.getComputedStyle(code);
+      assert.equal(style.display, 'block');
+      assert.equal(style.whiteSpace, 'pre');
+      assert.equal(style.overflowX, 'auto');
+      assert.isAbove(
+        code.scrollWidth,
+        code.clientWidth,
+        'expected long multiline code block to overflow horizontally for scrolling'
+      );
+    });
+
     test('indents lists on the list element instead of on every item', async () => {
       element.content = '- one\n  - nested\n- two';
       await element.updateComplete;

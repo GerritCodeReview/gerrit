@@ -1,0 +1,52 @@
+{
+  "comments": [
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "f1c89e3c_aff140f8",
+        "filename": "polygerrit-ui/app/elements/shared/gr-comment/gr-comment.ts",
+        "patchSetId": 7
+      },
+      "lineNbr": 1668,
+      "author": {
+        "id": 1030207
+      },
+      "writtenOn": "2026-12-14T18:54:35Z",
+      "side": 1,
+      "message": "Unconditionally setting `generatedFixSuggestion` and `previewedGeneratedFixSuggestion` to `editingBaseline?.fixSuggestions?.[0]` regresses no-op Edit -\u003e Cancel on drafts with multiple `fix_suggestions` (when `ML_SUGGESTED_EDIT_V2` is enabled and `generateSuggestion` is true): both fields start `undefined` on a loaded draft, so assigning `[0]` makes `getFixSuggestions()` return a 1-element array, causing `cancel()` -\u003e `save()` to truncate `fix_suggestions` to 1 entry and clear `is_ai` to `false`. Snapshotting the pre-edit `generatedFixSuggestion` and `previewedGeneratedFixSuggestion` values in `editingBaseline` and restoring them here avoids modifying untouched multi-suggestion drafts. Also, when restoring `this.generateSuggestion` from `editingBaseline`, syncing `ENABLE_GENERATE_SUGGESTION_STORAGE_KEY + this.comment.id` in storage keeps a canceled checkbox toggle from re-applying on reload or reply-dialog mount.",
+      "range": {
+        "startLine": 1663,
+        "startChar": 0,
+        "endLine": 1668,
+        "endChar": 9999
+      },
+      "isAi": true,
+      "revId": "453110a820faa2c0956f12430bc3b0e8b9e43ff9",
+      "serverId": "173816e5-2b9a-37c3-8a2e-48639d4f1153"
+    },
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "bb2cdbe4_82e387ea",
+        "filename": "polygerrit-ui/app/elements/shared/gr-comment/gr-comment.ts",
+        "patchSetId": 7
+      },
+      "lineNbr": 1756,
+      "author": {
+        "id": 1030207
+      },
+      "writtenOn": "2026-12-14T18:54:35Z",
+      "side": 1,
+      "message": "Two regressions from resetting suggestion flags here: (1) resetting `wasSuggestionEdited \u003d false` in `save()` (line 1744), `refreshEditingBaseline()` (line 1755), and `cancel()` (line 1662) breaks the `generateSuggestEdit()` guard at line 1307, letting AI regeneration overwrite a manually edited fix suggestion after any resolved toggle, cancel, or typo save; removing those resets is safe since `willUpdate()` already clears it on comment switches and `resolveIsAiForSave()` returns early once `is_ai` is cleared. (2) Calling `refreshEditingBaseline()` inside the `while` loop (lines 1736-1738) unconditionally resets `suggestionToggledOff \u003d false` and snapshots the dirty `generateSuggestion` before the next `somethingToSave()` check, silently dropping an uncheck of `#generateSuggestCheckbox` made during an in-flight save; only clear `suggestionToggledOff` if it was already set before `rawSave()` (or `!this.comment.fix_suggestions?.length`).",
+      "range": {
+        "startLine": 1736,
+        "startChar": 0,
+        "endLine": 1756,
+        "endChar": 9999
+      },
+      "isAi": true,
+      "revId": "453110a820faa2c0956f12430bc3b0e8b9e43ff9",
+      "serverId": "173816e5-2b9a-37c3-8a2e-48639d4f1153"
+    }
+  ]
+}

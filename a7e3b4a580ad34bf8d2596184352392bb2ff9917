@@ -16,6 +16,24 @@
       "message": "CI failing.",
       "revId": "a7e3b4a580ad34bf8d2596184352392bb2ff9917",
       "serverId": "173816e5-2b9a-37c3-8a2e-48639d4f1153"
+    },
+    {
+      "unresolved": false,
+      "key": {
+        "uuid": "a234d8b3_73855974",
+        "filename": "/PATCHSET_LEVEL",
+        "patchSetId": 5
+      },
+      "lineNbr": 0,
+      "author": {
+        "id": 5359295
+      },
+      "writtenOn": "2026-12-14T13:30:28Z",
+      "side": 1,
+      "message": "https://gerrit-review.googlesource.com/c/luci-config/+/658386\n\nIt looks like both automatic verification and dry runs are now restricted to Googlers and Gerrit maintainers. \nThe frontend builder also appears to check the CL owner\u0027s membership.\n\ncould you please retrigger the CI for me?",
+      "parentUuid": "c7a5f3cd_90f1dbb5",
+      "revId": "a7e3b4a580ad34bf8d2596184352392bb2ff9917",
+      "serverId": "173816e5-2b9a-37c3-8a2e-48639d4f1153"
     }
   ]
 }

@@ -1,0 +1,21 @@
+{
+  "comments": [
+    {
+      "unresolved": false,
+      "key": {
+        "uuid": "ed0f08dd_951973b9",
+        "filename": "/PATCHSET_LEVEL",
+        "patchSetId": 4
+      },
+      "lineNbr": 0,
+      "author": {
+        "id": 5359295
+      },
+      "writtenOn": "2026-12-14T11:36:53Z",
+      "side": 1,
+      "message": "Hi @thomasmulhall410@yahoo.com!\n\nPlease take a look at this next one prerequisite for syntax highlighting.\n\nSoo, comments and file diffs right now share the same pool of three highlighting workers. If a reviewer opens a comment with several code blocks and then collapses it, queued requests for those blocks can still delay highlighting.\n\nI\u0027ve decided to add AbortSignal to HighlightService API. \n\n# Possible scenario\nImagine opening a comment with four JavaScript blocks. All three workers are busy, and the fourth block is queued. You collapse the comment and open `timeouts.js`.\n\n## Original comment\nhttps://iili.io/ouqfMba.png\n\n## Before\n\nThe next available worker highlights the fourth block of the collapsed comment. The visible diff is still waiting for syntax highlighting.\nhttps://iili.io/ouqfN0N.png\n\n## After \n\nThe queued request is cancelled when the comment collapses, so the next available worker highlights the visible diff.\nhttps://iili.io/ouqfOgI.png\n\n\nThanks!",
+      "revId": "4418f972c8a506ed07aa6d713342a219e3037c5c",
+      "serverId": "173816e5-2b9a-37c3-8a2e-48639d4f1153"
+    }
+  ]
+}

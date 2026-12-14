@@ -47,7 +47,6 @@ import {userModelToken} from '../../../models/user/user-model';
 import {modalStyles} from '../../../styles/gr-modal-styles';
 import {navigationToken} from '../../core/gr-navigation/gr-navigation';
 import {rootUrl} from '../../../utils/url-util';
-import {GrEditPreferences} from '../gr-edit-preferences/gr-edit-preferences';
 import {GrAuthToken} from '../gr-auth-token/gr-auth-token';
 import '@material/web/textfield/outlined-text-field';
 import '@material/web/divider/divider';
@@ -109,8 +108,6 @@ export class GrSettingsView extends LitElement {
   @query('#groupList', true) groupList!: GrGroupList;
 
   @query('#identities', true) identities!: GrIdentities;
-
-  @query('#editPrefs') editPrefs!: GrEditPreferences;
 
   @queryAsync('#sshEditor') sshEditorPromise!: Promise<GrSshEditor>;
 
@@ -1476,18 +1473,11 @@ export class GrSettingsView extends LitElement {
         <fieldset id="editPreferences">
           <gr-edit-preferences
             id="editPrefs"
+            settings-page
             @has-unsaved-changes-changed=${(e: ValueChangedEvent<boolean>) => {
               this.editPrefsChanged = e.detail.value;
             }}
           ></gr-edit-preferences>
-          <gr-button
-            id="saveEditPrefs"
-            @click=${() => {
-              this.editPrefs.save();
-            }}
-            ?disabled=${!this.editPrefsChanged}
-            >Save Changes</gr-button
-          >
         </fieldset>
       </section>
     `;

@@ -1,0 +1,100 @@
+{
+  "comments": [
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "45a6fc2c_1e6fe94e",
+        "filename": "polygerrit-ui/app/elements/shared/gr-comment-thread/gr-comment-thread_screenshot_test.ts",
+        "patchSetId": 1
+      },
+      "lineNbr": 73,
+      "author": {
+        "id": 1030207
+      },
+      "writtenOn": "2026-12-14T14:38:02Z",
+      "side": 1,
+      "message": "Please replace these two paths with generic synthetic paths (for example, packages/example/src/com/example/component/LongExampleTileService.kt:951-957) and regenerate both screenshot baselines so we do not check real internal file paths into the public repo.",
+      "range": {
+        "startLine": 72,
+        "startChar": 0,
+        "endLine": 73,
+        "endChar": 9999
+      },
+      "isAi": true,
+      "revId": "f85d79e57b1b6902a209deb2e70f24e8ec5636bb",
+      "serverId": "173816e5-2b9a-37c3-8a2e-48639d4f1153"
+    },
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "3de3a7dd_d68d0b53",
+        "filename": "polygerrit-ui/app/elements/shared/gr-formatted-text/gr-formatted-text.ts",
+        "patchSetId": 1
+      },
+      "lineNbr": 106,
+      "author": {
+        "id": 1030207
+      },
+      "writtenOn": "2026-12-14T14:38:02Z",
+      "side": 1,
+      "message": "Keeping lines 100-101 unchanged and putting the wrapping comment inside :not(pre) \u003e code avoids an unnecessary hunk context conflict with downstream patches on line 98.",
+      "range": {
+        "startLine": 101,
+        "startChar": 0,
+        "endLine": 106,
+        "endChar": 9999
+      },
+      "isAi": true,
+      "revId": "f85d79e57b1b6902a209deb2e70f24e8ec5636bb",
+      "serverId": "173816e5-2b9a-37c3-8a2e-48639d4f1153"
+    },
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "e6628edb_dc1a1795",
+        "filename": "polygerrit-ui/app/elements/shared/gr-formatted-text/gr-formatted-text_test.ts",
+        "patchSetId": 1
+      },
+      "lineNbr": 344,
+      "author": {
+        "id": 1030207
+      },
+      "writtenOn": "2026-12-14T14:38:02Z",
+      "side": 1,
+      "message": "Same here: please replace this path with a generic synthetic path of similar length so we do not check a real internal file path into the public repo.",
+      "range": {
+        "startLine": 344,
+        "startChar": 0,
+        "endLine": 344,
+        "endChar": 9999
+      },
+      "isAi": true,
+      "revId": "f85d79e57b1b6902a209deb2e70f24e8ec5636bb",
+      "serverId": "173816e5-2b9a-37c3-8a2e-48639d4f1153"
+    },
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "921523ff_cc8a174f",
+        "filename": "polygerrit-ui/app/elements/shared/gr-formatted-text/gr-formatted-text_test.ts",
+        "patchSetId": 1
+      },
+      "lineNbr": 381,
+      "author": {
+        "id": 1030207
+      },
+      "writtenOn": "2026-12-14T14:38:02Z",
+      "side": 1,
+      "message": "Right now this string is only 55 characters in an unconstrained container and only checks computed styles, so it does not actually verify horizontal scrolling. Wrapping element in a 300px container, using an actually long line (for example, \"a\".repeat(200)), and asserting code.scrollWidth \u003e code.clientWidth would cover the real scroll behavior too.",
+      "range": {
+        "startLine": 371,
+        "startChar": 0,
+        "endLine": 381,
+        "endChar": 9999
+      },
+      "isAi": true,
+      "revId": "f85d79e57b1b6902a209deb2e70f24e8ec5636bb",
+      "serverId": "173816e5-2b9a-37c3-8a2e-48639d4f1153"
+    }
+  ]
+}

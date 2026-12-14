@@ -217,4 +217,23 @@ suite('gr-syntax-layer-worker tests', () => {
     assert.equal(highlightStub.getCall(0).args[0], 'textproto');
     assert.equal(highlightStub.getCall(1).args[0], 'textproto');
   });
+
+  test('applies title styling to class names and base classes', () => {
+    layer.rightRanges = [
+      {
+        ranges: [
+          {start: 6, length: 1, className: 'title class_'},
+          {start: 16, length: 1, className: 'title class_ inherited__'},
+        ],
+      },
+    ];
+    const el = annotate(Side.RIGHT, 1, 'class A extends B {}');
+    assert.deepEqual(
+      Array.from(
+        el.querySelectorAll('.gr-syntax-title.class_'),
+        node => node.textContent
+      ),
+      ['A', 'B']
+    );
+  });
 });

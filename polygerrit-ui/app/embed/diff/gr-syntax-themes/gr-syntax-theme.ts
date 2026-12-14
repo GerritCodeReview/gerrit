@@ -44,6 +44,8 @@ const CLASS_SAFELIST = new Set<string>([
   'template-tag',
   'template-variable',
   'title',
+  'title class_',
+  'title class_ inherited__',
   'title function_',
   'type',
   'variable',
@@ -149,6 +151,9 @@ export const grSyntaxTheme = css`
   }
   .gr-syntax-title {
     color: var(--syntax-title-color);
+  }
+  .gr-syntax-title.class_ {
+    color: var(--syntax-title-class-color, var(--syntax-title-color));
   }
   .gr-syntax-title.function_ {
     color: var(--syntax-title-function-color);

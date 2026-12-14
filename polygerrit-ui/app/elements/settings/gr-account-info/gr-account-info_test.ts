@@ -24,13 +24,15 @@ import {SinonStubbedMember} from 'sinon';
 import {RestApiService} from '../../../services/gr-rest-api/gr-rest-api';
 import {EditableAccountField} from '../../../api/rest-api';
 import {assert, fixture, html} from '@open-wc/testing';
-import {GrAutogrowTextarea} from '../../shared/gr-autogrow-textarea/gr-autogrow-textarea';
+import {GrHovercardAccountContents} from '../../shared/gr-hovercard-account/gr-hovercard-account-contents';
+import {MdOutlinedButton} from '@material/web/button/outlined-button';
 import {MdOutlinedTextField} from '@material/web/textfield/outlined-text-field';
 
 suite('gr-account-info tests', () => {
   let element!: GrAccountInfo;
   let account: AccountDetailInfo;
   let config: ServerInfo;
+  let getAccountStub: SinonStubbedMember<RestApiService['getAccount']>;
 
   function queryInput(selector: string): MdOutlinedTextField {
     const input = query<MdOutlinedTextField>(element, selector);
@@ -39,12 +41,19 @@ suite('gr-account-info tests', () => {
     return input;
   }
 
+  async function editInput(selector: string, value: string) {
+    const input = queryInput(selector);
+    input.value = value;
+    input.dispatchEvent(new Event('input', {bubbles: true, composed: true}));
+    await element.updateComplete;
+  }
+
   function valueOf(title: string): Element {
     const sections = queryAll<HTMLElement>(element, 'section') ?? [];
     let titleEl;
     for (let i = 0; i < sections.length; i++) {
       titleEl = sections[i].querySelector('.title');
-      if (titleEl?.textContent === title) {
+      if (titleEl?.textContent?.trim() === title) {
         const el = sections[i].querySelector('.value');
         if (el) return el;
       }
@@ -56,7 +65,7 @@ suite('gr-account-info tests', () => {
     account = createAccountWithIdNameAndEmail(123) as AccountDetailInfo;
     config = createServerInfo();
 
-    stubRestApi('getAccount').resolves(account);
+    getAccountStub = stubRestApi('getAccount').resolves(account);
     stubRestApi('getConfig').resolves(config);
     stubRestApi('getPreferences').resolves(createPreferences());
 
@@ -65,98 +74,111 @@ suite('gr-account-info tests', () => {
     await element.updateComplete;
   });
 
-  test('renders', () => {
-    assert.shadowDom.equal(
-      element,
-      /* HTML */ `
-        <div class="gr-form-styles">
-          <p>
-            All profile fields below may be publicly displayed to others,
-            including on changes you are associated with, as well as in search
-            and autocompletion.
-            <a
-              href="https://gerrit-review.googlesource.com/Documentation/user-privacy.html"
-              >Learn more</a
-            >
-          </p>
-          <gr-endpoint-decorator name="profile"></gr-endpoint-decorator>
-          <section>
-            <span class="title"></span>
-            <span class="value">
-              <gr-avatar hidden="" imagesize="120"></gr-avatar>
-            </span>
-          </section>
-          <section>
-            <span class="title">ID</span>
-            <span class="value">123</span>
-          </section>
-          <section>
-            <span class="title">Email</span>
-            <span class="value">user-123@</span>
-          </section>
-          <section>
-            <span class="title">Registered</span>
-            <span class="value">
-              <gr-date-formatter withtooltip=""></gr-date-formatter>
-            </span>
-          </section>
-          <section id="usernameSection">
-            <span class="title">Username</span>
-            <span class="value"></span>
-          </section>
-          <section id="nameSection">
-            <label class="title" for="nameInput">Full name</label>
-            <span class="value">User-123</span>
-          </section>
-          <section>
-            <label class="title" for="displayNameInput">Display name</label>
-            <span class="value">
-              <md-outlined-text-field
-                autocomplete=""
-                class="showBlueFocusBorder"
-                id="displayNameInput"
-                inputmode=""
-                type="text"
-              >
-              </md-outlined-text-field>
-            </span>
-          </section>
-          <section>
-            <span class="title">
-              <label for="statusInput">About me (e.g. employer)</label>
-              <div class="lengthCounter">0/140</div>
-            </span>
-            <span class="value">
-              <gr-autogrow-textarea id="statusInput" maxlength="140" />
-            </span>
-          </section>
-          <section>
-            <span class="title">
-              <gr-tooltip-content
-                has-tooltip=""
-                show-icon=""
-                title="This is how you appear to others"
-              >
-                Account preview
-              </gr-tooltip-content>
-            </span>
-            <span class="value"
-              ><gr-account-chip></gr-account-chip>
-              <gr-hovercard-account-contents></gr-hovercard-account-contents>
-            </span>
-          </section>
-        </div>
-      `,
-      {ignoreChildren: ['p']}
+  test('renders the profile structure and its default read-only states', () => {
+    const fields = queryAndAssert<HTMLElement>(element, '.profile-fields');
+    const details = fields.querySelector('.account-details')!;
+    assert.isOk(query(element, 'gr-endpoint-decorator[name="profile"]'));
+    assert.isOk(details.querySelector('.profile-person .profile-avatar'));
+    assert.isOk(details.querySelector('.profile-person .profile-identity'));
+    assert.isOk(details.querySelector('.account-metadata gr-date-formatter'));
+    assert.equal(
+      valueOf('Account ID').textContent,
+      String(account._account_id)
     );
+    assert.equal(valueOf('Username').textContent, 'Not set');
+    assert.isNull(details.querySelector('#usernameInput'));
+    assert.equal(valueOf('Full name').textContent, account.name);
+    assert.isNull(fields.querySelector('#nameInput'));
+    assert.equal(queryInput('#displayNameInput').label, 'Display name');
+    assert.equal(queryInput('#statusInput').label, 'About me (e.g. employer)');
+    assert.equal(queryInput('#statusInput').getAttribute('maxlength'), '140');
+    assert.isOk(query(element, '.privacy-note a'));
+    assert.isOk(query(element, '.preview-card gr-hovercard-account-contents'));
+  });
+
+  test('puts the avatar and account identity in the profile banner', () => {
+    const banner = queryAndAssert<HTMLElement>(element, '.profile-banner');
+    assert.isOk(banner.querySelector('.profile-avatar'));
+    assert.isOk(banner.querySelector('.profile-identity'));
+    assert.include(banner.textContent ?? '', 'User-123');
+  });
+
+  test('places account details in the banner above public profile fields', () => {
+    const fields = queryAndAssert<HTMLElement>(element, '.profile-fields');
+    const details = fields.querySelector('.account-details')!;
+    const metadata = details.querySelector('.account-metadata')!;
+    assert.equal(fields.firstElementChild, details);
+    assert.isOk(details.querySelector('.profile-banner .account-metadata'));
+    assert.isOk(details.lastElementChild?.matches('#usernameSection'));
+    assert.isOk(details.nextElementSibling?.querySelector('#nameSection'));
+    assert.deepEqual(
+      Array.from(metadata.querySelectorAll('.title'), title =>
+        title.textContent?.trim()
+      ),
+      ['Account ID', 'Registered']
+    );
+    const summary = queryAndAssert<HTMLElement>(element, '.profile-summary');
+    assert.lengthOf(summary.children, 1);
+    assert.isTrue(summary.firstElementChild!.matches('.account-preview'));
+    assert.isOk(summary.querySelector('gr-hovercard-account-contents'));
+    assert.isTrue(summary.previousElementSibling!.matches('.privacy-note'));
+  });
+
+  test('shows clear read-only values when neither name can be supplied', async () => {
+    element.account = {
+      ...account,
+      name: '',
+      username: '',
+      display_name: 'Public name',
+    };
+    element.username = '';
+    await element.updateComplete;
+    assert.equal(valueOf('Full name').textContent, 'Not provided');
+    assert.equal(valueOf('Username').textContent, 'Not set');
+    const name = queryAndAssert<HTMLElement>(element, '#nameSection');
+    const username = queryAndAssert<HTMLElement>(element, '#usernameSection');
+    assert.include(name.textContent ?? '', 'Not editable');
+    assert.include(
+      username.textContent ?? '',
+      'This account cannot set a username.'
+    );
+    assert.isNull(name.querySelector('md-outlined-text-field'));
+    assert.isNull(username.querySelector('md-outlined-text-field'));
+    assert.equal(
+      queryAndAssert<HTMLElement>(
+        element,
+        '.profile-identity strong'
+      ).textContent?.trim(),
+      'Public name'
+    );
+  });
+
+  test('retains the privacy notice and documentation link', () => {
+    const notice = queryAndAssert<HTMLElement>(element, '.privacy-note');
+    assert.include(
+      notice.textContent.replace(/\s+/g, ' ').trim(),
+      'All profile fields above may be publicly displayed to others, including ' +
+        'on changes you are associated with, as well as in search and autocompletion.'
+    );
+    const link = notice.querySelector('a')!;
+    assert.equal(link.textContent?.trim(), 'Learn more');
+    assert.isTrue(link.href.endsWith('/user-privacy.html'));
   });
 
   test('basic account info render', () => {
     assert.isFalse(element.loading);
-
-    assert.equal(valueOf('ID').textContent, `${account._account_id}`);
-    assert.equal(valueOf('Email').textContent, account.email);
-    assert.equal(valueOf('Username').textContent, account.username);
+    assert.equal(valueOf('Account ID').textContent, `${account._account_id}`);
+    assert.equal(
+      queryAndAssert<HTMLElement>(
+        element,
+        '.profile-identity span'
+      ).textContent?.trim(),
+      account.email
+    );
+    assert.equal(
+      valueOf('Username').textContent,
+      account.username || 'Not set'
+    );
   });
 
   test('full name render (immutable)', () => {
@@ -195,8 +217,92 @@ suite('gr-account-info tests', () => {
 
     assert.isFalse(element.computeUsernameEditable());
     assert.isFalse(displaySpan.hasAttribute('hidden'));
-    assert.equal(displaySpan.textContent, account.username);
+    assert.equal(displaySpan.textContent, account.username || 'Not set');
     assert.isUndefined(inputSpan);
+  });
+
+  test('a set username stays read-only even when the server permits setting it', async () => {
+    element.serverConfig = {
+      ...createServerInfo(),
+      auth: {
+        ...createAuth(),
+        editable_account_fields: [EditableAccountField.USER_NAME],
+      },
+    };
+    element.account = {...account, username: 'existing-user'};
+    element.username = 'existing-user';
+    await element.updateComplete;
+    const section = query<HTMLElement>(element, '#usernameSection')!;
+    assert.isFalse(element.computeUsernameEditable());
+    assert.isTrue(section.classList.contains('metadata'));
+    assert.isNull(section.querySelector('md-outlined-text-field'));
+    assert.equal(section.querySelector('.value')?.textContent, 'existing-user');
+  });
+
+  test('uses the shared hovercard without change context', async () => {
+    const preview = queryAndAssert<GrHovercardAccountContents>(
+      element,
+      'gr-hovercard-account-contents'
+    );
+    assert.deepEqual(preview.account, element.account);
+    assert.isUndefined(preview.change);
+    assert.isFalse(preview.highlightAttention);
+    assert.isNotOk(query(element, '.account-preview gr-account-label'));
+  });
+
+  test('uses the hovercard elevation for the preview surface', () => {
+    const card = queryAndAssert<HTMLElement>(element, '.preview-card');
+    const reference = document.createElement('div');
+    reference.style.boxShadow = 'var(--elevation-level-5)';
+    reference.style.backgroundColor = 'var(--dialog-background-color)';
+    reference.style.borderRadius = 'var(--border-radius)';
+    card.appendChild(reference);
+    try {
+      const actual = getComputedStyle(card);
+      const expected = getComputedStyle(reference);
+      assert.equal(actual.boxShadow, expected.boxShadow);
+      assert.equal(actual.backgroundColor, expected.backgroundColor);
+      assert.equal(actual.borderTopLeftRadius, expected.borderTopLeftRadius);
+    } finally {
+      reference.remove();
+    }
+  });
+
+  test('updates the shared preview when editing profile fields', async () => {
+    await editInput('#displayNameInput', 'Public display name');
+    await editInput('#statusInput', 'Updated about me');
+    const preview = queryAndAssert<GrHovercardAccountContents>(
+      element,
+      'gr-hovercard-account-contents'
+    );
+    await preview.updateComplete;
+    assert.equal(preview.account.display_name, 'Public display name');
+    assert.equal(preview.account.status, 'Updated about me');
+    assert.include(preview.shadowRoot!.textContent, 'Public display name');
+    assert.include(preview.shadowRoot!.textContent, 'Updated about me');
+  });
+
+  test('renders the avatar action in the profile editor only', async () => {
+    const url = 'https://example.com/avatar';
+    stubRestApi('getAvatarChangeUrl').resolves(url);
+    await element.loadData();
+    await element.updateComplete;
+    const action = queryAndAssert<MdOutlinedButton>(
+      element,
+      '.profile-avatar .profile-avatar-action'
+    );
+    assert.isNotOk(query(element, '.account-preview .profile-avatar-action'));
+    const avatar = queryAndAssert<HTMLElement>(element, '.profile-avatar');
+    assert.isTrue(avatar.lastElementChild === action);
+    assert.isOk(avatar.querySelector('gr-avatar, .generated-avatar'));
+    assert.equal(action.href, url);
+    assert.equal(action.textContent?.trim(), 'Change avatar');
+    assert.equal(action.querySelector('gr-icon')?.icon, 'photo_camera');
+  });
+
+  test('hides the avatar action when no URL is available', () => {
+    assert.isNotOk(query(element, '.profile-avatar-action'));
+    assert.isOk(query(element, '.profile-avatar .generated-avatar'));
   });
 
   test('username render (mutable)', async () => {
@@ -216,8 +322,17 @@ suite('gr-account-info tests', () => {
     const inputSpan = section.querySelectorAll('.value')[0];
 
     assert.isTrue(element.computeUsernameEditable());
-    assert.equal(queryInput('#usernameInput').value, account.username);
+    assert.isFalse(section.classList.contains('metadata'));
+    assert.equal(section.parentElement?.className, 'account-details');
+    assert.isOk(
+      section.parentElement?.nextElementSibling?.querySelector('#nameSection')
+    );
+    assert.equal(queryInput('#usernameInput').value, account.username ?? '');
     assert.isFalse(inputSpan.hasAttribute('hidden'));
+    assert.include(
+      section.textContent ?? '',
+      'You can only set your username once.'
+    );
   });
 
   suite('account info edit', () => {
@@ -243,6 +358,97 @@ suite('gr-account-info tests', () => {
       statusStub = stubRestApi('setAccountStatus').resolves();
     });
 
+    test('reverting each profile field clears the unsaved state', async () => {
+      const events: boolean[] = [];
+      element.addEventListener('unsaved-changes-changed', event => {
+        events.push(event.detail.value);
+      });
+      const fields = [
+        {selector: '#nameInput', flag: 'hasNameChange'},
+        {selector: '#usernameInput', flag: 'hasUsernameChange'},
+        {selector: '#displayNameInput', flag: 'hasDisplayNameChange'},
+        {selector: '#statusInput', flag: 'hasStatusChange'},
+      ] as const;
+      for (const {selector, flag} of fields) {
+        const original = queryInput(selector).value;
+        await editInput(selector, original + 'changed');
+        assert.isTrue(element[flag]);
+        assert.isTrue(element.hasUnsavedChanges);
+        await editInput(selector, original);
+        assert.isFalse(element[flag]);
+        assert.isFalse(element.hasUnsavedChanges);
+      }
+      assert.deepEqual(events, [
+        true,
+        false,
+        true,
+        false,
+        true,
+        false,
+        true,
+        false,
+      ]);
+      const displayNameStub = stubRestApi('setAccountDisplayName').resolves();
+      await element.save();
+      assert.isFalse(nameStub.called);
+      assert.isFalse(usernameStub.called);
+      assert.isFalse(displayNameStub.called);
+      assert.isFalse(statusStub.called);
+    });
+
+    test('remains edited until every changed field is restored', async () => {
+      await editInput('#nameInput', 'new name');
+      await editInput('#statusInput', 'new status');
+      await editInput('#nameInput', account.name ?? '');
+      assert.isFalse(element.hasNameChange);
+      assert.isTrue(element.hasStatusChange);
+      assert.isTrue(element.hasUnsavedChanges);
+      await editInput('#statusInput', account.status ?? '');
+      assert.isFalse(element.hasUnsavedChanges);
+    });
+
+    test('uses the latest saved name as the baseline', async () => {
+      await editInput('#nameInput', 'saved name');
+      getAccountStub.resolves({...account, name: 'saved name'});
+      await element.save();
+      await element.updateComplete;
+      assert.isFalse(element.hasUnsavedChanges);
+      await editInput('#nameInput', account.name ?? '');
+      assert.isTrue(element.hasUnsavedChanges);
+      await editInput('#nameInput', 'saved name');
+      assert.isFalse(element.hasUnsavedChanges);
+      assert.isTrue(nameStub.calledOnce);
+    });
+
+    test('does not clear a change that the server did not save', async () => {
+      await editInput('#nameInput', 'not saved');
+      // A failed write leaves the REST service's cached account unchanged.
+      await element.save();
+      await element.updateComplete;
+      assert.isTrue(element.hasNameChange);
+      assert.isTrue(element.hasUnsavedChanges);
+      await editInput('#nameInput', account.name ?? '');
+      assert.isFalse(element.hasUnsavedChanges);
+    });
+
+    test('clearing optional fields restores an unset saved value', async () => {
+      getAccountStub.resolves({
+        ...account,
+        display_name: undefined,
+        status: undefined,
+      });
+      await element.loadData();
+      await element.updateComplete;
+      await editInput('#displayNameInput', 'temporary display name');
+      await editInput('#statusInput', 'temporary status');
+      await editInput('#displayNameInput', '');
+      assert.isFalse(element.hasDisplayNameChange);
+      assert.isTrue(element.hasUnsavedChanges);
+      await editInput('#statusInput', '');
+      assert.isFalse(element.hasStatusChange);
+      assert.isFalse(element.hasUnsavedChanges);
+    });
+
     test('name', async () => {
       assert.isTrue(element.nameMutable);
       assert.isFalse(element.hasUnsavedChanges);
@@ -257,6 +463,7 @@ suite('gr-account-info tests', () => {
       assert.isFalse(element.hasStatusChange);
       assert.isTrue(element.hasUnsavedChanges);
 
+      getAccountStub.resolves({...account, name: 'new name'});
       await element.save();
       assert.isFalse(usernameStub.called);
       assert.isTrue(nameStub.called);
@@ -267,7 +474,7 @@ suite('gr-account-info tests', () => {
 
     test('username', async () => {
       element.account!.username = '';
-      element.username = 't';
+      element.username = '';
       element.hasUsernameChange = false;
       element.serverConfig = {
         ...createServerInfo(),
@@ -290,18 +497,22 @@ suite('gr-account-info tests', () => {
       assert.isFalse(element.hasStatusChange);
       assert.isTrue(element.hasUnsavedChanges);
 
+      getAccountStub.resolves({...account, username: 'new username'});
       await element.save();
       assert.isTrue(usernameStub.called);
       assert.isFalse(nameStub.called);
       assert.isFalse(statusStub.called);
       await usernameStub.lastCall.returnValue;
       assert.equal(usernameStub.lastCall.args[0], 'new username');
+      await element.updateComplete;
+      assert.isFalse(element.computeUsernameEditable());
+      assert.isFalse(element.hasUnsavedChanges);
     });
 
     test('status', async () => {
       assert.isFalse(element.hasUnsavedChanges);
 
-      const statusTextarea = queryAndAssert<GrAutogrowTextarea>(
+      const statusTextarea = queryAndAssert<MdOutlinedTextField>(
         element,
         '#statusInput'
       );
@@ -314,6 +525,7 @@ suite('gr-account-info tests', () => {
       assert.isTrue(element.hasStatusChange);
       assert.isTrue(element.hasUnsavedChanges);
 
+      getAccountStub.resolves({...account, status: 'new status'});
       await element.save();
       assert.isFalse(usernameStub.called);
       assert.isTrue(statusStub.called);
@@ -354,7 +566,7 @@ suite('gr-account-info tests', () => {
       await element.updateComplete;
       assert.isTrue(element.hasNameChange);
 
-      const statusTextarea = queryAndAssert<GrAutogrowTextarea>(
+      const statusTextarea = queryAndAssert<MdOutlinedTextField>(
         element,
         '#statusInput'
       );
@@ -367,12 +579,16 @@ suite('gr-account-info tests', () => {
 
       assert.isTrue(element.hasUnsavedChanges);
 
+      getAccountStub.resolves({
+        ...account,
+        name: 'new name',
+        status: 'new status',
+      });
       await element.save();
       assert.isTrue(statusStub.called);
       assert.isTrue(nameStub.called);
 
       assert.equal(nameStub.lastCall.args[0], 'new name');
-
       assert.equal(statusStub.lastCall.args[0], 'new status');
     });
   });
@@ -389,7 +605,6 @@ suite('gr-account-info tests', () => {
         },
       };
       await element.updateComplete;
-
       statusStub = stubRestApi('setAccountStatus').resolves();
     });
 
@@ -399,14 +614,12 @@ suite('gr-account-info tests', () => {
       const inputSpan = section.querySelectorAll('.value')[1];
 
       assert.isFalse(element.nameMutable);
-
       assert.isFalse(element.hasUnsavedChanges);
-
       assert.isFalse(displaySpan.hasAttribute('hidden'));
       assert.equal(displaySpan.textContent, account.name);
       assert.isUndefined(inputSpan);
 
-      const statusTextarea = queryAndAssert<GrAutogrowTextarea>(
+      const statusTextarea = queryAndAssert<MdOutlinedTextField>(
         element,
         '#statusInput'
       );
@@ -416,9 +629,9 @@ suite('gr-account-info tests', () => {
       );
       await element.updateComplete;
       assert.isTrue(element.hasStatusChange);
-
       assert.isTrue(element.hasUnsavedChanges);
 
+      getAccountStub.resolves({...account, status: 'new status'});
       await element.save();
       assert.isTrue(statusStub.called);
       await statusStub.lastCall.returnValue;

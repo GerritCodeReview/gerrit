@@ -25,6 +25,31 @@
       "serverId": "173816e5-2b9a-37c3-8a2e-48639d4f1153"
     },
     {
+      "unresolved": false,
+      "key": {
+        "uuid": "2797c315_f5db6338",
+        "filename": "polygerrit-ui/app/elements/shared/gr-comment-thread/gr-comment-thread_screenshot_test.ts",
+        "patchSetId": 1
+      },
+      "lineNbr": 73,
+      "author": {
+        "id": 1023872
+      },
+      "writtenOn": "2026-12-14T18:35:06Z",
+      "side": 1,
+      "message": "Done — replaced both paths with generic synthetic paths and regenerated both light and dark screenshot baselines using Playwright\u0027s chrome-headless-shell.",
+      "parentUuid": "45a6fc2c_1e6fe94e",
+      "range": {
+        "startLine": 72,
+        "startChar": 0,
+        "endLine": 73,
+        "endChar": 9999
+      },
+      "isAi": true,
+      "revId": "f85d79e57b1b6902a209deb2e70f24e8ec5636bb",
+      "serverId": "173816e5-2b9a-37c3-8a2e-48639d4f1153"
+    },
+    {
       "unresolved": true,
       "key": {
         "uuid": "3de3a7dd_d68d0b53",
@@ -38,6 +63,31 @@
       "writtenOn": "2026-12-14T14:38:02Z",
       "side": 1,
       "message": "Keeping lines 100-101 unchanged and putting the wrapping comment inside :not(pre) \u003e code avoids an unnecessary hunk context conflict with downstream patches on line 98.",
+      "range": {
+        "startLine": 101,
+        "startChar": 0,
+        "endLine": 106,
+        "endChar": 9999
+      },
+      "isAi": true,
+      "revId": "f85d79e57b1b6902a209deb2e70f24e8ec5636bb",
+      "serverId": "173816e5-2b9a-37c3-8a2e-48639d4f1153"
+    },
+    {
+      "unresolved": false,
+      "key": {
+        "uuid": "d0ed38a6_801eef08",
+        "filename": "polygerrit-ui/app/elements/shared/gr-formatted-text/gr-formatted-text.ts",
+        "patchSetId": 1
+      },
+      "lineNbr": 106,
+      "author": {
+        "id": 1023872
+      },
+      "writtenOn": "2026-12-14T18:35:06Z",
+      "side": 1,
+      "message": "Done — restored lines 100-101 verbatim and moved the wrapping comment inside :not(pre) \u003e code.",
+      "parentUuid": "3de3a7dd_d68d0b53",
       "range": {
         "startLine": 101,
         "startChar": 0,
@@ -73,6 +123,31 @@
       "serverId": "173816e5-2b9a-37c3-8a2e-48639d4f1153"
     },
     {
+      "unresolved": false,
+      "key": {
+        "uuid": "dfb0311a_7251a0b0",
+        "filename": "polygerrit-ui/app/elements/shared/gr-formatted-text/gr-formatted-text_test.ts",
+        "patchSetId": 1
+      },
+      "lineNbr": 344,
+      "author": {
+        "id": 1023872
+      },
+      "writtenOn": "2026-12-14T18:35:06Z",
+      "side": 1,
+      "message": "Done — replaced with a generic synthetic path of similar length.",
+      "parentUuid": "e6628edb_dc1a1795",
+      "range": {
+        "startLine": 344,
+        "startChar": 0,
+        "endLine": 344,
+        "endChar": 9999
+      },
+      "isAi": true,
+      "revId": "f85d79e57b1b6902a209deb2e70f24e8ec5636bb",
+      "serverId": "173816e5-2b9a-37c3-8a2e-48639d4f1153"
+    },
+    {
       "unresolved": true,
       "key": {
         "uuid": "921523ff_cc8a174f",
@@ -86,6 +161,31 @@
       "writtenOn": "2026-12-14T14:38:02Z",
       "side": 1,
       "message": "Right now this string is only 55 characters in an unconstrained container and only checks computed styles, so it does not actually verify horizontal scrolling. Wrapping element in a 300px container, using an actually long line (for example, \"a\".repeat(200)), and asserting code.scrollWidth \u003e code.clientWidth would cover the real scroll behavior too.",
+      "range": {
+        "startLine": 371,
+        "startChar": 0,
+        "endLine": 381,
+        "endChar": 9999
+      },
+      "isAi": true,
+      "revId": "f85d79e57b1b6902a209deb2e70f24e8ec5636bb",
+      "serverId": "173816e5-2b9a-37c3-8a2e-48639d4f1153"
+    },
+    {
+      "unresolved": false,
+      "key": {
+        "uuid": "e9ec603a_3a507b09",
+        "filename": "polygerrit-ui/app/elements/shared/gr-formatted-text/gr-formatted-text_test.ts",
+        "patchSetId": 1
+      },
+      "lineNbr": 381,
+      "author": {
+        "id": 1023872
+      },
+      "writtenOn": "2026-12-14T18:35:06Z",
+      "side": 1,
+      "message": "Done — wrapped the element in a 300px container, used \u0027a\u0027.repeat(200) inside the fenced code block, and asserted code.scrollWidth \u003e code.clientWidth.",
+      "parentUuid": "921523ff_cc8a174f",
       "range": {
         "startLine": 371,
         "startChar": 0,

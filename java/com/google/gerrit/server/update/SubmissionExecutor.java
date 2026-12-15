@@ -28,6 +28,9 @@ public class SubmissionExecutor {
   private final boolean dryrun;
   private ImmutableList<BatchUpdateListener> additionalListeners = ImmutableList.of();
 
+  /** Whether the submission listeners have been told about at least one execution attempt. */
+  private boolean listenersSawExecution;
+
   public SubmissionExecutor(
       BatchUpdates batchUpdates,
       boolean dryrun,
@@ -52,6 +55,7 @@ public class SubmissionExecutor {
   /** Execute the batch updates, reporting to all the Submission and BatchUpdateListeners. */
   public void execute(Collection<BatchUpdate> updates) throws RestApiException, UpdateException {
     submissionListeners.forEach(l -> l.beforeBatchUpdates(updates));
+    listenersSawExecution = true;
 
     ImmutableList<BatchUpdateListener> listeners =
         new ImmutableList.Builder<BatchUpdateListener>()
@@ -69,8 +73,15 @@ public class SubmissionExecutor {
   /**
    * Caller invokes this when done with the submission (either because everything succeeded or gave
    * up retrying).
+   *
+   * <p>Listeners are not notified if {@link #execute(Collection)} was never called (e.g. the
+   * submission was rejected before any update was attempted): there is nothing to report and the
+   * listeners have not seen any {@link SubmissionListener#beforeBatchUpdates(Collection)} call.
    */
   public void afterExecutions(MergeOpRepoManager orm) {
+    if (!listenersSawExecution) {
+      return;
+    }
     submissionListeners.forEach(l -> l.afterSubmission(orm));
   }
 }

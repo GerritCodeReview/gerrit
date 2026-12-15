@@ -15,6 +15,7 @@
 package com.google.gerrit.server.restapi.change;
 
 import com.google.common.io.ByteStreams;
+import com.google.gerrit.common.Nullable;
 import com.google.gerrit.extensions.restapi.AuthException;
 import com.google.gerrit.extensions.restapi.BadRequestException;
 import com.google.gerrit.extensions.restapi.DefaultInput;
@@ -40,9 +41,11 @@ public class UploadAttachment
 
   public static class Info {
     public final String id;
+    public final @Nullable String url;
 
     Info(AttachmentStore.UploadedAttachment attachment) {
       this.id = attachment.id();
+      this.url = attachment.directUrl();
     }
   }
 

@@ -28,11 +28,16 @@ import com.google.gerrit.acceptance.testsuite.project.ProjectOperations;
 import com.google.gerrit.common.RawInputUtil;
 import com.google.gerrit.entities.Change;
 import com.google.gerrit.entities.Permission;
+import com.google.gerrit.entities.Project;
 import com.google.gerrit.entities.RefNames;
 import com.google.gerrit.extensions.api.changes.DraftInput;
 import com.google.gerrit.extensions.api.changes.ReviewInput;
+import com.google.gerrit.extensions.registration.DynamicItem;
+import com.google.gerrit.extensions.registration.RegistrationHandle;
+import com.google.gerrit.extensions.restapi.ResourceNotFoundException;
 import com.google.gerrit.server.change.AttachmentCleanupRunner;
 import com.google.gerrit.server.change.AttachmentIndex;
+import com.google.gerrit.server.change.AttachmentStorage;
 import com.google.gerrit.server.git.GitRepositoryManager;
 import com.google.gerrit.server.git.WorkQueue;
 import com.google.gerrit.server.update.context.RefUpdateContext;
@@ -43,6 +48,7 @@ import java.io.IOException;
 import java.nio.ByteBuffer;
 import java.time.Instant;
 import java.util.Arrays;
+import java.util.Optional;
 import java.util.concurrent.CyclicBarrier;
 import java.util.concurrent.ExecutorService;
 import java.util.concurrent.Executors;
@@ -60,6 +66,7 @@ public class AttachmentsIT extends AbstractDaemonTest {
 
   @Inject private ProjectOperations projectOperations;
   @Inject private AttachmentIndex attachmentIndex;
+  @Inject private DynamicItem<AttachmentStorage> storage;
   @Inject private AttachmentCleanupRunner cleanup;
   @Inject private WorkQueue workQueue;
   @Inject private GitRepositoryManager gitManager;
@@ -449,6 +456,314 @@ public class AttachmentsIT extends AbstractDaemonTest {
     gApi.changes().id(change).current().createDraft(draft);
     cleanup.cleanup(project, created.getChange().getId(), Instant.now().plusSeconds(31L * 86400));
     adminRestSession.get(url).assertOK();
+  }
+
+  @Test
+  @GerritConfig(name = "attachments.enabled", value = "true")
+  public void pluginStorageIsUsedBehindChangePermissions() throws Exception {
+    TestStorage plugin = new TestStorage();
+    RegistrationHandle registration = storage.set(plugin, "test-storage");
+    try {
+      String change = createChange().getChangeId();
+      String id = upload(change, PNG);
+      assertThat(plugin.uploads).isEqualTo(1);
+      adminRestSession.get("/changes/" + change + "/attachments/" + id).assertOK();
+      assertThat(plugin.reads).isEqualTo(1);
+      gApi.changes().id(change).setPrivate(true, null);
+      anonymousRestSession.get("/changes/" + change + "/attachments/" + id).assertNotFound();
+      assertThat(plugin.reads).isEqualTo(1);
+    } finally {
+      registration.remove();
+    }
+  }
+
+  @Test
+  @GerritConfig(name = "attachments.enabled", value = "true")
+  public void directUrlRedirectsAfterCheckingChangeVisibility() throws Exception {
+    var plugin = new TestStorage();
+    RegistrationHandle registration = storage.set(plugin, "test-storage");
+    try {
+      String change = createChange().getChangeId();
+      String id = upload(change, PNG);
+      String url = "/changes/" + change + "/attachments/" + id;
+      plugin.directUrl = "https://images.example.com/" + id;
+      adminRestSession.get(url).assertTemporaryRedirectUri(plugin.directUrl);
+      adminRestSession
+          .get("/changes/" + change + "/attachments/" + "a".repeat(40))
+          .assertNotFound();
+      assertThat(plugin.reads).isEqualTo(0);
+      gApi.changes().id(change).setPrivate(true, null);
+      anonymousRestSession.get(url).assertNotFound();
+      assertThat(plugin.reads).isEqualTo(0);
+      plugin.directUrl = null;
+      adminRestSession.get(url).assertOK();
+      assertThat(plugin.reads).isEqualTo(1);
+    } finally {
+      registration.remove();
+    }
+  }
+
+  @Test
+  @GerritConfig(name = "attachments.enabled", value = "true")
+  @GerritConfig(name = "attachments.insertDirectUrls", value = "true")
+  public void directUrlInPublishedMessageSurvivesCleanupAndBackendReconfiguration()
+      throws Exception {
+    var plugin = new TestStorage();
+    plugin.directBaseUrl = "https://images.example.com/team/";
+    RegistrationHandle registration = storage.set(plugin, "test-storage");
+    try {
+      var created = createChange();
+      String change = created.getChangeId();
+      RestResponse response =
+          adminRestSession.postRaw(
+              "/changes/" + change + "/attachments", RawInputUtil.create(PNG, "image/png"));
+      response.assertOK();
+      var info = JsonParser.parseReader(response.getReader()).getAsJsonObject();
+      String id = info.get("id").getAsString();
+      String url = plugin.directBaseUrl + id;
+      assertThat(info.get("url").getAsString()).isEqualTo(url);
+      assertThat(attachmentIndex.list(project, created.getChange().getId()).get(id).directUrl())
+          .isEqualTo(url);
+      gApi.changes()
+          .id(change)
+          .current()
+          .review(new ReviewInput().message("![image](" + url + ")"));
+      plugin.directBaseUrl = "https://new-images.example.com/";
+      RestResponse repeated =
+          adminRestSession.postRaw(
+              "/changes/" + change + "/attachments", RawInputUtil.create(PNG, "image/png"));
+      repeated.assertOK();
+      assertThat(JsonParser.parseReader(repeated.getReader()).getAsJsonObject().has("url"))
+          .isFalse();
+      plugin.directBaseUrl = null;
+      cleanup.cleanup(project, created.getChange().getId(), Instant.now().plusSeconds(31L * 86400));
+      assertThat(attachmentIndex.list(project, created.getChange().getId()).get(id).state())
+          .isEqualTo(AttachmentIndex.State.PINNED);
+      adminRestSession.get("/changes/" + change + "/attachments/" + id).assertOK();
+    } finally {
+      registration.remove();
+    }
+  }
+
+  @Test
+  @GerritConfig(name = "attachments.enabled", value = "true")
+  @GerritConfig(name = "attachments.insertDirectUrls", value = "true")
+  public void directUrlInDraftKeepsImageUntilDraftIsDeleted() throws Exception {
+    var plugin = new TestStorage();
+    plugin.directBaseUrl = "https://images.example.com/team/";
+    RegistrationHandle registration = storage.set(plugin, "test-storage");
+    try {
+      var created = createChange();
+      String change = created.getChangeId();
+      String id = upload(change, PNG);
+      DraftInput draft = new DraftInput();
+      draft.path = "a.txt";
+      draft.line = 1;
+      draft.message = "![image](" + plugin.directBaseUrl + id + ")";
+      var saved = gApi.changes().id(change).current().createDraft(draft);
+      Change.Id changeId = created.getChange().getId();
+      cleanup.cleanup(project, changeId, Instant.now().plusSeconds(31L * 86400));
+      assertThat(attachmentIndex.isReadable(project, changeId, id)).isTrue();
+      saved.delete();
+      cleanup.cleanup(project, changeId, Instant.now().plusSeconds(31L * 86400));
+      assertThat(attachmentIndex.isReadable(project, changeId, id)).isFalse();
+    } finally {
+      registration.remove();
+    }
+  }
+
+  @Test
+  @GerritConfig(name = "attachments.enabled", value = "true")
+  @GerritConfig(name = "attachments.insertDirectUrls", value = "true")
+  public void publishedInlineCommentWithDirectUrlSurvivesCleanup() throws Exception {
+    var plugin = new TestStorage();
+    plugin.directBaseUrl = "https://images.example.com/team/";
+    RegistrationHandle registration = storage.set(plugin, "test-storage");
+    try {
+      var created = createChange();
+      String change = created.getChangeId();
+      String id = upload(change, PNG);
+      DraftInput draft = new DraftInput();
+      draft.path = "a.txt";
+      draft.line = 1;
+      draft.message = "![image](" + plugin.directBaseUrl + id + ")";
+      gApi.changes().id(change).current().createDraft(draft);
+      ReviewInput review = new ReviewInput();
+      review.drafts = ReviewInput.DraftHandling.PUBLISH;
+      gApi.changes().id(change).current().review(review);
+      cleanup.cleanup(project, created.getChange().getId(), Instant.now().plusSeconds(31L * 86400));
+      assertThat(attachmentIndex.list(project, created.getChange().getId()).get(id).state())
+          .isEqualTo(AttachmentIndex.State.PINNED);
+    } finally {
+      registration.remove();
+    }
+  }
+
+  @Test
+  @GerritConfig(name = "attachments.enabled", value = "true")
+  public void directUrlIsNotIncludedInUploadByDefault() throws Exception {
+    var plugin = new TestStorage();
+    plugin.directBaseUrl = "https://images.example.com/team/";
+    RegistrationHandle registration = storage.set(plugin, "test-storage");
+    try {
+      String change = createChange().getChangeId();
+      RestResponse response =
+          adminRestSession.postRaw(
+              "/changes/" + change + "/attachments", RawInputUtil.create(PNG, "image/png"));
+      response.assertOK();
+      var info = JsonParser.parseReader(response.getReader()).getAsJsonObject();
+      assertThat(info.has("url")).isFalse();
+      adminRestSession
+          .get("/changes/" + change + "/attachments/" + info.get("id").getAsString())
+          .assertTemporaryRedirectUri(plugin.directBaseUrl + info.get("id").getAsString());
+    } finally {
+      registration.remove();
+    }
+  }
+
+  @Test
+  @GerritConfig(name = "attachments.enabled", value = "true")
+  @GerritConfig(name = "attachments.allowedType", value = "text/html")
+  @GerritConfig(name = "attachments.insertDirectUrls", value = "true")
+  public void allowedActiveContentCannotRenderOrRedirectInline() throws Exception {
+    var plugin = new TestStorage();
+    plugin.directBaseUrl = "https://example.com/attachments/";
+    RegistrationHandle registration = storage.set(plugin, "test-storage");
+    try {
+      String change = createChange().getChangeId();
+      String url = "/changes/" + change + "/attachments";
+      RestResponse upload =
+          adminRestSession.postRaw(
+              url,
+              RawInputUtil.create(
+                  "<script>1</script>".getBytes(UTF_8), "text/html; charset=UTF-8"));
+      upload.assertOK();
+      var info = JsonParser.parseReader(upload.getReader()).getAsJsonObject();
+      assertThat(info.has("url")).isFalse();
+      RestResponse download = adminRestSession.get(url + "/" + info.get("id").getAsString());
+      download.assertOK();
+      assertThat(download.getHeader("Content-Type")).contains("text/html");
+      assertThat(download.getHeader("Content-Disposition")).contains("attachment;");
+      assertThat(plugin.reads).isEqualTo(1);
+    } finally {
+      registration.remove();
+    }
+  }
+
+  @Test
+  @GerritConfig(name = "attachments.enabled", value = "true")
+  public void retryAfterBackendWriteFails() throws Exception {
+    var plugin = new TestStorage();
+    plugin.writeFailures = 1;
+    RegistrationHandle registration = storage.set(plugin, "test-storage");
+    try {
+      var created = createChange();
+      String change = created.getChangeId();
+      assertThat(
+              adminRestSession
+                  .postRaw(
+                      "/changes/" + change + "/attachments", RawInputUtil.create(PNG, "image/png"))
+                  .getStatusCode())
+          .isEqualTo(500);
+      assertThat(
+              attachmentIndex
+                  .list(project, created.getChange().getId())
+                  .values()
+                  .iterator()
+                  .next()
+                  .state())
+          .isEqualTo(AttachmentIndex.State.PENDING);
+      String id = upload(change, PNG);
+      adminRestSession.get("/changes/" + change + "/attachments/" + id).assertOK();
+      assertThat(attachmentIndex.list(project, created.getChange().getId()).get(id).state())
+          .isEqualTo(AttachmentIndex.State.READY);
+    } finally {
+      registration.remove();
+    }
+  }
+
+  @Test
+  @GerritConfig(name = "attachments.enabled", value = "true")
+  public void cleanupDeletesFromPluginStorage() throws Exception {
+    var plugin = new TestStorage();
+    RegistrationHandle registration = storage.set(plugin, "test-storage");
+    try {
+      var created = createChange();
+      String id = upload(created.getChangeId(), PNG);
+      cleanup.cleanup(project, created.getChange().getId(), Instant.now().plusSeconds(31L * 86400));
+      assertThat(plugin.deletions).isEqualTo(1);
+      assertThat(attachmentIndex.list(project, created.getChange().getId())).isEmpty();
+      adminRestSession
+          .get("/changes/" + created.getChangeId() + "/attachments/" + id)
+          .assertNotFound();
+    } finally {
+      registration.remove();
+    }
+  }
+
+  @Test
+  @GerritConfig(name = "attachments.enabled", value = "true")
+  public void cleanupRetriesBackendDeletionFailure() throws Exception {
+    var plugin = new TestStorage();
+    plugin.deleteFailures = 1;
+    RegistrationHandle registration = storage.set(plugin, "test-storage");
+    try {
+      var created = createChange();
+      String id = upload(created.getChangeId(), PNG);
+      Change.Id changeId = created.getChange().getId();
+      assertThrows(
+          IOException.class,
+          () -> cleanup.cleanup(project, changeId, Instant.now().plusSeconds(31L * 86400)));
+      assertThat(attachmentIndex.list(project, changeId).get(id).state())
+          .isEqualTo(AttachmentIndex.State.DELETING);
+      cleanup.cleanup(project, changeId);
+      assertThat(attachmentIndex.list(project, changeId)).isEmpty();
+      assertThat(plugin.deletions).isEqualTo(2);
+    } finally {
+      registration.remove();
+    }
+  }
+
+  private static class TestStorage implements AttachmentStorage {
+    int uploads;
+    int reads;
+    int deletions;
+    int deleteFailures;
+    int writeFailures;
+    byte[] image;
+    String directUrl;
+    String directBaseUrl;
+
+    @Override
+    public void write(
+        Project.NameKey project, Change.Id changeId, String id, byte[] bytes, String contentType)
+        throws IOException {
+      uploads++;
+      if (writeFailures-- > 0) throw new IOException("test failure");
+      image = bytes;
+    }
+
+    @Override
+    public byte[] read(Project.NameKey project, Change.Id changeId, String id, int maxSize)
+        throws IOException, ResourceNotFoundException {
+      reads++;
+      if (image == null) {
+        throw new ResourceNotFoundException("Attachment not found");
+      }
+      return image;
+    }
+
+    @Override
+    public void delete(Project.NameKey project, Change.Id changeId, String id) throws IOException {
+      deletions++;
+      if (deleteFailures-- > 0) throw new IOException("test failure");
+      image = null;
+    }
+
+    @Override
+    public Optional<String> directReadUrl(Project.NameKey project, Change.Id changeId, String id) {
+      return Optional.ofNullable(directBaseUrl == null ? directUrl : directBaseUrl + id);
+    }
   }
 
   private int uploadStatus(String change, byte lastByte, CyclicBarrier start) throws Exception {

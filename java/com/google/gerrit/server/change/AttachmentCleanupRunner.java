@@ -100,7 +100,7 @@ public class AttachmentCleanupRunner implements Runnable {
   private final ProjectCache projects;
   private final ChangeNotes.Factory notesFactory;
   private final DraftCommentsReader drafts;
-  private final AttachmentStorage storage;
+  private final DynamicItem<AttachmentStorage> storage;
   private final DynamicItem<LockManager> lockManager;
   private final AttachmentIndex index;
 
@@ -110,7 +110,7 @@ public class AttachmentCleanupRunner implements Runnable {
       ProjectCache projects,
       ChangeNotes.Factory notesFactory,
       DraftCommentsReader drafts,
-      AttachmentStorage storage,
+      DynamicItem<AttachmentStorage> storage,
       DynamicItem<LockManager> lockManager,
       AttachmentIndex index) {
     this.gitManager = gitManager;
@@ -170,14 +170,15 @@ public class AttachmentCleanupRunner implements Runnable {
         continue;
       }
       if (entry.modifiedAt() >= olderThan) continue;
-      if (notes.getChangeMessages().stream().anyMatch(m -> references(m.getMessage(), changeId, id))
+      if (notes.getChangeMessages().stream()
+              .anyMatch(m -> references(m.getMessage(), changeId, id, entry))
           || notes.getHumanComments().values().stream()
-              .anyMatch(c -> references(c.message, changeId, id))) {
+              .anyMatch(c -> references(c.message, changeId, id, entry))) {
         if (entry.state() != AttachmentIndex.State.PINNED) index.pin(project, changeId, id);
         continue;
       }
       if (drafts.getDraftsByChangeForAllAuthors(notes).stream()
-          .anyMatch(c -> references(c.message, changeId, id))) {
+          .anyMatch(c -> references(c.message, changeId, id, entry))) {
         if (entry.state() == AttachmentIndex.State.READY) index.refresh(project, changeId, id);
         continue;
       }
@@ -188,11 +189,14 @@ public class AttachmentCleanupRunner implements Runnable {
   }
 
   private void delete(Project.NameKey project, Change.Id changeId, String id) throws IOException {
-    storage.delete(project, changeId, id);
+    storage.get().delete(project, changeId, id);
     index.removed(project, changeId, id);
   }
 
-  private static boolean references(String text, Change.Id changeId, String id) {
-    return text != null && text.contains("/changes/" + changeId.get() + "/attachments/" + id);
+  private static boolean references(
+      String text, Change.Id changeId, String id, AttachmentIndex.Entry entry) {
+    return text != null
+        && (text.contains("/changes/" + changeId.get() + "/attachments/" + id)
+            || (entry.directUrl() != null && text.contains(entry.directUrl())));
   }
 }

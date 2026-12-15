@@ -58,7 +58,7 @@ public class MergeabilityCacheImpl implements MergeabilityCache {
         persist(CACHE_NAME, EntryKey.class, Boolean.class)
             .maximumWeight(1 << 20)
             .weigher(MergeabilityWeigher.class)
-            .version(1)
+            .version(2)
             .keySerializer(EntryKey.Serializer.INSTANCE)
             .valueSerializer(BooleanCacheSerializer.INSTANCE);
         bind(MergeabilityCache.class).to(MergeabilityCacheImpl.class);

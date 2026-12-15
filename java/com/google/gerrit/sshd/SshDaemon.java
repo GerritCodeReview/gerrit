@@ -16,6 +16,7 @@ package com.google.gerrit.sshd;
 
 import static com.google.gerrit.server.ssh.SshAddressesModule.IANA_SSH_PORT;
 import static java.util.concurrent.TimeUnit.SECONDS;
+import static jdk.net.ExtendedSocketOptions.TCP_KEEPIDLE;
 import static org.apache.sshd.core.CoreModuleProperties.AUTH_TIMEOUT;
 import static org.apache.sshd.core.CoreModuleProperties.IDLE_TIMEOUT;
 import static org.apache.sshd.core.CoreModuleProperties.MAX_AUTH_REQUESTS;
@@ -83,6 +84,7 @@ import org.apache.sshd.common.io.IoServiceFactory;
 import org.apache.sshd.common.io.IoServiceFactoryFactory;
 import org.apache.sshd.common.io.IoSession;
 import org.apache.sshd.common.io.nio2.Nio2ServiceFactoryFactory;
+import org.apache.sshd.common.io.nio2.Nio2Session;
 import org.apache.sshd.common.kex.BuiltinDHFactories;
 import org.apache.sshd.common.kex.KeyExchangeFactory;
 import org.apache.sshd.common.kex.extension.DefaultServerKexExtensionHandler;
@@ -168,7 +170,10 @@ public class SshDaemon extends SshServer implements SshInfo, LifecycleListener {
     this.cfg = cfg;
     this.listen = listen;
     this.advertised = advertised;
-    SOCKET_KEEPALIVE.set(this, cfg.getBoolean("sshd", "tcpKeepAlive", true));
+    boolean keepAlive = cfg.getBoolean("sshd", "tcpKeepAlive", true);
+    SOCKET_KEEPALIVE.set(this, keepAlive);
+    int tcpKeepAliveIdle =
+        Math.toIntExact(ConfigUtil.getTimeUnit(cfg, "sshd", null, "tcpKeepAliveIdle", 0, SECONDS));
 
     SERVER_IDENTIFICATION.set(
         this,
@@ -256,6 +261,16 @@ public class SshDaemon extends SshServer implements SshInfo, LifecycleListener {
         new SessionFactory(this) {
           @Override
           protected ServerSessionImpl createSession(IoSession io) throws Exception {
+            if (keepAlive && tcpKeepAliveIdle > 0 && io instanceof Nio2Session) {
+              var socket = ((Nio2Session) io).getSocket();
+              if (socket.supportedOptions().contains(TCP_KEEPIDLE)) {
+                try {
+                  socket.setOption(TCP_KEEPIDLE, tcpKeepAliveIdle);
+                } catch (IOException e) {
+                  logger.atWarning().withCause(e).log("Cannot set SSH TCP keepalive idle time");
+                }
+              }
+            }
             connected.incrementAndGet();
             sessionsCreated.increment();
             ServerSessionImpl s = super.createSession(io);

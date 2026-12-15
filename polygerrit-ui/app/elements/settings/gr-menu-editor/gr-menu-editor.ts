@@ -12,7 +12,6 @@ import '../../shared/gr-icon/gr-icon';
 import {PreferencesInfo, TopMenuItemInfo} from '../../../types/common';
 import {css, html, LitElement, nothing} from 'lit';
 import {sharedStyles} from '../../../styles/shared-styles';
-import {grFormStyles} from '../../../styles/gr-form-styles';
 import {customElement, state} from 'lit/decorators.js';
 import {subscribe} from '../../lit/subscription-controller';
 import {deepEqual} from '../../../utils/deep-util';
@@ -78,7 +77,6 @@ export class GrMenuEditor extends LitElement {
   static override get styles() {
     return [
       materialStyles,
-      grFormStyles,
       sharedStyles,
       fontStyles,
       css`

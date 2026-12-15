@@ -10,7 +10,6 @@ import {PreferencesInput, ServerInfo} from '../../../types/common';
 import {css, html, LitElement, nothing} from 'lit';
 import {customElement, property, state} from 'lit/decorators.js';
 import {sharedStyles} from '../../../styles/shared-styles';
-import {grFormStyles} from '../../../styles/gr-form-styles';
 import {ColumnNames} from '../../../constants/constants';
 import {subscribe} from '../../lit/subscription-controller';
 import {resolve} from '../../../models/dependency';
@@ -93,7 +92,6 @@ export class GrChangeTableEditor extends LitElement {
   static override get styles() {
     return [
       materialStyles,
-      grFormStyles,
       sharedStyles,
       fontStyles,
       css`

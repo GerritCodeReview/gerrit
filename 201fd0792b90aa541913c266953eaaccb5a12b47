@@ -1,0 +1,21 @@
+{
+  "comments": [
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "3cc04301_ef0d7ada",
+        "filename": "java/com/google/gerrit/sshd/SshDaemon.java",
+        "patchSetId": 1
+      },
+      "lineNbr": 173,
+      "author": {
+        "id": 4069542
+      },
+      "writtenOn": "2026-12-15T01:31:11Z",
+      "side": 0,
+      "message": "So we aren\u0027t ever setting this value even for MINA ? If so, its worth mentioning in the commit message.",
+      "revId": "201fd0792b90aa541913c266953eaaccb5a12b47",
+      "serverId": "173816e5-2b9a-37c3-8a2e-48639d4f1153"
+    }
+  ]
+}

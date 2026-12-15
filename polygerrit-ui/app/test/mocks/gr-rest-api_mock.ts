@@ -134,7 +134,9 @@ export const grRestApiMock: RestApiService = {
   deleteAccountIdentity(): Promise<Response> {
     return Promise.resolve(new Response());
   },
-  deleteAccountSSHKey(): void {},
+  deleteAccountSSHKey(): Promise<Response> {
+    return Promise.resolve(new Response());
+  },
   deleteChangeCommitMessage(): Promise<Response> {
     return Promise.resolve(new Response());
   },

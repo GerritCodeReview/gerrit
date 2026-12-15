@@ -1,0 +1,40 @@
+{
+  "comments": [
+    {
+      "unresolved": false,
+      "key": {
+        "uuid": "6363d691_daef8fea",
+        "filename": "Documentation/rest-api-changes.txt",
+        "patchSetId": 2
+      },
+      "lineNbr": 1317,
+      "author": {
+        "id": 4639732
+      },
+      "writtenOn": "2026-12-15T13:49:22Z",
+      "side": 1,
+      "message": "Nit: consider updating \"if no review comment is added\" to \"if no parameters are set\" to match the updated comment in `Restore.java:118`.",
+      "isAi": true,
+      "revId": "5590089e725c2af74439ee1cb68baddbd49ebf91",
+      "serverId": "173816e5-2b9a-37c3-8a2e-48639d4f1153"
+    },
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "803f697e_0a034458",
+        "filename": "java/com/google/gerrit/server/restapi/change/Restore.java",
+        "patchSetId": 2
+      },
+      "lineNbr": 123,
+      "author": {
+        "id": 4639732
+      },
+      "writtenOn": "2026-12-15T13:49:22Z",
+      "side": 1,
+      "message": "Confirming the WIP default trade-off: keeping omitted `notify` as `ALL` preserves backwards compatibility with `ChangeNotificationsIT.restoreWipChange`, though unlike `Abandon` (`change.hasReviewStarted() ? ALL : OWNER`) and `ApplyPatch` (661523), restoring a never-reviewed WIP change without an explicit `notify` still emails reviewers, CCs, starrers, and watchers (since `RestoredChangeEmailDecorator`/`ChangeEmailImpl` do not filter WIP). Is keeping `ALL` here intentional (leaving any WIP default narrowing to a follow-up, as `Abandon` did)?",
+      "isAi": true,
+      "revId": "5590089e725c2af74439ee1cb68baddbd49ebf91",
+      "serverId": "173816e5-2b9a-37c3-8a2e-48639d4f1153"
+    }
+  ]
+}

@@ -1,0 +1,40 @@
+{
+  "comments": [
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "76bfe705_7c6f319a",
+        "filename": "java/com/google/gerrit/server/restapi/change/ApplyPatch.java",
+        "patchSetId": 3
+      },
+      "lineNbr": 138,
+      "author": {
+        "id": 4639732
+      },
+      "writtenOn": "2026-12-15T13:45:57Z",
+      "side": 1,
+      "message": "Could we check `ChangePermission.ADD_PATCH_SET` (and ideally `psUtil.checkPatchSetNotLocked(rsrc.getNotes())` + `checkStatePermitsWrite()`, matching `PutMessage`) before opening the repository and calling `notifyResolver.resolve(...)`? Right now authorization is deferred until `PatchSetInserter.validate` inside `BatchUpdate`, so a caller with `READ` but without `ADD_PATCH_SET` who passes an invalid `notify_details` entry gets `400 Bad Request` instead of `403 Forbidden` (unlike sibling write endpoints like `PutMessage`, `Abandon`, `CreateChange`, `CherryPick`, and `Revert`).",
+      "isAi": true,
+      "revId": "136e4d065258a924ba3d34535f5ce5b48ef1f926",
+      "serverId": "173816e5-2b9a-37c3-8a2e-48639d4f1153"
+    },
+    {
+      "unresolved": false,
+      "key": {
+        "uuid": "7b39d240_f7f9737f",
+        "filename": "javatests/com/google/gerrit/acceptance/api/change/ApplyPatchIT.java",
+        "patchSetId": 3
+      },
+      "lineNbr": 1113,
+      "author": {
+        "id": 4639732
+      },
+      "writtenOn": "2026-12-15T13:45:57Z",
+      "side": 1,
+      "message": "Optional test suggestions: (1) adding a pre-existing CC participant to `NotifyTestParticipants`/`createChangeWithParticipants` would directly cover the CC notification/suppression behavior mentioned in the commit message; (2) if permission checking is hoisted before `notifyResolver.resolve`, a test asserting an unauthorized caller with invalid `notify_details` gets `AuthException` (403) would lock in that ordering; (3) asserting `RevisionCreatedListener.Event#getNotify()` receives the resolved `NotifyHandling` would match 662243.",
+      "isAi": true,
+      "revId": "136e4d065258a924ba3d34535f5ce5b48ef1f926",
+      "serverId": "173816e5-2b9a-37c3-8a2e-48639d4f1153"
+    }
+  ]
+}

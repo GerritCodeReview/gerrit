@@ -52,6 +52,24 @@
       "parentUuid": "ccc758a5_7e99f88e",
       "revId": "201fd0792b90aa541913c266953eaaccb5a12b47",
       "serverId": "173816e5-2b9a-37c3-8a2e-48639d4f1153"
+    },
+    {
+      "unresolved": false,
+      "key": {
+        "uuid": "c80dbf7c_0e17caa9",
+        "filename": "java/com/google/gerrit/sshd/SshDaemon.java",
+        "patchSetId": 1
+      },
+      "lineNbr": 173,
+      "author": {
+        "id": 4651293
+      },
+      "writtenOn": "2026-12-15T16:53:31Z",
+      "side": 0,
+      "message": "JGit’s config lookup is case insensitive for option names. I verified that both tcpkeepalive and tcpKeepAlive correctly read explicit true or false values, so this wasn’t preventing MINA from applying the setting. \nThis patch also switches to the documented tcpKeepAlive spelling for consistency.",
+      "parentUuid": "c03de82a_9347c039",
+      "revId": "201fd0792b90aa541913c266953eaaccb5a12b47",
+      "serverId": "173816e5-2b9a-37c3-8a2e-48639d4f1153"
     }
   ]
 }

@@ -16,6 +16,24 @@
       "message": "So we aren\u0027t ever setting this value even for MINA ? If so, its worth mentioning in the commit message.",
       "revId": "201fd0792b90aa541913c266953eaaccb5a12b47",
       "serverId": "173816e5-2b9a-37c3-8a2e-48639d4f1153"
+    },
+    {
+      "unresolved": false,
+      "key": {
+        "uuid": "ccc758a5_7e99f88e",
+        "filename": "java/com/google/gerrit/sshd/SshDaemon.java",
+        "patchSetId": 1
+      },
+      "lineNbr": 173,
+      "author": {
+        "id": 4651293
+      },
+      "writtenOn": "2026-12-15T05:17:18Z",
+      "side": 0,
+      "message": "MINA already applied this value through SocketSessionConfig.setKeepAlive(keepAlive) in createSession(), which this removes. NIO2 was the backend missing it. The shared SOCKET_KEEPALIVE handles both backends, keeping MINA’s existing behavior.",
+      "parentUuid": "3cc04301_ef0d7ada",
+      "revId": "201fd0792b90aa541913c266953eaaccb5a12b47",
+      "serverId": "173816e5-2b9a-37c3-8a2e-48639d4f1153"
     }
   ]
 }

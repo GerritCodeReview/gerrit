@@ -16,7 +16,6 @@ import {repeat} from 'lit/directives/repeat.js';
 import {live} from 'lit/directives/live.js';
 import {customElement, state} from 'lit/decorators.js';
 import {sharedStyles} from '../../../styles/shared-styles';
-import {grFormStyles} from '../../../styles/gr-form-styles';
 import {ValueChangedEvent} from '../../../types/events';
 import {fire} from '../../../utils/event-util';
 import {deepClone} from '../../../utils/deep-util';
@@ -77,7 +76,6 @@ export class GrEmailEditor extends LitElement {
   static override get styles() {
     return [
       sharedStyles,
-      grFormStyles,
       materialStyles,
       css`
         :host {

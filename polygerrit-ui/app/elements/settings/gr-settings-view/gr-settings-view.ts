@@ -37,9 +37,6 @@ import {materialStyles} from '../../../styles/gr-material-styles';
 import {fontStyles} from '../../../styles/gr-font-styles';
 import {when} from 'lit/directives/when.js';
 import {live} from 'lit/directives/live.js';
-import {menuPageStyles} from '../../../styles/gr-menu-page-styles';
-import {pageNavStyles} from '../../../styles/gr-page-nav-styles';
-import {grFormStyles} from '../../../styles/gr-form-styles';
 import {subscribe} from '../../lit/subscription-controller';
 import {resolve} from '../../../models/dependency';
 import {settingsViewModelToken} from '../../../models/views/settings';
@@ -264,11 +261,12 @@ export class GrSettingsView extends LitElement {
       sharedStyles,
       materialStyles,
       fontStyles,
-      grFormStyles,
       modalStyles,
-      menuPageStyles,
-      pageNavStyles,
       css`
+        .loading {
+          color: var(--deemphasized-text-color);
+          padding: var(--spacing-l);
+        }
         /* The marker is real markup so it cannot disappear when shared styles change. */
         h2.edited::after {
           content: none;
@@ -276,6 +274,10 @@ export class GrSettingsView extends LitElement {
         .unsaved-marker {
           color: var(--deemphasized-text-color);
         }
+        .settings-card fieldset {
+          border: 0;
+        }
+
         :host {
           color: var(--primary-text-color);
         }

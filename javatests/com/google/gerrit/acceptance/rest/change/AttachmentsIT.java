@@ -29,6 +29,7 @@ import com.google.gerrit.entities.Permission;
 import com.google.gerrit.server.change.AttachmentIndex;
 import com.google.gson.JsonParser;
 import com.google.inject.Inject;
+import java.nio.ByteBuffer;
 import java.util.Arrays;
 import java.util.concurrent.CyclicBarrier;
 import java.util.concurrent.ExecutorService;
@@ -176,6 +177,44 @@ public class AttachmentsIT extends AbstractDaemonTest {
       assertThat(second.get()).isEqualTo(200);
     }
     assertThat(attachmentIndex.list(project, created.getChange().getId())).hasSize(2);
+  }
+
+  @Test
+  @GerritConfig(name = "attachments.enabled", value = "true")
+  public void readsUploadedImageAndChecksChangeVisibility() throws Exception {
+    String change = createChange().getChangeId();
+    String id = upload(change, PNG);
+    String url = "/changes/" + change + "/attachments/" + id;
+    RestResponse download = adminRestSession.get(url);
+    download.assertOK();
+    assertThat(download.getHeader("Content-Type")).contains("image/png");
+    assertThat(download.getHeader("X-Content-Type-Options")).isEqualTo("nosniff");
+    ByteBuffer content = download.getRawContent();
+    byte[] actual = new byte[content.remaining()];
+    content.get(actual);
+    assertThat(actual).isEqualTo(PNG);
+    gApi.changes().id(change).setPrivate(true, null);
+    anonymousRestSession.get(url).assertNotFound();
+    adminRestSession.get("/changes/" + change + "/attachments/" + "a".repeat(40)).assertNotFound();
+    adminRestSession.get("/changes/" + change + "/attachments/../../meta").assertNotFound();
+  }
+
+  @Test
+  @GerritConfig(name = "attachments.enabled", value = "true")
+  @GerritConfig(name = "attachments.allowedType", value = "application/pdf")
+  public void downloadsNonImageRatherThanRenderingInline() throws Exception {
+    String change = createChange().getChangeId();
+    String url = "/changes/" + change + "/attachments";
+    RestResponse response =
+        adminRestSession.postRaw(url, RawInputUtil.create(PDF, "application/pdf"));
+    response.assertOK();
+    String id =
+        JsonParser.parseReader(response.getReader()).getAsJsonObject().get("id").getAsString();
+    RestResponse download = adminRestSession.get(url + "/" + id);
+    download.assertOK();
+    assertThat(download.getHeader("Content-Type")).contains("application/pdf");
+    assertThat(download.getHeader("Content-Disposition")).contains("attachment;");
+    assertThat(download.getHeader("X-Content-Type-Options")).isEqualTo("nosniff");
   }
 
   private int uploadStatus(String change, byte lastByte, CyclicBarrier start) throws Exception {

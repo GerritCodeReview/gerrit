@@ -566,7 +566,7 @@ link:config-gerrit.html#attachments.maxSize[attachments.maxSize] (5 MiB by
 default). Up to 20 distinct attachments are stored on a change. The response
 contains an `id` field with the content ID. Reuploading the same file with the
 same MIME type on the same change returns the same ID. The ID identifies the
-attachment for subsequent retrieval.
+attachment for retrieval at `/changes/123/attachments/<id>`.
 
 .Request
 ----
@@ -584,6 +584,17 @@ attachment for subsequent retrieval.
   )]}'
   {"id":"a1b2..."}
 ----
+
+[[get-attachment]]
+=== Get Change Attachment
+--
+'GET /changes/link:#change-id[\{change-id\}]/attachments/\{id\}'
+--
+
+Retrieves an attachment by its 40-character content ID. Gerrit checks that
+the caller can read the change. Images return their original bytes with the
+image `Content-Type` and `X-Content-Type-Options: nosniff`. Non-images return
+their stored MIME type with `Content-Disposition: attachment`.
 
 [[get-change]]
 === Get Change

@@ -28,6 +28,7 @@ import java.nio.charset.StandardCharsets;
 import java.time.Clock;
 import java.util.Map;
 import java.util.TreeMap;
+import java.util.regex.Pattern;
 import org.eclipse.jgit.lib.Constants;
 import org.eclipse.jgit.lib.FileMode;
 import org.eclipse.jgit.lib.ObjectId;
@@ -42,7 +43,9 @@ import org.eclipse.jgit.treewalk.TreeWalk;
 public class AttachmentIndex {
   public enum State {
     PENDING,
-    READY
+    READY,
+    PINNED,
+    DELETING
   }
 
   public record Entry(State state, long modifiedAt, @Nullable String contentType) {}
@@ -70,6 +73,12 @@ public class AttachmentIndex {
     }
   }
 
+  public boolean isReadable(Project.NameKey project, Change.Id changeId, String id)
+      throws IOException {
+    Entry entry = list(project, changeId).get(id);
+    return entry != null && (entry.state() == State.READY || entry.state() == State.PINNED);
+  }
+
   public void reserve(
       Project.NameKey project,
       Change.Id changeId,
@@ -87,8 +96,11 @@ public class AttachmentIndex {
             throw new BadRequestException(
                 "Attachment already exists with a different content type");
           }
-          if (current.state() == State.READY) return;
-          entries.put(id, new Entry(State.PENDING, clock.millis(), current.contentType()));
+          if (current.state() == State.DELETING) {
+            throw new BadRequestException("Attachment deletion is in progress, retry the upload");
+          }
+          if (current.state() == State.PINNED) return;
+          entries.put(id, new Entry(current.state(), clock.millis(), current.contentType()));
           if (save(repo, refName(changeId), oldRef, entries)) return;
           continue;
         }
@@ -103,17 +115,105 @@ public class AttachmentIndex {
   }
 
   public void ready(Project.NameKey project, Change.Id changeId, String id) throws IOException {
+    transition(project, changeId, id, State.PENDING, State.READY, null);
+  }
+
+  public void pin(Project.NameKey project, Change.Id changeId, String id) throws IOException {
+    transition(project, changeId, id, State.READY, State.PINNED, null);
+  }
+
+  public void refresh(Project.NameKey project, Change.Id changeId, String id) throws IOException {
+    transition(project, changeId, id, State.READY, State.READY, null);
+  }
+
+  public void reference(Project.NameKey project, Change.Id changeId, String text, boolean published)
+      throws IOException {
+    if (text == null) return;
+    var pattern =
+        Pattern.compile("/changes/" + changeId.get() + "/attachments/([0-9a-f]{40})(?![0-9a-f])");
+    var matcher = pattern.matcher(text);
+    while (matcher.find()) {
+      if (published) {
+        pin(project, changeId, matcher.group(1));
+      } else {
+        refresh(project, changeId, matcher.group(1));
+      }
+    }
+  }
+
+  public boolean claimExpired(
+      Project.NameKey project, Change.Id changeId, String id, long olderThan, Entry observed)
+      throws IOException {
+    return transition(project, changeId, id, observed.state(), State.DELETING, observed, olderThan);
+  }
+
+  public void removed(Project.NameKey project, Change.Id changeId, String id) throws IOException {
+    try (Repository repo = gitManager.openRepository(project)) {
+      for (int attempt = 0; attempt < 20; attempt++) {
+        Ref oldRef = repo.exactRef(refName(changeId));
+        Map<String, Entry> entries = load(repo, oldRef, changeId);
+        Entry entry = entries.get(id);
+        if (entry == null) return;
+        if (entry.state() != State.DELETING)
+          throw new IOException("Attachment is not being deleted");
+        entries.remove(id);
+        if (save(repo, refName(changeId), oldRef, entries)) return;
+      }
+      throw new IOException("Concurrent attachment updates prevented removal");
+    }
+  }
+
+  private void transition(
+      Project.NameKey project, Change.Id changeId, String id, State from, State to, Entry expected)
+      throws IOException {
+    if (!transition(project, changeId, id, from, to, expected, Long.MAX_VALUE)) {
+      throw new IOException("Attachment is no longer available");
+    }
+  }
+
+  private boolean transition(
+      Project.NameKey project,
+      Change.Id changeId,
+      String id,
+      State from,
+      State to,
+      Entry expected,
+      long olderThan)
+      throws IOException {
     try (Repository repo = gitManager.openRepository(project)) {
       for (int attempt = 0; attempt < 20; attempt++) {
         Ref oldRef = repo.exactRef(refName(changeId));
         Map<String, Entry> entries = load(repo, oldRef, changeId);
         Entry current = entries.get(id);
-        if (current == null) throw new IOException("Attachment reservation not found");
-        if (current.state() == State.READY) return;
-        entries.put(id, new Entry(State.READY, clock.millis(), current.contentType()));
-        if (save(repo, refName(changeId), oldRef, entries)) return;
+        if (current == null) return true;
+        if (current.state() == State.DELETING) {
+          if (to == State.DELETING) return false;
+          throw new IOException("Attachment deletion is in progress");
+        }
+        if (to == State.READY
+            && (current.state() == State.PINNED
+                || (from == State.PENDING && current.state() == State.READY))) return true;
+        if (current.state() != from && !(to == State.PINNED && current.state() == State.PINNED)) {
+          return false;
+        }
+        if ((expected != null && !current.equals(expected)) || current.modifiedAt() >= olderThan)
+          return false;
+        entries.put(id, new Entry(to, clock.millis(), current.contentType()));
+        if (save(repo, refName(changeId), oldRef, entries)) return true;
       }
-      throw new IOException("Concurrent attachment uploads prevented this upload");
+      throw new IOException("Concurrent attachment updates prevented updating an attachment");
+    }
+  }
+
+  public void migrate(Project.NameKey project, Change.Id changeId) throws IOException {
+    try (Repository repo = gitManager.openRepository(project)) {
+      if (repo.exactRef(refName(changeId)) != null) return;
+      Map<String, Entry> entries = load(repo, null, changeId);
+      if (!entries.isEmpty()
+          && !save(repo, refName(changeId), null, entries)
+          && repo.exactRef(refName(changeId)) == null) {
+        throw new IOException("Concurrent image migration prevented creating the index");
+      }
     }
   }
 

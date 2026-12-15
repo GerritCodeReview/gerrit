@@ -128,6 +128,7 @@ public class DefaultPermissionMappings {
               ChangePermission.TOGGLE_WORK_IN_PROGRESS_STATE,
               Permission.TOGGLE_WORK_IN_PROGRESS_STATE)
           .put(ChangePermission.AI_REVIEW, Permission.AI_REVIEW)
+          .put(ChangePermission.UPLOAD_ATTACHMENT, Permission.UPLOAD_ATTACHMENT)
           .build();
 
   static {

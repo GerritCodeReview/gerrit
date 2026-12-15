@@ -70,6 +70,30 @@
       },
       "revId": "d16cb906eda26ad3283f65ce95a139691a1b348e",
       "serverId": "173816e5-2b9a-37c3-8a2e-48639d4f1153"
+    },
+    {
+      "unresolved": false,
+      "key": {
+        "uuid": "29785011_0823f598",
+        "filename": "polygerrit-ui/app/elements/shared/gr-formatted-text/gr-formatted-text.ts",
+        "patchSetId": 7
+      },
+      "lineNbr": 41,
+      "author": {
+        "id": 3117294
+      },
+      "writtenOn": "2026-12-15T00:14:04Z",
+      "side": 1,
+      "message": "Rejected ASCII control characters before calling `new URL()`, including tabs, CR and LF. Added regression cases for split percent escapes in both configured prefixes and image links.",
+      "parentUuid": "47228936_2edfef84",
+      "range": {
+        "startLine": 41,
+        "startChar": 6,
+        "endLine": 41,
+        "endChar": 41
+      },
+      "revId": "d16cb906eda26ad3283f65ce95a139691a1b348e",
+      "serverId": "173816e5-2b9a-37c3-8a2e-48639d4f1153"
     }
   ]
 }

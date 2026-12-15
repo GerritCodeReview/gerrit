@@ -73,6 +73,30 @@
       },
       "revId": "016b65cb53e6b5f4d3ae7abb71f7c1e0e6214ebe",
       "serverId": "173816e5-2b9a-37c3-8a2e-48639d4f1153"
+    },
+    {
+      "unresolved": false,
+      "key": {
+        "uuid": "13c62f50_bc8f2224",
+        "filename": "polygerrit-ui/app/elements/shared/gr-formatted-text/gr-formatted-text.ts",
+        "patchSetId": 8
+      },
+      "lineNbr": 66,
+      "author": {
+        "id": 3117294
+      },
+      "writtenOn": "2026-12-15T00:14:04Z",
+      "side": 1,
+      "message": "Changed prefix normalization to remove all trailing slashes and added a test for a path ending in `///`.",
+      "parentUuid": "c4266d73_6330fb9e",
+      "range": {
+        "startLine": 66,
+        "startChar": 53,
+        "endLine": 66,
+        "endChar": 59
+      },
+      "revId": "016b65cb53e6b5f4d3ae7abb71f7c1e0e6214ebe",
+      "serverId": "173816e5-2b9a-37c3-8a2e-48639d4f1153"
     }
   ]
 }

@@ -25,6 +25,30 @@
       "serverId": "173816e5-2b9a-37c3-8a2e-48639d4f1153"
     },
     {
+      "unresolved": false,
+      "key": {
+        "uuid": "7958f0ce_5306180a",
+        "filename": "polygerrit-ui/app/elements/shared/gr-comment/gr-comment.ts",
+        "patchSetId": 7
+      },
+      "lineNbr": 1668,
+      "author": {
+        "id": 5401528
+      },
+      "writtenOn": "2026-12-15T06:15:40Z",
+      "side": 1,
+      "message": "Done — snapshotted pre-edit generatedFixSuggestion and previewedGeneratedFixSuggestion in editingBaseline, restored them in cancel(), synced ENABLE_GENERATE_SUGGESTION_STORAGE_KEY in storage, and added unit tests covering multi-suggestion no-op cancel and storage restoration.",
+      "parentUuid": "f1c89e3c_aff140f8",
+      "range": {
+        "startLine": 1663,
+        "startChar": 0,
+        "endLine": 1668,
+        "endChar": 9999
+      },
+      "revId": "453110a820faa2c0956f12430bc3b0e8b9e43ff9",
+      "serverId": "173816e5-2b9a-37c3-8a2e-48639d4f1153"
+    },
+    {
       "unresolved": true,
       "key": {
         "uuid": "bb2cdbe4_82e387ea",
@@ -45,6 +69,30 @@
         "endChar": 9999
       },
       "isAi": true,
+      "revId": "453110a820faa2c0956f12430bc3b0e8b9e43ff9",
+      "serverId": "173816e5-2b9a-37c3-8a2e-48639d4f1153"
+    },
+    {
+      "unresolved": false,
+      "key": {
+        "uuid": "722f1134_07d686eb",
+        "filename": "polygerrit-ui/app/elements/shared/gr-comment/gr-comment.ts",
+        "patchSetId": 7
+      },
+      "lineNbr": 1756,
+      "author": {
+        "id": 5401528
+      },
+      "writtenOn": "2026-12-15T06:15:40Z",
+      "side": 1,
+      "message": "Done — removed wasSuggestionEdited resets from save(), refreshEditingBaseline(), and cancel(), and only clear suggestionToggledOff inside the while loop if it was already set before rawSave() (or fix_suggestions is empty), preserving mid-flight unchecks. Added unit tests for both cases.",
+      "parentUuid": "bb2cdbe4_82e387ea",
+      "range": {
+        "startLine": 1736,
+        "startChar": 0,
+        "endLine": 1756,
+        "endChar": 9999
+      },
       "revId": "453110a820faa2c0956f12430bc3b0e8b9e43ff9",
       "serverId": "173816e5-2b9a-37c3-8a2e-48639d4f1153"
     }

@@ -36,9 +36,6 @@ import {sharedStyles} from '../../../styles/shared-styles';
 import {materialStyles} from '../../../styles/gr-material-styles';
 import {fontStyles} from '../../../styles/gr-font-styles';
 import {when} from 'lit/directives/when.js';
-import {menuPageStyles} from '../../../styles/gr-menu-page-styles';
-import {pageNavStyles} from '../../../styles/gr-page-nav-styles';
-import {grFormStyles} from '../../../styles/gr-form-styles';
 import {subscribe} from '../../lit/subscription-controller';
 import {resolve} from '../../../models/dependency';
 import {settingsViewModelToken} from '../../../models/views/settings';
@@ -273,18 +270,11 @@ export class GrSettingsView extends LitElement {
       sharedStyles,
       materialStyles,
       fontStyles,
-      grFormStyles,
       modalStyles,
-      menuPageStyles,
-      pageNavStyles,
       css`
         .loading {
           color: var(--deemphasized-text-color);
           padding: var(--spacing-l);
-        }
-        /* The marker is real markup so it cannot disappear when shared styles change. */
-        h2.edited::after {
-          content: none;
         }
         /* Reserve room for the marker without changing the heading's height. */
         .editable-heading-title {
@@ -1188,7 +1178,7 @@ export class GrSettingsView extends LitElement {
       <div class="settings-layout" ?hidden=${isLoading}>
         <h1 class="heading-1">User Settings</h1>
         ${this.renderNavigation()}
-        <div class="main gr-form-styles">
+        <div class="main">
           ${this.renderProfileSection()}
           <gr-preferences id="Preferences"></gr-preferences>
           ${this.renderDiffPreferencesSection()}

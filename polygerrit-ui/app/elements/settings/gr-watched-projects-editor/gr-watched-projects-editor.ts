@@ -23,7 +23,6 @@ import {assertIsDefined} from '../../../utils/common-util';
 import {ProjectWatchInfo, RepoName} from '../../../types/common';
 import {getAppContext} from '../../../services/app-context';
 import {sharedStyles} from '../../../styles/shared-styles';
-import {grFormStyles} from '../../../styles/gr-form-styles';
 import {materialStyles} from '../../../styles/gr-material-styles';
 import {fire} from '../../../utils/event-util';
 import {PropertiesOfType} from '../../../utils/type-util';
@@ -70,7 +69,6 @@ export class GrWatchedProjectsEditor extends LitElement {
     return [
       materialStyles,
       sharedStyles,
-      grFormStyles,
       css`
         :host {
           display: block;

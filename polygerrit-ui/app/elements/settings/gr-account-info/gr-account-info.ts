@@ -18,7 +18,6 @@ import {fire} from '../../../utils/event-util';
 import {css, html, LitElement, nothing, PropertyValues} from 'lit';
 import {customElement, property, state} from 'lit/decorators.js';
 import {sharedStyles} from '../../../styles/shared-styles';
-import {grFormStyles} from '../../../styles/gr-form-styles';
 import {when} from 'lit/directives/when.js';
 import {ValueChangedEvent} from '../../../types/events';
 import {formStyles} from '../../../styles/form-styles';
@@ -124,7 +123,6 @@ export class GrAccountInfo extends LitElement {
     return [
       materialStyles,
       sharedStyles,
-      grFormStyles,
 
       formStyles,
       css`

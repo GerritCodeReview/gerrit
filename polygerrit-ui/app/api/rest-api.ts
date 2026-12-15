@@ -375,6 +375,8 @@ export declare interface ChangeConfigInfo {
   mergeability_computation_behavior: MergeabilityComputationBehavior;
   conflicts_predicate_enabled?: boolean;
   allow_markdown_base64_images_in_comments?: boolean;
+  allow_markdown_images_in_comments?: boolean;
+  additional_allowed_image_urls?: string[];
 }
 
 export type ChangeId = BrandType<string, '_changeId'>;

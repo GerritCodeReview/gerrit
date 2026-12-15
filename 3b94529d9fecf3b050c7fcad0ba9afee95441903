@@ -1,0 +1,40 @@
+{
+  "comments": [
+    {
+      "unresolved": false,
+      "key": {
+        "uuid": "8bc9ec82_4a61312e",
+        "filename": "java/com/google/gerrit/server/edit/ChangeEditUtil.java",
+        "patchSetId": 1
+      },
+      "lineNbr": 164,
+      "author": {
+        "id": 4639732
+      },
+      "writtenOn": "2026-12-15T13:49:30Z",
+      "side": 1,
+      "message": "Optional: consider adding `@UsedAt(UsedAt.Project.PLUGINS_ALL)` on this preserved 5-argument overload (matching `ChangeRestored.fire` in 662243) so future readers know why it is retained even though `PublishChangeEdit` is the only in-tree caller.",
+      "isAi": true,
+      "revId": "3b94529d9fecf3b050c7fcad0ba9afee95441903",
+      "serverId": "173816e5-2b9a-37c3-8a2e-48639d4f1153"
+    },
+    {
+      "unresolved": false,
+      "key": {
+        "uuid": "98263c86_c149e5a9",
+        "filename": "javatests/com/google/gerrit/acceptance/edit/ChangeEditIT.java",
+        "patchSetId": 1
+      },
+      "lineNbr": 302,
+      "author": {
+        "id": 4639732
+      },
+      "writtenOn": "2026-12-15T13:49:30Z",
+      "side": 1,
+      "message": "Optional: passing a raw map like `ImmutableMap.of(\"validation_options\", ImmutableMap.of(\"key\", \"value\"))` instead of the `PublishChangeEditInput` POJO would independently pin the snake_case JSON wire field name (though this already matches sibling ITs like `CreateCommitIT`).",
+      "isAi": true,
+      "revId": "3b94529d9fecf3b050c7fcad0ba9afee95441903",
+      "serverId": "173816e5-2b9a-37c3-8a2e-48639d4f1153"
+    }
+  ]
+}

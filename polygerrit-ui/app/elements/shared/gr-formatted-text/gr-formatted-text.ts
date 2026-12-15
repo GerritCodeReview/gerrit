@@ -213,6 +213,10 @@ export class GrFormattedText extends LitElement {
           white-space: var(--linked-text-white-space, pre-wrap);
           word-wrap: var(--linked-text-word-wrap, break-word);
         }
+        .markdown-html img {
+          max-width: 100%;
+          height: auto;
+        }
         .markdown-html {
           /* Multiline pre > code overrides white-space to pre; prose and inline
            code wrap normally. */

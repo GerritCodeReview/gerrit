@@ -1,0 +1,100 @@
+{
+  "comments": [
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "a9acf502_2dd61006",
+        "filename": "polygerrit-ui/app/elements/edit/gr-edit-controls/gr-edit-controls.ts",
+        "patchSetId": 2
+      },
+      "lineNbr": 614,
+      "author": {
+        "id": 1030207
+      },
+      "writtenOn": "2026-12-15T18:05:20Z",
+      "side": 1,
+      "message": "Unconditionally calling `this.getFilesModel().reload()` here triggers a duplicate `getChangeOrEditFiles` request whenever a new edit is created (since `reloadEdit()` already transitions `patchNum$` from a numbered patchset to `EDIT`, which triggers `FilesModel.subscribeToFiles`), and still fires if `reloadEdit()` fell back to a full reload or aborted on a stale change. Returning from `ChangeModel.reloadEdit()` whether the change stayed on `EDIT` in place would let this skip `filesModel.reload()` in those cases.",
+      "range": {
+        "startLine": 611,
+        "startChar": 0,
+        "endLine": 614,
+        "endChar": 9999
+      },
+      "isAi": true,
+      "revId": "d5e8a93d79cf8fb252c9de0320689c820bd689b3",
+      "serverId": "173816e5-2b9a-37c3-8a2e-48639d4f1153"
+    },
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "25b14da7_2a00a89f",
+        "filename": "polygerrit-ui/app/elements/edit/gr-editor-view/gr-editor-view.ts",
+        "patchSetId": 2
+      },
+      "lineNbr": 431,
+      "author": {
+        "id": 1030207
+      },
+      "writtenOn": "2026-12-15T18:05:20Z",
+      "side": 1,
+      "message": "`viewEditInChangeView()` has two navigation conflicts with `ChangeModel.reloadEdit()`:\n1. If `reloadEdit()` falls back to `navigateToChangeResetReload()` (when `getChangeEdit()` returns `undefined`) or aborts after navigating to another change, `forceLoad()` resets `ChangeViewModel` and `this.change` to `undefined` before `viewEditInChangeView()` resumes. Continuing to lines 426 to 430 then runs `filesModel.reload()` and calls `createChangeUrl({change: undefined, edit: true})`, navigating to `/c/undefined,edit` and overriding the full reload.\n2. When creating a new edit from the editor (whose URL always has a numbered `patchNum`), `reloadEdit()` navigates to `/c/.../edit` (triggering a `FilesModel` fetch via `patchNum$`), and lines 426 to 430 immediately call `filesModel.reload()` again and push a second history entry `/c/...,edit` (dropping explicit `patchNum: EDIT`).\n\nConsider having `reloadEdit()` return a status indicating whether it reloaded in place (and skipping its internal `setUrl()` when not on `ChangeChildView.OVERVIEW`), so `viewEditInChangeView()` can return early on fallback/abort and perform a single navigation to `patchNum: EDIT` after a save.",
+      "range": {
+        "startLine": 419,
+        "startChar": 0,
+        "endLine": 431,
+        "endChar": 9999
+      },
+      "isAi": true,
+      "revId": "d5e8a93d79cf8fb252c9de0320689c820bd689b3",
+      "serverId": "173816e5-2b9a-37c3-8a2e-48639d4f1153"
+    },
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "c3354fbc_80a40222",
+        "filename": "polygerrit-ui/app/elements/edit/gr-editor-view/gr-editor-view_test.ts",
+        "patchSetId": 2
+      },
+      "lineNbr": 597,
+      "author": {
+        "id": 1030207
+      },
+      "writtenOn": "2026-12-15T18:05:20Z",
+      "side": 1,
+      "message": "Because `reloadEditStub` uses `.resolves()` and `calledBefore` only checks invocation order rather than promise resolution, this test still passes if the `await` on `gr-editor-view.ts:425` is removed. Using `mockPromise()` (already imported above) and asserting `filesReloadStub` and `setUrlStub` are not called until the promise resolves would verify the reload-before-navigate ordering.",
+      "range": {
+        "startLine": 584,
+        "startChar": 0,
+        "endLine": 597,
+        "endChar": 9999
+      },
+      "isAi": true,
+      "revId": "d5e8a93d79cf8fb252c9de0320689c820bd689b3",
+      "serverId": "173816e5-2b9a-37c3-8a2e-48639d4f1153"
+    },
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "66d12b77_fcdde5a9",
+        "filename": "polygerrit-ui/app/models/change/change-model.ts",
+        "patchSetId": 2
+      },
+      "lineNbr": 1087,
+      "author": {
+        "id": 1030207
+      },
+      "writtenOn": "2026-12-15T18:05:20Z",
+      "side": 1,
+      "message": "Two edge cases in `reloadEdit()` could use handling:\n1. If a newer patchset was uploaded on the server before the edit was created, `edit.base_patch_set_number` will not exist in `current.revisions`. Falling back to `navigateToChangeResetReload()` in that case avoids `findEditParentPatchNum()` returning -1 (which sorts `EDIT` below PS 1, hides \"Publish edit\" in `gr-change-actions`, and breaks patchset dropdown filtering).\n2. If a change with an existing edit was initially loaded without a `patchNum` in the URL, `updateChangeWithEdit()` set `change.current_revision` to the old edit SHA. When `reloadEdit()` later runs with `viewModel.patchNum` defined (such as `EDIT`), stripping the old edit leaves `current_revision` pointing to a deleted revision key; updating `current_revision` whenever `!(current.current_revision in revisions)` keeps `getCurrentRevision()`, `latestUploader$`, and `gr-change-metadata` consistent.",
+      "range": {
+        "startLine": 1072,
+        "startChar": 0,
+        "endLine": 1087,
+        "endChar": 9999
+      },
+      "isAi": true,
+      "revId": "d5e8a93d79cf8fb252c9de0320689c820bd689b3",
+      "serverId": "173816e5-2b9a-37c3-8a2e-48639d4f1153"
+    }
+  ]
+}

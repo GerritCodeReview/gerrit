@@ -283,7 +283,7 @@ export interface RestApiService extends Finalizable {
   setAvatarAccountEmail(email: string): Promise<void>;
 
   getAccountSSHKeys(): Promise<SshKeyInfo[] | undefined>;
-  deleteAccountSSHKey(key: string): void;
+  deleteAccountSSHKey(key: string): Promise<Response>;
   addAccountSSHKey(key: string, lifetime?: string): Promise<SshKeyInfo>;
 
   createRepoBranch(

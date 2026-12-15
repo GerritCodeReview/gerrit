@@ -6077,10 +6077,28 @@ By default uses the value of `sshd.listenAddress`.
 If `true`, enables TCP keepalive messages to the other side, so
 the daemon can terminate connections if the peer disappears.
 +
-Applies to both `NIO2` and `MINA` backends. The operating system
-controls the timing and number of keepalive probes.
+Applies to both `NIO2` and `MINA` backends. See
+<<sshd.tcpKeepAliveIdle,sshd.tcpKeepAliveIdle>> for the idle time before
+the first probe. The operating system controls the retry interval and
+number of probes.
 +
 By default, `true`.
+
+[[sshd.tcpKeepAliveIdle]]sshd.tcpKeepAliveIdle::
++
+Time a connection must be idle before sending the first TCP keepalive
+probe. Only effective when <<sshd.tcpKeepAlive,sshd.tcpKeepAlive>> is
+`true`, `sshd.backend` is `NIO2`, and the platform supports the
+`TCP_KEEPIDLE` socket option. Otherwise, operating system timing applies.
++
+Values use common time unit suffixes such as `s`, `m`, and `h`.
+Values without a suffix are in seconds. Set to `0` to retain the
+operating system's default idle time.
++
+This does not change the SSH idle timeout, keepalive retry interval,
+or number of probes.
++
+By default, `2 minutes`.
 
 [[sshd.threads]]sshd.threads::
 +

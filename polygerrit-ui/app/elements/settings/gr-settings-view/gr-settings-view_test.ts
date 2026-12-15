@@ -266,7 +266,7 @@ suite('gr-settings-view tests', () => {
               <gr-endpoint-decorator name="settings-menu-item"></gr-endpoint-decorator>
             </ul>
           </nav>
-          <div class="gr-form-styles main">
+          <div class="main">
             <section class="settings-card" aria-labelledby="Profile">
               <h2 id="Profile">
                 <gr-icon aria-hidden="true" icon="person"></gr-icon>

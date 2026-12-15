@@ -1,0 +1,21 @@
+{
+  "comments": [
+    {
+      "unresolved": false,
+      "key": {
+        "uuid": "6ce39c56_81510174",
+        "filename": "/PATCHSET_LEVEL",
+        "patchSetId": 1
+      },
+      "lineNbr": 0,
+      "author": {
+        "id": 1029953
+      },
+      "writtenOn": "2026-12-15T02:28:12Z",
+      "side": 1,
+      "message": "Unrelated to this change. I guess you probably also want to fix ListTags? Whether it’s with or without the “d” option (descending)?",
+      "revId": "c677ecebb6c5e6429809bd6ea76abc60040e7ca1",
+      "serverId": "173816e5-2b9a-37c3-8a2e-48639d4f1153"
+    }
+  ]
+}

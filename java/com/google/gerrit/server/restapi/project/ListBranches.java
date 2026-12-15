@@ -40,6 +40,7 @@ import com.google.gerrit.proto.Entities.PaginationToken;
 import com.google.gerrit.proto.Protos;
 import com.google.gerrit.server.CurrentUser;
 import com.google.gerrit.server.WebLinks;
+import com.google.gerrit.server.change.IncludedInUtil;
 import com.google.gerrit.server.config.UntrustedRegex;
 import com.google.gerrit.server.extensions.webui.UiActions;
 import com.google.gerrit.server.git.GitRepositoryManager;
@@ -390,7 +391,7 @@ public class ListBranches implements RestReadView<ProjectResource> {
       return ComparisonChain.start()
           .compareTrueFirst(isHead(a), isHead(b))
           .compareTrueFirst(isConfig(a), isConfig(b))
-          .compare(a, b)
+          .compare(a, b, IncludedInUtil.REF_NAME_ORDER)
           .result();
     }
 

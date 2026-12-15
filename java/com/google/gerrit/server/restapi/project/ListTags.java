@@ -30,6 +30,7 @@ import com.google.gerrit.extensions.restapi.RestApiException;
 import com.google.gerrit.extensions.restapi.RestReadView;
 import com.google.gerrit.server.CommonConverters;
 import com.google.gerrit.server.WebLinks;
+import com.google.gerrit.server.change.IncludedInUtil;
 import com.google.gerrit.server.config.UntrustedRegex;
 import com.google.gerrit.server.git.GitRepositoryManager;
 import com.google.gerrit.server.ioutil.RegexCompiler;
@@ -167,7 +168,7 @@ public class ListTags implements RestReadView<ProjectResource> {
       if (sortBy == ListTagSortOption.REF) {
         // Sorting by ref only needs the ref name, hence sorting and applying 'start' and 'limit'
         // can be done before creating the TagInfos.
-        refs.sort(comparing(Ref::getName));
+        refs.sort(comparing(Ref::getName, IncludedInUtil.REF_NAME_ORDER));
         if (descendingOrder) {
           Collections.reverse(refs);
         }

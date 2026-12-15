@@ -52,6 +52,24 @@
       "parentUuid": "7fc5ce86_73caa182",
       "revId": "91b731b83cdb76aaa71823fa824a08c42b79ead9",
       "serverId": "173816e5-2b9a-37c3-8a2e-48639d4f1153"
+    },
+    {
+      "unresolved": false,
+      "key": {
+        "uuid": "1b7170dc_07413d03",
+        "filename": "java/com/google/gerrit/httpd/AnonymousUserFilter.java",
+        "patchSetId": 1
+      },
+      "lineNbr": 39,
+      "author": {
+        "id": 1065256
+      },
+      "writtenOn": "2026-12-15T08:25:48Z",
+      "side": 1,
+      "message": "I have added proper handling of context paths and query params.",
+      "parentUuid": "ab411a3d_69648ebd",
+      "revId": "91b731b83cdb76aaa71823fa824a08c42b79ead9",
+      "serverId": "173816e5-2b9a-37c3-8a2e-48639d4f1153"
     }
   ]
 }

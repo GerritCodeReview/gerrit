@@ -34,6 +34,24 @@
       "parentUuid": "3cc04301_ef0d7ada",
       "revId": "201fd0792b90aa541913c266953eaaccb5a12b47",
       "serverId": "173816e5-2b9a-37c3-8a2e-48639d4f1153"
+    },
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "c03de82a_9347c039",
+        "filename": "java/com/google/gerrit/sshd/SshDaemon.java",
+        "patchSetId": 1
+      },
+      "lineNbr": 173,
+      "author": {
+        "id": 4069542
+      },
+      "writtenOn": "2026-12-15T15:17:26Z",
+      "side": 0,
+      "message": "But seems like we documented keepAlive and are checking keepalive (missing capital A) ...",
+      "parentUuid": "ccc758a5_7e99f88e",
+      "revId": "201fd0792b90aa541913c266953eaaccb5a12b47",
+      "serverId": "173816e5-2b9a-37c3-8a2e-48639d4f1153"
     }
   ]
 }

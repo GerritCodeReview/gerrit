@@ -736,6 +736,11 @@ export class CommentsModel extends Model<CommentState> {
     assert(!!draft.message?.trim(), 'cannot save empty draft');
     assert(!isSaving(draft), 'saving already in progress');
 
+    const prevDraft = this.lookupDraft(id(draft));
+    const draftWithoutIsAi: DraftInfo = {...draft};
+    delete draftWithoutIsAi.is_ai;
+    const prevIsAi = prevDraft ? prevDraft.is_ai : draft.is_ai;
+
     // optimistic update
     const draftSaving: DraftInfo = {...draft, savingState: SavingState.SAVING};
     this.modifyState(s => setDraft(s, draftSaving));
@@ -777,16 +782,21 @@ export class CommentsModel extends Model<CommentState> {
       parseTimer.end();
     } catch (error) {
       if (showToast) this.handleFailedDraftRequest();
-      const draftError: DraftInfo = {...draft, savingState: SavingState.ERROR};
+      const draftError: DraftInfo = {
+        ...draftWithoutIsAi,
+        ...(prevIsAi ? {is_ai: true} : {}),
+        savingState: SavingState.ERROR,
+      };
       this.modifyState(s => setDraft(s, draftError));
       timer.end({error: true});
       return draftError;
     }
 
     const draftSaved: DraftInfo = {
-      ...draft,
+      ...draftWithoutIsAi,
       id: savedComment.id,
       updated: savedComment.updated,
+      ...(savedComment.is_ai ? {is_ai: true} : {}),
       savingState: SavingState.OK,
     };
     timer.end({id: draftSaved.id});

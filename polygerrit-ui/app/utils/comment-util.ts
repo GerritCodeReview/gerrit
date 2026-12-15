@@ -721,6 +721,9 @@ export function convertToCommentInput(comment: Comment): CommentInput {
   if (comment.fix_suggestions) {
     output.fix_suggestions = comment.fix_suggestions;
   }
+  if (comment.is_ai !== undefined) {
+    output.is_ai = comment.is_ai;
+  }
   return output;
 }
 

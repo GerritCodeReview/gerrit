@@ -1,0 +1,27 @@
+{
+  "comments": [
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "fcf08ef2_8156c39c",
+        "filename": "java/com/google/gerrit/server/util/NumericRefNameComparator.java",
+        "patchSetId": 3
+      },
+      "lineNbr": 45,
+      "author": {
+        "id": 1152670
+      },
+      "writtenOn": "2026-12-16T04:39:43Z",
+      "side": 1,
+      "message": "`substring()` allocates two new strings per digit run on every comparison, which adds up when sorting repos with many tags. Since the runs have equal length at this point, could you compare them in place with a charAt() loop instead?",
+      "range": {
+        "startLine": 45,
+        "startChar": 8,
+        "endLine": 45,
+        "endChar": 69
+      },
+      "revId": "0de66d181cd2bef9fd0c921e705be1c3b28efd21",
+      "serverId": "173816e5-2b9a-37c3-8a2e-48639d4f1153"
+    }
+  ]
+}

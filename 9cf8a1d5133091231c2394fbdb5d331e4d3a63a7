@@ -1,0 +1,119 @@
+{
+  "comments": [
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "6127999a_75b7b88c",
+        "filename": "/COMMIT_MSG",
+        "patchSetId": 19
+      },
+      "lineNbr": 19,
+      "author": {
+        "id": 5005823
+      },
+      "writtenOn": "2026-12-16T23:05:51Z",
+      "side": 1,
+      "message": "I feel like these changes should be in the release notes",
+      "range": {
+        "startLine": 19,
+        "startChar": 15,
+        "endLine": 19,
+        "endChar": 19
+      },
+      "revId": "9cf8a1d5133091231c2394fbdb5d331e4d3a63a7",
+      "serverId": "173816e5-2b9a-37c3-8a2e-48639d4f1153"
+    },
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "4c6503d7_b5285314",
+        "filename": "polygerrit-ui/app/elements/shared/gr-list-view/gr-list-view.ts",
+        "patchSetId": 19
+      },
+      "lineNbr": 60,
+      "author": {
+        "id": 5005823
+      },
+      "writtenOn": "2026-12-16T23:05:51Z",
+      "side": 1,
+      "message": "I don\u0027t really understand what `wasEnabled` and `enabled()` gate here",
+      "range": {
+        "startLine": 60,
+        "startChar": 2,
+        "endLine": 60,
+        "endChar": 29
+      },
+      "revId": "9cf8a1d5133091231c2394fbdb5d331e4d3a63a7",
+      "serverId": "173816e5-2b9a-37c3-8a2e-48639d4f1153"
+    },
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "aa240e57_091eb774",
+        "filename": "polygerrit-ui/app/elements/shared/gr-list-view/gr-list-view.ts",
+        "patchSetId": 19
+      },
+      "lineNbr": 71,
+      "author": {
+        "id": 5005823
+      },
+      "writtenOn": "2026-12-16T23:05:51Z",
+      "side": 1,
+      "message": "the function for the event listener could take in the event and the attribute name. you can check `if(event.matches)` to then toggle the attribute. This eliminates the loop in updateLayout and probably lets you simplify scheduleLayoutUpdate and updateLayout into one concise method",
+      "range": {
+        "startLine": 71,
+        "startChar": 39,
+        "endLine": 71,
+        "endChar": 64
+      },
+      "revId": "9cf8a1d5133091231c2394fbdb5d331e4d3a63a7",
+      "serverId": "173816e5-2b9a-37c3-8a2e-48639d4f1153"
+    },
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "fb8a9208_1ecd3b7c",
+        "filename": "polygerrit-ui/app/elements/shared/gr-list-view/gr-list-view.ts",
+        "patchSetId": 19
+      },
+      "lineNbr": 72,
+      "author": {
+        "id": 5005823
+      },
+      "writtenOn": "2026-12-16T23:05:51Z",
+      "side": 1,
+      "message": "is this still needed given the listeners added above?",
+      "range": {
+        "startLine": 72,
+        "startChar": 0,
+        "endLine": 72,
+        "endChar": 65
+      },
+      "revId": "9cf8a1d5133091231c2394fbdb5d331e4d3a63a7",
+      "serverId": "173816e5-2b9a-37c3-8a2e-48639d4f1153"
+    },
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "9d9bae96_f5dcbebd",
+        "filename": "polygerrit-ui/app/elements/shared/gr-list-view/gr-list-view.ts",
+        "patchSetId": 19
+      },
+      "lineNbr": 171,
+      "author": {
+        "id": 5005823
+      },
+      "writtenOn": "2026-12-16T23:05:51Z",
+      "side": 1,
+      "message": "I feel like this should be it\u0027s own CSS file at this point",
+      "range": {
+        "startLine": 171,
+        "startChar": 6,
+        "endLine": 171,
+        "endChar": 10
+      },
+      "revId": "9cf8a1d5133091231c2394fbdb5d331e4d3a63a7",
+      "serverId": "173816e5-2b9a-37c3-8a2e-48639d4f1153"
+    }
+  ]
+}

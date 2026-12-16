@@ -22,6 +22,30 @@
       },
       "revId": "0de66d181cd2bef9fd0c921e705be1c3b28efd21",
       "serverId": "173816e5-2b9a-37c3-8a2e-48639d4f1153"
+    },
+    {
+      "unresolved": false,
+      "key": {
+        "uuid": "b7d1bb60_88e266e0",
+        "filename": "java/com/google/gerrit/server/util/NumericRefNameComparator.java",
+        "patchSetId": 3
+      },
+      "lineNbr": 45,
+      "author": {
+        "id": 1010516
+      },
+      "writtenOn": "2026-12-16T04:54:46Z",
+      "side": 1,
+      "message": "Done, thanks! Compared in place with charAt() now.",
+      "parentUuid": "fcf08ef2_8156c39c",
+      "range": {
+        "startLine": 45,
+        "startChar": 8,
+        "endLine": 45,
+        "endChar": 69
+      },
+      "revId": "0de66d181cd2bef9fd0c921e705be1c3b28efd21",
+      "serverId": "173816e5-2b9a-37c3-8a2e-48639d4f1153"
     }
   ]
 }

@@ -24,6 +24,30 @@
       "serverId": "173816e5-2b9a-37c3-8a2e-48639d4f1153"
     },
     {
+      "unresolved": false,
+      "key": {
+        "uuid": "16e94220_c810949b",
+        "filename": "/COMMIT_MSG",
+        "patchSetId": 1
+      },
+      "lineNbr": 10,
+      "author": {
+        "id": 1011323
+      },
+      "writtenOn": "2026-12-16T17:10:04Z",
+      "side": 1,
+      "message": "Good idea, and worth doing. I\u0027d like to keep this change to the write-change denial message so it can finally land, since just this piece has taken a few attempts.\n\nA general permission-to-message map fits better as its own change, and nothing here blocks it later.",
+      "parentUuid": "f8b3c7e7_85a8e83c",
+      "range": {
+        "startLine": 9,
+        "startChar": 38,
+        "endLine": 10,
+        "endChar": 52
+      },
+      "revId": "33f1b20e6783aa458b1f5cb469589209821ddd02",
+      "serverId": "173816e5-2b9a-37c3-8a2e-48639d4f1153"
+    },
+    {
       "unresolved": true,
       "key": {
         "uuid": "e92e4271_cd264af6",
@@ -73,6 +97,24 @@
       "side": 1,
       "message": "True, we can implement *this* message and leave the door open for implementing *other* friendly messages as well, in a future-proof way.",
       "parentUuid": "a3554573_151a07d4",
+      "revId": "33f1b20e6783aa458b1f5cb469589209821ddd02",
+      "serverId": "173816e5-2b9a-37c3-8a2e-48639d4f1153"
+    },
+    {
+      "unresolved": false,
+      "key": {
+        "uuid": "6be0f254_2a2e339f",
+        "filename": "/PATCHSET_LEVEL",
+        "patchSetId": 1
+      },
+      "lineNbr": 0,
+      "author": {
+        "id": 1011323
+      },
+      "writtenOn": "2026-12-16T17:10:04Z",
+      "side": 1,
+      "message": "Agreed the concept is general, and as you both said we can add this message now and leave the door open for others.\n\nI\u0027ll keep this change focused on the write-change case so it stays shippable rather than add shared plumbing in this series. Dropping the write-change-acl topic as you suggested.",
+      "parentUuid": "88b4bc95_f1f4b6ae",
       "revId": "33f1b20e6783aa458b1f5cb469589209821ddd02",
       "serverId": "173816e5-2b9a-37c3-8a2e-48639d4f1153"
     }

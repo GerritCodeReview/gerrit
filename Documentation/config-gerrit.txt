@@ -1212,6 +1212,17 @@ This option only applies to in-memory caches; persistent cache values are
 not expired in this manner, and are only pruned via
 link:#cache.name.diskLimit[diskLimit].
 
+[[cache.name.asyncLoad]]cache.<name>.asyncLoad::
++
+Whether cache values are loaded outside of the lock of the in-memory
+hash table. By default a load holds the lock of its hash bin, which
+blocks the loads of all other keys in the same bin until it completes.
+If set, the lock is only held to register the load, and concurrent
+requests for the same key still share a single load. A global default
+may be set with `cache.asyncLoad`.
++
+By default, false.
+
 [[cache.name.diskLimit]]cache.<name>.diskLimit::
 +
 Total size in bytes of the keys and values stored on disk. Caches that

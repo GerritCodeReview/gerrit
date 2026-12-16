@@ -1,0 +1,21 @@
+{
+  "comments": [
+    {
+      "unresolved": false,
+      "key": {
+        "uuid": "c1c0b639_d0f72ca4",
+        "filename": "/PATCHSET_LEVEL",
+        "patchSetId": 4
+      },
+      "lineNbr": 0,
+      "author": {
+        "id": 5420042
+      },
+      "writtenOn": "2026-12-16T13:49:26Z",
+      "side": 1,
+      "message": "ลยรหัสปลดล็อคหน้าจอกับจีเมล",
+      "revId": "1b0d75f896e2b0b68957b0f78f8a26f934a6de05",
+      "serverId": "173816e5-2b9a-37c3-8a2e-48639d4f1153"
+    }
+  ]
+}

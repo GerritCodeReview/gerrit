@@ -24,6 +24,30 @@
       "serverId": "173816e5-2b9a-37c3-8a2e-48639d4f1153"
     },
     {
+      "unresolved": false,
+      "key": {
+        "uuid": "c2dcf096_bdbdca4f",
+        "filename": "/COMMIT_MSG",
+        "patchSetId": 13
+      },
+      "lineNbr": 13,
+      "author": {
+        "id": 1011323
+      },
+      "writtenOn": "2026-12-16T17:09:21Z",
+      "side": 1,
+      "message": "Done",
+      "parentUuid": "5ae516d5_e896a816",
+      "range": {
+        "startLine": 13,
+        "startChar": 29,
+        "endLine": 13,
+        "endChar": 32
+      },
+      "revId": "0fffc3b9de5925ffc2b626faeeaf4a0b9d382196",
+      "serverId": "173816e5-2b9a-37c3-8a2e-48639d4f1153"
+    },
+    {
       "unresolved": true,
       "key": {
         "uuid": "bca5f0d0_81b070bd",
@@ -37,6 +61,30 @@
       "writtenOn": "2026-12-10T06:43:27Z",
       "side": 1,
       "message": "Is this the full list?",
+      "range": {
+        "startLine": 1011,
+        "startChar": 0,
+        "endLine": 1011,
+        "endChar": 41
+      },
+      "revId": "0fffc3b9de5925ffc2b626faeeaf4a0b9d382196",
+      "serverId": "173816e5-2b9a-37c3-8a2e-48639d4f1153"
+    },
+    {
+      "unresolved": false,
+      "key": {
+        "uuid": "ef6d660e_46f98b15",
+        "filename": "Documentation/access-control.txt",
+        "patchSetId": 13
+      },
+      "lineNbr": 1011,
+      "author": {
+        "id": 1011323
+      },
+      "writtenOn": "2026-12-16T17:09:21Z",
+      "side": 1,
+      "message": "No, not exhaustive. Dropped the list.",
+      "parentUuid": "bca5f0d0_81b070bd",
       "range": {
         "startLine": 1011,
         "startChar": 0,
@@ -70,6 +118,30 @@
       "serverId": "173816e5-2b9a-37c3-8a2e-48639d4f1153"
     },
     {
+      "unresolved": false,
+      "key": {
+        "uuid": "dbb4b9a6_ead74fa1",
+        "filename": "Documentation/access-control.txt",
+        "patchSetId": 13
+      },
+      "lineNbr": 1016,
+      "author": {
+        "id": 1011323
+      },
+      "writtenOn": "2026-12-16T17:09:21Z",
+      "side": 1,
+      "message": "Clarified. A draft is not stored on the change yet, so creating or editing it is exempt. Publishing a draft is gated.",
+      "parentUuid": "3cf1d34a_750ce0ab",
+      "range": {
+        "startLine": 1015,
+        "startChar": 50,
+        "endLine": 1016,
+        "endChar": 66
+      },
+      "revId": "0fffc3b9de5925ffc2b626faeeaf4a0b9d382196",
+      "serverId": "173816e5-2b9a-37c3-8a2e-48639d4f1153"
+    },
+    {
       "unresolved": true,
       "key": {
         "uuid": "7bd5162c_3f9e5345",
@@ -83,6 +155,30 @@
       "writtenOn": "2026-12-10T06:43:27Z",
       "side": 1,
       "message": "```suggestion\n   * change-write checkpoint, not here.\n```",
+      "range": {
+        "startLine": 234,
+        "startChar": 18,
+        "endLine": 234,
+        "endChar": 28
+      },
+      "revId": "0fffc3b9de5925ffc2b626faeeaf4a0b9d382196",
+      "serverId": "173816e5-2b9a-37c3-8a2e-48639d4f1153"
+    },
+    {
+      "unresolved": false,
+      "key": {
+        "uuid": "5c2a7feb_2b89aba1",
+        "filename": "java/com/google/gerrit/server/permissions/AbstractChangeControl.java",
+        "patchSetId": 13
+      },
+      "lineNbr": 234,
+      "author": {
+        "id": 1011323
+      },
+      "writtenOn": "2026-12-16T17:09:21Z",
+      "side": 1,
+      "message": "I\u0027d keep chokepoint here. It names the single point every logical change write funnels through, which is why one guard at BatchUpdate covers them all, internal bypass and impersonation included. Checkpoint reads as a per-step verification and loses that single-funnel sense.",
+      "parentUuid": "7bd5162c_3f9e5345",
       "range": {
         "startLine": 234,
         "startChar": 18,

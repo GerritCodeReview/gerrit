@@ -1,0 +1,55 @@
+{
+  "comments": [
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "4fd3fdc2_2ff4ad67",
+        "filename": "Documentation/config-gerrit.txt",
+        "patchSetId": 2
+      },
+      "lineNbr": 1264,
+      "author": {
+        "id": 3604707
+      },
+      "writtenOn": "2026-12-16T20:39:07Z",
+      "side": 1,
+      "message": "I think we should avoid making this configurable, I cannot see a use case where this would not be desired, a cache value by default is something which is expensive to compute and thus computing it without a Future violates the contract to ConcurrentMap.compute().",
+      "revId": "b6a0e708f1a8cb8ac01d2e3f93f3aee142aad345",
+      "serverId": "173816e5-2b9a-37c3-8a2e-48639d4f1153"
+    },
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "aa8323e8_9204fdc1",
+        "filename": "java/com/google/gerrit/server/cache/mem/AsyncBackedCache.java",
+        "patchSetId": 2
+      },
+      "lineNbr": 153,
+      "author": {
+        "id": 3604707
+      },
+      "writtenOn": "2026-12-16T20:39:07Z",
+      "side": 1,
+      "message": "Method name should probably start with \"get...\"",
+      "revId": "b6a0e708f1a8cb8ac01d2e3f93f3aee142aad345",
+      "serverId": "173816e5-2b9a-37c3-8a2e-48639d4f1153"
+    },
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "fbe689b6_a56b2ffa",
+        "filename": "java/com/google/gerrit/server/cache/mem/AsyncBackedCache.java",
+        "patchSetId": 2
+      },
+      "lineNbr": 161,
+      "author": {
+        "id": 3604707
+      },
+      "writtenOn": "2026-12-16T20:39:07Z",
+      "side": 1,
+      "message": "Method name should probably start with \"throw...\"",
+      "revId": "b6a0e708f1a8cb8ac01d2e3f93f3aee142aad345",
+      "serverId": "173816e5-2b9a-37c3-8a2e-48639d4f1153"
+    }
+  ]
+}

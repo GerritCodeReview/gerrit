@@ -25,6 +25,30 @@
       "serverId": "173816e5-2b9a-37c3-8a2e-48639d4f1153"
     },
     {
+      "unresolved": false,
+      "key": {
+        "uuid": "bd921f11_f59f83b8",
+        "filename": "polygerrit-ui/app/elements/edit/gr-edit-controls/gr-edit-controls.ts",
+        "patchSetId": 2
+      },
+      "lineNbr": 614,
+      "author": {
+        "id": 3255163
+      },
+      "writtenOn": "2026-12-16T13:01:19Z",
+      "side": 1,
+      "message": "Done",
+      "parentUuid": "a9acf502_2dd61006",
+      "range": {
+        "startLine": 611,
+        "startChar": 0,
+        "endLine": 614,
+        "endChar": 9999
+      },
+      "revId": "d5e8a93d79cf8fb252c9de0320689c820bd689b3",
+      "serverId": "173816e5-2b9a-37c3-8a2e-48639d4f1153"
+    },
+    {
       "unresolved": true,
       "key": {
         "uuid": "25b14da7_2a00a89f",
@@ -45,6 +69,30 @@
         "endChar": 9999
       },
       "isAi": true,
+      "revId": "d5e8a93d79cf8fb252c9de0320689c820bd689b3",
+      "serverId": "173816e5-2b9a-37c3-8a2e-48639d4f1153"
+    },
+    {
+      "unresolved": false,
+      "key": {
+        "uuid": "7ff9f175_bc82e7b8",
+        "filename": "polygerrit-ui/app/elements/edit/gr-editor-view/gr-editor-view.ts",
+        "patchSetId": 2
+      },
+      "lineNbr": 431,
+      "author": {
+        "id": 3255163
+      },
+      "writtenOn": "2026-12-16T13:01:19Z",
+      "side": 1,
+      "message": "Done",
+      "parentUuid": "25b14da7_2a00a89f",
+      "range": {
+        "startLine": 419,
+        "startChar": 0,
+        "endLine": 431,
+        "endChar": 9999
+      },
       "revId": "d5e8a93d79cf8fb252c9de0320689c820bd689b3",
       "serverId": "173816e5-2b9a-37c3-8a2e-48639d4f1153"
     },
@@ -73,6 +121,30 @@
       "serverId": "173816e5-2b9a-37c3-8a2e-48639d4f1153"
     },
     {
+      "unresolved": false,
+      "key": {
+        "uuid": "53bf1feb_dbebca2a",
+        "filename": "polygerrit-ui/app/elements/edit/gr-editor-view/gr-editor-view_test.ts",
+        "patchSetId": 2
+      },
+      "lineNbr": 597,
+      "author": {
+        "id": 3255163
+      },
+      "writtenOn": "2026-12-16T13:01:19Z",
+      "side": 1,
+      "message": "Done",
+      "parentUuid": "c3354fbc_80a40222",
+      "range": {
+        "startLine": 584,
+        "startChar": 0,
+        "endLine": 597,
+        "endChar": 9999
+      },
+      "revId": "d5e8a93d79cf8fb252c9de0320689c820bd689b3",
+      "serverId": "173816e5-2b9a-37c3-8a2e-48639d4f1153"
+    },
+    {
       "unresolved": true,
       "key": {
         "uuid": "66d12b77_fcdde5a9",
@@ -93,6 +165,30 @@
         "endChar": 9999
       },
       "isAi": true,
+      "revId": "d5e8a93d79cf8fb252c9de0320689c820bd689b3",
+      "serverId": "173816e5-2b9a-37c3-8a2e-48639d4f1153"
+    },
+    {
+      "unresolved": false,
+      "key": {
+        "uuid": "c87aaca8_ebbbceb0",
+        "filename": "polygerrit-ui/app/models/change/change-model.ts",
+        "patchSetId": 2
+      },
+      "lineNbr": 1087,
+      "author": {
+        "id": 3255163
+      },
+      "writtenOn": "2026-12-16T13:01:19Z",
+      "side": 1,
+      "message": "Done",
+      "parentUuid": "66d12b77_fcdde5a9",
+      "range": {
+        "startLine": 1072,
+        "startChar": 0,
+        "endLine": 1087,
+        "endChar": 9999
+      },
       "revId": "d5e8a93d79cf8fb252c9de0320689c820bd689b3",
       "serverId": "173816e5-2b9a-37c3-8a2e-48639d4f1153"
     }

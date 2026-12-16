@@ -24,6 +24,30 @@
       "serverId": "173816e5-2b9a-37c3-8a2e-48639d4f1153"
     },
     {
+      "unresolved": false,
+      "key": {
+        "uuid": "f6fcbdac_e51f93c8",
+        "filename": "/COMMIT_MSG",
+        "patchSetId": 12
+      },
+      "lineNbr": 9,
+      "author": {
+        "id": 1011323
+      },
+      "writtenOn": "2026-12-16T17:08:49Z",
+      "side": 1,
+      "message": "Done",
+      "parentUuid": "7633ae69_e9a839da",
+      "range": {
+        "startLine": 9,
+        "startChar": 36,
+        "endLine": 9,
+        "endChar": 49
+      },
+      "revId": "e8a4a93802bf6cd9e0425fb6d6551d7e97cffca8",
+      "serverId": "173816e5-2b9a-37c3-8a2e-48639d4f1153"
+    },
+    {
       "unresolved": true,
       "key": {
         "uuid": "412a4db9_a4450f60",
@@ -94,6 +118,30 @@
       "serverId": "173816e5-2b9a-37c3-8a2e-48639d4f1153"
     },
     {
+      "unresolved": false,
+      "key": {
+        "uuid": "0538cb69_9dfdf976",
+        "filename": "Documentation/config-project-config.txt",
+        "patchSetId": 12
+      },
+      "lineNbr": 479,
+      "author": {
+        "id": 1011323
+      },
+      "writtenOn": "2026-12-16T17:08:49Z",
+      "side": 1,
+      "message": "Reverts and cherry-picks are covered. A revert also posts a message to the original change, and a cherry-pick can add a patch set to an existing change. Each is checked against its own destination ref.\n\nI\u0027ve generalized the documentation.",
+      "parentUuid": "1b653d62_5f2a6ff2",
+      "range": {
+        "startLine": 478,
+        "startChar": 28,
+        "endLine": 479,
+        "endChar": 37
+      },
+      "revId": "e8a4a93802bf6cd9e0425fb6d6551d7e97cffca8",
+      "serverId": "173816e5-2b9a-37c3-8a2e-48639d4f1153"
+    },
+    {
       "unresolved": true,
       "key": {
         "uuid": "cc540a01_fcbc2eac",
@@ -107,6 +155,24 @@
       "writtenOn": "2026-12-10T06:38:20Z",
       "side": 1,
       "message": "We should also define what is expected to happen for topics: if you have one topic covering a project with read-only changes and another one without, what are we supposed to do?\nIs the whole topic locked? Would the topic be automatically broken into two?",
+      "revId": "e8a4a93802bf6cd9e0425fb6d6551d7e97cffca8",
+      "serverId": "173816e5-2b9a-37c3-8a2e-48639d4f1153"
+    },
+    {
+      "unresolved": false,
+      "key": {
+        "uuid": "789571c7_4998d416",
+        "filename": "Documentation/config-project-config.txt",
+        "patchSetId": 12
+      },
+      "lineNbr": 481,
+      "author": {
+        "id": 1011323
+      },
+      "writtenOn": "2026-12-16T17:08:49Z",
+      "side": 1,
+      "message": "The topic is not locked or automatically split. Write Change is checked per change, so the user can still modify changes in projects that do not require it.\n\nWhen whole-topic submission is enabled, lacking Write Change on any included change rejects the submission before any ref is published. Neither member is submitted.\n\nI\u0027ve added two regression tests and clarified the documentation.",
+      "parentUuid": "cc540a01_fcbc2eac",
       "revId": "e8a4a93802bf6cd9e0425fb6d6551d7e97cffca8",
       "serverId": "173816e5-2b9a-37c3-8a2e-48639d4f1153"
     }

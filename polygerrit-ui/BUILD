@@ -15,7 +15,7 @@ genrule2(
         "mkdir -p $$TMP/fonts",
         "cp $(SRCS) $$TMP/fonts/",
         "cd $$TMP",
-        "find fonts/ -exec touch -t 198001010000 '{}' +",
+        "find fonts/ -exec touch -ht 198001010000 '{}' +",
         "zip -qr $$ROOT/$@ fonts",
     ]),
     output_to_bindir = 1,

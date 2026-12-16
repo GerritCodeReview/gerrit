@@ -16,7 +16,7 @@ def _js_component(ctx):
         "mkdir -p %s" % dest,
         "cp %s %s/" % (" ".join([s.path for s in ctx.files.srcs]), dest),
         "cd %s" % dir,
-        "find . -exec touch -t 198001010000 '{}' +",
+        "find . -exec touch -ht 198001010000 '{}' +",
         "zip -Xqr ../%s *" % ctx.outputs.zip.basename,
     ])
 

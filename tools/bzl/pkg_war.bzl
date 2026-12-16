@@ -69,7 +69,7 @@ def _make_war(input_dir, output):
         "TZ=UTC",
         "export TZ",
         "cd %s" % input_dir,
-        "find . ! -type l -exec touch -t 198001010000 '{}' +",
+        "find . -exec touch -ht 198001010000 '{}' +",
         "zip -X -9qr ${root}/%s ." % (output.path),
     ])
 

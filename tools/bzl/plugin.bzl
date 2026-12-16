@@ -92,7 +92,7 @@ def gerrit_plugin(
             "cd $$TMP",
             "unzip -qo $$ROOT/$<",
             "echo \"Implementation-Version: $$GEN_VERSION\n$$(cat META-INF/MANIFEST.MF)\" > META-INF/MANIFEST.MF",
-            "find . -exec touch '{}' +",
+            "find . -exec touch -ht 198001010000 '{}' +",
             "zip -Xqr $$ROOT/$@ .",
         ]),
         outs = ["%s%s.jar" % (name, target_suffix)],

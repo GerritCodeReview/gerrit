@@ -17,6 +17,7 @@ package com.google.gerrit.server.cache.mem;
 import static com.google.common.base.Functions.identity;
 import static com.google.common.truth.Truth.assertThat;
 import static com.google.gerrit.testing.GerritJUnit.assertThrows;
+import static java.util.concurrent.TimeUnit.SECONDS;
 
 import com.google.common.cache.Cache;
 import com.google.common.cache.CacheLoader;
@@ -36,6 +37,7 @@ import com.google.gerrit.server.plugincontext.PluginMapContext;
 import com.google.gerrit.server.util.IdGenerator;
 import com.google.inject.Guice;
 import com.google.inject.TypeLiteral;
+import java.io.IOException;
 import java.time.Duration;
 import java.util.Arrays;
 import java.util.List;
@@ -48,11 +50,14 @@ import java.util.concurrent.ConcurrentLinkedQueue;
 import java.util.concurrent.CountDownLatch;
 import java.util.concurrent.CyclicBarrier;
 import java.util.concurrent.ExecutionException;
+import java.util.concurrent.ExecutorService;
 import java.util.concurrent.Executors;
+import java.util.concurrent.Future;
 import java.util.concurrent.ScheduledExecutorService;
 import java.util.concurrent.ScheduledFuture;
 import java.util.concurrent.TimeUnit;
 import java.util.concurrent.TimeoutException;
+import java.util.concurrent.atomic.AtomicInteger;
 import java.util.function.Function;
 import java.util.stream.Collectors;
 import java.util.stream.StreamSupport;
@@ -339,6 +344,108 @@ public class DefaultMemoryCacheFactoryTest {
     assertThat(notification.getKey()).isEqualTo(key);
     assertThat(notification.getValue()).isNull();
     assertThat(notification.getCause()).isEqualTo(RemovalCause.EXPLICIT);
+  }
+
+  @Test
+  public void shouldNotBlockOtherKeysInTheSameHashBin() throws Exception {
+    CountDownLatch slowLoadStarted = new CountDownLatch(1);
+    CountDownLatch releaseSlowLoad = new CountDownLatch(1);
+    // 1 and 33 share a bin in the default table (32 bins).
+    int slowKey = 1;
+    int otherKey = 33;
+    LoadingCache<Integer, Integer> cache =
+        memoryCacheFactory.build(
+            newCacheDef(100),
+            new CacheLoader<>() {
+              @Override
+              public Integer load(Integer key) throws Exception {
+                if (key == slowKey) {
+                  slowLoadStarted.countDown();
+                  releaseSlowLoad.await(10, TimeUnit.SECONDS);
+                }
+                return key;
+              }
+            });
+
+    ScheduledFuture<Integer> slow =
+        executor.schedule(() -> cache.getUnchecked(slowKey), 0, TimeUnit.SECONDS);
+    assertThat(slowLoadStarted.await(10, TimeUnit.SECONDS)).isTrue();
+
+    ExecutorService other = Executors.newSingleThreadExecutor();
+    try {
+      assertThat(other.submit(() -> cache.getUnchecked(otherKey)).get(TEST_TIMEOUT_SEC, SECONDS))
+          .isEqualTo(otherKey);
+    } finally {
+      releaseSlowLoad.countDown();
+      other.shutdownNow();
+    }
+    assertThat(slow.get(10, TimeUnit.SECONDS)).isEqualTo(slowKey);
+  }
+
+  @Test
+  public void shouldLoadConcurrentRequestsForSameKeyOnce() throws Exception {
+    AtomicInteger loads = new AtomicInteger();
+    CountDownLatch loadStarted = new CountDownLatch(1);
+    CountDownLatch releaseLoad = new CountDownLatch(1);
+    LoadingCache<Integer, Integer> cache =
+        memoryCacheFactory.build(
+            newCacheDef(100),
+            new CacheLoader<>() {
+              @Override
+              public Integer load(Integer key) throws Exception {
+                loads.incrementAndGet();
+                loadStarted.countDown();
+                releaseLoad.await(10, TimeUnit.SECONDS);
+                return key;
+              }
+            });
+
+    ExecutorService pool = Executors.newFixedThreadPool(2);
+    try {
+      Future<Integer> first = pool.submit(() -> cache.getUnchecked(TEST_CACHE_KEY));
+      assertThat(loadStarted.await(10, TimeUnit.SECONDS)).isTrue();
+      Future<Integer> second = pool.submit(() -> cache.getUnchecked(TEST_CACHE_KEY));
+      releaseLoad.countDown();
+
+      assertThat(first.get(10, TimeUnit.SECONDS)).isEqualTo(TEST_CACHE_KEY);
+      assertThat(second.get(10, TimeUnit.SECONDS)).isEqualTo(TEST_CACHE_KEY);
+      assertThat(loads.get()).isEqualTo(1);
+    } finally {
+      pool.shutdownNow();
+    }
+  }
+
+  @Test
+  public void shouldNotCacheLoadFailures() throws Exception {
+    AtomicInteger loads = new AtomicInteger();
+    LoadingCache<Integer, Integer> cache =
+        memoryCacheFactory.build(
+            newCacheDef(100),
+            new CacheLoader<>() {
+              @Override
+              public Integer load(Integer key) throws Exception {
+                if (loads.incrementAndGet() == 1) {
+                  throw new IOException("boom");
+                }
+                return key;
+              }
+            });
+
+    ExecutionException e = assertThrows(ExecutionException.class, () -> cache.get(TEST_CACHE_KEY));
+    assertThat(e).hasCauseThat().isInstanceOf(IOException.class);
+    assertThat(cache.get(TEST_CACHE_KEY)).isEqualTo(TEST_CACHE_KEY);
+    assertThat(loads.get()).isEqualTo(2);
+  }
+
+  @Test
+  public void shouldSupportGetAllAndInvalidate() throws Exception {
+    LoadingCache<Integer, Integer> cache =
+        memoryCacheFactory.build(newCacheDef(100), newCacheLoader(identity()));
+
+    assertThat(cache.getAll(Arrays.asList(1, 2))).containsExactly(1, 1, 2, 2);
+    assertThat(cache.getIfPresent(1)).isEqualTo(1);
+    cache.invalidate(1);
+    assertThat(cache.getIfPresent(1)).isNull();
   }
 
   private void assertCacheEvictionIsNotBlocking(LoadingCache<Integer, Integer> disabledCache)

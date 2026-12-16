@@ -69,7 +69,7 @@ class DefaultMemoryCacheFactory implements MemoryCacheFactory {
   @Override
   public <K, V> Cache<K, V> build(CacheDef<K, V> def) {
     return new InvalidationTrackingCache<>(
-        CaffeinatedGuava.build(create(def)),
+        asyncLoad(def) ? AsyncBackedCache.create(create(def)) : CaffeinatedGuava.build(create(def)),
         def.keyType().getRawType(),
         newRemovalListener(def.name()),
         executor);
@@ -80,9 +80,16 @@ class DefaultMemoryCacheFactory implements MemoryCacheFactory {
     LoadingCache<K, V> cache =
         cacheMaximumWeight(def) == 0
             ? new PassthroughLoadingCache<>(loader)
-            : CaffeinatedGuava.build(create(def), loader);
+            : asyncLoad(def)
+                ? AsyncBackedLoadingCache.create(create(def), loader)
+                : CaffeinatedGuava.build(create(def), loader);
     return new InvalidationTrackingCache.Loading<>(
         cache, def.keyType().getRawType(), newRemovalListener(def.name()), executor);
+  }
+
+  private boolean asyncLoad(CacheDef<?, ?> def) {
+    return cfg.getBoolean(
+        "cache", def.configKey(), "asyncLoad", cfg.getBoolean("cache", "asyncLoad", false));
   }
 
   private <K, V> Caffeine<K, V> create(CacheDef<K, V> def) {

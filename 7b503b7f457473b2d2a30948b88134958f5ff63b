@@ -33,6 +33,29 @@
       "message": "@beckysiegel@google.com \u0026\u0026 @sarahsilva@google.com Bump 😊\n\n(and for the rest of the stack)",
       "revId": "7b503b7f457473b2d2a30948b88134958f5ff63b",
       "serverId": "173816e5-2b9a-37c3-8a2e-48639d4f1153"
+    },
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "28cea368_52acf3c9",
+        "filename": "polygerrit-ui/app/utils/admin-web-link-util.ts",
+        "patchSetId": 19
+      },
+      "lineNbr": 8,
+      "author": {
+        "id": 5005823
+      },
+      "writtenOn": "2026-12-16T23:10:59Z",
+      "side": 1,
+      "message": "is this later going to be updated to be unique to admin pages?",
+      "range": {
+        "startLine": 8,
+        "startChar": 16,
+        "endLine": 8,
+        "endChar": 38
+      },
+      "revId": "7b503b7f457473b2d2a30948b88134958f5ff63b",
+      "serverId": "173816e5-2b9a-37c3-8a2e-48639d4f1153"
     }
   ]
 }

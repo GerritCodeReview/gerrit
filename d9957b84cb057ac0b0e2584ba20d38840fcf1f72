@@ -24,6 +24,30 @@
       "serverId": "173816e5-2b9a-37c3-8a2e-48639d4f1153"
     },
     {
+      "unresolved": false,
+      "key": {
+        "uuid": "3929870d_b0b22f1d",
+        "filename": "java/com/google/gerrit/server/restapi/project/ListProjectsImpl.java",
+        "patchSetId": 4
+      },
+      "lineNbr": 106,
+      "author": {
+        "id": 1002666
+      },
+      "writtenOn": "2026-12-16T00:31:31Z",
+      "side": 1,
+      "message": "Done. Moved the mutable fields below the final fields.",
+      "parentUuid": "a072280b_6052633d",
+      "range": {
+        "startLine": 104,
+        "startChar": 0,
+        "endLine": 106,
+        "endChar": 33
+      },
+      "revId": "d9957b84cb057ac0b0e2584ba20d38840fcf1f72",
+      "serverId": "173816e5-2b9a-37c3-8a2e-48639d4f1153"
+    },
+    {
       "unresolved": true,
       "key": {
         "uuid": "a21557f1_a463f87b",
@@ -37,6 +61,30 @@
       "writtenOn": "2026-12-08T04:54:22Z",
       "side": 1,
       "message": "Do we expect the account to be null? If so we should mark it as nullable.",
+      "range": {
+        "startLine": 49,
+        "startChar": 4,
+        "endLine": 51,
+        "endChar": 5
+      },
+      "revId": "d9957b84cb057ac0b0e2584ba20d38840fcf1f72",
+      "serverId": "173816e5-2b9a-37c3-8a2e-48639d4f1153"
+    },
+    {
+      "unresolved": false,
+      "key": {
+        "uuid": "53012783_12a3d06a",
+        "filename": "java/com/google/gerrit/server/restapi/project/ProjectReadAs.java",
+        "patchSetId": 4
+      },
+      "lineNbr": 51,
+      "author": {
+        "id": 1002666
+      },
+      "writtenOn": "2026-12-16T00:31:31Z",
+      "side": 1,
+      "message": "Done. Marked the optional account parameter @Nullable.",
+      "parentUuid": "a21557f1_a463f87b",
       "range": {
         "startLine": 49,
         "startChar": 4,
@@ -70,6 +118,30 @@
       "serverId": "173816e5-2b9a-37c3-8a2e-48639d4f1153"
     },
     {
+      "unresolved": false,
+      "key": {
+        "uuid": "7400aa8f_535c72e5",
+        "filename": "java/com/google/gerrit/server/restapi/project/QueryProjects.java",
+        "patchSetId": 4
+      },
+      "lineNbr": 52,
+      "author": {
+        "id": 1002666
+      },
+      "writtenOn": "2026-12-16T00:31:31Z",
+      "side": 1,
+      "message": "Done. Moved readAsResolver into the final-fields group.",
+      "parentUuid": "716eca00_ced9f999",
+      "range": {
+        "startLine": 52,
+        "startChar": 2,
+        "endLine": 52,
+        "endChar": 45
+      },
+      "revId": "d9957b84cb057ac0b0e2584ba20d38840fcf1f72",
+      "serverId": "173816e5-2b9a-37c3-8a2e-48639d4f1153"
+    },
+    {
       "unresolved": true,
       "key": {
         "uuid": "bff543af_73d173c7",
@@ -83,6 +155,30 @@
       "writtenOn": "2026-12-14T06:27:56Z",
       "side": 1,
       "message": "createAmbiguousAccounts(), privateProject() and allowReadAs() are copied word for word from the REST ReadAsProjectsIT. Could these go into a shared test helper, so the two suites set up the same fixtures and don\u0027t drift apart?",
+      "range": {
+        "startLine": 80,
+        "startChar": 0,
+        "endLine": 104,
+        "endChar": 3
+      },
+      "revId": "d9957b84cb057ac0b0e2584ba20d38840fcf1f72",
+      "serverId": "173816e5-2b9a-37c3-8a2e-48639d4f1153"
+    },
+    {
+      "unresolved": false,
+      "key": {
+        "uuid": "a3f4cdf5_495f53bf",
+        "filename": "javatests/com/google/gerrit/acceptance/ssh/ReadAsProjectsIT.java",
+        "patchSetId": 4
+      },
+      "lineNbr": 104,
+      "author": {
+        "id": 1002666
+      },
+      "writtenOn": "2026-12-16T00:31:31Z",
+      "side": 1,
+      "message": "Done. Both suites now inherit the fixtures from AbstractReadAsProjectsTest. The REST and SSH Read As tests pass.",
+      "parentUuid": "bff543af_73d173c7",
       "range": {
         "startLine": 80,
         "startChar": 0,

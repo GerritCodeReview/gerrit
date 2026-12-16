@@ -47,6 +47,30 @@
       "serverId": "173816e5-2b9a-37c3-8a2e-48639d4f1153"
     },
     {
+      "unresolved": false,
+      "key": {
+        "uuid": "add9689a_a5d10de1",
+        "filename": "Documentation/config-project-config.txt",
+        "patchSetId": 12
+      },
+      "lineNbr": 472,
+      "author": {
+        "id": 1011323
+      },
+      "writtenOn": "2026-12-16T15:10:48Z",
+      "side": 1,
+      "message": "Fix applied.",
+      "parentUuid": "412a4db9_a4450f60",
+      "range": {
+        "startLine": 472,
+        "startChar": 16,
+        "endLine": 472,
+        "endChar": 19
+      },
+      "revId": "e8a4a93802bf6cd9e0425fb6d6551d7e97cffca8",
+      "serverId": "173816e5-2b9a-37c3-8a2e-48639d4f1153"
+    },
+    {
       "unresolved": true,
       "key": {
         "uuid": "1b653d62_5f2a6ff2",

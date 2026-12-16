@@ -20,7 +20,6 @@ import static java.util.concurrent.TimeUnit.SECONDS;
 import com.github.benmanes.caffeine.cache.Caffeine;
 import com.github.benmanes.caffeine.cache.RemovalListener;
 import com.github.benmanes.caffeine.cache.Weigher;
-import com.github.benmanes.caffeine.guava.CaffeinatedGuava;
 import com.google.common.base.Strings;
 import com.google.common.cache.Cache;
 import com.google.common.cache.CacheLoader;
@@ -37,6 +36,7 @@ import com.google.gerrit.server.git.WorkQueue;
 import com.google.inject.Inject;
 import java.time.Duration;
 import java.util.concurrent.Executor;
+import java.util.concurrent.RejectedExecutionException;
 import org.eclipse.jgit.lib.Config;
 
 class DefaultMemoryCacheFactory implements MemoryCacheFactory {
@@ -69,7 +69,7 @@ class DefaultMemoryCacheFactory implements MemoryCacheFactory {
   @Override
   public <K, V> Cache<K, V> build(CacheDef<K, V> def) {
     return new InvalidationTrackingCache<>(
-        CaffeinatedGuava.build(create(def)),
+        AsyncBackedCache.create(create(def)),
         def.keyType().getRawType(),
         newRemovalListener(def.name()),
         executor);
@@ -80,7 +80,7 @@ class DefaultMemoryCacheFactory implements MemoryCacheFactory {
     LoadingCache<K, V> cache =
         cacheMaximumWeight(def) == 0
             ? new PassthroughLoadingCache<>(loader)
-            : CaffeinatedGuava.build(create(def), loader);
+            : AsyncBackedLoadingCache.create(create(def), loader);
     return new InvalidationTrackingCache.Loading<>(
         cache, def.keyType().getRawType(), newRemovalListener(def.name()), executor);
   }
@@ -92,7 +92,7 @@ class DefaultMemoryCacheFactory implements MemoryCacheFactory {
     builder = builder.removalListener(newRemovalListener(def.name()));
 
     if (executor != null) {
-      builder.executor(executor);
+      builder.executor(runOnCallerIfRejected(executor));
     }
     builder.weigher(newWeigher(def.weigher()));
 
@@ -145,6 +145,21 @@ class DefaultMemoryCacheFactory implements MemoryCacheFactory {
 
   private static long toSeconds(@Nullable Duration duration) {
     return duration != null ? duration.getSeconds() : 0;
+  }
+
+  /**
+   * Caffeine's synchronous cache runs removal listeners on the calling thread when the executor
+   * rejects them, e.g. after it was shut down. Its asynchronous cache doesn't, and would drop the
+   * notifications, so restore that behavior.
+   */
+  private static Executor runOnCallerIfRejected(Executor executor) {
+    return command -> {
+      try {
+        executor.execute(command);
+      } catch (RejectedExecutionException e) {
+        command.run();
+      }
+    };
   }
 
   private boolean has(String name, String var) {

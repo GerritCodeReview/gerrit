@@ -6154,7 +6154,8 @@ By default, `true`.
 If `true`, enables TCP keepalive messages to the other side, so
 the daemon can terminate connections if the peer disappears.
 +
-Only effective when `sshd.backend` is set to `MINA`.
+Applies to both `NIO2` and `MINA` backends. The operating system
+controls the timing and number of keepalive probes.
 +
 By default, `true`.
 

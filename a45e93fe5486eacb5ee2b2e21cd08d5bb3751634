@@ -1,0 +1,21 @@
+{
+  "comments": [
+    {
+      "unresolved": false,
+      "key": {
+        "uuid": "a35ee6b9_b1f833d5",
+        "filename": "/PATCHSET_LEVEL",
+        "patchSetId": 1
+      },
+      "lineNbr": 0,
+      "author": {
+        "id": 4069542
+      },
+      "writtenOn": "2026-12-16T17:12:12Z",
+      "side": 1,
+      "message": "I’m good with this change, though I’m not sure about changing the default behavior. Since it’s targeting master, I think it should be fine.\nIs this conversation helpful so far?",
+      "revId": "a45e93fe5486eacb5ee2b2e21cd08d5bb3751634",
+      "serverId": "173816e5-2b9a-37c3-8a2e-48639d4f1153"
+    }
+  ]
+}

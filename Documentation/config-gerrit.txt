@@ -709,6 +709,9 @@ Values should use common unit suffixes to express their setting:
 +
 If not set or if a value <= 0 is used, tokens can have an unlimited lifetime.
 +
+Members of the link:access-control.html#service_users[Service Users] group,
+including members of its subgroups, are exempt from this limit.
++
 Existing tokens will not be affected by changing this value.
 
 [[auth.httpPasswordFallbackEnabled]]auth.httpPasswordFallbackEnabled::
@@ -727,6 +730,10 @@ By default, `true`, i.e. the fallback is enabled.
 The maximum number of authentication tokens a user is allowed to have in their
 account. If that number is reached, creating a new token will fail until an
 existing token is being deleted. Expired tokens count to the limit.
++
+This limit does not apply to members of the
+link:access-control.html#service_users[Service Users] group, including members
+of its subgroups.
 +
 Defaults to 10.
 

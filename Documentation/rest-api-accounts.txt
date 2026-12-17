@@ -2929,7 +2929,8 @@ Lifetime of the token. After the given duration the token will be invalid.
 If omitted or empty, defaults to
 link:config-gerrit.html#auth.maxAuthTokenLifetime[auth.maxAuthTokenLifetime],
 or no expiration if no limit is configured. Use `unlimited` to explicitly
-request no expiration. The lifetime must comply with the configured maximum.
+request no expiration. The lifetime must comply with the configured maximum,
+except for service users.
 |============================
 
 [[auth-token-info]]

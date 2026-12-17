@@ -26,7 +26,9 @@ import com.google.gerrit.entities.RefNames;
 import com.google.gerrit.extensions.auth.AuthTokenInput;
 import com.google.gerrit.extensions.events.GitReferenceUpdatedListener;
 import com.google.gerrit.server.account.AuthTokenAccessor;
+import com.google.gerrit.server.account.AuthTokenConflictException;
 import com.google.gerrit.server.account.InvalidAuthTokenException;
+import com.google.gerrit.server.account.ServiceUserClassifier;
 import com.google.gerrit.server.config.AuthConfig;
 import com.google.gerrit.server.config.ConfigUtil;
 import com.google.gson.JsonArray;
@@ -283,8 +285,36 @@ public class TokenIT extends AbstractDaemonTest {
   }
 
   @Test
+  @GerritConfig(name = "auth.maxAuthTokensPerAccount", value = "2")
+  @GerritConfig(name = "auth.maxAuthTokenLifetime", value = "1h")
+  public void serviceUserCanCreateTokensBeyondLimits() throws Exception {
+    gApi.groups().id(ServiceUserClassifier.SERVICE_USERS).addMembers(user.username());
+
+    for (String id : List.of("unlimited", "longLived")) {
+      AuthTokenInput input = new AuthTokenInput();
+      input.lifetime = id.equals("longLived") ? "3y" : "unlimited";
+      RestResponse response = userRestSession.put("/accounts/self/tokens/" + id, input);
+      response.assertCreated();
+    }
+
+    assertThat(tokenAccessor.getTokens(user.id())).hasSize(3);
+    assertThat(tokenAccessor.getToken(user.id(), "unlimited").get().expirationDate()).isEmpty();
+    assertThat(tokenAccessor.getToken(user.id(), "longLived").get().expirationDate().get())
+        .isGreaterThan(Instant.now().plusSeconds(TimeUnit.DAYS.toSeconds(365)));
+
+    assertThrows(
+        AuthTokenConflictException.class,
+        () -> tokenAccessor.addPlainToken(user.id(), "unlimited", "secret", Optional.empty()));
+    AuthTokenInput invalidInput = new AuthTokenInput();
+    invalidInput.lifetime = "invalid";
+    userRestSession.put("/accounts/self/tokens/invalid", invalidInput).assertBadRequest();
+  }
+
+  @Test
   @GerritConfig(name = "auth.maxAuthTokenLifetime", value = "1h")
   public void tokenLifetimeDefaultsApplyToAllUsers() throws Exception {
+    gApi.groups().id(ServiceUserClassifier.SERVICE_USERS).addMembers(user.username());
+
     for (var account : List.of(user, admin)) {
       for (String id : List.of("omittedLifetime", "emptyLifetime")) {
         AuthTokenInput input = new AuthTokenInput();
@@ -308,8 +338,27 @@ public class TokenIT extends AbstractDaemonTest {
   }
 
   @Test
+  @GerritConfig(name = "auth.maxAuthTokensPerAccount", value = "1")
   @GerritConfig(name = "auth.maxAuthTokenLifetime", value = "1h")
-  public void adminCannotBypassLifetimeForRegularUser() throws Exception {
+  public void adminCanCreateUnlimitedTokenForServiceSubgroupMember() throws Exception {
+    gApi.groups().create("Bots").addMembers(user.username());
+    gApi.groups().id(ServiceUserClassifier.SERVICE_USERS).addGroups("Bots");
+    authTokenInput.lifetime = "unlimited";
+
+    adminRestSession
+        .put(
+            String.format("/accounts/%d/tokens/%s", user.id().get(), authTokenInput.id),
+            authTokenInput)
+        .assertCreated();
+    assertThat(tokenAccessor.getToken(user.id(), authTokenInput.id).get().expirationDate())
+        .isEmpty();
+  }
+
+  @Test
+  @GerritConfig(name = "auth.maxAuthTokenLifetime", value = "1h")
+  public void serviceUserAdminCannotBypassLifetimeForRegularUser() throws Exception {
+    gApi.groups().id(ServiceUserClassifier.SERVICE_USERS).addMembers(admin.username());
+
     String url = String.format("/accounts/%d/tokens/%s", user.id().get(), authTokenInput.id);
     authTokenInput.lifetime = "2h";
     adminRestSession.put(url, authTokenInput).assertBadRequest();
@@ -327,6 +376,24 @@ public class TokenIT extends AbstractDaemonTest {
     assertThrows(
         InvalidAuthTokenException.class,
         () -> tokenAccessor.addPlainToken(user.id(), "unlimited", "secret", Optional.empty()));
+  }
+
+  @Test
+  @GerritConfig(name = "auth.maxAuthTokensPerAccount", value = "2")
+  @GerritConfig(name = "auth.maxAuthTokenLifetime", value = "1h")
+  public void removingServiceMembershipRestoresLimitsForNewTokens() throws Exception {
+    gApi.groups().id(ServiceUserClassifier.SERVICE_USERS).addMembers(user.username());
+    authTokenInput.lifetime = "unlimited";
+    userRestSession.put("/accounts/self/tokens/testToken", authTokenInput).assertCreated();
+    gApi.groups().id(ServiceUserClassifier.SERVICE_USERS).removeMembers(user.username());
+
+    userRestSession.put("/accounts/self/tokens/extra", new AuthTokenInput()).assertBadRequest();
+    assertThat(tokenAccessor.getToken(user.id(), "testToken").get().expirationDate()).isEmpty();
+
+    userRestSession.delete("/accounts/self/tokens/testToken").assertNoContent();
+    AuthTokenInput input = new AuthTokenInput();
+    input.lifetime = "2h";
+    userRestSession.put("/accounts/self/tokens/extra", input).assertBadRequest();
   }
 
   private void addUserTokens() throws Exception {

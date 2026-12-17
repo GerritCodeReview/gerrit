@@ -18,6 +18,24 @@
       "serverId": "173816e5-2b9a-37c3-8a2e-48639d4f1153"
     },
     {
+      "unresolved": false,
+      "key": {
+        "uuid": "d9a2f8a7_d94d8bd5",
+        "filename": "java/com/google/gerrit/server/account/AccountSshKey.java",
+        "patchSetId": 1
+      },
+      "lineNbr": 87,
+      "author": {
+        "id": 4069542
+      },
+      "writtenOn": "2026-12-17T23:02:19Z",
+      "side": 1,
+      "message": "Done",
+      "parentUuid": "72735ab7_9fc1040b",
+      "revId": "fc10af784bc6a5ab2e7e282863cc55e019d3b38c",
+      "serverId": "173816e5-2b9a-37c3-8a2e-48639d4f1153"
+    },
+    {
       "unresolved": true,
       "key": {
         "uuid": "2de09d52_ba0f4c34",
@@ -31,6 +49,24 @@
       "writtenOn": "2026-11-30T23:23:19Z",
       "side": 1,
       "message": "Use OPTION as prefix (or create an enum?)",
+      "revId": "fc10af784bc6a5ab2e7e282863cc55e019d3b38c",
+      "serverId": "173816e5-2b9a-37c3-8a2e-48639d4f1153"
+    },
+    {
+      "unresolved": false,
+      "key": {
+        "uuid": "6c2280f1_1a583526",
+        "filename": "java/com/google/gerrit/server/account/AuthorizedKeys.java",
+        "patchSetId": 1
+      },
+      "lineNbr": 48,
+      "author": {
+        "id": 4069542
+      },
+      "writtenOn": "2026-12-17T23:02:19Z",
+      "side": 1,
+      "message": "Done",
+      "parentUuid": "2de09d52_ba0f4c34",
       "revId": "fc10af784bc6a5ab2e7e282863cc55e019d3b38c",
       "serverId": "173816e5-2b9a-37c3-8a2e-48639d4f1153"
     }

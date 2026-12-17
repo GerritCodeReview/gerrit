@@ -198,7 +198,9 @@ The name of the from user.
 
 $email.unifiedDiff::
 +
-The diff of the change.
+The diff of the change. Empty unless
+link:config-gerrit.html#sendemail.includeDiff[sendemail.includeDiff] is
+`true`.
 
 $email.changeDetail::
 +

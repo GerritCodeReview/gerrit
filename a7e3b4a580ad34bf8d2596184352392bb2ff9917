@@ -52,6 +52,24 @@
       "parentUuid": "a234d8b3_73855974",
       "revId": "a7e3b4a580ad34bf8d2596184352392bb2ff9917",
       "serverId": "173816e5-2b9a-37c3-8a2e-48639d4f1153"
+    },
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "772f36c2_a2b9f04a",
+        "filename": "/PATCHSET_LEVEL",
+        "patchSetId": 5
+      },
+      "lineNbr": 0,
+      "author": {
+        "id": 5359295
+      },
+      "writtenOn": "2026-12-17T09:27:52Z",
+      "side": 1,
+      "message": "Hi @milutin@google.com, could you confirm if LUCI runs are now restricted to maintainers only? If so, what is the proper workflow for non-maintainers to trigger them? Sorry for the noise, and thanks in advance!",
+      "parentUuid": "e62ea75a_48c6e30b",
+      "revId": "a7e3b4a580ad34bf8d2596184352392bb2ff9917",
+      "serverId": "173816e5-2b9a-37c3-8a2e-48639d4f1153"
     }
   ]
 }

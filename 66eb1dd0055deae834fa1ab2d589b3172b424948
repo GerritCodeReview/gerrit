@@ -16,6 +16,29 @@
       "message": "@martin.woelfle@gmx.de\n\nI am a gerrit user on Windows OS. This issue has been occurring since 3.12.\nIt has been merged into master branch, but it would be appreciated if you could also commit it into the stable-3.12 branch.",
       "revId": "66eb1dd0055deae834fa1ab2d589b3172b424948",
       "serverId": "173816e5-2b9a-37c3-8a2e-48639d4f1153"
+    },
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "4419f7fe_15f29e9e",
+        "filename": "javatests/com/google/gerrit/server/cache/h2/H2CacheFactoryTest.java",
+        "patchSetId": 23
+      },
+      "lineNbr": 38,
+      "author": {
+        "id": 1011323
+      },
+      "writtenOn": "2026-12-17T15:45:39Z",
+      "side": 1,
+      "message": "```suggestion\nimport com.google.gerrit.common.Nullable;\n```",
+      "range": {
+        "startLine": 38,
+        "startChar": 0,
+        "endLine": 38,
+        "endChar": 33
+      },
+      "revId": "66eb1dd0055deae834fa1ab2d589b3172b424948",
+      "serverId": "173816e5-2b9a-37c3-8a2e-48639d4f1153"
     }
   ],
   "submitRequirementResults": [

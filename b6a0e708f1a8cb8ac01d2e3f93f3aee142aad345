@@ -18,6 +18,24 @@
       "serverId": "173816e5-2b9a-37c3-8a2e-48639d4f1153"
     },
     {
+      "unresolved": false,
+      "key": {
+        "uuid": "2a79e9e9_8518c0c3",
+        "filename": "Documentation/config-gerrit.txt",
+        "patchSetId": 2
+      },
+      "lineNbr": 1264,
+      "author": {
+        "id": 4069542
+      },
+      "writtenOn": "2026-12-17T22:38:12Z",
+      "side": 1,
+      "message": "Done",
+      "parentUuid": "4fd3fdc2_2ff4ad67",
+      "revId": "b6a0e708f1a8cb8ac01d2e3f93f3aee142aad345",
+      "serverId": "173816e5-2b9a-37c3-8a2e-48639d4f1153"
+    },
+    {
       "unresolved": true,
       "key": {
         "uuid": "aa8323e8_9204fdc1",
@@ -35,6 +53,24 @@
       "serverId": "173816e5-2b9a-37c3-8a2e-48639d4f1153"
     },
     {
+      "unresolved": false,
+      "key": {
+        "uuid": "6b1f1d43_33f1f8ea",
+        "filename": "java/com/google/gerrit/server/cache/mem/AsyncBackedCache.java",
+        "patchSetId": 2
+      },
+      "lineNbr": 153,
+      "author": {
+        "id": 4069542
+      },
+      "writtenOn": "2026-12-17T22:38:12Z",
+      "side": 1,
+      "message": "Done",
+      "parentUuid": "aa8323e8_9204fdc1",
+      "revId": "b6a0e708f1a8cb8ac01d2e3f93f3aee142aad345",
+      "serverId": "173816e5-2b9a-37c3-8a2e-48639d4f1153"
+    },
+    {
       "unresolved": true,
       "key": {
         "uuid": "fbe689b6_a56b2ffa",
@@ -48,6 +84,24 @@
       "writtenOn": "2026-12-16T20:39:07Z",
       "side": 1,
       "message": "Method name should probably start with \"throw...\"",
+      "revId": "b6a0e708f1a8cb8ac01d2e3f93f3aee142aad345",
+      "serverId": "173816e5-2b9a-37c3-8a2e-48639d4f1153"
+    },
+    {
+      "unresolved": false,
+      "key": {
+        "uuid": "932f02e4_5b38d8ae",
+        "filename": "java/com/google/gerrit/server/cache/mem/AsyncBackedCache.java",
+        "patchSetId": 2
+      },
+      "lineNbr": 161,
+      "author": {
+        "id": 4069542
+      },
+      "writtenOn": "2026-12-17T22:38:12Z",
+      "side": 1,
+      "message": "Done",
+      "parentUuid": "fbe689b6_a56b2ffa",
       "revId": "b6a0e708f1a8cb8ac01d2e3f93f3aee142aad345",
       "serverId": "173816e5-2b9a-37c3-8a2e-48639d4f1153"
     }

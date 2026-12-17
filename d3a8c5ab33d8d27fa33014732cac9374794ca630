@@ -59,6 +59,30 @@
       "serverId": "173816e5-2b9a-37c3-8a2e-48639d4f1153"
     },
     {
+      "unresolved": false,
+      "key": {
+        "uuid": "15bfa618_21adabbf",
+        "filename": "java/com/google/gerrit/server/cache/mem/AsyncBackedCache.java",
+        "patchSetId": 3
+      },
+      "lineNbr": 83,
+      "author": {
+        "id": 4069542
+      },
+      "writtenOn": "2026-12-17T22:38:12Z",
+      "side": 1,
+      "message": "Done",
+      "parentUuid": "60e1055f_9eff4dd8",
+      "range": {
+        "startLine": 82,
+        "startChar": 0,
+        "endLine": 83,
+        "endChar": 38
+      },
+      "revId": "d3a8c5ab33d8d27fa33014732cac9374794ca630",
+      "serverId": "173816e5-2b9a-37c3-8a2e-48639d4f1153"
+    },
+    {
       "unresolved": true,
       "key": {
         "uuid": "55ff871b_fcb4179a",
@@ -96,6 +120,30 @@
           ]
         }
       ],
+      "revId": "d3a8c5ab33d8d27fa33014732cac9374794ca630",
+      "serverId": "173816e5-2b9a-37c3-8a2e-48639d4f1153"
+    },
+    {
+      "unresolved": false,
+      "key": {
+        "uuid": "36e69fdc_07b6a35b",
+        "filename": "java/com/google/gerrit/server/cache/mem/AsyncBackedLoadingCache.java",
+        "patchSetId": 3
+      },
+      "lineNbr": 110,
+      "author": {
+        "id": 4069542
+      },
+      "writtenOn": "2026-12-17T22:38:12Z",
+      "side": 1,
+      "message": "Done",
+      "parentUuid": "55ff871b_fcb4179a",
+      "range": {
+        "startLine": 87,
+        "startChar": 0,
+        "endLine": 110,
+        "endChar": 7
+      },
       "revId": "d3a8c5ab33d8d27fa33014732cac9374794ca630",
       "serverId": "173816e5-2b9a-37c3-8a2e-48639d4f1153"
     }

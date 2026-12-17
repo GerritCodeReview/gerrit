@@ -7,6 +7,7 @@ import {css} from 'lit';
 
 const $_documentContainer = document.createElement('template');
 
+<<<<<<< HEAD   (3de1a75b2e81b4109411245cc2fd6ac91ab76aa3 Merge "Enable TCP keepalive on HTTP connections" into stable)
 /**
  * HighlightJS emits the following classes that do not have styles here:
  *    subst, symbol, class, function, doctag, meta-string, section, name,
@@ -15,6 +16,105 @@ const $_documentContainer = document.createElement('template');
  *
  * @see {@link http://highlightjs.readthedocs.io/en/latest/css-classes-reference.html}
  */
+||||||| BASE   (0f7b765e11a819c637876cf1f1dad262dc0bafa5 Merge "[diff] Cancel queued syntax highlighting requests")
+// Match the full class string from Highlight.js. A compound scope such as
+// `title.function` produces `title function_`, which needs its own entry.
+// https://highlightjs.readthedocs.io/en/latest/css-classes-reference.html
+const CLASS_SAFELIST = new Set<string>([
+  'attr',
+  'attribute',
+  'built_in',
+  'bullet',
+  'code',
+  'comment',
+  'doctag',
+  'emphasis',
+  'formula',
+  'function',
+  'keyword',
+  'link',
+  'literal',
+  'meta',
+  'meta-keyword',
+  'name',
+  'number',
+  'params',
+  'property',
+  'quote',
+  'regexp',
+  'section',
+  'selector-attr',
+  'selector-class',
+  'selector-id',
+  'selector-pseudo',
+  'selector-tag',
+  'string',
+  'strong',
+  'tag',
+  'template-tag',
+  'template-variable',
+  'title',
+  'title function_',
+  'type',
+  'variable',
+  'variable language_',
+]);
+
+export function getSyntaxClassName(token: string): string | undefined {
+  return CLASS_SAFELIST.has(token) ? CLASS_PREFIX + token : undefined;
+}
+
+=======
+// Match the full class string from Highlight.js. A compound scope such as
+// `title.function` produces `title function_`, which needs its own entry.
+// https://highlightjs.readthedocs.io/en/latest/css-classes-reference.html
+const CLASS_SAFELIST = new Set<string>([
+  'attr',
+  'attribute',
+  'built_in',
+  'bullet',
+  'code',
+  'comment',
+  'doctag',
+  'emphasis',
+  'formula',
+  'function',
+  'keyword',
+  'link',
+  'literal',
+  'meta',
+  'meta-keyword',
+  'name',
+  'number',
+  'params',
+  'property',
+  'quote',
+  'regexp',
+  'section',
+  'selector-attr',
+  'selector-class',
+  'selector-id',
+  'selector-pseudo',
+  'selector-tag',
+  'string',
+  'strong',
+  'tag',
+  'template-tag',
+  'template-variable',
+  'title',
+  'title class_',
+  'title class_ inherited__',
+  'title function_',
+  'type',
+  'variable',
+  'variable language_',
+]);
+
+export function getSyntaxClassName(token: string): string | undefined {
+  return CLASS_SAFELIST.has(token) ? CLASS_PREFIX + token : undefined;
+}
+
+>>>>>>> CHANGE (18be6daaecfef65772615f0ca1c19a2a266f04ca Allowlist highlight.js v11 title class_ syntax spans)
 export const grSyntaxTheme = css`
   .contentText {
     color: var(--syntax-default-color);

@@ -163,4 +163,148 @@ suite('gr-syntax-layer-worker tests', () => {
       assert.equal(listener.callCount, 2);
     });
   });
+<<<<<<< HEAD   (3de1a75b2e81b4109411245cc2fd6ac91ab76aa3 Merge "Enable TCP keepalive on HTTP connections" into stable)
+||||||| BASE   (0f7b765e11a819c637876cf1f1dad262dc0bafa5 Merge "[diff] Cancel queued syntax highlighting requests")
+
+  test('maps text/x-emboss content type to emboss language', async () => {
+    const highlightStub = sinon
+      .stub(highlightService, 'highlight')
+      .resolves([{ranges: []}]);
+    const embossDiff: DiffInfo = {
+      meta_a: {
+        name: 'packet.emb',
+        content_type: 'text/x-emboss',
+        lines: 1,
+      },
+      meta_b: {
+        name: 'packet.emb',
+        content_type: 'text/x-emboss',
+        lines: 1,
+      },
+      change_type: 'MODIFIED',
+      intraline_status: 'OK',
+      content: [{ab: ['struct Packet:']}],
+    };
+
+    await layer.process(embossDiff);
+
+    assert.isTrue(highlightStub.calledTwice);
+    assert.equal(highlightStub.getCall(0).args[0], 'emboss');
+    assert.equal(highlightStub.getCall(1).args[0], 'emboss');
+  });
+
+  test('maps text/x-text-proto content type to textproto language', async () => {
+    const highlightStub = sinon
+      .stub(highlightService, 'highlight')
+      .resolves([{ranges: []}]);
+    const textprotoDiff: DiffInfo = {
+      meta_a: {
+        name: 'flags.aconfig',
+        content_type: 'text/x-text-proto',
+        lines: 1,
+      },
+      meta_b: {
+        name: 'flags.aconfig',
+        content_type: 'text/x-text-proto',
+        lines: 1,
+      },
+      change_type: 'MODIFIED',
+      intraline_status: 'OK',
+      content: [{ab: ['package: "com.example.flags"']}],
+    };
+
+    await layer.process(textprotoDiff);
+
+    assert.isTrue(highlightStub.calledTwice);
+    assert.equal(highlightStub.getCall(0).args[0], 'textproto');
+    assert.equal(highlightStub.getCall(1).args[0], 'textproto');
+  });
+=======
+
+  test('annotates highlight.js v11 title class_ spans', async () => {
+    const classRanges: SyntaxLayerLine[] = [
+      {
+        ranges: [
+          {start: 0, length: 5, className: 'keyword'},
+          {start: 6, length: 3, className: 'title class_'},
+          {start: 10, length: 7, className: 'keyword'},
+          {start: 18, length: 3, className: 'title class_ inherited__'},
+        ],
+      },
+    ];
+    sinon.stub(highlightService, 'highlight').resolves(classRanges);
+    const classDiff: DiffInfo = {
+      meta_a: {name: 'Foo.java', content_type: 'text/x-java', lines: 1},
+      meta_b: {name: 'Foo.java', content_type: 'text/x-java', lines: 1},
+      change_type: 'MODIFIED',
+      intraline_status: 'OK',
+      content: [{ab: ['class Foo extends Bar']}],
+    };
+
+    await layer.process(classDiff);
+    const el = annotate(Side.LEFT, 1, 'class Foo extends Bar');
+
+    assert.equal(
+      el.innerHTML,
+      '<hl class="gr-syntax gr-syntax-keyword">class</hl> ' +
+        '<hl class="gr-syntax gr-syntax-title class_">Foo</hl> ' +
+        '<hl class="gr-syntax gr-syntax-keyword">extends</hl> ' +
+        '<hl class="gr-syntax gr-syntax-title class_ inherited__">Bar</hl>'
+    );
+  });
+
+  test('maps text/x-emboss content type to emboss language', async () => {
+    const highlightStub = sinon
+      .stub(highlightService, 'highlight')
+      .resolves([{ranges: []}]);
+    const embossDiff: DiffInfo = {
+      meta_a: {
+        name: 'packet.emb',
+        content_type: 'text/x-emboss',
+        lines: 1,
+      },
+      meta_b: {
+        name: 'packet.emb',
+        content_type: 'text/x-emboss',
+        lines: 1,
+      },
+      change_type: 'MODIFIED',
+      intraline_status: 'OK',
+      content: [{ab: ['struct Packet:']}],
+    };
+
+    await layer.process(embossDiff);
+
+    assert.isTrue(highlightStub.calledTwice);
+    assert.equal(highlightStub.getCall(0).args[0], 'emboss');
+    assert.equal(highlightStub.getCall(1).args[0], 'emboss');
+  });
+
+  test('maps text/x-text-proto content type to textproto language', async () => {
+    const highlightStub = sinon
+      .stub(highlightService, 'highlight')
+      .resolves([{ranges: []}]);
+    const textprotoDiff: DiffInfo = {
+      meta_a: {
+        name: 'flags.aconfig',
+        content_type: 'text/x-text-proto',
+        lines: 1,
+      },
+      meta_b: {
+        name: 'flags.aconfig',
+        content_type: 'text/x-text-proto',
+        lines: 1,
+      },
+      change_type: 'MODIFIED',
+      intraline_status: 'OK',
+      content: [{ab: ['package: "com.example.flags"']}],
+    };
+
+    await layer.process(textprotoDiff);
+
+    assert.isTrue(highlightStub.calledTwice);
+    assert.equal(highlightStub.getCall(0).args[0], 'textproto');
+    assert.equal(highlightStub.getCall(1).args[0], 'textproto');
+  });
+>>>>>>> CHANGE (18be6daaecfef65772615f0ca1c19a2a266f04ca Allowlist highlight.js v11 title class_ syntax spans)
 });

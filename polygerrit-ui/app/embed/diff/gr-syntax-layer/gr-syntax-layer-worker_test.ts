@@ -162,5 +162,37 @@ suite('gr-syntax-layer-worker tests', () => {
       );
       assert.equal(listener.callCount, 2);
     });
+
+    test('annotates highlight.js v11 title class_ spans', async () => {
+      const classRanges: SyntaxLayerLine[] = [
+        {
+          ranges: [
+            {start: 0, length: 5, className: 'keyword'},
+            {start: 6, length: 3, className: 'title class_'},
+            {start: 10, length: 7, className: 'keyword'},
+            {start: 18, length: 3, className: 'title class_ inherited__'},
+          ],
+        },
+      ];
+      sinon.stub(highlightService, 'highlight').resolves(classRanges);
+      const classDiff: DiffInfo = {
+        meta_a: {name: 'Foo.java', content_type: 'text/x-java', lines: 1},
+        meta_b: {name: 'Foo.java', content_type: 'text/x-java', lines: 1},
+        change_type: 'MODIFIED',
+        intraline_status: 'OK',
+        content: [{ab: ['class Foo extends Bar']}],
+      };
+  
+      await layer.process(classDiff);
+      const el = annotate(Side.LEFT, 1, 'class Foo extends Bar');
+  
+      assert.equal(
+        el.innerHTML,
+        '<hl class="gr-syntax gr-syntax-keyword">class</hl> ' +
+          '<hl class="gr-syntax gr-syntax-title class_">Foo</hl> ' +
+          '<hl class="gr-syntax gr-syntax-keyword">extends</hl> ' +
+          '<hl class="gr-syntax gr-syntax-title class_ inherited__">Bar</hl>'
+      );
+    });
   });
 });

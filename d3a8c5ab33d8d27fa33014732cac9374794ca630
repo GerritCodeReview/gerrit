@@ -1,0 +1,21 @@
+{
+  "comments": [
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "c26b813e_db1f891e",
+        "filename": "/COMMIT_MSG",
+        "patchSetId": 3
+      },
+      "lineNbr": 46,
+      "author": {
+        "id": 1002666
+      },
+      "writtenOn": "2026-12-17T04:25:58Z",
+      "side": 1,
+      "message": "I think this issue was blocking the upgrade to a newer version of Caffeine, correct? If so, we should mention that we\u0027re unblocked on that upgrade with this fix.",
+      "revId": "d3a8c5ab33d8d27fa33014732cac9374794ca630",
+      "serverId": "173816e5-2b9a-37c3-8a2e-48639d4f1153"
+    }
+  ]
+}

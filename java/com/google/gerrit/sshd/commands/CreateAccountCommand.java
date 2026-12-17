@@ -78,6 +78,13 @@ final class CreateAccountCommand extends SshCommand {
       usage = "ID for the authentication token")
   private String tokenId;
 
+  @Option(
+      name = "--token-lifetime",
+      depends = {"--token"},
+      metaVar = "LIFETIME",
+      usage = "lifetime of the token (e.g. 30d or unlimited)")
+  private String tokenLifetime;
+
   @Argument(index = 0, required = true, metaVar = "USERNAME", usage = "name of the user account")
   private String username;
 
@@ -100,6 +107,7 @@ final class CreateAccountCommand extends SshCommand {
         tokenInput.id = tokenId;
       }
       tokenInput.token = token;
+      tokenInput.lifetime = tokenLifetime;
 
       input.tokens = List.of(tokenInput);
     } else {

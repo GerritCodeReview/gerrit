@@ -15,6 +15,7 @@
 package com.google.gerrit.acceptance.rest.account;
 
 import static com.google.common.truth.Truth.assertThat;
+import static com.google.gerrit.testing.GerritJUnit.assertThrows;
 
 import com.google.errorprone.annotations.MustBeClosed;
 import com.google.gerrit.acceptance.AbstractDaemonTest;
@@ -25,6 +26,8 @@ import com.google.gerrit.entities.RefNames;
 import com.google.gerrit.extensions.auth.AuthTokenInput;
 import com.google.gerrit.extensions.events.GitReferenceUpdatedListener;
 import com.google.gerrit.server.account.AuthTokenAccessor;
+import com.google.gerrit.server.account.InvalidAuthTokenException;
+import com.google.gerrit.server.config.AuthConfig;
 import com.google.gerrit.server.config.ConfigUtil;
 import com.google.gson.JsonArray;
 import com.google.gson.JsonObject;
@@ -42,6 +45,7 @@ import org.junit.Test;
 public class TokenIT extends AbstractDaemonTest {
   @Inject AuthTokenAccessor tokenAccessor;
   @Inject ExtensionRegistry extensionRegistry;
+  @Inject AuthConfig authConfig;
 
   private AuthTokenInput authTokenInput;
   private RefUpdateCounter refUpdateCounter;
@@ -278,16 +282,71 @@ public class TokenIT extends AbstractDaemonTest {
         });
   }
 
+  @Test
+  @GerritConfig(name = "auth.maxAuthTokenLifetime", value = "1h")
+  public void tokenLifetimeDefaultsApplyToAllUsers() throws Exception {
+    for (var account : List.of(user, admin)) {
+      for (String id : List.of("omittedLifetime", "emptyLifetime")) {
+        AuthTokenInput input = new AuthTokenInput();
+        input.lifetime = id.equals("emptyLifetime") ? "" : null;
+        Instant before = Instant.now();
+        adminRestSession
+            .put(String.format("/accounts/%d/tokens/%s", account.id().get(), id), input)
+            .assertCreated();
+        Instant expiration = tokenAccessor.getToken(account.id(), id).get().expirationDate().get();
+        assertThat(expiration).isAtLeast(before.plusSeconds(3600));
+        assertThat(expiration).isAtMost(Instant.now().plusSeconds(3600));
+      }
+    }
+  }
+
+  @Test
+  public void explicitUnlimitedLifetimeIsAllowedWithoutConfiguredLimit() throws Exception {
+    authTokenInput.lifetime = "unlimited";
+    userRestSession.put("/accounts/self/tokens/testToken", authTokenInput).assertCreated();
+    assertThat(tokenAccessor.getToken(user.id(), "testToken").get().expirationDate()).isEmpty();
+  }
+
+  @Test
+  @GerritConfig(name = "auth.maxAuthTokenLifetime", value = "1h")
+  public void adminCannotBypassLifetimeForRegularUser() throws Exception {
+    String url = String.format("/accounts/%d/tokens/%s", user.id().get(), authTokenInput.id);
+    authTokenInput.lifetime = "2h";
+    adminRestSession.put(url, authTokenInput).assertBadRequest();
+    authTokenInput.lifetime = "unlimited";
+    adminRestSession.put(url, authTokenInput).assertBadRequest();
+
+    authTokenInput.lifetime = null;
+    Instant before = Instant.now();
+    adminRestSession.put(url, authTokenInput).assertCreated();
+    Instant expiration =
+        tokenAccessor.getToken(user.id(), authTokenInput.id).get().expirationDate().get();
+    assertThat(expiration).isAtLeast(before.plusSeconds(3600));
+    assertThat(expiration).isAtMost(Instant.now().plusSeconds(3600));
+
+    assertThrows(
+        InvalidAuthTokenException.class,
+        () -> tokenAccessor.addPlainToken(user.id(), "unlimited", "secret", Optional.empty()));
+  }
+
   private void addUserTokens() throws Exception {
     @SuppressWarnings("unused")
     var unused =
-        tokenAccessor.addPlainToken(user.id(), "userToken1", "http-pass", Optional.empty());
+        tokenAccessor.addPlainToken(
+            user.id(),
+            "userToken1",
+            "http-pass",
+            authConfig.getMaxAuthTokenLifetime().map(lifetime -> Instant.now().plus(lifetime)));
   }
 
   private void addAdminTokens() throws Exception {
     @SuppressWarnings("unused")
     var unused =
-        tokenAccessor.addPlainToken(admin.id(), "adminToken1", "http-pass", Optional.empty());
+        tokenAccessor.addPlainToken(
+            admin.id(),
+            "adminToken1",
+            "http-pass",
+            authConfig.getMaxAuthTokenLifetime().map(lifetime -> Instant.now().plus(lifetime)));
   }
 
   @MustBeClosed

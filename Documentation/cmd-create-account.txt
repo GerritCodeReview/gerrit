@@ -13,6 +13,7 @@ _ssh_ -p <port> <host> _gerrit create-account_
   [--ssh-key - | <KEY>]
   [--http-password <PASSWORD>]
   [--token <TOKEN>]
+  [--token-lifetime <LIFETIME>]
   <USERNAME>
 --
 
@@ -73,6 +74,13 @@ This most likely requires double quoting the value, for example
 --token-id::
     ID used for the provided token. If not provided, the token id will
     be generated based on the timestamp.
+
+--token-lifetime::
+    Lifetime of the token, for example `30d` or `unlimited` for no expiration.
+    Requires `--token`. If omitted, uses
+    link:config-gerrit.html#auth.maxAuthTokenLifetime[auth.maxAuthTokenLifetime]
+    for all users, or no expiration if no limit is configured.
+    The lifetime must comply with the configured maximum.
 
 == EXAMPLES
 Create a new batch/role access user account called `watcher` in

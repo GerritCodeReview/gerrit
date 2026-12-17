@@ -176,6 +176,9 @@ public class CreateToken
 
   public static Optional<Instant> getExpirationInstant(
       AuthTokenInput input, Optional<Instant> defaultExpiration) throws BadRequestException {
+    if ("unlimited".equals(input.lifetime)) {
+      return Optional.empty();
+    }
     return getExpirationInstant(input.lifetime, defaultExpiration);
   }
 

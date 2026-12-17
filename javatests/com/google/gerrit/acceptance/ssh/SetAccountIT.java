@@ -22,10 +22,14 @@ import com.google.gerrit.acceptance.AbstractDaemonTest;
 import com.google.gerrit.acceptance.NoHttpd;
 import com.google.gerrit.acceptance.TestAccount;
 import com.google.gerrit.acceptance.UseSsh;
+import com.google.gerrit.acceptance.config.GerritConfig;
 import com.google.gerrit.acceptance.testsuite.project.ProjectOperations;
 import com.google.gerrit.common.data.GlobalCapability;
+import com.google.gerrit.entities.Account;
+import com.google.gerrit.server.account.AuthTokenAccessor;
 import com.google.gerrit.server.account.externalids.ExternalIds;
 import com.google.inject.Inject;
+import java.time.Instant;
 import java.util.List;
 import java.util.stream.Collectors;
 import org.junit.Test;
@@ -35,6 +39,77 @@ import org.junit.Test;
 public class SetAccountIT extends AbstractDaemonTest {
   @Inject private ExternalIds externalIds;
   @Inject private ProjectOperations projectOperations;
+  @Inject private AuthTokenAccessor tokenAccessor;
+
+  @Test
+  @GerritConfig(name = "auth.maxAuthTokensPerAccount", value = "1")
+  @GerritConfig(name = "auth.maxAuthTokenLifetime", value = "1h")
+  public void regularUserTokensRemainLimited() throws Exception {
+    for (String lifetime : List.of("2h", "unlimited")) {
+      adminSshSession.exec(
+          "gerrit set-account --generate-token first --token-lifetime " + lifetime + " user");
+      adminSshSession.assertFailure();
+      assertThat(tokenAccessor.getToken(user.id(), "first")).isEmpty();
+    }
+    adminSshSession.exec("gerrit set-account --generate-token first user");
+    adminSshSession.assertSuccess();
+    assertThat(tokenAccessor.getToken(user.id(), "first").get().expirationDate()).isPresent();
+
+    adminSshSession.exec("gerrit set-account --generate-token second user");
+    adminSshSession.assertFailure();
+    assertThat(tokenAccessor.getTokens(user.id())).hasSize(1);
+  }
+
+  @Test
+  @GerritConfig(name = "auth.maxAuthTokenLifetime", value = "1h")
+  public void tokensUseConfiguredDefaultUnlessOverridden() throws Exception {
+    Instant before = Instant.now();
+    userSshSession.exec("gerrit set-account --generate-token defaultLifetime user");
+    userSshSession.assertSuccess();
+    Instant expiration =
+        tokenAccessor.getToken(user.id(), "defaultLifetime").get().expirationDate().get();
+    assertThat(expiration).isAtLeast(before.plusSeconds(3600));
+    assertThat(expiration).isAtMost(Instant.now().plusSeconds(3600));
+
+    before = Instant.now();
+    userSshSession.exec(
+        "gerrit set-account --generate-token customLifetime --token-lifetime 30min user");
+    userSshSession.assertSuccess();
+    expiration = tokenAccessor.getToken(user.id(), "customLifetime").get().expirationDate().get();
+    assertThat(expiration).isAtLeast(before.plusSeconds(1800));
+    assertThat(expiration).isAtMost(Instant.now().plusSeconds(1800));
+  }
+
+  @Test
+  @GerritConfig(name = "auth.maxAuthTokenLifetime", value = "1h")
+  public void createAccountWithTokenLifetimes() throws Exception {
+    for (String lifetime : List.of("", "30min")) {
+      String username = "bot" + lifetime;
+      String option = lifetime.isEmpty() ? "" : " --token-lifetime " + lifetime;
+      Instant before = Instant.now();
+      adminSshSession.exec(
+          "gerrit create-account --token secret --token-id first" + option + " " + username);
+      adminSshSession.assertSuccess();
+
+      Account.Id botId = accountCache.getByUsername(username).get().account().id();
+      var expiration = tokenAccessor.getToken(botId, "first").get().expirationDate();
+      long seconds = lifetime.isEmpty() ? 3600 : 1800;
+      assertThat(expiration.get()).isAtLeast(before.plusSeconds(seconds));
+      assertThat(expiration.get()).isAtMost(Instant.now().plusSeconds(seconds));
+    }
+  }
+
+  @Test
+  public void tokenLifetimeRequiresTokenCreation() throws Exception {
+    userSshSession.exec("gerrit set-account --token-lifetime unlimited user");
+    userSshSession.assertFailure();
+    assertThat(userSshSession.getError())
+        .contains("--token-lifetime requires --token or --generate-token");
+
+    adminSshSession.exec("gerrit create-account --token-lifetime unlimited bot");
+    adminSshSession.assertFailure();
+    assertThat(accountCache.getByUsername("bot")).isEmpty();
+  }
 
   @Test
   public void setAccount_deleteExternalId_all() throws Exception {

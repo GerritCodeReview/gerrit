@@ -140,6 +140,12 @@ final class SetAccountCommand extends SshCommand {
   private List<String> tokenIdsToGenerate = new ArrayList<>();
 
   @Option(
+      name = "--token-lifetime",
+      metaVar = "LIFETIME",
+      usage = "lifetime of all tokens added or generated (e.g. 30d or unlimited)")
+  private String tokenLifetime;
+
+  @Option(
       name = "--delete-token",
       metaVar = "TOKENID",
       usage = "delete token with given ID for the account")
@@ -225,6 +231,9 @@ final class SetAccountCommand extends SshCommand {
     if (generateHttpPassword && clearHttpPassword) {
       throw die("--generate-http-password and --clear-http-password are mutually exclusive.");
     }
+    if (tokenLifetime != null && tokens.isEmpty() && tokenIdsToGenerate.isEmpty()) {
+      throw die("--token-lifetime requires --token or --generate-token.");
+    }
     if (!Strings.isNullOrEmpty(httpPassword)) { // gave --http-password
       if (!isAdmin) {
         throw die("--http-password requires 'administrate server' capabilities.");
@@ -293,12 +302,14 @@ final class SetAccountCommand extends SshCommand {
         AuthTokenInput tokenInput = new AuthTokenInput();
         tokenInput.id = String.format("token_%d", Instant.now().toEpochMilli());
         tokenInput.token = token;
+        tokenInput.lifetime = tokenLifetime;
         createToken.apply(rsrc, IdString.fromDecoded(tokenInput.id), tokenInput);
       }
 
       for (String tokenId : tokenIdsToGenerate) {
         AuthTokenInput tokenInput = new AuthTokenInput();
         tokenInput.id = tokenId;
+        tokenInput.lifetime = tokenLifetime;
         Response<AuthTokenInfo> resp =
             createToken.apply(rsrc, IdString.fromDecoded(tokenInput.id), tokenInput);
         stdout.print(String.format("New token (id = %s): %s", resp.value().id, resp.value().token));

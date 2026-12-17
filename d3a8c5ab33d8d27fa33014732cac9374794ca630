@@ -16,6 +16,88 @@
       "message": "I think this issue was blocking the upgrade to a newer version of Caffeine, correct? If so, we should mention that we\u0027re unblocked on that upgrade with this fix.",
       "revId": "d3a8c5ab33d8d27fa33014732cac9374794ca630",
       "serverId": "173816e5-2b9a-37c3-8a2e-48639d4f1153"
+    },
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "60e1055f_9eff4dd8",
+        "filename": "java/com/google/gerrit/server/cache/mem/AsyncBackedCache.java",
+        "patchSetId": 3
+      },
+      "lineNbr": 83,
+      "author": {
+        "id": 3255163
+      },
+      "writtenOn": "2026-12-17T08:27:42Z",
+      "side": 1,
+      "message": "This only catches `Exception`. If the loader throws an `Error` (StackOverflowError, OOM, NoClassDefFoundError from a plugin), `mine` is never completed and stays in the map. Every later `get` of that key then blocks forever in `getUninterruptibly`. So does `invalidate()`, because `asMap().remove()` joins the removed future. Catching `Throwable` here also gives you Guava\u0027s `ExecutionError` through `throwTranslatedIfUnchecked`.",
+      "range": {
+        "startLine": 82,
+        "startChar": 0,
+        "endLine": 83,
+        "endChar": 38
+      },
+      "fixSuggestions": [
+        {
+          "fixId": "ac8f9ea2_f7af7dcd",
+          "description": "Complete the owned future for any Throwable so it can never be left incomplete.",
+          "replacements": [
+            {
+              "path": "java/com/google/gerrit/server/cache/mem/AsyncBackedCache.java",
+              "range": {
+                "startLine": 82,
+                "startChar": 0,
+                "endLine": 83,
+                "endChar": 38
+              },
+              "replacement": "      } catch (Throwable t) {\n        mine.completeExceptionally(t);"
+            }
+          ]
+        }
+      ],
+      "revId": "d3a8c5ab33d8d27fa33014732cac9374794ca630",
+      "serverId": "173816e5-2b9a-37c3-8a2e-48639d4f1153"
+    },
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "55ff871b_fcb4179a",
+        "filename": "java/com/google/gerrit/server/cache/mem/AsyncBackedLoadingCache.java",
+        "patchSetId": 3
+      },
+      "lineNbr": 110,
+      "author": {
+        "id": 3255163
+      },
+      "writtenOn": "2026-12-17T08:27:42Z",
+      "side": 1,
+      "message": "`asyncReload` calls `loader.reload()` inline. With the async cache, the read that hits `refreshAfterWrite` (and every `refresh(key)`, e.g. from `H2CacheImpl.get`) now waits for the reload. Before, Caffeine\u0027s default `asyncReload` ran it on the cache executor. For the project cache that puts a repo open + `exactRef(refs/meta/config)` into the request path every 15 min per project. For persisted caches the default Guava `reload()` is a full `load()`. Can this go through `executor` like before?",
+      "range": {
+        "startLine": 87,
+        "startChar": 0,
+        "endLine": 110,
+        "endChar": 7
+      },
+      "fixSuggestions": [
+        {
+          "fixId": "c4d32fe5_c323203c",
+          "description": "Run the reload on the cache executor, as Caffeine\u0027s default asyncReload did.",
+          "replacements": [
+            {
+              "path": "java/com/google/gerrit/server/cache/mem/AsyncBackedLoadingCache.java",
+              "range": {
+                "startLine": 87,
+                "startChar": 0,
+                "endLine": 110,
+                "endChar": 7
+              },
+              "replacement": "      @Override\n      public CompletableFuture\u003cV\u003e asyncReload(K key, V oldValue, Executor executor) {\n        // Reload in the background, as the synchronous cache did, so that the read that\n        // triggers a refresh doesn\u0027t wait for it.\n        CompletableFuture\u003cV\u003e result \u003d new CompletableFuture\u003c\u003e();\n        executor.execute(\n            () -\u003e {\n              try {\n                ListenableFuture\u003cV\u003e reloaded \u003d loader.reload(key, oldValue);\n                Futures.addCallback(\n                    reloaded,\n                    new FutureCallback\u003cV\u003e() {\n                      @Override\n                      public void onSuccess(V value) {\n                        result.complete(value);\n                      }\n\n                      @Override\n                      public void onFailure(Throwable t) {\n                        result.completeExceptionally(t);\n                      }\n                    },\n                    directExecutor());\n              } catch (Throwable t) {\n                result.completeExceptionally(t);\n              }\n            });\n        return result;\n      }"
+            }
+          ]
+        }
+      ],
+      "revId": "d3a8c5ab33d8d27fa33014732cac9374794ca630",
+      "serverId": "173816e5-2b9a-37c3-8a2e-48639d4f1153"
     }
   ]
 }

@@ -56,6 +56,26 @@ by project name.
 [[project-options]]
 ==== Project Options
 
+[[project-read-as]]
+Read as(read-as)::
+The optional `read-as` parameter lists projects visible to the specified
+account instead of the caller. It requires an authenticated caller with the
+link:access-control.html#capability_readAs[Read As] capability. For example:
++
+.Request
+----
+  GET /projects/?read-as=1000123 HTTP/1.0
+----
++
+Project and branch visibility checks use the target account. The caller's
+request identity and query limits remain unchanged. Other listing options work
+as usual, but use the target account's visibility. This parameter also works
+with link:#query-projects[project queries]. It does not enable impersonation
+for other REST endpoints. Results can include project names, descriptions and
+readable branch SHAs that the caller cannot otherwise access. See the
+link:access-control.html#capability_readAs[Read As capability documentation]
+before granting this access.
+
 Branch(b)::
 Limit the results to the projects having the specified branch and
 include the sha1 of the branch in the results. A name starting with
@@ -406,7 +426,9 @@ GET /projects/?state=HIDDEN HTTP/1.0
 Queries projects visible to the caller. The
 link:user-search-projects.html#_search_operators[query string] must be
 provided by the `query` parameter. The `start` and `limit` parameters
-can be used to skip/limit results.
+can be used to skip/limit results. The optional
+link:#project-read-as[`read-as` parameter] queries projects visible to another
+account and requires the Read As capability.
 
 As result a list of link:#project-info[ProjectInfo] entities is returned.
 

@@ -24,6 +24,7 @@ import com.google.gerrit.extensions.common.ProjectInfo;
 import com.google.gerrit.extensions.restapi.BadRequestException;
 import com.google.gerrit.extensions.restapi.RestApiException;
 import com.google.gerrit.extensions.restapi.UnprocessableEntityException;
+import com.google.gerrit.server.permissions.PermissionBackendException;
 import com.google.gerrit.server.restapi.project.ListProjects;
 import com.google.gerrit.server.restapi.project.ListProjects.FilterType;
 import com.google.gerrit.server.restapi.project.ProjectsCollection;
@@ -145,7 +146,7 @@ class ProjectsImpl implements Projects {
           .withLimit(r.getLimit())
           .withStart(r.getStart())
           .apply();
-    } catch (StorageException e) {
+    } catch (StorageException | PermissionBackendException e) {
       throw asRestApiException("Cannot query projects", e);
     }
   }

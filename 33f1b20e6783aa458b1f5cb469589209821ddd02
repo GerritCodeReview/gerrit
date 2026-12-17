@@ -117,6 +117,24 @@
       "parentUuid": "88b4bc95_f1f4b6ae",
       "revId": "33f1b20e6783aa458b1f5cb469589209821ddd02",
       "serverId": "173816e5-2b9a-37c3-8a2e-48639d4f1153"
+    },
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "cb42f641_f6a8c166",
+        "filename": "/PATCHSET_LEVEL",
+        "patchSetId": 1
+      },
+      "lineNbr": 0,
+      "author": {
+        "id": 1002666
+      },
+      "writtenOn": "2026-12-17T04:23:36Z",
+      "side": 1,
+      "message": "Can we keep the `write-change-acl` topic? As I expressed on the parent change, I very much see this as a required part of the feature series.",
+      "parentUuid": "6be0f254_2a2e339f",
+      "revId": "33f1b20e6783aa458b1f5cb469589209821ddd02",
+      "serverId": "173816e5-2b9a-37c3-8a2e-48639d4f1153"
     }
   ]
 }

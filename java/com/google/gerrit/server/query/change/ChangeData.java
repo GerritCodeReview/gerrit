@@ -360,10 +360,31 @@ public class ChangeData {
       ChangeNumberVirtualIdAlgorithm virtualIdAlgo,
       ChangeNotes.Factory changeNotesFactory,
       @Nullable ChangeNotes changeNotes) {
+    return createForTest(
+        project,
+        id,
+        currentPatchSetId,
+        commitId,
+        virtualIdAlgo,
+        changeNotesFactory,
+        changeNotes,
+        null);
+  }
+
+  /** Create a test instance that can lazy-load approvals using the supplied utility. */
+  public static ChangeData createForTest(
+      Project.NameKey project,
+      Change.Id id,
+      int currentPatchSetId,
+      ObjectId commitId,
+      ChangeNumberVirtualIdAlgorithm virtualIdAlgo,
+      ChangeNotes.Factory changeNotesFactory,
+      @Nullable ChangeNotes changeNotes,
+      ApprovalsUtil approvalsUtil) {
     ChangeData cd =
         new ChangeData(
             null,
-            null,
+            approvalsUtil,
             null,
             null,
             changeNotesFactory,
@@ -940,8 +961,11 @@ public class ChangeData {
         currentApprovals = Collections.emptyList();
       } else {
         try {
+          ChangeNotes loadedNotes = notes();
           currentApprovals =
-              ImmutableList.copyOf(approvalsUtil.byPatchSet(notes(), c.currentPatchSetId()));
+              ImmutableList.copyOf(
+                  approvalsUtil.byPatchSet(
+                      loadedNotes, loadedNotes.getChange().currentPatchSetId()));
         } catch (StorageException e) {
           if (e.getCause() instanceof NoSuchChangeException) {
             currentApprovals = Collections.emptyList();

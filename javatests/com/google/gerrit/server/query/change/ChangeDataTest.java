@@ -15,6 +15,7 @@
 package com.google.gerrit.server.query.change;
 
 import static com.google.common.truth.Truth.assertThat;
+import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.never;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
@@ -22,8 +23,11 @@ import static org.mockito.Mockito.when;
 import com.google.common.collect.ImmutableList;
 import com.google.gerrit.entities.Account;
 import com.google.gerrit.entities.Change;
+import com.google.gerrit.entities.LabelId;
 import com.google.gerrit.entities.PatchSet;
+import com.google.gerrit.entities.PatchSetApproval;
 import com.google.gerrit.entities.Project;
+import com.google.gerrit.server.approval.ApprovalsUtil;
 import com.google.gerrit.server.notedb.ChangeNotes;
 import com.google.gerrit.server.util.time.TimeUtil;
 import com.google.gerrit.testing.TestChanges;
@@ -37,6 +41,71 @@ import org.mockito.junit.MockitoJUnitRunner;
 @RunWith(MockitoJUnitRunner.class)
 public class ChangeDataTest {
   @Mock private ChangeNotes changeNotesMock;
+
+  @Test
+  public void currentApprovalsUsesLazilyLoadedNotesSnapshot() throws Exception {
+    Project.NameKey project = Project.nameKey("project");
+    Change.Id changeId = Change.id(1);
+    Change indexedChange = TestChanges.newChange(project, Account.id(1000), 1);
+    indexedChange.setCurrentPatchSet(PatchSet.id(changeId, 2), "subject", "subject");
+    Change loadedChange = TestChanges.newChange(project, Account.id(1000), 1);
+    loadedChange.setCurrentPatchSet(PatchSet.id(changeId, 3), "subject", "subject");
+    ChangeNotes.Factory notesFactory = mock(ChangeNotes.Factory.class);
+    when(notesFactory.create(project, changeId, null)).thenReturn(changeNotesMock);
+    when(changeNotesMock.getChange()).thenReturn(loadedChange);
+    ApprovalsUtil approvalsUtil = mock(ApprovalsUtil.class);
+    PatchSetApproval approval =
+        PatchSetApproval.builder()
+            .key(
+                PatchSetApproval.key(
+                    PatchSet.id(changeId, 3), Account.id(1001), LabelId.create("Code-Review")))
+            .value(2)
+            .granted(TimeUtil.now())
+            .build();
+    when(approvalsUtil.byPatchSet(changeNotesMock, PatchSet.id(changeId, 3)))
+        .thenReturn(ImmutableList.of(approval));
+    ChangeData cd =
+        ChangeData.createForTest(
+            project,
+            changeId,
+            2,
+            ObjectId.zeroId(),
+            new ChangeNumberNoopAlgorithm(),
+            notesFactory,
+            null,
+            approvalsUtil);
+    cd.setChange(indexedChange);
+    assertThat(cd.change()).isSameInstanceAs(indexedChange);
+    verify(notesFactory, never()).create(project, changeId, null);
+
+    assertThat(cd.currentApprovals()).containsExactly(approval);
+    assertThat(cd.change()).isSameInstanceAs(loadedChange);
+    assertThat(cd.change().currentPatchSetId()).isEqualTo(PatchSet.id(changeId, 3));
+    assertThat(cd.currentApprovals()).containsExactly(approval);
+    verify(notesFactory).create(project, changeId, null);
+    verify(approvalsUtil).byPatchSet(changeNotesMock, PatchSet.id(changeId, 3));
+  }
+
+  @Test
+  public void currentApprovalsDoesNotLazyLoadInIndexOnlyMode() throws Exception {
+    Project.NameKey project = Project.nameKey("project");
+    Change.Id changeId = Change.id(1);
+    ChangeNotes.Factory notesFactory = mock(ChangeNotes.Factory.class);
+    ChangeData cd =
+        ChangeData.createForTest(
+            project,
+            changeId,
+            1,
+            ObjectId.zeroId(),
+            new ChangeNumberNoopAlgorithm(),
+            notesFactory,
+            null);
+    cd.setChange(TestChanges.newChange(project, Account.id(1000), 1));
+    cd.setStorageConstraint(ChangeData.StorageConstraint.INDEX_ONLY);
+
+    assertThat(cd.currentApprovals()).isEmpty();
+    verify(notesFactory, never()).create(project, changeId, null);
+  }
 
   @Test
   public void setPatchSetsClearsCurrentPatchSet() throws Exception {

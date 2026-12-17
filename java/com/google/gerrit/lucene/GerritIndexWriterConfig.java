@@ -44,9 +44,7 @@ class GerritIndexWriterConfig {
 
   GerritIndexWriterConfig(Config cfg, String name, SitePaths sitePaths)
       throws FileNotFoundException {
-    analyzer =
-        new CustomMappingAnalyzer(
-            new StandardAnalyzer(CharArraySet.EMPTY_SET), CUSTOM_CHAR_MAPPING);
+    analyzer = createAnalyzer();
     luceneConfig =
         new IndexWriterConfig(analyzer)
             .setOpenMode(OpenMode.CREATE_OR_APPEND)
@@ -104,6 +102,11 @@ class GerritIndexWriterConfig {
 
   CustomMappingAnalyzer getAnalyzer() {
     return analyzer;
+  }
+
+  static CustomMappingAnalyzer createAnalyzer() {
+    return new CustomMappingAnalyzer(
+        new StandardAnalyzer(CharArraySet.EMPTY_SET), CUSTOM_CHAR_MAPPING);
   }
 
   IndexWriterConfig getLuceneConfig() {

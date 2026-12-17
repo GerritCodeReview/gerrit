@@ -40,6 +40,7 @@ import com.google.gerrit.entities.Project;
 import com.google.gerrit.entities.converter.ChangeProtoConverter;
 import com.google.gerrit.entities.converter.ProtoConverter;
 import com.google.gerrit.exceptions.StorageException;
+import com.google.gerrit.index.FullTextMatcher;
 import com.google.gerrit.index.PaginationType;
 import com.google.gerrit.index.QueryOptions;
 import com.google.gerrit.index.Schema;
@@ -72,6 +73,7 @@ import java.util.HashMap;
 import java.util.Iterator;
 import java.util.List;
 import java.util.Map;
+import java.util.Optional;
 import java.util.Set;
 import java.util.concurrent.Callable;
 import java.util.concurrent.ExecutionException;
@@ -126,6 +128,7 @@ public class LuceneChangeIndex implements ChangeIndex {
   private final ChangeData.Factory changeDataFactory;
   private final Schema<ChangeData> schema;
   private final QueryBuilder<ChangeData> queryBuilder;
+  private final FullTextMatcher fullTextMatcher;
   private final ChangeSubIndex openIndex;
   private final ChangeSubIndex closedIndex;
   private final ImmutableSet<String> skipFields;
@@ -153,6 +156,7 @@ public class LuceneChangeIndex implements ChangeIndex {
         new GerritIndexWriterConfig(cfg, "changes_closed", sitePaths);
 
     queryBuilder = new QueryBuilder<>(schema, openConfig.getAnalyzer());
+    fullTextMatcher = new LuceneFullTextMatcher(openConfig.getAnalyzer());
 
     SearcherFactory searcherFactory = new SearcherFactory();
     if (LuceneIndexModule.isInMemoryTest(cfg)) {
@@ -294,6 +298,11 @@ public class LuceneChangeIndex implements ChangeIndex {
       indexes.add(closedIndex);
     }
     return new QuerySource(indexes, p, opts, getSort(), openIndex::toFieldBundle);
+  }
+
+  @Override
+  public Optional<FullTextMatcher> getFullTextMatcher() {
+    return Optional.of(fullTextMatcher);
   }
 
   @Override

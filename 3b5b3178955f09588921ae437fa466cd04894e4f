@@ -16,6 +16,23 @@
       "message": "attachment was uploaded and checked",
       "revId": "3b5b3178955f09588921ae437fa466cd04894e4f",
       "serverId": "173816e5-2b9a-37c3-8a2e-48639d4f1153"
+    },
+    {
+      "unresolved": false,
+      "key": {
+        "uuid": "2f1b85e2_14cab5e6",
+        "filename": "/PATCHSET_LEVEL",
+        "patchSetId": 6
+      },
+      "lineNbr": 0,
+      "author": {
+        "id": 5365848
+      },
+      "writtenOn": "2026-12-17T10:20:34Z",
+      "side": 1,
+      "message": "on `Special:Version` page; skip for WMF-hosted wikis like Wikipedia",
+      "revId": "3b5b3178955f09588921ae437fa466cd04894e4f",
+      "serverId": "173816e5-2b9a-37c3-8a2e-48639d4f1153"
     }
   ]
 }

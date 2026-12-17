@@ -23,9 +23,11 @@ import com.google.gerrit.entities.Account;
 import com.google.gerrit.extensions.api.accounts.AccountInput;
 import com.google.gerrit.extensions.auth.AuthTokenInput;
 import com.google.gerrit.server.account.AuthTokenAccessor;
+import com.google.gerrit.server.account.ServiceUserClassifier;
 import com.google.gson.JsonObject;
 import com.google.gson.JsonParser;
 import com.google.inject.Inject;
+import java.time.Instant;
 import java.util.List;
 import org.junit.Test;
 
@@ -56,6 +58,44 @@ public class CreateAccountIT extends AbstractDaemonTest {
     JsonObject json = JsonParser.parseReader(r.getReader()).getAsJsonObject();
     assertThat(tokenAccessor.getToken(Account.id(json.get("_account_id").getAsInt()), token.id))
         .isNotNull();
+  }
+
+  @Test
+  @GerritConfig(name = "auth.maxAuthTokensPerAccount", value = "1")
+  @GerritConfig(name = "auth.maxAuthTokenLifetime", value = "1h")
+  public void createServiceAccountWithTokensBeyondLimits() throws Exception {
+    AccountInput input = new AccountInput();
+    input.username = "bot";
+    input.groups = List.of(ServiceUserClassifier.SERVICE_USERS);
+    AuthTokenInput unlimited = new AuthTokenInput();
+    unlimited.id = "unlimited";
+    unlimited.token = "secret";
+    unlimited.lifetime = "unlimited";
+    AuthTokenInput longLived = new AuthTokenInput();
+    longLived.id = "longLived";
+    longLived.token = "anotherSecret";
+    longLived.lifetime = "3y";
+    AuthTokenInput defaultLifetime = new AuthTokenInput();
+    defaultLifetime.id = "defaultLifetime";
+    defaultLifetime.token = "defaultSecret";
+    input.tokens = List.of(unlimited, longLived, defaultLifetime);
+
+    Instant before = Instant.now();
+    RestResponse response = adminRestSession.put("/accounts/" + input.username, input);
+    response.assertCreated();
+    Account.Id accountId =
+        Account.id(
+            JsonParser.parseReader(response.getReader())
+                .getAsJsonObject()
+                .get("_account_id")
+                .getAsInt());
+    assertThat(tokenAccessor.getTokens(accountId)).hasSize(3);
+    assertThat(tokenAccessor.getToken(accountId, unlimited.id).get().expirationDate()).isEmpty();
+    assertThat(tokenAccessor.getToken(accountId, longLived.id).get().expirationDate()).isPresent();
+    Instant expiration =
+        tokenAccessor.getToken(accountId, defaultLifetime.id).get().expirationDate().get();
+    assertThat(expiration).isAtLeast(before.plusSeconds(3600));
+    assertThat(expiration).isAtMost(Instant.now().plusSeconds(3600));
   }
 
   @Test

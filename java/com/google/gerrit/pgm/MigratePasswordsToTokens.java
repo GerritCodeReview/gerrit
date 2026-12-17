@@ -81,12 +81,12 @@ public class MigratePasswordsToTokens extends SiteProgram {
 
     Injector dbInjector = createDbInjector();
     manager.add(dbInjector, dbInjector.createChildInjector(NoteDbSchemaVersionCheck.module()));
-    manager.start();
-    dbInjector
-        .createChildInjector(
+    manager.add(
+        dbInjector.createChildInjector(
             new FactoryModule() {
               @Override
               protected void configure() {
+                requestInjection(MigratePasswordsToTokens.this);
                 bind(GitReferenceUpdated.class).toInstance(GitReferenceUpdated.DISABLED);
                 bind(ConsoleUI.class).toInstance(ui);
                 bind(Boolean.class)
@@ -121,8 +121,8 @@ public class MigratePasswordsToTokens extends SiteProgram {
                 install(AuthTokenCache.module());
                 install(new AuthTokenModule());
               }
-            })
-        .injectMembers(this);
+            }));
+    manager.start();
 
     Optional<Duration> maxTokenLifetime = authConfig.getMaxAuthTokenLifetime();
     if (maxTokenLifetime.isPresent()) {

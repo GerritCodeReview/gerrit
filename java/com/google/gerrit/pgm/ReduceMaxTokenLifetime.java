@@ -76,12 +76,12 @@ public class ReduceMaxTokenLifetime extends SiteProgram {
 
     Injector dbInjector = createDbInjector();
     manager.add(dbInjector, dbInjector.createChildInjector(NoteDbSchemaVersionCheck.module()));
-    manager.start();
-    dbInjector
-        .createChildInjector(
+    manager.add(
+        dbInjector.createChildInjector(
             new FactoryModule() {
               @Override
               protected void configure() {
+                requestInjection(ReduceMaxTokenLifetime.this);
                 bind(GitReferenceUpdated.class).toInstance(GitReferenceUpdated.DISABLED);
                 bind(ConsoleUI.class).toInstance(ui);
                 bind(Boolean.class)
@@ -113,8 +113,8 @@ public class ReduceMaxTokenLifetime extends SiteProgram {
                 install(new NoteDbStarredChangesModule());
                 install(new NoteDbDraftCommentsModule());
               }
-            })
-        .injectMembers(this);
+            }));
+    manager.start();
 
     maxAuthTokenLifetimeApplierFactory.create(expiryInstant).run();
     return 0;

@@ -57,6 +57,7 @@ public class VersionedAuthTokens extends VersionedMetaData {
   private final AllUsersName allUsersName;
   private final Optional<Duration> maxAuthTokenLifetime;
   private final int maxTokens;
+  private final ServiceUserClassifier serviceUserClassifier;
 
   private final Account.Id accountId;
   private final String ref;
@@ -67,11 +68,13 @@ public class VersionedAuthTokens extends VersionedMetaData {
       GitRepositoryManager repoManager,
       AllUsersName allUsersName,
       AuthConfig authConfig,
+      ServiceUserClassifier serviceUserClassifier,
       @Assisted Account.Id accountId) {
     this.repoManager = repoManager;
     this.allUsersName = allUsersName;
     this.maxAuthTokenLifetime = authConfig.getMaxAuthTokenLifetime();
     this.maxTokens = authConfig.getMaxAuthTokensPerAccount();
+    this.serviceUserClassifier = serviceUserClassifier;
 
     this.accountId = accountId;
     this.ref = RefNames.refsUsers(accountId);
@@ -179,7 +182,8 @@ public class VersionedAuthTokens extends VersionedMetaData {
   AuthToken addToken(AuthToken token) throws InvalidAuthTokenException {
     checkLoaded();
 
-    if (tokens.size() >= maxTokens) {
+    boolean isServiceUser = serviceUserClassifier.isServiceUser(accountId);
+    if (!isServiceUser && tokens.size() >= maxTokens) {
       throw new InvalidAuthTokenException(
           String.format("Maximum number of tokens (%d) already reached.", maxTokens));
     }
@@ -188,7 +192,7 @@ public class VersionedAuthTokens extends VersionedMetaData {
       throw new AuthTokenConflictException(token.id(), accountId);
     }
 
-    if (maxAuthTokenLifetime.isPresent()) {
+    if (!isServiceUser && maxAuthTokenLifetime.isPresent()) {
       if (token.expirationDate().isEmpty()) {
         throw new InvalidAuthTokenException("Tokens with unlimited lifetime are not permitted.");
       } else if (token

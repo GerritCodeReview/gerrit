@@ -1,0 +1,183 @@
+{
+  "comments": [
+    {
+      "unresolved": false,
+      "key": {
+        "uuid": "a6de0b86_c795738b",
+        "filename": "/PATCHSET_LEVEL",
+        "patchSetId": 22
+      },
+      "lineNbr": 0,
+      "author": {
+        "id": 5005823
+      },
+      "writtenOn": "2026-12-17T00:19:15Z",
+      "side": 1,
+      "message": "I used AI in this review to help identify some of the edge cases in this code",
+      "revId": "48ff2f2f22cc87b9867f525f0f2380a4bb7fc828",
+      "serverId": "173816e5-2b9a-37c3-8a2e-48639d4f1153"
+    },
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "abf5ca39_34eb7a7b",
+        "filename": "polygerrit-ui/app/services/gr-rest-api/gr-rest-api-impl.ts",
+        "patchSetId": 22
+      },
+      "lineNbr": 1693,
+      "author": {
+        "id": 5005823
+      },
+      "writtenOn": "2026-12-17T00:19:15Z",
+      "side": 1,
+      "message": "`offset \u003d offset || 0` previously guarded against `NaN` (e.g. from `Number(params?.offset)` on a malformed URL param); `offset ??\u003d 0` leaves `NaN` and produces `\u0026S\u003dNaN`.",
+      "isAi": true,
+      "revId": "48ff2f2f22cc87b9867f525f0f2380a4bb7fc828",
+      "serverId": "173816e5-2b9a-37c3-8a2e-48639d4f1153"
+    },
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "65500843_c6dad42e",
+        "filename": "polygerrit-ui/app/services/gr-rest-api/gr-rest-api-impl.ts",
+        "patchSetId": 22
+      },
+      "lineNbr": 1716,
+      "author": {
+        "id": 5005823
+      },
+      "writtenOn": "2026-12-17T00:19:15Z",
+      "side": 1,
+      "message": "Is `regex:` the syntax we want to introduce here? Existing group search (`_computeFilter` just above) and Gerrit change search (`project:^...`, `branch:^...`) use `^\u003cpattern\u003e` for regexes, whereas `regex:` is a frontend-only pseudo-operator not supported by `QueryProjects` or documented in `user-search-projects.txt` (and disabled on hosts where `r` is disallowed).\n\nIf we keep `regex:`, there are also a few whitespace/parsing issues:\n- Using `trimStart()` instead of `trim()` means `regex:test.* ` and `state:active regex:test.* ` keep the trailing space in `r\u003d` (returning 0 results), while `regex:test.* state:active ` strips it via `trailingState`.\n- `regexFilter.startsWith(\u0027regex:\u0027)` is case-sensitive while `state:` uses `/i`.\n- Extra clauses like `regex:test.* prefix:g` or `state:hidden regex:test.* state:active` are silently absorbed into the regex pattern",
+      "range": {
+        "startLine": 1700,
+        "startChar": 4,
+        "endLine": 1716,
+        "endChar": 66
+      },
+      "isAi": true,
+      "revId": "48ff2f2f22cc87b9867f525f0f2380a4bb7fc828",
+      "serverId": "173816e5-2b9a-37c3-8a2e-48639d4f1153"
+    },
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "0e5ba7dd_a5bf3051",
+        "filename": "polygerrit-ui/app/services/gr-rest-api/gr-rest-api-impl.ts",
+        "patchSetId": 22
+      },
+      "lineNbr": 1739,
+      "author": {
+        "id": 5005823
+      },
+      "writtenOn": "2026-12-17T00:19:15Z",
+      "side": 1,
+      "message": "Matching with `.toLowerCase()` here and then sending raw `filter` in `\u0026query\u003d...` breaks uppercase operator names: in Gerrit\u0027s `Query.g`, `FIELD_NAME` is strictly lowercase, so `STATE:ACTIVE` bypasses the dropdown status and is sent as a non-operator full-text search, while `STATE:HIDDEN` gets rewritten to `\u0026state\u003dHIDDEN`.\n\n(Also minor: `ProjectQueryBuilderImpl.state()` accepts `state:read_only` as well as `state:read-only`.)",
+      "range": {
+        "startLine": 1731,
+        "startChar": 6,
+        "endLine": 1739,
+        "endChar": 7
+      },
+      "isAi": true,
+      "revId": "48ff2f2f22cc87b9867f525f0f2380a4bb7fc828",
+      "serverId": "173816e5-2b9a-37c3-8a2e-48639d4f1153"
+    },
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "9b9a9742_a5368b08",
+        "filename": "polygerrit-ui/app/services/gr-rest-api/gr-rest-api-impl.ts",
+        "patchSetId": 22
+      },
+      "lineNbr": 1766,
+      "author": {
+        "id": 5005823
+      },
+      "writtenOn": "2026-12-17T00:19:15Z",
+      "side": 1,
+      "message": "Explicit `state:` predicates behave asymmetrically for compound queries:\n- With `Active` selected, `prefix:g state:read-only` (or `-state:active`, or `state:active OR state:read-only`) is wrapped into `(prefix:g state:read-only) state:active`, which is contradictory and always returns 0 results—even though standalone `state:read-only` and `regex:... state:read-only` override the dropdown.\n- With `Hidden` selected, `prefix:g state:active` skips this branch and throws `UNSUPPORTED_HIDDEN_REPO_FILTER` instead of overriding the dropdown.\n\nAlso, on line 1756, `\\{[^{}]*\\}` doesn\u0027t handle escaped `\\}` inside `{...}` (unlike `Query.g` and the `\"...\"` branch next to it).",
+      "range": {
+        "startLine": 1754,
+        "startChar": 6,
+        "endLine": 1766,
+        "endChar": 7
+      },
+      "isAi": true,
+      "revId": "48ff2f2f22cc87b9867f525f0f2380a4bb7fc828",
+      "serverId": "173816e5-2b9a-37c3-8a2e-48639d4f1153"
+    },
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "516860e1_85c2f61e",
+        "filename": "polygerrit-ui/app/services/gr-rest-api/gr-rest-api-impl.ts",
+        "patchSetId": 22
+      },
+      "lineNbr": 1793,
+      "author": {
+        "id": 5005823
+      },
+      "writtenOn": "2026-12-17T00:19:15Z",
+      "side": 1,
+      "message": "A few edge cases in the Hidden filter parser:\n- **Incomplete regex escaping for `name:` (line 1783):** `ListProjectsImpl` compiles `r\u003d` via `DefaultRegexCompiler` (`new dk.brics.automaton.RegExp(pattern)` with `RegExp.ALL`). In `dk.brics.automaton`, `\u0026`, `~`, `#`, `@`, `\u003c`, `\u003e`, and `\"` are also metacharacters (and `#`, `\u0026`, `\u003c`, `\u003e`, `~`, `@` are valid unquoted characters in `Query.g`), so names containing them will match wrong repos or fail with HTTP 400. Note also that routing `name:` to `r\u003d` fails on servers restricting regexes via `RegexPermissionPolicy` (`regexAllowedGroups`) even though the user didn\u0027t request a regex.\n- **Error ordering (line 1771):** Checking `!term?.trim()` before validating `operator` makes unsupported empty operators like `description:` show \"Enter a value after the colon.\" instead of \"This filter is not supported for hidden repositories.\"\n- **Colons in values (line 1770):** `split(\u0027:\u0027)` breaks quoted values with colons (e.g. `prefix:\"a:b\"`) as well as unquoted `prefix:a:b` (valid in `Query.g`).\n- **Rejected valid combinations:** `state:hidden foo` (line 1748) and `state:hidden AND prefix:g` (line 1742) are rejected even though `Hidden` + `foo` / `state:hidden substring:foo` and `state:hidden prefix:g` are supported.\n\nMore broadly, re-implementing a subset of Gerrit\u0027s query grammar with regexes in `gr-rest-api-impl.ts` is fairly brittle—is inline `state:hidden` rewriting needed when the UI already has a status selector, or could this live in a dedicated parser helper?",
+      "range": {
+        "startLine": 1768,
+        "startChar": 6,
+        "endLine": 1793,
+        "endChar": 7
+      },
+      "isAi": true,
+      "revId": "48ff2f2f22cc87b9867f525f0f2380a4bb7fc828",
+      "serverId": "173816e5-2b9a-37c3-8a2e-48639d4f1153"
+    },
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "fc3b7a64_d450e0d5",
+        "filename": "polygerrit-ui/app/services/gr-rest-api/gr-rest-api-impl.ts",
+        "patchSetId": 22
+      },
+      "lineNbr": 1836,
+      "author": {
+        "id": 5005823
+      },
+      "writtenOn": "2026-12-17T00:19:15Z",
+      "side": 1,
+      "message": "Nit: the new `errFn` parameter on `getGroups` isn\u0027t covered by any test in `gr-rest-api-impl_test.ts` (the only added group test checks `_getGroupsUrl`). Since it\u0027s unrelated to repository search, it could also move to the groups list CL (661743) with a test verifying `errFn` forwarding.",
+      "range": {
+        "startLine": 1823,
+        "startChar": 2,
+        "endLine": 1836,
+        "endChar": 3
+      },
+      "isAi": true,
+      "revId": "48ff2f2f22cc87b9867f525f0f2380a4bb7fc828",
+      "serverId": "173816e5-2b9a-37c3-8a2e-48639d4f1153"
+    },
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "0146cbb5_6c5e1cbf",
+        "filename": "polygerrit-ui/app/services/gr-rest-api/gr-rest-api.ts",
+        "patchSetId": 22
+      },
+      "lineNbr": 135,
+      "author": {
+        "id": 5005823
+      },
+      "writtenOn": "2026-12-17T00:19:15Z",
+      "side": 1,
+      "message": "Two design questions here:\n\n1. Distinguishing `status \u003d\u003d\u003d undefined` from `status \u003d\u003d\u003d null` to toggle whether a failed non-query request returns `[]` vs `undefined` is subtle, and the comments here (and on `getRepos`) don\u0027t match the implementation: caching is identical for both, and `_getReposUrl` still runs the new `regex:` / `state:hidden` routing and throws for omitted `status`. Since existing callers (`gr-repo-list`, `gr-repo-branch-picker`, `gr-repo-access`, `gr-plugin-rest-api`) already handle `undefined`, can `getRepos` just return `undefined` on failure consistently (or gate the new `_getReposUrl` behavior on `status !\u003d\u003d undefined` if legacy callers must stay unchanged)? Without the `gr-repo-list` migration, existing `gr-repo-list.getRepos()` has no `try/catch` and will stay stuck in `loading \u003d true` when `_getReposUrl` throws.\n2. Exporting UI-facing error copy from `gr-rest-api.ts` and matching on `e.message \u003d\u003d\u003d ...` in callers couples the REST service to UI strings. Consider using an error code/type (or moving repo filter parsing/validation into a dedicated helper outside `gr-rest-api`).",
+      "range": {
+        "startLine": 129,
+        "startChar": 0,
+        "endLine": 135,
+        "endChar": 74
+      },
+      "isAi": true,
+      "revId": "48ff2f2f22cc87b9867f525f0f2380a4bb7fc828",
+      "serverId": "173816e5-2b9a-37c3-8a2e-48639d4f1153"
+    }
+  ]
+}

@@ -105,6 +105,24 @@
       "parentUuid": "772f36c2_a2b9f04a",
       "revId": "a7e3b4a580ad34bf8d2596184352392bb2ff9917",
       "serverId": "173816e5-2b9a-37c3-8a2e-48639d4f1153"
+    },
+    {
+      "unresolved": false,
+      "key": {
+        "uuid": "e0052af5_7d367a31",
+        "filename": "/PATCHSET_LEVEL",
+        "patchSetId": 5
+      },
+      "lineNbr": 0,
+      "author": {
+        "id": 5359295
+      },
+      "writtenOn": "2026-12-17T21:50:53Z",
+      "side": 1,
+      "message": "Acking, thanks! Will ask for it explicitly.",
+      "parentUuid": "a170a0b3_4c550943",
+      "revId": "a7e3b4a580ad34bf8d2596184352392bb2ff9917",
+      "serverId": "173816e5-2b9a-37c3-8a2e-48639d4f1153"
     }
   ]
 }

@@ -56,6 +56,30 @@
       },
       "revId": "7b503b7f457473b2d2a30948b88134958f5ff63b",
       "serverId": "173816e5-2b9a-37c3-8a2e-48639d4f1153"
+    },
+    {
+      "unresolved": false,
+      "key": {
+        "uuid": "e7af5bd6_57fe8afc",
+        "filename": "polygerrit-ui/app/utils/admin-web-link-util.ts",
+        "patchSetId": 19
+      },
+      "lineNbr": 8,
+      "author": {
+        "id": 1029953
+      },
+      "writtenOn": "2026-12-18T21:01:06Z",
+      "side": 1,
+      "message": "Right now i don\u0027t have plans for this to be used elsewhere other then where it was requested. But this could easily be renamed and moved so other components could use it.",
+      "parentUuid": "28cea368_52acf3c9",
+      "range": {
+        "startLine": 8,
+        "startChar": 16,
+        "endLine": 8,
+        "endChar": 38
+      },
+      "revId": "7b503b7f457473b2d2a30948b88134958f5ff63b",
+      "serverId": "173816e5-2b9a-37c3-8a2e-48639d4f1153"
     }
   ]
 }

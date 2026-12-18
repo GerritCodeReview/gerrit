@@ -16,6 +16,29 @@
       "message": "I think we ran into this in the task plugin.",
       "revId": "15665011ebbcf0f7a46021bf64e33816db012291",
       "serverId": "173816e5-2b9a-37c3-8a2e-48639d4f1153"
+    },
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "ce37e284_b4e8cdef",
+        "filename": "java/com/google/gerrit/server/query/change/ChangeData.java",
+        "patchSetId": 1
+      },
+      "lineNbr": 968,
+      "author": {
+        "id": 3255163
+      },
+      "writtenOn": "2026-12-18T05:07:54Z",
+      "side": 1,
+      "message": "This lines the votes up with `change()`, but `currentPatchSet` isn\u0027t touched. If it was already computed from the indexed change (e.g. `OutputStreamQuery` calls `d.currentPatchSet()` before `d.currentApprovals()`, same order in `MergeOp.checkSubmitRequirements`), you now get PS2 as the current patch set with PS3\u0027s votes. In your test `cd.currentPatchSet()` still returns PS2 after the call.",
+      "range": {
+        "startLine": 964,
+        "startChar": 0,
+        "endLine": 968,
+        "endChar": 81
+      },
+      "revId": "15665011ebbcf0f7a46021bf64e33816db012291",
+      "serverId": "173816e5-2b9a-37c3-8a2e-48639d4f1153"
     }
   ]
 }

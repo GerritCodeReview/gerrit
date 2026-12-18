@@ -122,6 +122,29 @@
     {
       "unresolved": true,
       "key": {
+        "uuid": "92967475_e608e693",
+        "filename": "polygerrit-ui/app/elements/documentation/gr-documentation-search/gr-documentation-search.ts",
+        "patchSetId": 18
+      },
+      "lineNbr": 356,
+      "author": {
+        "id": 5005823
+      },
+      "writtenOn": "2026-12-18T20:10:40Z",
+      "side": 1,
+      "message": "can this retain a path that shows the old view and gates showing the new one behind a flag?",
+      "range": {
+        "startLine": 356,
+        "startChar": 7,
+        "endLine": 356,
+        "endChar": 19
+      },
+      "revId": "19dc7dda925449b0eb7ec435b15009b43f2ae8d9",
+      "serverId": "173816e5-2b9a-37c3-8a2e-48639d4f1153"
+    },
+    {
+      "unresolved": true,
+      "key": {
         "uuid": "88cf403f_5bab11b2",
         "filename": "polygerrit-ui/app/elements/documentation/gr-documentation-search/gr-documentation-search.ts",
         "patchSetId": 18

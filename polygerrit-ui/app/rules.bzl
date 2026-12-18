@@ -136,7 +136,7 @@ def polygerrit_bundle(name, srcs, outs, entry_point, app_name):
             "cp $$FONT_DIR/roboto/*.ttf $$TMP/polygerrit_ui/fonts/roboto/",
             "cp $$FONT_DIR/robotomono/*.ttf $$TMP/polygerrit_ui/fonts/robotomono/",
             "cd $$TMP",
-            "find . -exec touch -t 198001010000 '{}' ';'",
+            "find . -exec touch -ht 198001010000 '{}' +",
             "zip -qr $$ROOT/$@ *",
         ]),
     )

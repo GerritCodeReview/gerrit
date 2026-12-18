@@ -230,6 +230,34 @@ public class ListBranchesIT extends AbstractDaemonTest {
   }
 
   @Test
+  public void listBranchesSortsNumbersByValue() throws Exception {
+    BranchInfo headBranch = branch("HEAD", "master", false);
+    BranchInfo refsConfig =
+        branch(
+            RefNames.REFS_CONFIG,
+            projectOperations.project(project).getHead(RefNames.REFS_CONFIG).name(),
+            false);
+    BranchInfo masterBranch = createBranch("refs/heads/master", false);
+    BranchInfo stable310 = createBranch("refs/heads/stable-3.10", true);
+    BranchInfo stable39 = createBranch("refs/heads/stable-3.9", true);
+
+    assertRefs(
+        ImmutableList.of(headBranch, refsConfig, masterBranch, stable39, stable310), list().get());
+
+    // The continuation token seeks in the same order.
+    ListBranches listBranches = listBranchesProvider.get();
+    listBranches.setLimit(4);
+    Response<ImmutableList<BranchInfo>> response =
+        listBranches.apply(projects.parse(project.get()));
+    String continuationToken =
+        response.headers().get(ListBranches.NEXT_PAGE_TOKEN_HEADER).asList().get(0);
+    assertThat(continuationToken).isEqualTo(ListBranches.encodeToken("refs/heads/stable-3.9"));
+    listBranches.setNextPageToken(continuationToken);
+    response = listBranches.apply(projects.parse(project.get()));
+    assertRefs(ImmutableList.of(stable310), response.value());
+  }
+
+  @Test
   public void listBranches_withNextPageToken_someBranchesHidden() throws Exception {
     BranchInfo headBranch = branch("HEAD", "master", false);
     branch(

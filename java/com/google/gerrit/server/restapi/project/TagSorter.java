@@ -18,6 +18,7 @@ import static java.util.Comparator.comparing;
 
 import com.google.gerrit.extensions.api.projects.TagInfo;
 import com.google.gerrit.extensions.common.ListTagSortOption;
+import com.google.gerrit.server.util.NumericRefNameComparator;
 import com.google.inject.Inject;
 import java.sql.Timestamp;
 import java.util.Comparator;
@@ -39,7 +40,7 @@ public class TagSorter {
         break;
       case REF:
       default:
-        tags.sort(comparing(t -> t.ref));
+        tags.sort(comparing(t -> t.ref, NumericRefNameComparator.INSTANCE));
         break;
     }
   }

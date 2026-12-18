@@ -1,0 +1,267 @@
+{
+  "comments": [
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "8078c434_1fb410f8",
+        "filename": "polygerrit-ui/app/elements/documentation/gr-documentation-search/gr-documentation-search.ts",
+        "patchSetId": 18
+      },
+      "lineNbr": 68,
+      "author": {
+        "id": 5005823
+      },
+      "writtenOn": "2026-12-18T19:15:25Z",
+      "side": 1,
+      "message": "This should probably get broken out into a separate file now that it\u0027s so large",
+      "range": {
+        "startLine": 68,
+        "startChar": 5,
+        "endLine": 68,
+        "endChar": 10
+      },
+      "revId": "19dc7dda925449b0eb7ec435b15009b43f2ae8d9",
+      "serverId": "173816e5-2b9a-37c3-8a2e-48639d4f1153"
+    },
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "c28a3a9f_45ed6275",
+        "filename": "polygerrit-ui/app/elements/documentation/gr-documentation-search/gr-documentation-search.ts",
+        "patchSetId": 18
+      },
+      "lineNbr": 83,
+      "author": {
+        "id": 5005823
+      },
+      "writtenOn": "2026-12-18T19:15:25Z",
+      "side": 1,
+      "message": "A few CSS cleanups here:\n- `--list-filter-max-width` is not referenced in `gr-list-view` or this component.\n- `--repo-list-inline-padding` leaks repo-list naming (`gr-list-view` already supports `--list-inline-padding`), and isn\u0027t used here on mobile anyway since `--admin-list-header-margin`, `--admin-list-header-padding`, and `--admin-list-tabs-display` override its consumers.\n- `--documentation-inline-padding: 12px` is always overridden on screen by `width \u003e 53em` (`24px`) and `width \u003c\u003d 53em` (`18px`).\n- Setting `background-color: var(--documentation-hover-surface)` on `:host` reuses the hover color as a page background and clashes with `gr-app-element`\u0027s `\u003cmain\u003e` background (`--background-color-secondary` + bottom padding) when the list is short. Sibling redesigned pages (`gr-plugin-list`, `gr-admin-group-list`) leave `:host` transparent.",
+      "range": {
+        "startLine": 73,
+        "startChar": 0,
+        "endLine": 83,
+        "endChar": 9999
+      },
+      "isAi": true,
+      "revId": "19dc7dda925449b0eb7ec435b15009b43f2ae8d9",
+      "serverId": "173816e5-2b9a-37c3-8a2e-48639d4f1153"
+    },
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "667eddf5_17c024b8",
+        "filename": "polygerrit-ui/app/elements/documentation/gr-documentation-search/gr-documentation-search.ts",
+        "patchSetId": 18
+      },
+      "lineNbr": 258,
+      "author": {
+        "id": 5005823
+      },
+      "writtenOn": "2026-12-18T19:15:25Z",
+      "side": 1,
+      "message": "It feels leaky for a non-admin view to override `--admin-list-*` custom properties to opt out of `gr-list-view` mobile defaults. Could `gr-list-view` generalize these hooks (or make the non-admin layout the default)?",
+      "range": {
+        "startLine": 254,
+        "startChar": 0,
+        "endLine": 258,
+        "endChar": 9999
+      },
+      "isAi": true,
+      "revId": "19dc7dda925449b0eb7ec435b15009b43f2ae8d9",
+      "serverId": "173816e5-2b9a-37c3-8a2e-48639d4f1153"
+    },
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "74cf756f_eeec757a",
+        "filename": "polygerrit-ui/app/elements/documentation/gr-documentation-search/gr-documentation-search.ts",
+        "patchSetId": 18
+      },
+      "lineNbr": 312,
+      "author": {
+        "id": 5005823
+      },
+      "writtenOn": "2026-12-18T19:15:25Z",
+      "side": 1,
+      "message": "On mobile, `#list.genericList` has a `1px` border and this rule clears the border on `tr.table \u003e td.name`, but `.message td` (loading/empty/error states) still inherits `border-block-end: 1px solid var(--documentation-divider)` from `.genericList td`, producing a double bottom border inside the rounded card. Clearing `border-block-end: 0` on `.message td` (or targeting `#list.genericList \u003e tbody \u003e tr \u003e td`) should fix this.",
+      "range": {
+        "startLine": 308,
+        "startChar": 0,
+        "endLine": 312,
+        "endChar": 9999
+      },
+      "isAi": true,
+      "revId": "19dc7dda925449b0eb7ec435b15009b43f2ae8d9",
+      "serverId": "173816e5-2b9a-37c3-8a2e-48639d4f1153"
+    },
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "f6c04a2f_f3f3f187",
+        "filename": "polygerrit-ui/app/elements/documentation/gr-documentation-search/gr-documentation-search.ts",
+        "patchSetId": 18
+      },
+      "lineNbr": 345,
+      "author": {
+        "id": 5005823
+      },
+      "writtenOn": "2026-12-18T19:15:25Z",
+      "side": 1,
+      "message": "Nit: `column-gap: 12px` is redundant with `gap: 12px` on line 320, and this mixes legacy `max-width` syntax with `width \u003c\u003d 53em` above.",
+      "range": {
+        "startLine": 340,
+        "startChar": 0,
+        "endLine": 345,
+        "endChar": 9999
+      },
+      "isAi": true,
+      "revId": "19dc7dda925449b0eb7ec435b15009b43f2ae8d9",
+      "serverId": "173816e5-2b9a-37c3-8a2e-48639d4f1153"
+    },
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "88cf403f_5bab11b2",
+        "filename": "polygerrit-ui/app/elements/documentation/gr-documentation-search/gr-documentation-search.ts",
+        "patchSetId": 18
+      },
+      "lineNbr": 387,
+      "author": {
+        "id": 5005823
+      },
+      "writtenOn": "2026-12-18T19:15:25Z",
+      "side": 1,
+      "message": "`aria-busy\u003d\"true\"` on `\u003ctable\u003e` wraps `\u003cdiv class\u003d\"emptyState\" role\u003d\"status\"\u003eLoading...\u003c/div\u003e` inside `\u003ctbody\u003e`. Per ARIA, `aria-busy\u003d\"true\"` suppresses live-region announcements within that subtree, so the loading status will not be announced. Also consider using `role\u003d\"alert\"` for the `loadError` state and keeping a persistent live region in the DOM so screen readers reliably announce updates.",
+      "range": {
+        "startLine": 376,
+        "startChar": 0,
+        "endLine": 387,
+        "endChar": 9999
+      },
+      "isAi": true,
+      "revId": "19dc7dda925449b0eb7ec435b15009b43f2ae8d9",
+      "serverId": "173816e5-2b9a-37c3-8a2e-48639d4f1153"
+    },
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "34392e83_fced6f16",
+        "filename": "polygerrit-ui/app/elements/documentation/gr-documentation-search/gr-documentation-search.ts",
+        "patchSetId": 18
+      },
+      "lineNbr": 396,
+      "author": {
+        "id": 5005823
+      },
+      "writtenOn": "2026-12-18T19:15:25Z",
+      "side": 1,
+      "message": "Optional: This renders `\"Showing 1–1 of 1 results\"` when there is 1 result. Maybe add handling for a single result",
+      "range": {
+        "startLine": 392,
+        "startChar": 0,
+        "endLine": 396,
+        "endChar": 9999
+      },
+      "isAi": true,
+      "revId": "19dc7dda925449b0eb7ec435b15009b43f2ae8d9",
+      "serverId": "173816e5-2b9a-37c3-8a2e-48639d4f1153"
+    },
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "1b2f118b_2d8a19dc",
+        "filename": "polygerrit-ui/app/elements/documentation/gr-documentation-search/gr-documentation-search.ts",
+        "patchSetId": 18
+      },
+      "lineNbr": 415,
+      "author": {
+        "id": 5005823
+      },
+      "writtenOn": "2026-12-18T19:15:25Z",
+      "side": 1,
+      "message": "Per the JSDoc on `createDocumentationUrl()` in `models/views/documentation.ts`, it is only for documentation search routes, not static doc URLs (`getDocUrl()` should be used instead). Hardcoding `${createDocumentationUrl()}/` ignores `serverConfig.gerrit.doc_url` / `ConfigModel.docsBaseUrl$` (unlike `gr-main-header`, which uses `configModel.docsBaseUrl$` + `getDocUrl(docsBaseUrl, \u0027/index.html\u0027)`).\n\nAlso, without `rel\u003d\"external\"` or `target\u003d\"_blank\"`, `gr-page` intercepts clicks on `/Documentation/`, calls `pushState()`, redirects to `/Documentation/index.html`, and triggers `windowLocationReload()`, which `gr-page.ts` notes can break browser Back navigation into non-SPA pages. Using `configModel.docsBaseUrl$` with `getDocUrl(..., \u0027/index.html\u0027)` (and `rel\u003d\"external\"` or `target\u003d\"_blank\"`) handles both.",
+      "range": {
+        "startLine": 408,
+        "startChar": 0,
+        "endLine": 415,
+        "endChar": 9999
+      },
+      "isAi": true,
+      "revId": "19dc7dda925449b0eb7ec435b15009b43f2ae8d9",
+      "serverId": "173816e5-2b9a-37c3-8a2e-48639d4f1153"
+    },
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "f5a0ff42_0a06dcd6",
+        "filename": "polygerrit-ui/app/elements/documentation/gr-documentation-search/gr-documentation-search.ts",
+        "patchSetId": 18
+      },
+      "lineNbr": 522,
+      "author": {
+        "id": 5005823
+      },
+      "writtenOn": "2026-12-18T19:15:25Z",
+      "side": 1,
+      "message": "Nit: line 504 validates `!!search.url?.trim()`, so `computeSearchUrl` should also trim `url` (and strip any leading `/`) to avoid leading whitespace or protocol-relative `//...` URLs when `getBaseUrl()` is empty.",
+      "range": {
+        "startLine": 519,
+        "startChar": 0,
+        "endLine": 522,
+        "endChar": 9999
+      },
+      "isAi": true,
+      "revId": "19dc7dda925449b0eb7ec435b15009b43f2ae8d9",
+      "serverId": "173816e5-2b9a-37c3-8a2e-48639d4f1153"
+    },
+    {
+      "unresolved": false,
+      "key": {
+        "uuid": "22473487_e62ae4c6",
+        "filename": "polygerrit-ui/app/elements/documentation/gr-documentation-search/gr-documentation-search_test.ts",
+        "patchSetId": 18
+      },
+      "lineNbr": 160,
+      "author": {
+        "id": 5005823
+      },
+      "writtenOn": "2026-12-18T19:15:25Z",
+      "side": 1,
+      "message": "Nit: since `paginates 26 results without another API request` already tests the 25-item page boundary, this `render` snapshot does not need 25 repeated `\u003ctr\u003e` blocks — testing 2–3 rows here would keep the test shorter and easier to maintain.",
+      "range": {
+        "startLine": 155,
+        "startChar": 0,
+        "endLine": 160,
+        "endChar": 9999
+      },
+      "isAi": true,
+      "revId": "19dc7dda925449b0eb7ec435b15009b43f2ae8d9",
+      "serverId": "173816e5-2b9a-37c3-8a2e-48639d4f1153"
+    },
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "afa84278_aa56b6a7",
+        "filename": "polygerrit-ui/app/elements/documentation/gr-documentation-search/gr-documentation-search_test.ts",
+        "patchSetId": 18
+      },
+      "lineNbr": 504,
+      "author": {
+        "id": 5005823
+      },
+      "writtenOn": "2026-12-18T19:15:25Z",
+      "side": 1,
+      "message": "These two tests assert many exact computed CSS values (`18px`, `15px`, `8px`, `16px`, `600`, `44`, border widths/radii), which makes minor visual or theme-token tweaks brittle. Consider covering responsive layout with a visual regression test (like `gr-admin-view_screenshot_test.ts` in CL 661923) or higher-level structural/behavioral assertions instead.",
+      "range": {
+        "startLine": 426,
+        "startChar": 0,
+        "endLine": 504,
+        "endChar": 9999
+      },
+      "isAi": true,
+      "revId": "19dc7dda925449b0eb7ec435b15009b43f2ae8d9",
+      "serverId": "173816e5-2b9a-37c3-8a2e-48639d4f1153"
+    }
+  ]
+}

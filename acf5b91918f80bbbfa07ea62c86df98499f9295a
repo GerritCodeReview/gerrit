@@ -1,0 +1,189 @@
+{
+  "comments": [
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "811d6c0d_2946e573",
+        "filename": "polygerrit-ui/app/elements/admin/gr-server-info/gr-server-info.ts",
+        "patchSetId": 14
+      },
+      "lineNbr": 52,
+      "author": {
+        "id": 5005823
+      },
+      "writtenOn": "2026-12-18T20:08:45Z",
+      "side": 1,
+      "message": "This inline stylesheet is now ~520 lines (and duplicates much of the heading, table, chip, and responsive card styling from sibling admin pages). Consider breaking it out into a separate stylesheet file (and extracting shared admin list/chip styles where possible).",
+      "isAi": true,
+      "revId": "acf5b91918f80bbbfa07ea62c86df98499f9295a",
+      "serverId": "173816e5-2b9a-37c3-8a2e-48639d4f1153"
+    },
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "93c806ce_737c3d77",
+        "filename": "polygerrit-ui/app/elements/admin/gr-server-info/gr-server-info.ts",
+        "patchSetId": 14
+      },
+      "lineNbr": 59,
+      "author": {
+        "id": 5005823
+      },
+      "writtenOn": "2026-12-18T20:08:45Z",
+      "side": 1,
+      "message": "A few CSS/import cleanups in this stylesheet:\n- `materialStyles` (imported on line 18, included on line 54) is unused here: `gr-material-styles.ts` does not style `md-assist-chip` or `md-chip-set`, and `gr-list-view` already imports `materialStyles` for its own text field.\n- `--repo-list-inline-padding` leaks repo-list naming; `gr-list-view` already supports `--list-inline-padding`.\n- In `@media screen and (max-width: 24em)`, lines 448-450 repeat `padding: var(--list-card-padding)` from line 335 even though `--list-card-padding` is not overridden at 24em.\n- Minor redundancies: `border-radius: 7px` on `.metadataChip` (line 251, already handled by `--md-assist-chip-container-shape`), `--md-assist-chip-label-text-size: 12px` (line 419, same as base), `--md-assist-chip-leading-space: 8px` (line 420, chips always have a leading icon so `--md-assist-chip-with-leading-icon-leading-space` applies instead, already 8px), and repeated font-size/line-height/alignment rules on lines 363, 394-395, and 507-508.\n- Media queries mix legacy `max-width` syntax (lines 308, 443, 460) with range syntax (lines 469, 558).",
+      "isAi": true,
+      "revId": "acf5b91918f80bbbfa07ea62c86df98499f9295a",
+      "serverId": "173816e5-2b9a-37c3-8a2e-48639d4f1153"
+    },
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "bfb59ed0_bbfd6a90",
+        "filename": "polygerrit-ui/app/elements/admin/gr-server-info/gr-server-info.ts",
+        "patchSetId": 14
+      },
+      "lineNbr": 405,
+      "author": {
+        "id": 5005823
+      },
+      "writtenOn": "2026-12-18T20:08:45Z",
+      "side": 1,
+      "message": "Because `metadataDescription` is pinned to `grid-row: 3` and `metadataWebLinks` to `grid-row: 4`, hiding an empty description cell (`td.metadataDescription[data-empty] { display: none; }`) leaves an empty row 3 track in the grid, applying `row-gap` twice (12px instead of 6px) when a setting has links but no description. Using CSS `order` (e.g., `order: 3` on `metadataDescription` and `order: 4` on `metadataWebLinks`) instead of explicit `grid-row` numbers lets auto-placement skip hidden cells without an extra gap.",
+      "isAi": true,
+      "revId": "acf5b91918f80bbbfa07ea62c86df98499f9295a",
+      "serverId": "173816e5-2b9a-37c3-8a2e-48639d4f1153"
+    },
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "bc16c38a_8d2c5090",
+        "filename": "polygerrit-ui/app/elements/admin/gr-server-info/gr-server-info.ts",
+        "patchSetId": 14
+      },
+      "lineNbr": 580,
+      "author": {
+        "id": 5005823
+      },
+      "writtenOn": "2026-12-18T20:08:45Z",
+      "side": 1,
+      "message": "can this retain the \u0027old\u0027 way too if a feature flag is added? It allows for safer rollouts",
+      "range": {
+        "startLine": 580,
+        "startChar": 7,
+        "endLine": 580,
+        "endChar": 19
+      },
+      "revId": "acf5b91918f80bbbfa07ea62c86df98499f9295a",
+      "serverId": "173816e5-2b9a-37c3-8a2e-48639d4f1153"
+    },
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "3e232f6e_040a9a2b",
+        "filename": "polygerrit-ui/app/elements/admin/gr-server-info/gr-server-info.ts",
+        "patchSetId": 14
+      },
+      "lineNbr": 591,
+      "author": {
+        "id": 5005823
+      },
+      "writtenOn": "2026-12-18T20:08:45Z",
+      "side": 1,
+      "message": "Is `\u003cslot name\u003d\"admin-tabs\" slot\u003d\"after-heading\"\u003e` used anywhere? Neither the current `gr-admin-view` nor the redesigned `gr-admin-view` later in this stack (CL 660966, where top-level admin tabs live outside `.main.table[data-admin-list]` and `--admin-list-tabs-display: none` is set) slots anything into `admin-tabs`. Before CL 660966 lands, `gr-list-view` also renders `.afterHeading` as `display: block` with bottom margin on mobile even when empty.",
+      "isAi": true,
+      "revId": "acf5b91918f80bbbfa07ea62c86df98499f9295a",
+      "serverId": "173816e5-2b9a-37c3-8a2e-48639d4f1153"
+    },
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "bad438f6_fb6b76eb",
+        "filename": "polygerrit-ui/app/elements/admin/gr-server-info/gr-server-info.ts",
+        "patchSetId": 14
+      },
+      "lineNbr": 615,
+      "author": {
+        "id": 5005823
+      },
+      "writtenOn": "2026-12-18T20:08:45Z",
+      "side": 1,
+      "message": "Explicit `role\u003d\"table\"` / `role\u003d\"row\"` / `role\u003d\"cell\"` preserves table semantics when `display` switches to `block`/`grid` on mobile, but on mobile `thead` is `display: none` (removing all column headers from the accessibility tree) and empty `metadataDescription`/`metadataWebLinks` cells are also `display: none`. That exposes a `role\u003d\"table\"` with no column headers and ragged rows of 2, 3, or 4 cells whose column indices do not align. Also, unlike Value (`\u003cspan class\u003d\"fieldLabel\"\u003eValue\u003c/span\u003e`, announced on mobile), Description has no mobile label.",
+      "isAi": true,
+      "revId": "acf5b91918f80bbbfa07ea62c86df98499f9295a",
+      "serverId": "173816e5-2b9a-37c3-8a2e-48639d4f1153"
+    },
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "e18e8e42_e05ff908",
+        "filename": "polygerrit-ui/app/elements/admin/gr-server-info/gr-server-info.ts",
+        "patchSetId": 14
+      },
+      "lineNbr": 678,
+      "author": {
+        "id": 5005823
+      },
+      "writtenOn": "2026-12-18T20:08:45Z",
+      "side": 1,
+      "message": "Because `\u003cdiv class\u003d\"emptyState\" role\u003d\"status\"\u003e` is inserted into the DOM at the same time as its text (only when `metadata.length \u003d\u003d\u003d 0`), screen readers often do not announce it reliably. Keeping a persistent live region in the DOM and updating its text when filtering changes or yields no matches is more reliable.",
+      "isAi": true,
+      "revId": "acf5b91918f80bbbfa07ea62c86df98499f9295a",
+      "serverId": "173816e5-2b9a-37c3-8a2e-48639d4f1153"
+    },
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "0fe09e52_2bba0aa4",
+        "filename": "polygerrit-ui/app/elements/admin/gr-server-info/gr-server-info.ts",
+        "patchSetId": 14
+      },
+      "lineNbr": 757,
+      "author": {
+        "id": 5005823
+      },
+      "writtenOn": "2026-12-18T20:08:45Z",
+      "side": 1,
+      "message": "A few items on `md-assist-chip` here:\n- `touch-target\u003d\"wrapper\"` (line 763) makes Material Web add `margin-block: max(0px, (48px - height) / 2)` — i.e., 9px top and bottom on desktop with `--md-assist-chip-container-height: 30px` — inflating desktop row height for rows with links and creating 26px vertical spacing between wrapped chip rows alongside `gap: 8px`. (Sibling `gr-repo-list` uses `touch-target\u003d\"none\"`.)\n- `.label` is `@deprecated` in `@material/web` 2.5.0 in favor of passing the label as slotted text content.\n- Consider trimming `info.name` (`const name \u003d info.name?.trim()`) so whitespace-only link names are omitted consistently with `getSafeAdminWebLinkUrl`.",
+      "isAi": true,
+      "revId": "acf5b91918f80bbbfa07ea62c86df98499f9295a",
+      "serverId": "173816e5-2b9a-37c3-8a2e-48639d4f1153"
+    },
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "12baf7b0_516caec1",
+        "filename": "polygerrit-ui/app/elements/admin/gr-server-info/gr-server-info.ts",
+        "patchSetId": 14
+      },
+      "lineNbr": 798,
+      "author": {
+        "id": 5005823
+      },
+      "writtenOn": "2026-12-18T20:08:45Z",
+      "side": 1,
+      "message": "`getFilteredMetadata()` indexes all `item.web_links`, including links that `renderWebLink()` discards as invalid or unnamed (e.g. `javascript:` URLs, blank/malformed URLs, or empty names). Searching for text from an omitted link (such as \"Invalid\", \"javascript\", or \"unnamed\") will still match the row even though that link is not rendered (and the Links cell may show \"—\"). Filtering `web_links` through a shared validity helper used by both filtering and rendering avoids this mismatch.",
+      "isAi": true,
+      "revId": "acf5b91918f80bbbfa07ea62c86df98499f9295a",
+      "serverId": "173816e5-2b9a-37c3-8a2e-48639d4f1153"
+    },
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "1c1c1360_d1998631",
+        "filename": "polygerrit-ui/app/elements/admin/gr-server-info/gr-server-info_test.ts",
+        "patchSetId": 14
+      },
+      "lineNbr": 165,
+      "author": {
+        "id": 5005823
+      },
+      "writtenOn": "2026-12-18T20:08:45Z",
+      "side": 1,
+      "message": "A few additional cases worth covering:\n- The unfiltered empty state (\"No server information available.\") when `serverInfo` is defined with no `accounts.visibility` and empty/missing `metadata`.\n- `createAccountVisibilityMetadata()` when `serverInfo.gerrit.doc_url` is set (since `createServerInfo()` leaves `doc_url` undefined).\n- In \"renders valid metadata links and ignores invalid links\", a negative filter assertion confirming that discarded links (e.g. \"Invalid\" or \"javascript:void(0)\") do not match once `getFilteredMetadata()` skips invalid links.",
+      "isAi": true,
+      "revId": "acf5b91918f80bbbfa07ea62c86df98499f9295a",
+      "serverId": "173816e5-2b9a-37c3-8a2e-48639d4f1153"
+    }
+  ]
+}

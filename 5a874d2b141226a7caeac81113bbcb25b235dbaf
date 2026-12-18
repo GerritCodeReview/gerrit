@@ -1,0 +1,38 @@
+{
+  "comments": [
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "7b54a9cf_068adf8b",
+        "filename": "Documentation/config-gerrit.txt",
+        "patchSetId": 3
+      },
+      "lineNbr": 6095,
+      "author": {
+        "id": 4069542
+      },
+      "writtenOn": "2026-12-18T10:11:17Z",
+      "side": 1,
+      "message": "0 is confusing here, just say retain OS timing ?",
+      "revId": "5a874d2b141226a7caeac81113bbcb25b235dbaf",
+      "serverId": "173816e5-2b9a-37c3-8a2e-48639d4f1153"
+    },
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "b637ad4d_4223731e",
+        "filename": "java/com/google/gerrit/sshd/SshDaemon.java",
+        "patchSetId": 3
+      },
+      "lineNbr": 176,
+      "author": {
+        "id": 4069542
+      },
+      "writtenOn": "2026-12-18T10:11:17Z",
+      "side": 1,
+      "message": "its converting long to int ?\n\nCould we use -1 as default ? 0 sounds like it could be a valid value ... ?",
+      "revId": "5a874d2b141226a7caeac81113bbcb25b235dbaf",
+      "serverId": "173816e5-2b9a-37c3-8a2e-48639d4f1153"
+    }
+  ]
+}

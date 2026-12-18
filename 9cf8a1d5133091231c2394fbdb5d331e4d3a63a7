@@ -26,6 +26,29 @@
     {
       "unresolved": true,
       "key": {
+        "uuid": "b37df9a1_7abeaa6b",
+        "filename": "polygerrit-ui/app/elements/shared/gr-list-view/gr-list-view.ts",
+        "patchSetId": 19
+      },
+      "lineNbr": 56,
+      "author": {
+        "id": 5005823
+      },
+      "writtenOn": "2026-12-18T19:56:53Z",
+      "side": 1,
+      "message": "I think this should be set even higher in the dom hierarchy. Maybe gr-app-element similar to how the dark/light theme is set. That way this work to determine size is accessible across components",
+      "range": {
+        "startLine": 39,
+        "startChar": 2,
+        "endLine": 56,
+        "endChar": 4
+      },
+      "revId": "9cf8a1d5133091231c2394fbdb5d331e4d3a63a7",
+      "serverId": "173816e5-2b9a-37c3-8a2e-48639d4f1153"
+    },
+    {
+      "unresolved": true,
+      "key": {
         "uuid": "4c6503d7_b5285314",
         "filename": "polygerrit-ui/app/elements/shared/gr-list-view/gr-list-view.ts",
         "patchSetId": 19

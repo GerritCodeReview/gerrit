@@ -40,6 +40,7 @@ import com.google.gerrit.server.permissions.RefPermission;
 import com.google.gerrit.server.project.ProjectResource;
 import com.google.gerrit.server.project.ProjectState;
 import com.google.gerrit.server.project.RefFilter;
+import com.google.gerrit.server.util.NumericRefNameComparator;
 import com.google.inject.Inject;
 import java.io.IOException;
 import java.time.Instant;
@@ -167,7 +168,7 @@ public class ListTags implements RestReadView<ProjectResource> {
       if (sortBy == ListTagSortOption.REF) {
         // Sorting by ref only needs the ref name, hence sorting and applying 'start' and 'limit'
         // can be done before creating the TagInfos.
-        refs.sort(comparing(Ref::getName));
+        refs.sort(comparing(Ref::getName, NumericRefNameComparator.INSTANCE));
         if (descendingOrder) {
           Collections.reverse(refs);
         }

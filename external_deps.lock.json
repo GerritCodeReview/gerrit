@@ -721,9 +721,9 @@
 
     ["org.slf4j:slf4j-simple:2.0.20:sources","9ef476562573cf5df5bababc1e7da701d87a525991828b3dace15e5f2deff54c",-435440330],
 
-    ["org.tukaani:xz:1.12","3e158a87bd73d8afb4b6e8239c013b7d049c48563f45860ce99cd2e448cf4a6b",-2082150006,{"requests":[{"force_version":true}],"variants":["org.tukaani:xz:jar:sources"]}],
+    ["org.tukaani:xz:1.13","f70ae2e4063c125d2eba65752e166445239162ba8f0cdc60230a08c1b6902e2c",2008120837,{"requests":[{"force_version":true}],"variants":["org.tukaani:xz:jar:sources"]}],
 
-    ["org.tukaani:xz:1.12:sources","c35c682fa8b617c1f6f21270df14bad4e11df2fe46962dfe45e765b7aec0181b",-1231410082],
+    ["org.tukaani:xz:1.13:sources","55faf668f5692b0c9e6fb41906040046d4b6adad91a41c0cbeb579e2690d25b0",806820481],
 
     ["xerces:xercesImpl:2.12.2","6fc991829af1708d15aea50c66f0beadcd2cfeb6968e0b2f55c1b0909883fe16",-2021157571,{"requests":[{"force_version":true}],"variants":["xerces:xercesImpl:jar:sources"]}],
 

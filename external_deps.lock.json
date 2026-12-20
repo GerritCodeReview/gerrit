@@ -204,7 +204,7 @@
     "org.slf4j:slf4j-log4j12": -630224096,
     "org.slf4j:slf4j-reload4j": -1037943957,
     "org.slf4j:slf4j-simple": -917181919,
-    "org.tukaani:xz": 521927096,
+    "org.tukaani:xz": -1285527367,
     "repositories": 2019057769,
     "xerces:xercesImpl": -358868296,
     "xml-apis:xml-apis": -113825062
@@ -570,8 +570,8 @@
     "org.slf4j:slf4j-reload4j:jar:sources": 2075068386,
     "org.slf4j:slf4j-simple": -506243416,
     "org.slf4j:slf4j-simple:jar:sources": -58141894,
-    "org.tukaani:xz": -321288404,
-    "org.tukaani:xz:jar:sources": -893332662,
+    "org.tukaani:xz": 424741619,
+    "org.tukaani:xz:jar:sources": 25401999,
     "xerces:xercesImpl": -1852819301,
     "xerces:xercesImpl:jar:sources": -1057334748
   },
@@ -1848,10 +1848,10 @@
     },
     "org.tukaani:xz": {
       "shasums": {
-        "jar": "3e158a87bd73d8afb4b6e8239c013b7d049c48563f45860ce99cd2e448cf4a6b",
-        "sources": "c35c682fa8b617c1f6f21270df14bad4e11df2fe46962dfe45e765b7aec0181b"
+        "jar": "f70ae2e4063c125d2eba65752e166445239162ba8f0cdc60230a08c1b6902e2c",
+        "sources": "55faf668f5692b0c9e6fb41906040046d4b6adad91a41c0cbeb579e2690d25b0"
       },
-      "version": "1.12"
+      "version": "1.13"
     },
     "xerces:xercesImpl": {
       "shasums": {

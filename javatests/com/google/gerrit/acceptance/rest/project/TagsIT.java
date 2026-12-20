@@ -268,6 +268,25 @@ public class TagsIT extends AbstractDaemonTest {
   }
 
   @Test
+  public void listTagsSortsNumbersByValue() throws Exception {
+    grantLightweightTagPermissions();
+    TagInput input = new TagInput();
+    input.revision = pushTo("refs/heads/master").getCommit().name();
+    for (String tagname : ImmutableList.of("v1.10", "v1.9", "v1.100", "v2.0")) {
+      tag(tagname).create(input);
+    }
+
+    assertTagList(
+        FluentIterable.from(ImmutableList.of("v1.9", "v1.10", "v1.100", "v2.0")), getTags().get());
+    assertTagList(
+        FluentIterable.from(ImmutableList.of("v2.0", "v1.100", "v1.10", "v1.9")),
+        getTags().withDescendingOrder(true).get());
+    assertTagList(
+        FluentIterable.from(ImmutableList.of("v1.10", "v1.100")),
+        getTags().withStart(1).withLimit(2).get());
+  }
+
+  @Test
   public void listTagsOfNonVisibleBranch() throws Exception {
     grantLightweightTagPermissions();
     // Allow creating a new hidden branch

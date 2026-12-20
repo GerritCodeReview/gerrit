@@ -179,7 +179,7 @@ def _make_war(input_dir, output):
         "TZ=UTC",
         "export TZ",
         "cd %s" % input_dir,
-        "find . -exec touch -t 198001010000 '{}' ';' 2> /dev/null",
+        "find . -exec touch -ht 198001010000 '{}' +",
         "find . -mindepth 1 -print | LC_ALL=C sort | zip -X -9q ${root}/%s -@" % (output.path),
     ])
 

@@ -51,6 +51,7 @@ import com.google.gerrit.server.project.BranchResource;
 import com.google.gerrit.server.project.ProjectResource;
 import com.google.gerrit.server.project.ProjectState;
 import com.google.gerrit.server.project.RefFilter;
+import com.google.gerrit.server.util.NumericRefNameComparator;
 import com.google.inject.Inject;
 import java.io.IOException;
 import java.nio.charset.StandardCharsets;
@@ -390,7 +391,7 @@ public class ListBranches implements RestReadView<ProjectResource> {
       return ComparisonChain.start()
           .compareTrueFirst(isHead(a), isHead(b))
           .compareTrueFirst(isConfig(a), isConfig(b))
-          .compare(a, b)
+          .compare(a, b, NumericRefNameComparator.INSTANCE)
           .result();
     }
 

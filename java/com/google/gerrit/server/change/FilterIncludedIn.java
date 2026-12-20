@@ -23,7 +23,8 @@ import org.eclipse.jgit.revwalk.RevCommit;
  * Filter branches and tags from the result of Included In.
  *
  * <p>Plugins can implement this interface to filter branches and tags from the result of Included
- * In. The filter is applied after the default filtering and sort.
+ * In. The filter is applied after the default filtering and sort. The names are sorted with their
+ * numbers compared by value, so a filter sees {@code v1.9} before {@code v1.10}.
  */
 @ExtensionPoint
 public interface FilterIncludedIn {

@@ -19,6 +19,7 @@ import static com.google.gerrit.acceptance.testsuite.project.TestProjectUpdate.a
 import static com.google.gerrit.extensions.client.ListChangesOption.CURRENT_REVISION;
 import static org.eclipse.jgit.lib.Constants.R_TAGS;
 
+import com.google.common.collect.ImmutableList;
 import com.google.common.collect.ImmutableListMultimap;
 import com.google.common.collect.ImmutableSet;
 import com.google.gerrit.acceptance.AbstractDaemonTest;
@@ -120,6 +121,23 @@ public class ChangeIncludedInIT extends AbstractDaemonTest {
 
     assertThat(gApi.changes().id(changeId).includedIn().branches)
         .containsExactly("master", "test-branch");
+  }
+
+  @Test
+  public void includedInSortsNumbersByValue() throws Exception {
+    String changeId = baseTestCase();
+    for (String tag : ImmutableList.of("v1.10", "v1.9", "v1.100")) {
+      gApi.projects().name(project.get()).tag(tag).create(new TagInput());
+    }
+    createBranch(BranchNameKey.create(project, "stable-3.10"));
+    createBranch(BranchNameKey.create(project, "stable-3.9"));
+
+    assertThat(gApi.changes().id(changeId).includedIn().tags)
+        .containsExactly("test-tag", "v1.9", "v1.10", "v1.100")
+        .inOrder();
+    assertThat(gApi.changes().id(changeId).includedIn().branches)
+        .containsExactly("master", "stable-3.9", "stable-3.10", "test-branch")
+        .inOrder();
   }
 
   @Test

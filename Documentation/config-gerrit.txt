@@ -3891,6 +3891,14 @@ to permit fast restarts.
 +
 By default, `true`.
 
+[[httpd.tcpKeepAlive]]httpd.tcpKeepAlive::
++
+If `true`, enables TCP keepalive messages on all connections accepted
+by the HTTP daemon, including HTTPS and reverse-proxy connections.
+The operating system controls the timing and number of keepalive probes.
++
+By default, `true`.
+
 [[httpd.gracefulStopTimeout]]httpd.gracefulStopTimeout::
 +
 Set a graceful stop time. If set, the daemon ensures that all incoming
@@ -6611,7 +6619,8 @@ By default, `true`.
 If `true`, enables TCP keepalive messages to the other side, so
 the daemon can terminate connections if the peer disappears.
 +
-Only effective when `sshd.backend` is set to `MINA`.
+Applies to both `NIO2` and `MINA` backends. The operating system
+controls the timing and number of keepalive probes.
 +
 By default, `true`.
 

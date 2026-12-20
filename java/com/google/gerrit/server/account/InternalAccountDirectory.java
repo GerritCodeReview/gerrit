@@ -35,10 +35,13 @@ import com.google.gerrit.server.data.AccountAttribute;
 import com.google.gerrit.server.permissions.GlobalPermission;
 import com.google.gerrit.server.permissions.PermissionBackend;
 import com.google.gerrit.server.permissions.PermissionBackendException;
+import com.google.gerrit.server.util.time.TimeUtil;
 import com.google.inject.AbstractModule;
 import com.google.inject.Inject;
 import com.google.inject.Provider;
 import com.google.inject.Singleton;
+import java.time.LocalDate;
+import java.time.ZoneOffset;
 import java.util.ArrayList;
 import java.util.Collection;
 import java.util.Collections;
@@ -292,6 +295,12 @@ public class InternalAccountDirectory extends AccountDirectory {
 
     if (options.contains(FillOptions.STATUS)) {
       info.status = account.status();
+    }
+
+    if (options.contains(FillOptions.OUT_OF_OFFICE)) {
+      info.outOfOffice =
+          account.isOutOfOffice(LocalDate.ofInstant(TimeUtil.now(), ZoneOffset.UTC)) ? true : null;
+      info.outOfOfficeUntil = account.outOfOfficeUntil();
     }
 
     if (options.contains(FillOptions.STATE)) {

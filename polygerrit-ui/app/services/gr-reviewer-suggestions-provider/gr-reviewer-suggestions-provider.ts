@@ -79,7 +79,7 @@ export class GrReviewerSuggestionsProvider
     //   A) the change had the suggestion too, or
     //   B) the suggestion is already a reviewer/CC on the change (depending on
     //      this.type).
-    return this.changes.reduce((suggestions, change, changeIndex) => {
+    const combined = this.changes.reduce((suggestions, change, changeIndex) => {
       const reviewerAndSuggestionKeys = new Set<
         AccountId | EmailAddress | GroupId | undefined
       >([
@@ -90,6 +90,10 @@ export class GrReviewerSuggestionsProvider
         reviewerAndSuggestionKeys.has(suggestionKey(suggestion))
       );
     }, uniqueSuggestions(suggestionsByChangeIndex.flat()));
+    return [
+      ...combined.filter(suggestion => !isOutOfOffice(suggestion)),
+      ...combined.filter(isOutOfOffice),
+    ];
   }
 
   makeSuggestionItem(
@@ -118,6 +122,13 @@ export class GrReviewerSuggestionsProvider
           throwingErrorCallback
         );
   }
+}
+
+function isOutOfOffice(suggestion: Suggestion): boolean {
+  if (isAccountSuggestion(suggestion)) return !!suggestion.out_of_office;
+  if (isReviewerAccountSuggestion(suggestion))
+    return !!suggestion.account.out_of_office;
+  return false;
 }
 
 function uniqueSuggestions(suggestions: Suggestion[]): Suggestion[] {

@@ -16,10 +16,16 @@ import {wrapInProvider} from '../../../models/di-provider-element';
 import {getAppContext} from '../../../services/app-context';
 import './gr-formatted-text';
 import {GrFormattedText} from './gr-formatted-text';
-import {createComment, createConfig} from '../../../test/test-data-generators';
+import {
+  createAccountDetailWithIdNameAndEmail,
+  createComment,
+  createConfig,
+} from '../../../test/test-data-generators';
 import {
   query,
   queryAndAssert,
+  stubRestApi,
+  waitUntil,
   waitUntilObserved,
 } from '../../../test/test-utils';
 import {CommentLinks, EmailAddress} from '../../../api/rest-api';
@@ -666,6 +672,28 @@ suite('gr-formatted-text tests', () => {
         accountChip.account?.email,
         'someone@google.com' as EmailAddress
       );
+    });
+
+    test('rendered mentions show current out-of-office availability', async () => {
+      const email = 'ooo-person@example.com' as EmailAddress;
+      stubRestApi('getAccountDetails').resolves({
+        ...createAccountDetailWithIdNameAndEmail(531),
+        name: 'Helmut',
+        email,
+        out_of_office: true,
+        out_of_office_until: '2028-12-08',
+      });
+      element.content = `hello @${email}`;
+      await element.updateComplete;
+      const chip = queryAndAssert<GrAccountChip>(element, 'gr-account-chip');
+      await waitUntil(
+        () =>
+          chip.shadowRoot
+            ?.querySelector('gr-account-label')
+            ?.shadowRoot?.querySelector('.name')
+            ?.textContent?.trim() === 'Helmut (OOO: 08.12.2028)'
+      );
+      assert.equal(element.content, `hello @${email}`);
     });
 
     test('does not handle @mentions that is part of a code block', async () => {

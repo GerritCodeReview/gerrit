@@ -53,14 +53,25 @@ export function getDisplayName(
   return account.name;
 }
 
+export function getOutOfOfficeMarker(account?: AccountInfo): string {
+  if (!account?.out_of_office) return '';
+  if (!account.out_of_office_until) return '(OOO~)';
+  const [year, month, day] = account.out_of_office_until.split('-');
+  return `(OOO: ${day}.${month}.${year})`;
+}
+
 export function getAccountDisplayName(
   config: ServerInfo | undefined,
   account: AccountInfo
 ) {
   const reviewerName = getDisplayName(config, account);
   const reviewerEmail = accountEmail(account.email);
-  const reviewerStatus = account.status ? '(' + account.status + ')' : '';
-  return [reviewerName, reviewerEmail, reviewerStatus]
+  const marker = getOutOfOfficeMarker(account);
+  const reviewerStatus =
+    account.status && !(marker && account.status === 'OOO')
+      ? '(' + account.status + ')'
+      : '';
+  return [reviewerName, reviewerEmail, reviewerStatus, marker]
     .filter(p => p.length > 0)
     .join(' ');
 }

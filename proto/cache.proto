@@ -354,7 +354,7 @@ message CachedPreferencesProto {
 
 // Serialized form of
 // com.google.gerrit.entities.Account.
-// Next ID: 9
+// Next ID: 13
 message AccountProto {
   int32 id = 1;
   int64 registered_on = 2;
@@ -366,6 +366,8 @@ message AccountProto {
   string meta_id = 8;
   string unique_tag = 9;
   string avatar_email = 10;
+  bool out_of_office = 11;
+  string out_of_office_until = 12;
 }
 
 // Serialized form of com.google.gerrit.server.account.CachedAccountDetails.Key.

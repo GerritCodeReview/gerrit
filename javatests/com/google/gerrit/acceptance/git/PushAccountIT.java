@@ -762,6 +762,54 @@ public class PushAccountIT extends AbstractDaemonTest {
   }
 
   @Test
+  public void pushAccountConfigToUserBranchSetsOutOfOffice() throws Exception {
+    TestRepository<InMemoryRepository> allUsersRepo = cloneProject(allUsers);
+    fetch(allUsersRepo, RefNames.refsUsers(admin.id()) + ":userRef");
+    allUsersRepo.reset("userRef");
+
+    Config ac = getAccountConfig(allUsersRepo);
+    ac.setBoolean(AccountProperties.ACCOUNT, null, AccountProperties.KEY_OUT_OF_OFFICE, true);
+    ac.setString(
+        AccountProperties.ACCOUNT, null, AccountProperties.KEY_OUT_OF_OFFICE_UNTIL, "2028-12-08");
+    pushFactory
+        .create(
+            admin.newIdent(),
+            allUsersRepo,
+            "Set OOO",
+            AccountProperties.ACCOUNT_CONFIG,
+            ac.toText())
+        .to(RefNames.REFS_USERS_SELF)
+        .assertOkStatus();
+
+    AccountInfo info = gApi.accounts().self().get();
+    assertThat(info.outOfOffice).isTrue();
+    assertThat(info.outOfOfficeUntil).isEqualTo("2028-12-08");
+  }
+
+  @Test
+  public void pushAccountConfigToUserBranchRejectsInvalidOutOfOfficeDate() throws Exception {
+    TestRepository<InMemoryRepository> allUsersRepo = cloneProject(allUsers);
+    fetch(allUsersRepo, RefNames.refsUsers(admin.id()) + ":userRef");
+    allUsersRepo.reset("userRef");
+
+    Config ac = getAccountConfig(allUsersRepo);
+    ac.setBoolean(AccountProperties.ACCOUNT, null, AccountProperties.KEY_OUT_OF_OFFICE, true);
+    ac.setString(
+        AccountProperties.ACCOUNT, null, AccountProperties.KEY_OUT_OF_OFFICE_UNTIL, "2028-02-30");
+    PushOneCommit.Result r =
+        pushFactory
+            .create(
+                admin.newIdent(),
+                allUsersRepo,
+                "Set OOO",
+                AccountProperties.ACCOUNT_CONFIG,
+                ac.toText())
+            .to(RefNames.REFS_USERS_SELF);
+    r.assertErrorStatus("invalid account configuration");
+    r.assertMessage("invalid out-of-office until date: 2028-02-30");
+  }
+
+  @Test
   public void pushAccountConfigToUserBranchIsRejectedIfOwnAccountIsDeactivated() throws Exception {
     AccountIndexedCounter accountIndexedCounter = new AccountIndexedCounter();
     try (Registration registration =

@@ -73,6 +73,12 @@ public class AccountInfo {
   /** Status message of the account (e.g. 'OOO' for out-of-office). */
   public String status;
 
+  /** Whether the account is currently out of office. */
+  public Boolean outOfOffice;
+
+  /** Inclusive end date of the account's out-of-office period, if set. */
+  public String outOfOfficeUntil;
+
   /** Whether the account is inactive. */
   public Boolean inactive;
 
@@ -103,6 +109,8 @@ public class AccountInfo {
     other.avatars = avatars;
     other._moreAccounts = _moreAccounts;
     other.status = status;
+    other.outOfOffice = outOfOffice;
+    other.outOfOfficeUntil = outOfOfficeUntil;
     other.inactive = inactive;
     other.tags = tags;
   }

@@ -669,6 +669,7 @@ export interface RestApiService extends Finalizable {
   ): Promise<Response>;
   setAccountDisplayName(displayName: string): Promise<void>;
   setAccountStatus(status: string): Promise<void>;
+  setOutOfOffice(enabled: boolean, until?: string): Promise<void>;
   getAvatarChangeUrl(): Promise<string | undefined>;
   setDescription(
     changeNum: NumericChangeId,

@@ -27,6 +27,7 @@ import {subscribe} from '../../lit/subscription-controller';
 import {resolve} from '../../../models/dependency';
 import {configModelToken} from '../../../models/config/config-model';
 import {GrAutogrowTextarea} from '../../shared/gr-autogrow-textarea/gr-autogrow-textarea';
+import '@material/web/checkbox/checkbox';
 import '@material/web/textfield/outlined-text-field';
 import {materialStyles} from '../../../styles/gr-material-styles';
 
@@ -48,6 +49,8 @@ export class GrAccountInfo extends LitElement {
 
   // private but used in test
   @property({type: Boolean}) hasStatusChange = false;
+
+  @property({type: Boolean}) hasOutOfOfficeChange = false;
 
   // private but used in test
   @state() loading = false;
@@ -261,6 +264,52 @@ export class GrAccountInfo extends LitElement {
         </span>
       </section>
       <section>
+        <label class="title" for="outOfOfficeInput">Out of office</label>
+        <span class="value">
+          <md-checkbox
+            id="outOfOfficeInput"
+            ?checked=${!!this.account.out_of_office}
+            ?disabled=${this.saving}
+            @change=${(e: Event) => {
+              const enabled = (e.target as HTMLInputElement).checked;
+              this.account = {
+                ...this.account!,
+                out_of_office: enabled,
+                out_of_office_until:
+                  enabled && this.account?.out_of_office
+                    ? this.account.out_of_office_until
+                    : undefined,
+              };
+              this.hasOutOfOfficeChange = true;
+            }}
+          ></md-checkbox>
+        </span>
+      </section>
+      <section>
+        <label class="title" for="outOfOfficeUntilInput"
+          >Until (optional, inclusive)</label
+        >
+        <span class="value">
+          <input
+            id="outOfOfficeUntilInput"
+            type="date"
+            ?disabled=${this.saving || !this.account.out_of_office}
+            .value=${this.account.out_of_office_until ?? ''}
+            @change=${(e: Event) => {
+              this.account = {
+                ...this.account!,
+                out_of_office_until:
+                  (e.target as HTMLInputElement).value || undefined,
+              };
+              this.hasOutOfOfficeChange = true;
+            }}
+          />
+          ${!this.account.out_of_office && this.account.out_of_office_until
+            ? html`<span>Expired</span>`
+            : nothing}
+        </span>
+      </section>
+      <section>
         <span class="title">
           <gr-tooltip-content
             title="This is how you appear to others"
@@ -289,6 +338,7 @@ export class GrAccountInfo extends LitElement {
       changedProperties.has('hasNameChange') ||
       changedProperties.has('hasUsernameChange') ||
       changedProperties.has('hasStatusChange') ||
+      changedProperties.has('hasOutOfOfficeChange') ||
       changedProperties.has('hasDisplayNameChange')
     ) {
       this.hasUnsavedChanges = this.computeHasUnsavedChanges();
@@ -320,6 +370,7 @@ export class GrAccountInfo extends LitElement {
         this.hasUsernameChange = false;
         this.hasDisplayNameChange = false;
         this.hasStatusChange = false;
+        this.hasOutOfOfficeChange = false;
         // Provide predefined value for username to trigger computation of
         // username mutability.
         account.username = account.username || '';
@@ -351,13 +402,17 @@ export class GrAccountInfo extends LitElement {
       .then(() => this.maybeSetUsername())
       .then(() => this.maybeSetDisplayName())
       .then(() => this.maybeSetStatus())
+      .then(() => this.maybeSetOutOfOffice())
       .then(() => {
         this.hasNameChange = false;
         this.hasUsernameChange = false;
         this.hasDisplayNameChange = false;
         this.hasStatusChange = false;
-        this.saving = false;
+        this.hasOutOfOfficeChange = false;
         fire(this, 'account-detail-update', {});
+      })
+      .finally(() => {
+        this.saving = false;
       });
   }
 
@@ -395,11 +450,21 @@ export class GrAccountInfo extends LitElement {
       : Promise.resolve();
   }
 
+  private maybeSetOutOfOffice() {
+    return this.hasOutOfOfficeChange && this.account
+      ? this.restApiService.setOutOfOffice(
+          !!this.account.out_of_office,
+          this.account.out_of_office_until
+        )
+      : Promise.resolve();
+  }
+
   private computeHasUnsavedChanges() {
     return (
       this.hasNameChange ||
       this.hasUsernameChange ||
       this.hasStatusChange ||
+      this.hasOutOfOfficeChange ||
       this.hasDisplayNameChange
     );
   }

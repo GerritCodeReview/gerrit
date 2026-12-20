@@ -82,6 +82,23 @@ suite('GrReviewerSuggestionsProvider tests', () => {
     ]);
   });
 
+  test('puts out-of-office suggestions after available accounts and groups', async () => {
+    const ooo = {
+      account: {...accounts[0], out_of_office: true},
+      count: 1,
+    };
+    getChangeSuggestedReviewersStub.resolves([
+      ooo,
+      suggestions[1],
+      suggestions[2],
+    ]);
+    assert.deepEqual(await provider.getSuggestions(''), [
+      suggestions[1],
+      suggestions[2],
+      ooo,
+    ]);
+  });
+
   test('getSuggestions short circuits when logged out', async () => {
     // logged in
     getChangeSuggestedReviewersStub.resolves([]);

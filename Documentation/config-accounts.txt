@@ -161,11 +161,17 @@ The account properties are stored in the user branch in the
   fullName = John Doe
   displayName = John
   preferredEmail = john.doe@example.com
-  status = OOO
+  status = Working remotely
+  outOfOffice = true
+  outOfOfficeUntil = 2028-12-08
   active = false
 ----
 
-For active accounts the `active` parameter can be omitted.
+For active accounts the `active` parameter can be omitted. `outOfOffice` is
+independent of the free-form `status` message. `outOfOfficeUntil` is an optional
+inclusive calendar date (`YYYY-MM-DD`); availability expires at the start of
+the next day in UTC. An expired setting remains stored but is not reported as
+currently out of office.
 
 The registration date is not contained in the `account.config` file but
 is derived from the timestamp of the first commit on the user branch.

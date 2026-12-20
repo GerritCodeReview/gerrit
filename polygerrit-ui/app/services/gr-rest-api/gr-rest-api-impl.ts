@@ -1069,6 +1069,24 @@ export class GrRestApiServiceImpl implements RestApiService, Finalizable {
     this._updateCachedAccount({status: newStatus});
   }
 
+  async setOutOfOffice(enabled: boolean, until?: string): Promise<void> {
+    const response = await this._restApiHelper.fetch({
+      fetchOptions: getFetchOptions({
+        method: HttpMethod.PUT,
+        body: {enabled, until: enabled ? until : undefined},
+      }),
+      url: '/accounts/self/out_of_office',
+      reportUrlAsIs: true,
+      reportServerError: true,
+    });
+    if (!response.ok)
+      throw new Error('Failed to set out-of-office availability');
+    this._updateCachedAccount({
+      out_of_office: enabled || undefined,
+      out_of_office_until: enabled ? until : undefined,
+    });
+  }
+
   getAccountStatus(userId: AccountId) {
     return this._restApiHelper.fetchJSON({
       url: `/accounts/${encodeURIComponent(userId)}/status`,

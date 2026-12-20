@@ -101,6 +101,7 @@ public class AccountRestApiModule extends RestApiModule {
     get(ACCOUNT_KIND, "state").to(GetState.class);
     get(ACCOUNT_KIND, "status").to(GetStatus.class);
     put(ACCOUNT_KIND, "status").to(PutStatus.class);
+    put(ACCOUNT_KIND, "out_of_office").to(PutOutOfOffice.class);
     get(ACCOUNT_KIND, "username").to(GetUsername.class);
     put(ACCOUNT_KIND, "username").to(PutUsername.class);
     get(ACCOUNT_KIND, "watched.projects").to(GetWatchedProjects.class);

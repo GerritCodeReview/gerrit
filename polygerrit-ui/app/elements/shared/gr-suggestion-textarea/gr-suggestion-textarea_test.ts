@@ -91,6 +91,23 @@ suite('gr-suggestion-textarea tests with <gr-textarea>', () => {
   });
 
   suite('mention users', () => {
+    test('shows OOO in suggestions but inserts only the email', async () => {
+      stubRestApi('queryAccounts').resolves([
+        {
+          ...createAccountWithEmail('absent@google.com'),
+          name: 'Absent',
+          out_of_office: true,
+          out_of_office_until: '2028-12-08',
+        },
+      ]);
+      assert.deepEqual(await element.computeReviewerSuggestions(), [
+        {
+          text: 'Absent <absent@google.com> (OOO: 08.12.2028)',
+          dataValue: 'absent@google.com',
+        },
+      ]);
+    });
+
     test('mentions selector is open when @ is typed & the textarea has focus', async () => {
       // Needed for Safari tests. selectionStart is not updated when text is
       // updated.

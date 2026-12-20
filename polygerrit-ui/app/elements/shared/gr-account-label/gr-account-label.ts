@@ -9,7 +9,10 @@ import '../gr-icon/gr-icon';
 import '../../plugins/gr-endpoint-decorator/gr-endpoint-decorator';
 import '../../plugins/gr-endpoint-param/gr-endpoint-param';
 import {getAppContext} from '../../../services/app-context';
-import {getDisplayName} from '../../../utils/display-name-util';
+import {
+  getDisplayName,
+  getOutOfOfficeMarker,
+} from '../../../utils/display-name-util';
 import {
   isDetailedAccount,
   isSelf,
@@ -408,7 +411,12 @@ export class GrAccountLabel extends LitElement {
 
   // Private but used in tests.
   computeName(account?: AccountInfo, firstName?: boolean, config?: ServerInfo) {
-    return getDisplayName(config, account, firstName);
+    return [
+      getDisplayName(config, account, firstName),
+      getOutOfOfficeMarker(account),
+    ]
+      .filter(Boolean)
+      .join(' ');
   }
 
   private handleRemoveAttentionClick(e: MouseEvent) {

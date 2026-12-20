@@ -39,6 +39,8 @@ import com.google.gerrit.server.permissions.RegexPermissionPolicy;
 import com.google.inject.Inject;
 import com.google.inject.Provider;
 import java.io.IOException;
+import java.time.LocalDate;
+import java.time.format.DateTimeParseException;
 import java.util.List;
 import java.util.Optional;
 import java.util.Set;
@@ -119,6 +121,18 @@ public class AccountValidator {
 
     if (!newAccount.get().isActive() && accountId.equals(self.get().getAccountId())) {
       messages.add("cannot deactivate own account");
+    }
+
+    String outOfOfficeUntil = newAccount.get().outOfOfficeUntil();
+    if (outOfOfficeUntil != null) {
+      if (!newAccount.get().outOfOffice()) {
+        messages.add("out-of-office until requires out-of-office to be enabled");
+      }
+      try {
+        LocalDate.parse(outOfOfficeUntil);
+      } catch (DateTimeParseException e) {
+        messages.add("invalid out-of-office until date: " + outOfOfficeUntil);
+      }
     }
 
     String newPreferredEmail = newAccount.get().preferredEmail();

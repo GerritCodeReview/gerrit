@@ -8,7 +8,10 @@ import '../../plugins/gr-endpoint-param/gr-endpoint-param';
 import '../../shared/gr-avatar/gr-avatar';
 import '../../shared/gr-date-formatter/gr-date-formatter';
 import {AccountDetailInfo, UserId} from '../../../types/common';
-import {getDisplayName} from '../../../utils/display-name-util';
+import {
+  getDisplayName,
+  getOutOfOfficeMarker,
+} from '../../../utils/display-name-util';
 import {getAppContext} from '../../../services/app-context';
 import {dashboardHeaderStyles} from '../../../styles/dashboard-header-styles';
 import {sharedStyles} from '../../../styles/shared-styles';
@@ -134,7 +137,12 @@ export class GrUserHeader extends LitElement {
 
   private computeHeading(accountDetails: AccountDetailInfo | undefined) {
     if (!accountDetails) return '';
-    return getDisplayName(undefined, accountDetails);
+    return [
+      getDisplayName(undefined, accountDetails),
+      getOutOfOfficeMarker(accountDetails),
+    ]
+      .filter(Boolean)
+      .join(' ');
   }
 
   private computeStatusClass(status: string) {

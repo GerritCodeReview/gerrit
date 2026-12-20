@@ -467,21 +467,21 @@
 
     ["org.apache.mina:mina-core:2.2.9:sources","ea8192924cc0fd86742be74097c53edbce68232e9b27099ced307912e53ef1ea",561950202],
 
-    ["org.apache.sshd:sshd-contrib:2.20.0","f2ff18d632df7b695c561a083d6abc7775d5772cdd012b55ad8856353d19bdf2",-2009711489,{"requests":[{"force_version":true}],"variants":["org.apache.sshd:sshd-contrib:jar:sources"]}],
+    ["org.apache.sshd:sshd-contrib:2.21.0","eb3f766451226295eabf7eda36b180c65d1b0b8ad91aebe4ee6d4c67fc4bbe3f",-1539485534,{"requests":[{"force_version":true}],"variants":["org.apache.sshd:sshd-contrib:jar:sources"]}],
 
-    ["org.apache.sshd:sshd-contrib:2.20.0:sources","87f68fa0a85a64039cf1cd5b05a993829e45916e68c188aa28c11d0919231b2b",1347541226],
+    ["org.apache.sshd:sshd-contrib:2.21.0:sources","3d5e3957e5b669125154ccead030b0e1e211e0b84d22cc9f41623d7e0c111c52",-1997252329],
 
-    ["org.apache.sshd:sshd-mina:2.20.0","78a8de5cbd1004f5110fac491ba7842706b4e5c43fc91f638a483f95965b23c7",1930199780,{"requests":[{"force_version":true}],"variants":["org.apache.sshd:sshd-mina:jar:sources"]}],
+    ["org.apache.sshd:sshd-mina:2.21.0","d0b1a768373dc09bc8f61d9e441b0b6bde0fe3ee708899ce211b0e338858673d",2126618975,{"requests":[{"force_version":true}],"variants":["org.apache.sshd:sshd-mina:jar:sources"]}],
 
-    ["org.apache.sshd:sshd-mina:2.20.0:sources","a337bcc1579c79f4a9a980e212b7080f3fbf9afca3e2808cf2251aec5178ac81",941216415],
+    ["org.apache.sshd:sshd-mina:2.21.0:sources","01d3f40223bc7e8d9e432e9de466940dd87dadc9a122dd216a382fa84edddebf",-698416610],
 
-    ["org.apache.sshd:sshd-osgi:2.20.0","87d569c6b9bdfd27008c11c7966abb42022952e77034f47ba5ab6acf17ba3f62",-1216649860,{"requests":[{"force_version":true}],"variants":["org.apache.sshd:sshd-osgi:jar:sources"]}],
+    ["org.apache.sshd:sshd-osgi:2.21.0","ea5095ffe879f6bda025f4a797a1c69a3f86008ed85d6a7ed07e7e9a908ddf79",-1056536932,{"requests":[{"force_version":true}],"variants":["org.apache.sshd:sshd-osgi:jar:sources"]}],
 
-    ["org.apache.sshd:sshd-osgi:2.20.0:sources","af7a72033fe3bbbf8bf9b763b068ac83b5668ed8b7628f168fcf83b6f397f8c0",602620745],
+    ["org.apache.sshd:sshd-osgi:2.21.0:sources","c66b323064a70175f8e674db5dc4570c70f826dec79a4db2bce69763591bfc10",-526799357],
 
-    ["org.apache.sshd:sshd-sftp:2.20.0","70ce2e0e35b1106c4371471fb93313e67e0ceab8f127bc09432e115f67a5089e",-344672455,{"requests":[{"force_version":true}],"variants":["org.apache.sshd:sshd-sftp:jar:sources"]}],
+    ["org.apache.sshd:sshd-sftp:2.21.0","7e2c5e078da0da47fe741003328d741aa04adcb72c987d83ce0e80db4e21c330",1871232509,{"requests":[{"force_version":true}],"variants":["org.apache.sshd:sshd-sftp:jar:sources"]}],
 
-    ["org.apache.sshd:sshd-sftp:2.20.0:sources","0b06a4c4425460577f356b0205a2667cd2bb4a1a25210e35772b7a0ff2cd61d0",728752480],
+    ["org.apache.sshd:sshd-sftp:2.21.0:sources","83e709064f71f7508672ed98eecdef55ed595bf2165925822823d80afe43f7b5",-639991170],
 
     ["org.asciidoctor:asciidoctorj-api:3.0.1","6b5d6dc7fc43c5620751dfb880f70822db313067dfa1005f80abd3a29686d8af",-1241572826,{"variants":["org.asciidoctor:asciidoctorj-api:jar:sources"]}],
 

@@ -543,9 +543,9 @@
 
     ["org.crac:crac:1.5.0:sources","56f6a3d9b292cecdb2bd7d13debd7d440d6d41358e215142d75aa499fbe96747",-1881355360],
 
-    ["org.eclipse.jetty.ee11:jetty-ee11-servlet:12.1.15","91715c0262fabb8ee95208a2646d5257bad8f211456f062974cad2f60a4b4d19",-274679022,{"requests":[{}],"variants":["org.eclipse.jetty.ee11:jetty-ee11-servlet:jar:sources"]}],
+    ["org.eclipse.jetty.ee11:jetty-ee11-servlet:12.1.16","bbe739a1bc63a7dcc7c1b89c49c130729231e7fe5065d2b2e011d4b3e6421d63",1218021928,{"requests":[{}],"variants":["org.eclipse.jetty.ee11:jetty-ee11-servlet:jar:sources"]}],
 
-    ["org.eclipse.jetty.ee11:jetty-ee11-servlet:12.1.15:sources","fdb50a8fa7168e9fb75b5030c4a7194089926760df68304be681fdb7483a497c",-88590008],
+    ["org.eclipse.jetty.ee11:jetty-ee11-servlet:12.1.16:sources","a37ee8f934d68f9942535facbea2ad4614cdb94058f2156bbbe01171eebbe3c1",1128519775],
 
     ["org.eclipse.jetty.ee8:jetty-ee8-nested:12.1.16","dbe241460db94177d2dd797471fdceceb119960c0d2f091775965b36de69aaeb",1495546542,{"requests":[{"force_version":true}],"variants":["org.eclipse.jetty.ee8:jetty-ee8-nested:jar:sources"]}],
 

@@ -42,7 +42,7 @@
     "com.googlecode.prolog-cafe:prolog-compiler": 626105353,
     "com.googlecode.prolog-cafe:prolog-io": -567526384,
     "com.googlecode.prolog-cafe:prolog-runtime": 1690151692,
-    "com.h2database:h2": -1123940597,
+    "com.h2database:h2": 2001051817,
     "com.ibm.icu:icu4j": -361890945,
     "com.icegreen:greenmail": -1688190659,
     "com.ryanharter.auto.value:auto-value-gson-extension": -949538944,
@@ -319,8 +319,8 @@
     "com.googlecode.prolog-cafe:prolog-io:jar:sources": 2063038283,
     "com.googlecode.prolog-cafe:prolog-runtime": -776672418,
     "com.googlecode.prolog-cafe:prolog-runtime:jar:sources": 1445213194,
-    "com.h2database:h2": -708777079,
-    "com.h2database:h2:jar:sources": 857756152,
+    "com.h2database:h2": -668362218,
+    "com.h2database:h2:jar:sources": -788798725,
     "com.headius:backport9": -514470990,
     "com.headius:backport9:jar:sources": -1060913623,
     "com.headius:invokebinder": -829629371,
@@ -962,10 +962,10 @@
     },
     "com.h2database:h2": {
       "shasums": {
-        "jar": "90b11dc413da82070ef15fc943282c1408e6ffd34fa68998335fea8603b5ff20",
-        "sources": "ff3d277f962df614283d0a754949eea1e4685ed645f603a590f19c5dbbdb83b3"
+        "jar": "f56d88d44918981255857ae400f0df7f81cc4b085dd93b0aedccd76f76b9dbc7",
+        "sources": "accd75be47b51aadadf29ac9d5fffb4a1a904e429d285749f7477decdc3d7552"
       },
-      "version": "2.5.252"
+      "version": "2.6.260"
     },
     "com.headius:backport9": {
       "shasums": {

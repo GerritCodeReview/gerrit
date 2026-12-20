@@ -383,6 +383,10 @@
 
     ["net.sourceforge.nekohtml:nekohtml:1.9.10:sources","2cf7f735408ff35d87c20f89100f0372ed4f02fbd924f8e0bf37c477f734042e",243326452],
 
+    ["ognl:ognl:3.3.5","586b0e1d534b482c60a03d9cd5fdec89b76ac89823d86292921d3b9f755cfd82",666218230,{"requests":[{}],"variants":["ognl:ognl:jar:sources"]}],
+
+    ["ognl:ognl:3.3.5:sources","a1dc8c9415eca6a5ef2ad0762f0b8948c8b469741227ee71498004ed8b484116",-1813649236],
+
     ["org.antlr:ST4:4.0.8","58caabc40c9f74b0b5993fd868e0f64a50c0759094e6a251aaafad98edfc7a3b",2002384770,{"variants":["org.antlr:ST4:jar:sources"]}],
 
     ["org.antlr:ST4:4.0.8:sources","3ef0657835d918c2c2e982f917144ad29f528ba474565b1bc8191ee5fb6cdf1b",-2008414295],
@@ -495,6 +499,10 @@
 
     ["org.assertj:assertj-core:3.27.7:sources","5ba6de05730cf76021001f8437f35db4cb5b513465d4ace8c3a6fcd68d9a19ee",1168911636],
 
+    ["org.attoparser:attoparser:2.0.10.RELEASE","8e85ebd7cd6a3e894c8745fe30779943c1d0a6214201f9a053238fc82e9893fa",23699142,{"requests":[{}],"variants":["org.attoparser:attoparser:jar:sources"]}],
+
+    ["org.attoparser:attoparser:2.0.10.RELEASE:sources","4969cf88419fc52d4938d586118d51ef1cb1b5dee170c7a94642d14b1c1382ee",-939459090],
+
     ["org.bouncycastle:bcpg-jdk18on:1.86","8a52ea45b2063f6d41b8ca94409f255a1f4604922f7451c18a7cfd3a3c5b85ab",445557240,{"requests":[{"force_version":true}],"variants":["org.bouncycastle:bcpg-jdk18on:jar:sources"]}],
 
     ["org.bouncycastle:bcpg-jdk18on:1.86:sources","02c36d0c102abbae4ce5c81449cf66338f6befcec2844fc07d685c412e20f1d6",1993303228],
@@ -543,9 +551,9 @@
 
     ["org.crac:crac:1.5.0:sources","56f6a3d9b292cecdb2bd7d13debd7d440d6d41358e215142d75aa499fbe96747",-1881355360],
 
-    ["org.eclipse.jetty.ee11:jetty-ee11-servlet:12.1.15","91715c0262fabb8ee95208a2646d5257bad8f211456f062974cad2f60a4b4d19",-274679022,{"requests":[{}],"variants":["org.eclipse.jetty.ee11:jetty-ee11-servlet:jar:sources"]}],
+    ["org.eclipse.jetty.ee11:jetty-ee11-servlet:12.1.16","bbe739a1bc63a7dcc7c1b89c49c130729231e7fe5065d2b2e011d4b3e6421d63",1218021928,{"requests":[{}],"variants":["org.eclipse.jetty.ee11:jetty-ee11-servlet:jar:sources"]}],
 
-    ["org.eclipse.jetty.ee11:jetty-ee11-servlet:12.1.15:sources","fdb50a8fa7168e9fb75b5030c4a7194089926760df68304be681fdb7483a497c",-88590008],
+    ["org.eclipse.jetty.ee11:jetty-ee11-servlet:12.1.16:sources","a37ee8f934d68f9942535facbea2ad4614cdb94058f2156bbbe01171eebbe3c1",1128519775],
 
     ["org.eclipse.jetty.ee8:jetty-ee8-nested:12.1.13","8b8f01f07ea260336a1b1be4f1fc395f1583e3c9375cce0bfd89ac05502a0661",469827135,{"requests":[{"force_version":true}],"variants":["org.eclipse.jetty.ee8:jetty-ee8-nested:jar:sources"]}],
 
@@ -602,6 +610,10 @@
     ["org.hamcrest:hamcrest:3.0","5d66b6a4a680755cb6ed7cb104fa7835ef644667586ff0737adeb977c39ecdbc",-1822087076,{"requests":[{"force_version":true}],"variants":["org.hamcrest:hamcrest:jar:sources"]}],
 
     ["org.hamcrest:hamcrest:3.0:sources","7a4050b1898f7e1aa395cf2be78fb6683f9e2766fcb8e1507926b204fa24d1bf",416847101],
+
+    ["org.javassist:javassist:3.33.0-GA","1620478adc5f4d2eccd356e59513c270f1508bed53ce75deffb3107b7b43db2c",126000991,{"requests":[{}],"variants":["org.javassist:javassist:jar:sources"]}],
+
+    ["org.javassist:javassist:3.33.0-GA:sources","0fc968dc9037a5d4f52477df5bce4c5e31aec385c7b134b45016f0c2c59cd26a",495088818],
 
     ["org.jruby.jcodings:jcodings:1.0.64","0b4d0b0c1e2f1bdf17f4c30ecf5261bf62763af6f18b0fd1e743226c994ccf96",-652300326,{"variants":["org.jruby.jcodings:jcodings:jar:sources"]}],
 
@@ -721,9 +733,17 @@
 
     ["org.slf4j:slf4j-simple:2.0.20:sources","9ef476562573cf5df5bababc1e7da701d87a525991828b3dace15e5f2deff54c",-435440330],
 
+    ["org.thymeleaf:thymeleaf:3.1.5.RELEASE","4011795f8494dd69e764b7709443dd13d3068ba8ac37624f61d7084f4429cbe2",388610590,{"requests":[{}],"variants":["org.thymeleaf:thymeleaf:jar:sources"]}],
+
+    ["org.thymeleaf:thymeleaf:3.1.5.RELEASE:sources","edea3a6715df4e3552de2f673da39db42a1a1bc70c565baae3fdf54ad33fd66e",661095014],
+
     ["org.tukaani:xz:1.13","f70ae2e4063c125d2eba65752e166445239162ba8f0cdc60230a08c1b6902e2c",2008120837,{"requests":[{"force_version":true}],"variants":["org.tukaani:xz:jar:sources"]}],
 
     ["org.tukaani:xz:1.13:sources","55faf668f5692b0c9e6fb41906040046d4b6adad91a41c0cbeb579e2690d25b0",806820481],
+
+    ["org.unbescape:unbescape:1.1.6.RELEASE","597cf87d5b1a4f385b9d1cec974b7b483abb3ee85fc5b3f8b62af8e4bec95c2c",-1222370939,{"requests":[{}],"variants":["org.unbescape:unbescape:jar:sources"]}],
+
+    ["org.unbescape:unbescape:1.1.6.RELEASE:sources","da8928dca71c08097688c6c8ec8c4543ca6e5e78d07a43b8bca62a0fc1253a81",936511883],
 
     ["xerces:xercesImpl:2.12.2","6fc991829af1708d15aea50c66f0beadcd2cfeb6968e0b2f55c1b0909883fe16",-2021157571,{"requests":[{"force_version":true}],"variants":["xerces:xercesImpl:jar:sources"]}],
 
@@ -944,6 +964,9 @@
     ],
     "net.sourceforge.nekohtml:nekohtml": [
       "xerces:xercesImpl"
+    ],
+    "ognl:ognl": [
+      "org.javassist:javassist"
     ],
     "org.antlr:ST4": [
       "org.antlr:antlr-runtime"
@@ -1191,6 +1214,12 @@
     ],
     "org.slf4j:slf4j-simple": [
       "org.slf4j:slf4j-api"
+    ],
+    "org.thymeleaf:thymeleaf": [
+      "ognl:ognl",
+      "org.attoparser:attoparser",
+      "org.slf4j:slf4j-api",
+      "org.unbescape:unbescape"
     ]
   },
   "repositories": {
@@ -1386,6 +1415,8 @@
       "net.sf.jopt-simple:jopt-simple:jar:sources",
       "net.sourceforge.nekohtml:nekohtml",
       "net.sourceforge.nekohtml:nekohtml:jar:sources",
+      "ognl:ognl",
+      "ognl:ognl:jar:sources",
       "org.antlr:ST4",
       "org.antlr:ST4:jar:sources",
       "org.antlr:antlr",
@@ -1442,6 +1473,8 @@
       "org.asciidoctor:asciidoctorj:jar:sources",
       "org.assertj:assertj-core",
       "org.assertj:assertj-core:jar:sources",
+      "org.attoparser:attoparser",
+      "org.attoparser:attoparser:jar:sources",
       "org.bouncycastle:bcpg-jdk18on",
       "org.bouncycastle:bcpg-jdk18on:jar:sources",
       "org.bouncycastle:bcpkix-jdk18on",
@@ -1496,6 +1529,8 @@
       "org.hamcrest:hamcrest-core",
       "org.hamcrest:hamcrest-core:jar:sources",
       "org.hamcrest:hamcrest:jar:sources",
+      "org.javassist:javassist",
+      "org.javassist:javassist:jar:sources",
       "org.jruby.jcodings:jcodings",
       "org.jruby.jcodings:jcodings:jar:sources",
       "org.jruby.joni:joni",
@@ -1555,8 +1590,12 @@
       "org.slf4j:slf4j-reload4j:jar:sources",
       "org.slf4j:slf4j-simple",
       "org.slf4j:slf4j-simple:jar:sources",
+      "org.thymeleaf:thymeleaf",
+      "org.thymeleaf:thymeleaf:jar:sources",
       "org.tukaani:xz",
       "org.tukaani:xz:jar:sources",
+      "org.unbescape:unbescape",
+      "org.unbescape:unbescape:jar:sources",
       "xerces:xercesImpl",
       "xerces:xercesImpl:jar:sources"
     ],
@@ -1752,6 +1791,8 @@
       "net.sf.jopt-simple:jopt-simple:jar:sources",
       "net.sourceforge.nekohtml:nekohtml",
       "net.sourceforge.nekohtml:nekohtml:jar:sources",
+      "ognl:ognl",
+      "ognl:ognl:jar:sources",
       "org.antlr:ST4",
       "org.antlr:ST4:jar:sources",
       "org.antlr:antlr",
@@ -1808,6 +1849,8 @@
       "org.asciidoctor:asciidoctorj:jar:sources",
       "org.assertj:assertj-core",
       "org.assertj:assertj-core:jar:sources",
+      "org.attoparser:attoparser",
+      "org.attoparser:attoparser:jar:sources",
       "org.bouncycastle:bcpg-jdk18on",
       "org.bouncycastle:bcpg-jdk18on:jar:sources",
       "org.bouncycastle:bcpkix-jdk18on",
@@ -1862,6 +1905,8 @@
       "org.hamcrest:hamcrest-core",
       "org.hamcrest:hamcrest-core:jar:sources",
       "org.hamcrest:hamcrest:jar:sources",
+      "org.javassist:javassist",
+      "org.javassist:javassist:jar:sources",
       "org.jruby.jcodings:jcodings",
       "org.jruby.jcodings:jcodings:jar:sources",
       "org.jruby.joni:joni",
@@ -1921,8 +1966,12 @@
       "org.slf4j:slf4j-reload4j:jar:sources",
       "org.slf4j:slf4j-simple",
       "org.slf4j:slf4j-simple:jar:sources",
+      "org.thymeleaf:thymeleaf",
+      "org.thymeleaf:thymeleaf:jar:sources",
       "org.tukaani:xz",
       "org.tukaani:xz:jar:sources",
+      "org.unbescape:unbescape",
+      "org.unbescape:unbescape:jar:sources",
       "xerces:xercesImpl",
       "xerces:xercesImpl:jar:sources"
     ]

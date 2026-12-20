@@ -165,8 +165,9 @@ maven.install(
     fail_on_missing_checksum = True,
     fetch_sources = True,
     known_contributing_modules = [
-        "jgit",
         "gerrit",
+        "gitiles",
+        "jgit",
     ],
     lock_file = "//:external_deps.lock.json",
     repositories = [

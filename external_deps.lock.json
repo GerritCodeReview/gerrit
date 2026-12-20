@@ -150,7 +150,7 @@
     "org.apache.lucene:lucene-queries": 1341801569,
     "org.apache.lucene:lucene-queryparser": -536798880,
     "org.apache.lucene:lucene-sandbox": 1803509280,
-    "org.apache.mina:mina-core": 91220592,
+    "org.apache.mina:mina-core": 1750727724,
     "org.apache.sshd:sshd-common": 1844247612,
     "org.apache.sshd:sshd-contrib": -2024827738,
     "org.apache.sshd:sshd-core": 602454664,
@@ -441,11 +441,11 @@
     "org.apache.lucene:lucene-misc:jar:sources": 619654209,
     "org.apache.lucene:lucene-queryparser": -1551455963,
     "org.apache.lucene:lucene-queryparser:jar:sources": -1536444117,
-    "org.apache.mina:mina-core": -354250191,
-    "org.apache.mina:mina-core:jar:sources": 71382131,
+    "org.apache.mina:mina-core": 328102761,
+    "org.apache.mina:mina-core:jar:sources": 623276348,
     "org.apache.sshd:sshd-contrib": -1189797835,
     "org.apache.sshd:sshd-contrib:jar:sources": -1391050894,
-    "org.apache.sshd:sshd-mina": 535752221,
+    "org.apache.sshd:sshd-mina": -1116071516,
     "org.apache.sshd:sshd-mina:jar:sources": -1723322369,
     "org.apache.sshd:sshd-osgi": -649265105,
     "org.apache.sshd:sshd-osgi:jar:sources": 628815277,
@@ -1394,10 +1394,10 @@
     },
     "org.apache.mina:mina-core": {
       "shasums": {
-        "jar": "09b4b5e416834e5281dd0dfccac1a10413d6f42c89f133b1c43641e34f33e840",
-        "sources": "ea8192924cc0fd86742be74097c53edbce68232e9b27099ced307912e53ef1ea"
+        "jar": "db51dd8fedb86c0c3f181de036fe8ff876b3b6c98a30d169af7ee612b86fbf67",
+        "sources": "ef13fd06f1b37314f5625866ca7ec7508498f8779019cb8c5936853292ba69bc"
       },
-      "version": "2.2.9"
+      "version": "2.2.10"
     },
     "org.apache.sshd:sshd-contrib": {
       "shasums": {

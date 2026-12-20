@@ -547,53 +547,53 @@
 
     ["org.eclipse.jetty.ee11:jetty-ee11-servlet:12.1.15:sources","fdb50a8fa7168e9fb75b5030c4a7194089926760df68304be681fdb7483a497c",-88590008],
 
-    ["org.eclipse.jetty.ee8:jetty-ee8-nested:12.1.13","8b8f01f07ea260336a1b1be4f1fc395f1583e3c9375cce0bfd89ac05502a0661",469827135,{"requests":[{"force_version":true}],"variants":["org.eclipse.jetty.ee8:jetty-ee8-nested:jar:sources"]}],
+    ["org.eclipse.jetty.ee8:jetty-ee8-nested:12.1.16","dbe241460db94177d2dd797471fdceceb119960c0d2f091775965b36de69aaeb",1495546542,{"requests":[{"force_version":true}],"variants":["org.eclipse.jetty.ee8:jetty-ee8-nested:jar:sources"]}],
 
-    ["org.eclipse.jetty.ee8:jetty-ee8-nested:12.1.13:sources","be7afb2425c5f68799f0f61a55ba1e47cba2303b77c8ec5d7e3b83f306dbe30a",-1035712219],
+    ["org.eclipse.jetty.ee8:jetty-ee8-nested:12.1.16:sources","5675f6b91e09a6d563750f0bf9fc6bf105e407ecfa8e9662b59b052ed0286cc8",-1558355678],
 
-    ["org.eclipse.jetty.ee8:jetty-ee8-security:12.1.13","9edec53a81ca35aa5e5e56ff1f6b6c11a0869aff6877ca1948b876f5901ac061",1867885099,{"requests":[{"force_version":true}],"variants":["org.eclipse.jetty.ee8:jetty-ee8-security:jar:sources"]}],
+    ["org.eclipse.jetty.ee8:jetty-ee8-security:12.1.16","af497fe307a594b3a7e11fbb214e062f2d650d0444e01c723dd95b1ce48c8876",-1633468919,{"requests":[{"force_version":true}],"variants":["org.eclipse.jetty.ee8:jetty-ee8-security:jar:sources"]}],
 
-    ["org.eclipse.jetty.ee8:jetty-ee8-security:12.1.13:sources","33156aeab4a1c000e7db53efbf458e7042a3dcbe34793733e77c6111ecfc2095",766641634],
+    ["org.eclipse.jetty.ee8:jetty-ee8-security:12.1.16:sources","8abea31b7926bd4e50e63112d3e138d4b1c8fbbab84f7b43e3aa50e7c3560d43",646385207],
 
-    ["org.eclipse.jetty.ee8:jetty-ee8-servlet:12.1.13","084695e621ad2204744e13f66a7dfc3187a38ada535a3ddf1f609dbf3cb214a0",-1289290129,{"requests":[{"force_version":true}],"variants":["org.eclipse.jetty.ee8:jetty-ee8-servlet:jar:sources"]}],
+    ["org.eclipse.jetty.ee8:jetty-ee8-servlet:12.1.16","4b3cd774bf115a8b2f98c459f78837bb2e22d964d6576d923d618a21b44a4789",-1707540887,{"requests":[{"force_version":true}],"variants":["org.eclipse.jetty.ee8:jetty-ee8-servlet:jar:sources"]}],
 
-    ["org.eclipse.jetty.ee8:jetty-ee8-servlet:12.1.13:sources","243fcf11815cdc64ac948a92bc73b888e90cd6c57e6a8893fd7468a85a7c0012",243367031],
+    ["org.eclipse.jetty.ee8:jetty-ee8-servlet:12.1.16:sources","c0d37ff006384bf5673c289d8fea13933b2acfdb6e7fc9fca1900b66d9050e50",-2048885293],
 
     ["org.eclipse.jetty.toolchain:jetty-servlet-api:4.0.9","89916c0360ad8be8b0b6bab41d9f0d5d03b742abb5e13aeeac06817c14fdf037",-1412810103,{"variants":["org.eclipse.jetty.toolchain:jetty-servlet-api:jar:sources"]}],
 
     ["org.eclipse.jetty.toolchain:jetty-servlet-api:4.0.9:sources","f6a7790d55a14a7c1d542d8b0246939ac720fe99e92fae3108c067c4266180fc",-1677781595],
 
-    ["org.eclipse.jetty:jetty-http:12.1.13","3bb84bfdd0992453986a8f7422dbf55cf779a0a780ff8a68041bb6119fb997fd",182796481,{"requests":[{"force_version":true}],"variants":["org.eclipse.jetty:jetty-http:jar:sources"]}],
+    ["org.eclipse.jetty:jetty-http:12.1.16","cf30fbee766db7c495bfdb6e3057a46be9704a3add47165ecb3eeb4a6b468613",-1795668176,{"requests":[{"force_version":true}],"variants":["org.eclipse.jetty:jetty-http:jar:sources"]}],
 
-    ["org.eclipse.jetty:jetty-http:12.1.13:sources","807b19cad128148101f54ae88d1b90041b9aafa0c6ee807829cc7e34f6aa9e4c",-1837015932],
+    ["org.eclipse.jetty:jetty-http:12.1.16:sources","34b27aa1d12733210c3aef9f42bb999c25bb7a11c52cf1ed25c602ccdbd6f450",313958341],
 
-    ["org.eclipse.jetty:jetty-io:12.1.13","946338a5db4e906ba0698dcdae350394736062cf915b5f16ebf787bcee7fffae",-73426477,{"requests":[{"force_version":true}],"variants":["org.eclipse.jetty:jetty-io:jar:sources"]}],
+    ["org.eclipse.jetty:jetty-io:12.1.16","ade89a3ef354f37e04db012b22aaf611ee9abc8b7fa419c69e9913fd9d42e3c9",1431989834,{"requests":[{"force_version":true}],"variants":["org.eclipse.jetty:jetty-io:jar:sources"]}],
 
-    ["org.eclipse.jetty:jetty-io:12.1.13:sources","f0b9394088799d1fcdee0a04b05a7c196e08708cf35d7fd4d90a0f8e9d1bd57d",793242478],
+    ["org.eclipse.jetty:jetty-io:12.1.16:sources","efdad12238841badf3e2038f473c08a0e75e929a0070e5b1c7bf9acab17dfbd6",-1675362975],
 
-    ["org.eclipse.jetty:jetty-jmx:12.1.13","67d3b531f95ad1bbda3593daea199ad27bedf7060c42b76c5c19094ead8b0492",-2041367893,{"requests":[{"force_version":true}],"variants":["org.eclipse.jetty:jetty-jmx:jar:sources"]}],
+    ["org.eclipse.jetty:jetty-jmx:12.1.16","850fcbd94fb3bec5c1601524b8e07fed67efb10d87d40c8f4f06d7f08f35ab16",-715318759,{"requests":[{"force_version":true}],"variants":["org.eclipse.jetty:jetty-jmx:jar:sources"]}],
 
-    ["org.eclipse.jetty:jetty-jmx:12.1.13:sources","f0a3738b89ca8787f9d6f3f5faaef190823cc9933bab404a167d22182b55988a",-1854440920],
+    ["org.eclipse.jetty:jetty-jmx:12.1.16:sources","6468d79d1e1e2b040aff85f956dd4baad986de1ce20ca6a96802adb1bc79fedc",618541172],
 
-    ["org.eclipse.jetty:jetty-security:12.1.13","64b15214158097af40db345a31bb71cfe0d4a6c7c19cb59cd4c0a97245999ee8",-596664858,{"requests":[{"force_version":true}],"variants":["org.eclipse.jetty:jetty-security:jar:sources"]}],
+    ["org.eclipse.jetty:jetty-security:12.1.16","1c89d991fe33960cba5428d01402a901ee9e6780e0044bdead3d9ab14a1d08ec",1612690319,{"requests":[{"force_version":true}],"variants":["org.eclipse.jetty:jetty-security:jar:sources"]}],
 
-    ["org.eclipse.jetty:jetty-security:12.1.13:sources","e2ef68a998189c9ae8834ed5d7e6afbb2dc7354973db34f5e75c550ce8e017f8",1860981163],
+    ["org.eclipse.jetty:jetty-security:12.1.16:sources","b10cca29106182e15190e8bfe3baf3be111f8b59e0a96e79be2d0d7c594562fb",-486668058],
 
-    ["org.eclipse.jetty:jetty-server:12.1.13","978265f1ac637c504b537f5d56e07d4a47e7c4bb0752d9dd66b79f5be754abfa",-137500447,{"requests":[{"force_version":true}],"variants":["org.eclipse.jetty:jetty-server:jar:sources"]}],
+    ["org.eclipse.jetty:jetty-server:12.1.16","3cd4768b25c1e7d764585e485ea1a5e6bfcb3140bb8751a6cf11bec4bdd6ccd9",-33413903,{"requests":[{"force_version":true}],"variants":["org.eclipse.jetty:jetty-server:jar:sources"]}],
 
-    ["org.eclipse.jetty:jetty-server:12.1.13:sources","e741f6346001ccfdc29e379d93c03b5f6a7c7339459631b90295b9bd5611f5a3",-1241992802],
+    ["org.eclipse.jetty:jetty-server:12.1.16:sources","af5da3b180fb961397182d1ee1517bda9eb119d9ea76ed63e5360c617faf983d",1960743043],
 
-    ["org.eclipse.jetty:jetty-session:12.1.13","30ebd5d63895f97aad0d626a567b40552d4c2bd9978adedc46e7a23b4652f595",2015661869,{"requests":[{"force_version":true}],"variants":["org.eclipse.jetty:jetty-session:jar:sources"]}],
+    ["org.eclipse.jetty:jetty-session:12.1.16","49d4a73dd09b473221c1284d6126b2da8fb5b18fda0313e00fbf432f52917d64",1806561944,{"requests":[{"force_version":true}],"variants":["org.eclipse.jetty:jetty-session:jar:sources"]}],
 
-    ["org.eclipse.jetty:jetty-session:12.1.13:sources","016c850dd2abd265e55e0133bd80abb60441b736ee00693acc8b3c7b7f5ca7b7",581340068],
+    ["org.eclipse.jetty:jetty-session:12.1.16:sources","9ead1dbe5d0f6919c270a66d5c683a1e15b81ce79c8e6aa1624b4a51228f08ed",-107369335],
 
-    ["org.eclipse.jetty:jetty-util-ajax:12.1.13","fc0c7c1f6986461305a8a8c80733a4a4859c90f857fcaaf58f3ed3bae84e8a86",-1363822302,{"requests":[{"force_version":true}],"variants":["org.eclipse.jetty:jetty-util-ajax:jar:sources"]}],
+    ["org.eclipse.jetty:jetty-util-ajax:12.1.16","af14d8d82bcd7a570361bf84580040b831dce090851823328b07c1f0bfe9af24",-652473400,{"requests":[{"force_version":true}],"variants":["org.eclipse.jetty:jetty-util-ajax:jar:sources"]}],
 
-    ["org.eclipse.jetty:jetty-util-ajax:12.1.13:sources","81a913fd5d5e8656b98984a7422e5ab02e62de525e187646b09f97bb7206f671",1704345146],
+    ["org.eclipse.jetty:jetty-util-ajax:12.1.16:sources","0ad82817dc9dea38a81eac2739f4da4ecd0c66ce42efe05a3818f6351a4a45c5",-1654251692],
 
-    ["org.eclipse.jetty:jetty-util:12.1.13","3e408e60fe71a337979004fc4e47bfd3c08a931cf33b46b6a5dc4dbdd088c2fd",1698633791,{"requests":[{"force_version":true}],"variants":["org.eclipse.jetty:jetty-util:jar:sources"]}],
+    ["org.eclipse.jetty:jetty-util:12.1.16","6c9e18106ab47835af6c5ae51c10b8a2029b75abfe8e1d992508d8639b140fe7",1469368583,{"requests":[{"force_version":true}],"variants":["org.eclipse.jetty:jetty-util:jar:sources"]}],
 
-    ["org.eclipse.jetty:jetty-util:12.1.13:sources","22effda30ab02e609e054fc79d829c238ec3be07396a2cc206f116d4dc5c27ed",115320963],
+    ["org.eclipse.jetty:jetty-util:12.1.16:sources","f6ae3c2415445b9a478e540ebdcb1fb7e5ae80352556281c23c19f723a748197",-1169921314],
 
     ["org.hamcrest:hamcrest-core:1.3","66fdef91e9739348df7a096aa384a5685f4e875584cce89386a7a47251c4d8e9",2081834841,{"variants":["org.hamcrest:hamcrest-core:jar:sources"]}],
 

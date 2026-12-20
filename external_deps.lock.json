@@ -463,9 +463,9 @@
 
     ["org.apache.lucene:lucene-queryparser:10.5.1:sources","464ba30008b9ad56c4acda3b17823bdd8a8a2b94e99a0a6d77aebef570e4023e",838259334],
 
-    ["org.apache.mina:mina-core:2.2.9","09b4b5e416834e5281dd0dfccac1a10413d6f42c89f133b1c43641e34f33e840",14926144,{"requests":[{"force_version":true}],"variants":["org.apache.mina:mina-core:jar:sources"]}],
+    ["org.apache.mina:mina-core:2.2.10","db51dd8fedb86c0c3f181de036fe8ff876b3b6c98a30d169af7ee612b86fbf67",1860006644,{"requests":[{"force_version":true}],"variants":["org.apache.mina:mina-core:jar:sources"]}],
 
-    ["org.apache.mina:mina-core:2.2.9:sources","ea8192924cc0fd86742be74097c53edbce68232e9b27099ced307912e53ef1ea",561950202],
+    ["org.apache.mina:mina-core:2.2.10:sources","ef13fd06f1b37314f5625866ca7ec7508498f8779019cb8c5936853292ba69bc",1677319255],
 
     ["org.apache.sshd:sshd-contrib:2.21.0","eb3f766451226295eabf7eda36b180c65d1b0b8ad91aebe4ee6d4c67fc4bbe3f",-1539485534,{"requests":[{"force_version":true}],"variants":["org.apache.sshd:sshd-contrib:jar:sources"]}],
 

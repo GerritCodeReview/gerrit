@@ -24,6 +24,30 @@
       "serverId": "173816e5-2b9a-37c3-8a2e-48639d4f1153"
     },
     {
+      "unresolved": false,
+      "key": {
+        "uuid": "98028faa_a37447cf",
+        "filename": "polygerrit-ui/app/elements/documentation/gr-documentation-search/gr-documentation-search.ts",
+        "patchSetId": 18
+      },
+      "lineNbr": 68,
+      "author": {
+        "id": 1029953
+      },
+      "writtenOn": "2026-12-21T14:03:36Z",
+      "side": 1,
+      "message": "Thanks, done.",
+      "parentUuid": "8078c434_1fb410f8",
+      "range": {
+        "startLine": 68,
+        "startChar": 5,
+        "endLine": 68,
+        "endChar": 10
+      },
+      "revId": "19dc7dda925449b0eb7ec435b15009b43f2ae8d9",
+      "serverId": "173816e5-2b9a-37c3-8a2e-48639d4f1153"
+    },
+    {
       "unresolved": true,
       "key": {
         "uuid": "c28a3a9f_45ed6275",
@@ -44,6 +68,30 @@
         "endChar": 9999
       },
       "isAi": true,
+      "revId": "19dc7dda925449b0eb7ec435b15009b43f2ae8d9",
+      "serverId": "173816e5-2b9a-37c3-8a2e-48639d4f1153"
+    },
+    {
+      "unresolved": false,
+      "key": {
+        "uuid": "d8d15792_4dc562ae",
+        "filename": "polygerrit-ui/app/elements/documentation/gr-documentation-search/gr-documentation-search.ts",
+        "patchSetId": 18
+      },
+      "lineNbr": 83,
+      "author": {
+        "id": 1029953
+      },
+      "writtenOn": "2026-12-21T14:03:36Z",
+      "side": 1,
+      "message": "Thanks, done.",
+      "parentUuid": "c28a3a9f_45ed6275",
+      "range": {
+        "startLine": 73,
+        "startChar": 0,
+        "endLine": 83,
+        "endChar": 9999
+      },
       "revId": "19dc7dda925449b0eb7ec435b15009b43f2ae8d9",
       "serverId": "173816e5-2b9a-37c3-8a2e-48639d4f1153"
     },
@@ -72,6 +120,30 @@
       "serverId": "173816e5-2b9a-37c3-8a2e-48639d4f1153"
     },
     {
+      "unresolved": false,
+      "key": {
+        "uuid": "59a91c9b_1fddc639",
+        "filename": "polygerrit-ui/app/elements/documentation/gr-documentation-search/gr-documentation-search.ts",
+        "patchSetId": 18
+      },
+      "lineNbr": 258,
+      "author": {
+        "id": 1029953
+      },
+      "writtenOn": "2026-12-21T14:03:36Z",
+      "side": 1,
+      "message": "Thanks, done.",
+      "parentUuid": "667eddf5_17c024b8",
+      "range": {
+        "startLine": 254,
+        "startChar": 0,
+        "endLine": 258,
+        "endChar": 9999
+      },
+      "revId": "19dc7dda925449b0eb7ec435b15009b43f2ae8d9",
+      "serverId": "173816e5-2b9a-37c3-8a2e-48639d4f1153"
+    },
+    {
       "unresolved": true,
       "key": {
         "uuid": "74cf756f_eeec757a",
@@ -92,6 +164,30 @@
         "endChar": 9999
       },
       "isAi": true,
+      "revId": "19dc7dda925449b0eb7ec435b15009b43f2ae8d9",
+      "serverId": "173816e5-2b9a-37c3-8a2e-48639d4f1153"
+    },
+    {
+      "unresolved": false,
+      "key": {
+        "uuid": "b3e8ee17_4c0ca78d",
+        "filename": "polygerrit-ui/app/elements/documentation/gr-documentation-search/gr-documentation-search.ts",
+        "patchSetId": 18
+      },
+      "lineNbr": 312,
+      "author": {
+        "id": 1029953
+      },
+      "writtenOn": "2026-12-21T14:03:36Z",
+      "side": 1,
+      "message": "Thanks, done.",
+      "parentUuid": "74cf756f_eeec757a",
+      "range": {
+        "startLine": 308,
+        "startChar": 0,
+        "endLine": 312,
+        "endChar": 9999
+      },
       "revId": "19dc7dda925449b0eb7ec435b15009b43f2ae8d9",
       "serverId": "173816e5-2b9a-37c3-8a2e-48639d4f1153"
     },
@@ -120,6 +216,30 @@
       "serverId": "173816e5-2b9a-37c3-8a2e-48639d4f1153"
     },
     {
+      "unresolved": false,
+      "key": {
+        "uuid": "82e74ec4_88b6c82c",
+        "filename": "polygerrit-ui/app/elements/documentation/gr-documentation-search/gr-documentation-search.ts",
+        "patchSetId": 18
+      },
+      "lineNbr": 345,
+      "author": {
+        "id": 1029953
+      },
+      "writtenOn": "2026-12-21T14:03:36Z",
+      "side": 1,
+      "message": "Thanks, done.",
+      "parentUuid": "f6c04a2f_f3f3f187",
+      "range": {
+        "startLine": 340,
+        "startChar": 0,
+        "endLine": 345,
+        "endChar": 9999
+      },
+      "revId": "19dc7dda925449b0eb7ec435b15009b43f2ae8d9",
+      "serverId": "173816e5-2b9a-37c3-8a2e-48639d4f1153"
+    },
+    {
       "unresolved": true,
       "key": {
         "uuid": "92967475_e608e693",
@@ -133,6 +253,30 @@
       "writtenOn": "2026-12-18T20:10:40Z",
       "side": 1,
       "message": "can this retain a path that shows the old view and gates showing the new one behind a flag?",
+      "range": {
+        "startLine": 356,
+        "startChar": 7,
+        "endLine": 356,
+        "endChar": 19
+      },
+      "revId": "19dc7dda925449b0eb7ec435b15009b43f2ae8d9",
+      "serverId": "173816e5-2b9a-37c3-8a2e-48639d4f1153"
+    },
+    {
+      "unresolved": false,
+      "key": {
+        "uuid": "dd2cfb47_1f5bbe90",
+        "filename": "polygerrit-ui/app/elements/documentation/gr-documentation-search/gr-documentation-search.ts",
+        "patchSetId": 18
+      },
+      "lineNbr": 356,
+      "author": {
+        "id": 1029953
+      },
+      "writtenOn": "2026-12-21T14:03:36Z",
+      "side": 1,
+      "message": "Thanks, done.",
+      "parentUuid": "92967475_e608e693",
       "range": {
         "startLine": 356,
         "startChar": 7,
@@ -167,6 +311,30 @@
       "serverId": "173816e5-2b9a-37c3-8a2e-48639d4f1153"
     },
     {
+      "unresolved": false,
+      "key": {
+        "uuid": "65f6c37c_14218142",
+        "filename": "polygerrit-ui/app/elements/documentation/gr-documentation-search/gr-documentation-search.ts",
+        "patchSetId": 18
+      },
+      "lineNbr": 387,
+      "author": {
+        "id": 1029953
+      },
+      "writtenOn": "2026-12-21T14:03:36Z",
+      "side": 1,
+      "message": "Thanks, done.",
+      "parentUuid": "88cf403f_5bab11b2",
+      "range": {
+        "startLine": 376,
+        "startChar": 0,
+        "endLine": 387,
+        "endChar": 9999
+      },
+      "revId": "19dc7dda925449b0eb7ec435b15009b43f2ae8d9",
+      "serverId": "173816e5-2b9a-37c3-8a2e-48639d4f1153"
+    },
+    {
       "unresolved": true,
       "key": {
         "uuid": "34392e83_fced6f16",
@@ -191,6 +359,30 @@
       "serverId": "173816e5-2b9a-37c3-8a2e-48639d4f1153"
     },
     {
+      "unresolved": false,
+      "key": {
+        "uuid": "0574abb0_10dae206",
+        "filename": "polygerrit-ui/app/elements/documentation/gr-documentation-search/gr-documentation-search.ts",
+        "patchSetId": 18
+      },
+      "lineNbr": 396,
+      "author": {
+        "id": 1029953
+      },
+      "writtenOn": "2026-12-21T14:03:36Z",
+      "side": 1,
+      "message": "Thanks, done.",
+      "parentUuid": "34392e83_fced6f16",
+      "range": {
+        "startLine": 392,
+        "startChar": 0,
+        "endLine": 396,
+        "endChar": 9999
+      },
+      "revId": "19dc7dda925449b0eb7ec435b15009b43f2ae8d9",
+      "serverId": "173816e5-2b9a-37c3-8a2e-48639d4f1153"
+    },
+    {
       "unresolved": true,
       "key": {
         "uuid": "1b2f118b_2d8a19dc",
@@ -211,6 +403,30 @@
         "endChar": 9999
       },
       "isAi": true,
+      "revId": "19dc7dda925449b0eb7ec435b15009b43f2ae8d9",
+      "serverId": "173816e5-2b9a-37c3-8a2e-48639d4f1153"
+    },
+    {
+      "unresolved": false,
+      "key": {
+        "uuid": "a054d2ad_bc9febc8",
+        "filename": "polygerrit-ui/app/elements/documentation/gr-documentation-search/gr-documentation-search.ts",
+        "patchSetId": 18
+      },
+      "lineNbr": 415,
+      "author": {
+        "id": 1029953
+      },
+      "writtenOn": "2026-12-21T14:03:36Z",
+      "side": 1,
+      "message": "Thanks, done.",
+      "parentUuid": "1b2f118b_2d8a19dc",
+      "range": {
+        "startLine": 408,
+        "startChar": 0,
+        "endLine": 415,
+        "endChar": 9999
+      },
       "revId": "19dc7dda925449b0eb7ec435b15009b43f2ae8d9",
       "serverId": "173816e5-2b9a-37c3-8a2e-48639d4f1153"
     },
@@ -241,6 +457,30 @@
     {
       "unresolved": false,
       "key": {
+        "uuid": "56a4ca1e_bfd0267a",
+        "filename": "polygerrit-ui/app/elements/documentation/gr-documentation-search/gr-documentation-search.ts",
+        "patchSetId": 18
+      },
+      "lineNbr": 522,
+      "author": {
+        "id": 1029953
+      },
+      "writtenOn": "2026-12-21T14:03:36Z",
+      "side": 1,
+      "message": "Thanks, done.",
+      "parentUuid": "f5a0ff42_0a06dcd6",
+      "range": {
+        "startLine": 519,
+        "startChar": 0,
+        "endLine": 522,
+        "endChar": 9999
+      },
+      "revId": "19dc7dda925449b0eb7ec435b15009b43f2ae8d9",
+      "serverId": "173816e5-2b9a-37c3-8a2e-48639d4f1153"
+    },
+    {
+      "unresolved": false,
+      "key": {
         "uuid": "22473487_e62ae4c6",
         "filename": "polygerrit-ui/app/elements/documentation/gr-documentation-search/gr-documentation-search_test.ts",
         "patchSetId": 18
@@ -259,6 +499,30 @@
         "endChar": 9999
       },
       "isAi": true,
+      "revId": "19dc7dda925449b0eb7ec435b15009b43f2ae8d9",
+      "serverId": "173816e5-2b9a-37c3-8a2e-48639d4f1153"
+    },
+    {
+      "unresolved": false,
+      "key": {
+        "uuid": "c771028b_2be62c20",
+        "filename": "polygerrit-ui/app/elements/documentation/gr-documentation-search/gr-documentation-search_test.ts",
+        "patchSetId": 18
+      },
+      "lineNbr": 160,
+      "author": {
+        "id": 1029953
+      },
+      "writtenOn": "2026-12-21T14:03:36Z",
+      "side": 1,
+      "message": "Thanks, done.",
+      "parentUuid": "22473487_e62ae4c6",
+      "range": {
+        "startLine": 155,
+        "startChar": 0,
+        "endLine": 160,
+        "endChar": 9999
+      },
       "revId": "19dc7dda925449b0eb7ec435b15009b43f2ae8d9",
       "serverId": "173816e5-2b9a-37c3-8a2e-48639d4f1153"
     },
@@ -283,6 +547,30 @@
         "endChar": 9999
       },
       "isAi": true,
+      "revId": "19dc7dda925449b0eb7ec435b15009b43f2ae8d9",
+      "serverId": "173816e5-2b9a-37c3-8a2e-48639d4f1153"
+    },
+    {
+      "unresolved": false,
+      "key": {
+        "uuid": "da931aaa_22046d03",
+        "filename": "polygerrit-ui/app/elements/documentation/gr-documentation-search/gr-documentation-search_test.ts",
+        "patchSetId": 18
+      },
+      "lineNbr": 504,
+      "author": {
+        "id": 1029953
+      },
+      "writtenOn": "2026-12-21T14:03:36Z",
+      "side": 1,
+      "message": "Thanks, done.",
+      "parentUuid": "afa84278_aa56b6a7",
+      "range": {
+        "startLine": 426,
+        "startChar": 0,
+        "endLine": 504,
+        "endChar": 9999
+      },
       "revId": "19dc7dda925449b0eb7ec435b15009b43f2ae8d9",
       "serverId": "173816e5-2b9a-37c3-8a2e-48639d4f1153"
     }

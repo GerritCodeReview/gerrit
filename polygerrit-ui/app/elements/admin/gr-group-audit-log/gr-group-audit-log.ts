@@ -3,10 +3,7 @@
  * Copyright 2017 Google LLC
  * SPDX-License-Identifier: Apache-2.0
  */
-import {
-  groupAuditLogLegacyStyles,
-  groupAuditLogStyles,
-} from './gr-group-audit-log-styles';
+import {groupAuditLogStyles} from './gr-group-audit-log-styles';
 import {ViewportLayoutController} from '../../lit/viewport-layout-controller';
 import '../../shared/gr-account-label/gr-account-label';
 import '../../shared/gr-date-formatter/gr-date-formatter';
@@ -32,11 +29,8 @@ import {getAccountDisplayName} from '../../../utils/display-name-util';
 import {resolve} from '../../../models/dependency';
 import {configModelToken} from '../../../models/config/config-model';
 import {subscribe} from '../../lit/subscription-controller';
-import {tableStyles} from '../../../styles/gr-table-styles';
-import {KnownExperimentId} from '../../../services/flags/flags';
 
 const ITEMS_PER_PAGE = 30;
-
 const DATE_FORMATTERS = (
   [
     {year: 'numeric', month: 'short', day: 'numeric'},
@@ -49,10 +43,12 @@ const DATE_FORMATTERS = (
   )
 );
 
+/** Normalise whitespace and punctuation used in formatted dates. */
 function normalizeSearch(value: string) {
   return value.toLowerCase().replace(/,/g, ' ').replace(/\s+/g, ' ').trim();
 }
 
+/** Gerrit timestamps are UTC unless an explicit offset is present. */
 function searchableDates(value: string): string[] {
   const iso = value.replace(' ', 'T').replace(/(\.\d{3})\d+/, '$1');
   const date = new Date(/(?:Z|[+-]\d{2}:?\d{2})$/i.test(iso) ? iso : `${iso}Z`);
@@ -62,6 +58,12 @@ function searchableDates(value: string): string[] {
     date.toISOString(),
     ...DATE_FORMATTERS.map(formatter => formatter.format(date)),
   ];
+}
+
+declare global {
+  interface HTMLElementTagNameMap {
+    'gr-group-audit-log': GrGroupAuditLog;
+  }
 }
 
 @customElement('gr-group-audit-log')
@@ -89,71 +91,44 @@ export class GrGroupAuditLog extends LitElement {
 
   private readonly getConfigModel = resolve(this, configModelToken);
 
-  private get modernLayout() {
-    return getAppContext().flagsService.isEnabled(
-      KnownExperimentId.ADMIN_MODERN_LAYOUT
+  constructor() {
+    super();
+    new ViewportLayoutController(this);
+    subscribe(
+      this,
+      () => this.getConfigModel().serverConfig$,
+      config => {
+        this.serverConfig = config;
+      }
     );
   }
 
-  constructor() {
-    super();
-    if (this.modernLayout) {
-      new ViewportLayoutController(this);
-      subscribe(
-        this,
-        () => this.getConfigModel().serverConfig$,
-        config => {
-          this.serverConfig = config;
-        }
-      );
-    }
-  }
-
   static override get styles() {
-    return [
-      sharedStyles,
-      tableStyles,
-      groupAuditLogLegacyStyles,
-      groupAuditLogStyles,
-    ];
+    return [sharedStyles, groupAuditLogStyles];
   }
 
   override connectedCallback() {
-    this.toggleAttribute('modern-layout', this.modernLayout);
     super.connectedCallback();
     fireTitleChange('Audit Log');
   }
 
   override willUpdate(changedProperties: PropertyValues) {
     if (changedProperties.has('groupId')) {
-      if (this.modernLayout) {
-        this.filter = '';
-        this.offset = 0;
-        void this.getAuditLogs();
-      } else {
-        this.legacyGetAuditLogs();
-      }
+      this.filter = '';
+      this.offset = 0;
+      void this.getAuditLogs();
     }
-    if (this.modernLayout) {
-      if (changedProperties.has('serverConfig')) {
-        this.searchIndex = new WeakMap();
-        this.offset = 0;
-      }
+    if (changedProperties.has('serverConfig')) {
+      this.searchIndex = new WeakMap();
+      this.offset = 0;
     }
   }
 
   override render() {
-    return this.modernLayout
-      ? this.renderModernLayout()
-      : this.renderLegacyLayout();
-  }
-
-  private renderModernLayout() {
     const matches = this.getFilteredAuditLog();
     const entries = matches.slice(this.offset, this.offset + ITEMS_PER_PAGE);
     return html`
       <gr-list-view
-        ?modern-layout=${this.modernLayout}
         local-filter
         local-pagination
         .filterPlaceholder=${'Filter by date, member or user'}
@@ -202,23 +177,6 @@ export class GrGroupAuditLog extends LitElement {
             `
           : ''}
       </gr-list-view>
-    `;
-  }
-
-  private renderLegacyLayout() {
-    return html`
-      <table id="list" class="genericList">
-        <tbody>
-          <tr class="headerRow">
-            <th class="date topHeader">Date</th>
-            <th class="type topHeader">Type</th>
-            <th class="member topHeader">Member</th>
-            <th class="by-user topHeader">By User</th>
-          </tr>
-          ${this.renderLoading()}
-        </tbody>
-        ${this.renderAuditLogTable()}
-      </table>
     `;
   }
 
@@ -298,53 +256,6 @@ export class GrGroupAuditLog extends LitElement {
     `;
   }
 
-  private legacyRenderAuditLog(audit: GroupAuditEventInfo) {
-    return html`
-      <tr class="table">
-        <td class="date">
-          <gr-date-formatter withTooltip .dateStr=${audit.date}>
-          </gr-date-formatter>
-        </td>
-        <td class="type">${this.itemType(audit.type)}</td>
-        <td class="member">
-          ${this.isGroupEvent(audit)
-            ? html`<a href=${this.computeGroupUrl(audit.member)}
-                >${this.getNameForGroup(audit.member)}</a
-              >`
-            : html`<gr-account-label
-                  .account=${audit.member}
-                  clickable
-                ></gr-account-label
-                >${this.getIdForUser(audit.member)}`}
-        </td>
-        <td class="by-user">
-          <gr-account-label clickable .account=${audit.user}></gr-account-label>
-          ${this.getIdForUser(audit.user)}
-        </td>
-      </tr>
-    `;
-  }
-
-  private renderLoading() {
-    if (!this.loading) return;
-
-    return html`
-      <tr id="loading" class="loadingMsg loading">
-        <td>Loading...</td>
-      </tr>
-    `;
-  }
-
-  private renderAuditLogTable() {
-    if (this.loading) return;
-
-    return html`
-      <tbody>
-        ${this.auditLog?.map(audit => this.legacyRenderAuditLog(audit))}
-      </tbody>
-    `;
-  }
-
   private handleFilterChanged(event: CustomEvent<string>) {
     this.filter = event.detail;
     this.offset = 0;
@@ -398,6 +309,8 @@ export class GrGroupAuditLog extends LitElement {
     });
   }
 
+  // Private but used in test.
+  // private but used in test
   async getAuditLogs() {
     const groupId = this.groupId;
     const requestId = ++this.requestId;
@@ -430,55 +343,20 @@ export class GrGroupAuditLog extends LitElement {
     }
   }
 
-  // private but used in test
-  legacyGetAuditLogs() {
-    if (!this.groupId) return;
-
-    const errFn: ErrorCallback = response => {
-      firePageError(response);
-    };
-
-    this.loading = true;
-    return this.restApiService
-      .getGroupAuditLog(this.groupId, errFn)
-      .then(auditLog => {
-        this.auditLog = auditLog ?? [];
-      })
-      .finally(() => {
-        this.loading = false;
-      });
-  }
-
   private itemType(type: string) {
-    if (this.modernLayout) {
-      switch (type) {
-        case 'ADD_GROUP':
-        case 'ADD_USER':
-          return 'Added';
-        case 'REMOVE_GROUP':
-        case 'REMOVE_USER':
-          return 'Removed';
-        default:
-          return type;
-      }
-    } else {
-      let item;
-      switch (type) {
-        case 'ADD_GROUP':
-        case 'ADD_USER':
-          item = 'Added';
-          break;
-        case 'REMOVE_GROUP':
-        case 'REMOVE_USER':
-          item = 'Removed';
-          break;
-        default:
-          item = '';
-      }
-      return item;
+    switch (type) {
+      case 'ADD_GROUP':
+      case 'ADD_USER':
+        return 'Added';
+      case 'REMOVE_GROUP':
+      case 'REMOVE_USER':
+        return 'Removed';
+      default:
+        return type;
     }
   }
 
+  // Private but used in test.
   isGroupEvent(event: GroupAuditEventInfo): event is GroupAuditGroupEventInfo {
     return isGroupAuditGroupEventInfo(event);
   }
@@ -488,33 +366,20 @@ export class GrGroupAuditLog extends LitElement {
     return createGroupUrl({groupId: group.id});
   }
 
+  // Private but used in test.
   getIdForUser(account: AccountInfo) {
     return account._account_id ? ` (${account._account_id})` : '';
   }
 
+  // Private but used in test.
   getNameForGroup(group: GroupInfo) {
-    if (this.modernLayout) {
-      if (group?.name) return group.name;
-      if (!group?.id) return '';
-      try {
-        return decodeURIComponent(group.id);
-      } catch {
-        return group.id;
-      }
-    } else {
-      if (group && group.name) {
-        return group.name;
-      } else if (group && group.id) {
-        // The URL encoded id of the member
-        return decodeURIComponent(group.id);
-      }
-      return '';
+    if (group?.name) return group.name;
+    if (!group?.id) return '';
+    try {
+      // The URL encoded id of the member
+      return decodeURIComponent(group.id);
+    } catch {
+      return group.id;
     }
-  }
-}
-
-declare global {
-  interface HTMLElementTagNameMap {
-    'gr-group-audit-log': GrGroupAuditLog;
   }
 }

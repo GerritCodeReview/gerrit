@@ -3,10 +3,7 @@
  * Copyright 2017 Google LLC
  * SPDX-License-Identifier: Apache-2.0
  */
-import {
-  ruleEditorLegacyStyles,
-  ruleEditorStyles,
-} from './gr-rule-editor-styles';
+import {ruleEditorStyles} from './gr-rule-editor-styles';
 import '../../shared/gr-button/gr-button';
 import '../../shared/gr-icon/gr-icon';
 import {encodeURL, getBaseUrl} from '../../../utils/url-util';
@@ -22,33 +19,26 @@ import {EditablePermissionRuleInfo} from '../gr-repo-access/gr-repo-access-inter
 import {PermissionAction} from '../../../constants/constants';
 import {formStyles} from '../../../styles/form-styles';
 import '@material/web/select/outlined-select';
-import {type MdOutlinedSelect} from '@material/web/select/outlined-select';
 import '@material/web/select/select-option';
-import {type MdSelectOption} from '@material/web/select/select-option';
 import '@material/web/textfield/outlined-text-field';
-import {type MdOutlinedTextField} from '@material/web/textfield/outlined-text-field';
+import type {MdOutlinedTextField} from '@material/web/textfield/outlined-text-field';
+import type {MdOutlinedSelect} from '@material/web/select/outlined-select';
+import type {MdSelectOption} from '@material/web/select/select-option';
 import {materialStyles} from '../../../styles/gr-material-styles';
-import {type MdMenu} from '@material/web/menu/menu';
+import type {MdMenu} from '@material/web/menu/menu';
 import {convertToString} from '../../../utils/string-util';
-import '../../shared/gr-autogrow-textarea/gr-autogrow-textarea';
-import {GrAutogrowTextarea} from '../../shared/gr-autogrow-textarea/gr-autogrow-textarea';
-import {KnownExperimentId} from '../../../services/flags/flags';
-import {getAppContext} from '../../../services/app-context';
 
 const PRIORITY_OPTIONS = [PermissionAction.BATCH, PermissionAction.INTERACTIVE];
-
 const Action = {
   ALLOW: PermissionAction.ALLOW,
   DENY: PermissionAction.DENY,
   BLOCK: PermissionAction.BLOCK,
 };
-
 const DROPDOWN_OPTIONS = [
   PermissionAction.ALLOW,
   PermissionAction.DENY,
   PermissionAction.BLOCK,
 ];
-
 const ForcePushOptions = {
   ALLOW: [
     {name: 'Allow pushing (but not force pushing)', value: false},
@@ -59,21 +49,27 @@ const ForcePushOptions = {
     {name: 'Block force pushing', value: true},
   ],
 };
-
 const FORCE_EDIT_OPTIONS = [
   {name: 'No Force Edit', value: false},
   {name: 'Force Edit', value: true},
 ];
-
 type Rule = {value?: EditablePermissionRuleInfo};
-
 interface RuleLabel {
   values: RuleLabelValue[];
 }
-
 interface RuleLabelValue {
   value: number;
   text: string;
+}
+
+declare global {
+  interface HTMLElementTagNameMap {
+    'gr-rule-editor': GrRuleEditor;
+  }
+  interface HTMLElementEventMap {
+    'added-rule-removed': CustomEvent<{}>;
+    'rule-changed': ValueChangedEvent<Rule | undefined>;
+  }
 }
 
 @customElement('gr-rule-editor')
@@ -102,12 +98,6 @@ export class GrRuleEditor extends LitElement {
 
   private forceSelectionUpdate?: Promise<void>;
 
-  private get modernLayout() {
-    return getAppContext().flagsService.isEnabled(
-      KnownExperimentId.ADMIN_MODERN_LAYOUT
-    );
-  }
-
   constructor() {
     super();
     this.addEventListener('access-saved', () => this.handleAccessSaved());
@@ -119,13 +109,11 @@ export class GrRuleEditor extends LitElement {
       formStyles,
       sharedStyles,
       materialStyles,
-      ruleEditorLegacyStyles,
       ruleEditorStyles,
     ];
   }
 
   override connectedCallback() {
-    this.toggleAttribute('modern-layout', this.modernLayout);
     super.connectedCallback();
     if (this.rule) this.setupValues();
     // Check needed for test purposes.
@@ -138,20 +126,10 @@ export class GrRuleEditor extends LitElement {
   }
 
   override updated() {
-    if (this.modernLayout) {
-      this.forceSelectionUpdate = this.syncForceSelection();
-    } else {
-      super.updated(new Map());
-    }
+    this.forceSelectionUpdate = this.syncForceSelection();
   }
 
   override render() {
-    return this.modernLayout
-      ? this.renderModernLayout()
-      : this.renderLegacyLayout();
-  }
-
-  private renderModernLayout() {
     const showForce = this.computeForce(this.rule?.value?.action);
     // In non-editing mode an unset force flag means false.
     const force =
@@ -236,77 +214,6 @@ export class GrRuleEditor extends LitElement {
       </div>`;
   }
 
-  private renderLegacyLayout() {
-    return html`
-      <div
-        id="mainContainer"
-        class="gr-form-styles ${this.computeSectionClass()}"
-      >
-        <div id="options">
-          <md-outlined-select
-            id="action"
-            value=${convertToString(this.rule?.value?.action)}
-            ?disabled=${!this.editing}
-            @change=${this.handleActionChange}
-          >
-            ${this.computeOptions().map(
-              item => html`
-                <md-select-option value=${item}>
-                  <div slot="headline">${item}</div>
-                </md-select-option>
-              `
-            )}
-          </md-outlined-select>
-          ${this.legacyRenderMinAndMaxLabel()}
-          ${this.legacyRenderMinAndMaxInput()}
-          <a
-            class="groupPath"
-            href=${ifDefined(this.computeGroupPath(this.groupId))}
-          >
-            ${this.groupName}
-          </a>
-          <md-outlined-select
-            id="force"
-            class=${this.computeForce(this.rule?.value?.action) ? 'force' : ''}
-            value=${convertToString(this.rule?.value?.force)}
-            ?disabled=${!this.editing}
-            @change=${this.legacyHandleForceChange}
-          >
-            ${this.computeForceOptions(this.rule?.value?.action).map(
-              item => html`
-                <md-select-option value=${item.value}>
-                  <div slot="headline">${item.name}</div>
-                </md-select-option>
-              `
-            )}
-          </md-outlined-select>
-        </div>
-        <gr-button
-          link
-          id="removeBtn"
-          @click=${() => {
-            this.handleRemoveRule();
-          }}
-          >Remove</gr-button
-        >
-      </div>
-      <div
-        id="deletedContainer"
-        class="gr-form-styles ${this.computeSectionClass()}"
-      >
-        ${this.groupName} was deleted
-        <gr-button
-          link
-          id="undoRemoveBtn"
-          @click=${() => {
-            this.handleUndoRemove();
-          }}
-          >Undo</gr-button
-        >
-      </div>
-    `;
-  }
-
   private renderMinAndMaxLabel() {
     if (!this.label) return;
     return html` <md-outlined-select
@@ -345,41 +252,6 @@ export class GrRuleEditor extends LitElement {
       </md-outlined-select>`;
   }
 
-  private legacyRenderMinAndMaxLabel() {
-    if (!this.label) return;
-
-    return html`
-      <md-outlined-select
-        id="labelMin"
-        value=${convertToString(this.rule?.value?.min)}
-        ?disabled=${!this.editing}
-        @change=${this.legacyHandleMinChange}
-      >
-        ${this.label.values.map(
-          item => html`
-            <md-select-option value=${item.value}>
-              <div slot="headline">${item.value}</div>
-            </md-select-option>
-          `
-        )}
-      </md-outlined-select>
-      <md-outlined-select
-        id="labelMax"
-        value=${convertToString(this.rule?.value?.max)}
-        ?disabled=${!this.editing}
-        @change=${this.legacyHandleMaxChange}
-      >
-        ${this.label.values.map(
-          item => html`
-            <md-select-option value=${item.value}>
-              <div slot="headline">${item.value}</div>
-            </md-select-option>
-          `
-        )}
-      </md-outlined-select>
-    `;
-  }
-
   private renderMinAndMaxInput() {
     if (!this.hasRange) return;
     return html` <md-outlined-text-field
@@ -402,53 +274,6 @@ export class GrRuleEditor extends LitElement {
         ?disabled=${!this.editing}
         @input=${this.handleMaxChange}
       ></md-outlined-text-field>`;
-  }
-
-  private legacyRenderMinAndMaxInput() {
-    if (!this.hasRange) return;
-
-    return html`
-      <gr-autogrow-textarea
-        id="minInput"
-        class="min"
-        autocomplete="on"
-        placeholder="Min value"
-        .value=${this.rule?.value?.min?.toString() ?? ''}
-        ?disabled=${!this.editing}
-        @input=${(e: InputEvent) => {
-          const value = (e.target as GrAutogrowTextarea).value ?? '';
-          if (
-            !this.rule?.value ||
-            value === undefined ||
-            this.rule.value.min === Number(value)
-          )
-            return;
-          this.rule.value.min = Number(value);
-
-          this.handleValueChange();
-        }}
-      ></gr-autogrow-textarea>
-      <gr-autogrow-textarea
-        id="maxInput"
-        class="max"
-        autocomplete="on"
-        placeholder="Max value"
-        .value=${this.rule?.value?.max?.toString() ?? ''}
-        ?disabled=${!this.editing}
-        @input=${(e: InputEvent) => {
-          const value = (e.target as GrAutogrowTextarea).value ?? '';
-          if (
-            !this.rule?.value ||
-            value === undefined ||
-            this.rule.value.max === Number(value)
-          )
-            return;
-          this.rule.value.max = Number(value);
-
-          this.handleValueChange();
-        }}
-      ></gr-autogrow-textarea>
-    `;
   }
 
   private styleMenuOutline(event: Event) {
@@ -495,9 +320,7 @@ export class GrRuleEditor extends LitElement {
   }
 
   setupValues() {
-    if (!this.rule?.value) {
-      this.setDefaultRuleValues();
-    }
+    if (!this.rule?.value) this.setDefaultRuleValues();
   }
 
   computeForce(action?: string) {
@@ -519,10 +342,7 @@ export class GrRuleEditor extends LitElement {
   }
 
   private handleEditingChanged(editingOld: boolean) {
-    // Ignore when editing gets set initially.
-    if (!editingOld) return;
-    // Restore original values if no longer editing.
-    if (!this.editing) this.handleUndoChange();
+    if (editingOld && !this.editing) this.handleUndoChange();
   }
 
   computeSectionClass() {
@@ -573,9 +393,7 @@ export class GrRuleEditor extends LitElement {
     if (!this.rule?.value) return;
     if (this.rule.value.added) {
       fire(this, 'added-rule-removed', {});
-      if (this.modernLayout) {
-        return;
-      }
+      return;
     }
     this.deleted = true;
     this.rule.value.deleted = true;
@@ -588,22 +406,18 @@ export class GrRuleEditor extends LitElement {
     this.deleted = false;
     delete this.rule.value.deleted;
     this.handleRuleChange();
-    if (this.modernLayout) {
-      fire(this, 'access-modified', {});
-    }
+    fire(this, 'access-modified', {});
   }
 
   private handleUndoChange() {
-    if (!this.originalRuleValues || !this.rule?.value) return;
-    // gr-permission will take care of removing rules that were added but
-    // unsaved. We need to keep the added bit for the filter.
-    if (this.rule.value.added) return;
+    if (!this.originalRuleValues || !this.rule?.value || this.rule.value.added)
+      return;
     this.rule.value = {...this.originalRuleValues};
     this.deleted = false;
     delete this.rule.value.deleted;
     delete this.rule.value.modified;
     this.handleRuleChange();
-    if (this.modernLayout) fire(this, 'access-modified', {});
+    fire(this, 'access-modified', {});
   }
 
   handleValueChange() {
@@ -611,7 +425,6 @@ export class GrRuleEditor extends LitElement {
     const current = this.rule.value;
     const original = this.originalRuleValues;
     current.modified =
-      !this.modernLayout ||
       current.action !== original.action ||
       current.min !== original.min ||
       current.max !== original.max ||
@@ -649,19 +462,6 @@ export class GrRuleEditor extends LitElement {
     this.handleValueChange();
   }
 
-  private legacyHandleMinChange(e: Event) {
-    const select = e.target as HTMLSelectElement;
-    if (
-      !this.rule?.value ||
-      select.value === undefined ||
-      this.rule.value.min === Number(select.value)
-    )
-      return;
-    this.rule.value.min = Number(select.value);
-
-    this.handleValueChange();
-  }
-
   private handleMaxChange(e: Event) {
     const select = e.target as MdOutlinedSelect | MdOutlinedTextField;
     if (
@@ -671,19 +471,6 @@ export class GrRuleEditor extends LitElement {
     )
       return;
     this.rule.value.max = Number(select.value);
-    this.handleValueChange();
-  }
-
-  private legacyHandleMaxChange(e: Event) {
-    const select = e.target as HTMLSelectElement;
-    if (
-      !this.rule?.value ||
-      select.value === undefined ||
-      this.rule.value.max === Number(select.value)
-    )
-      return;
-    this.rule.value.max = Number(select.value);
-
     this.handleValueChange();
   }
 
@@ -700,33 +487,8 @@ export class GrRuleEditor extends LitElement {
     this.handleValueChange();
   }
 
-  private legacyHandleForceChange(e: Event) {
-    const select = e.target as HTMLSelectElement;
-    const forceValue = String(select.value) === 'true' ? true : false;
-    if (
-      !this.rule?.value ||
-      select.value === undefined ||
-      this.rule.value.force === forceValue
-    )
-      return;
-    this.rule.value.force = forceValue;
-
-    this.handleValueChange();
-  }
-
   private handleRuleChange() {
     this.requestUpdate('rule');
     fire(this, 'rule-changed', {value: this.rule});
-  }
-}
-
-declare global {
-  interface HTMLElementTagNameMap {
-    'gr-rule-editor': GrRuleEditor;
-  }
-  interface HTMLElementEventMap {
-    /** Fired when a rule that was previously added was removed. */
-    'added-rule-removed': CustomEvent<{}>;
-    'rule-changed': ValueChangedEvent<Rule | undefined>;
   }
 }

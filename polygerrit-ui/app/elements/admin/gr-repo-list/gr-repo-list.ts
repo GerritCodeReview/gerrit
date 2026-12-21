@@ -3,22 +3,20 @@
  * Copyright 2017 Google LLC
  * SPDX-License-Identifier: Apache-2.0
  */
-import {repoListLegacyStyles, repoListStyles} from './gr-repo-list-styles';
+import {repoListStyles} from './gr-repo-list-styles';
 import {ViewportLayoutController} from '../../lit/viewport-layout-controller';
 import {getSafeAdminWebLinkUrl} from '../../../utils/admin-web-link-util';
 import '../../shared/gr-icon/gr-icon';
 import '../../shared/gr-dialog/gr-dialog';
 import '../../shared/gr-repo-branch-picker/gr-repo-branch-picker';
 import '../gr-create-repo-dialog/gr-create-repo-dialog';
-import {GrCreateRepoDialog} from '../gr-create-repo-dialog/gr-create-repo-dialog';
 import '../gr-create-change-dialog/gr-create-change-dialog';
-import {GrCreateChangeDialog} from '../gr-create-change-dialog/gr-create-change-dialog';
 import '@material/web/button/outlined-button';
 import '@material/web/chips/assist-chip';
 import '@material/web/chips/chip-set';
 import '@material/web/select/outlined-select';
-import {type MdOutlinedSelect} from '@material/web/select/outlined-select';
 import '@material/web/select/select-option';
+import type {MdOutlinedSelect} from '@material/web/select/outlined-select';
 import '../../shared/gr-list-view/gr-list-view';
 import {
   GrListView,
@@ -30,6 +28,7 @@ import {
   RepoName,
   WebLinkInfo,
 } from '../../../types/common';
+import {GrCreateRepoDialog} from '../gr-create-repo-dialog/gr-create-repo-dialog';
 import {RepoState} from '../../../constants/constants';
 import {RepoListStatus} from '../../../services/gr-rest-api/gr-rest-api';
 import {
@@ -59,13 +58,10 @@ import {subscribe} from '../../lit/subscription-controller';
 import {resolve} from '../../../models/dependency';
 import {assertIsDefined} from '../../../utils/common-util';
 import {getBaseUrl} from '../../../utils/url-util';
+import {GrCreateChangeDialog} from '../gr-create-change-dialog/gr-create-change-dialog';
 import {BindValueChangeEvent} from '../../../types/events';
-import '../../shared/gr-weblink/gr-weblink';
-import {tableStyles} from '../../../styles/gr-table-styles';
-import {KnownExperimentId} from '../../../services/flags/flags';
 
 const REPO_FILTER_PREFIX = 'repo-status:';
-
 const REPO_STATUS_OPTIONS: readonly {
   value: RepoListStatus;
   label: string;
@@ -76,12 +72,10 @@ const REPO_STATUS_OPTIONS: readonly {
   {value: RepoState.READ_ONLY, label: 'Read only', className: 'readOnly'},
   {value: RepoState.HIDDEN, label: 'Hidden', className: 'hidden'},
 ];
-
 interface RepoListFilter {
   name: string;
   status: RepoListStatus;
 }
-
 function isRepoState(value: unknown): value is RepoState {
   return (
     value === RepoState.ACTIVE ||
@@ -89,7 +83,6 @@ function isRepoState(value: unknown): value is RepoState {
     value === RepoState.HIDDEN
   );
 }
-
 export function parseRepoListFilter(filter = ''): RepoListFilter {
   if (filter.startsWith(REPO_FILTER_PREFIX)) {
     const value = filter.slice(REPO_FILTER_PREFIX.length);
@@ -103,7 +96,6 @@ export function parseRepoListFilter(filter = ''): RepoListFilter {
   }
   return {name: filter, status: null};
 }
-
 export function buildRepoListFilter(
   name: string,
   status: RepoListStatus
@@ -211,6 +203,12 @@ const repoFilterCodec: ListFilterCodec = {
     buildRepoListFilter(text, parseRepoListFilter(filter).status),
 };
 
+declare global {
+  interface HTMLElementTagNameMap {
+    'gr-repo-list': GrRepoList;
+  }
+}
+
 @customElement('gr-repo-list')
 export class GrRepoList extends LitElement {
   @query('#createModal')
@@ -257,9 +255,10 @@ export class GrRepoList extends LitElement {
 
   @state() private changeDialogKey = 0;
 
-  // Used to create a change
+  // Used to create a change.
   @state() private repo?: RepoName;
 
+  // Used to create a change.
   @state() private branch = '' as BranchName;
 
   private reposRequestId = 0;
@@ -278,30 +277,26 @@ export class GrRepoList extends LitElement {
     this.createChangeModal.showModal();
   };
 
-  private get modernLayout() {
-    return getAppContext().flagsService.isEnabled(
-      KnownExperimentId.ADMIN_MODERN_LAYOUT
-    );
-  }
-
   constructor() {
     super();
-    if (this.modernLayout) {
-      new ViewportLayoutController(this);
-      subscribe(
-        this,
-        () => this.getConfigModel().serverConfig$,
-        config => {
-          this.projectStatePredicateEnabled =
-            config?.gerrit?.project_state_predicate_enabled !== false;
-        }
-      );
-    }
+
+    new ViewportLayoutController(this);
+
+    subscribe(
+      this,
+      () => this.getConfigModel().serverConfig$,
+      config => {
+        this.projectStatePredicateEnabled =
+          config?.gerrit?.project_state_predicate_enabled !== false;
+      }
+    );
+
     subscribe(
       this,
       () => this.getUserModel().capabilities$,
       x => (this.createNewCapability = x?.createProject ?? false)
     );
+
     subscribe(
       this,
       () => this.getUserModel().loggedIn$,
@@ -310,18 +305,10 @@ export class GrRepoList extends LitElement {
   }
 
   static override get styles() {
-    return [
-      sharedStyles,
-      modalStyles,
-      tableStyles,
-      repoListLegacyStyles,
-      materialStyles,
-      repoListStyles,
-    ];
+    return [materialStyles, sharedStyles, modalStyles, repoListStyles];
   }
 
   override connectedCallback() {
-    this.toggleAttribute('modern-layout', this.modernLayout);
     super.connectedCallback();
 
     fireTitleChange('Repos');
@@ -336,15 +323,8 @@ export class GrRepoList extends LitElement {
   }
 
   override render() {
-    return this.modernLayout
-      ? this.renderModernLayout()
-      : this.renderLegacyLayout();
-  }
-
-  private renderModernLayout() {
     return html`
       <gr-list-view
-        ?modern-layout=${this.modernLayout}
         .filterCodec=${repoFilterCodec}
         .createNew=${this.createNewCapability}
         .createNewText=${'Create Repository'}
@@ -373,124 +353,6 @@ export class GrRepoList extends LitElement {
 
       ${this.renderCreateRepoDialog()} ${this.renderRepoBranchPicker()}
       ${this.renderCreateChangeDialog()}
-    `;
-  }
-
-  private renderLegacyLayout() {
-    return html`
-      <gr-list-view
-        .createNew=${this.createNewCapability}
-        .createNewText=${'Create Repository'}
-        .filter=${this.filter}
-        .itemsPerPage=${this.reposPerPage}
-        .items=${this.repos}
-        .loading=${this.loading}
-        .offset=${this.offset}
-        .path=${createAdminUrl({adminView: AdminChildView.REPOS})}
-        @create-clicked=${() => this.handleCreateClicked()}
-      >
-        <gr-button
-          id="createChangeButton"
-          slot="createNewContainerTop"
-          ?hidden=${!this.loggedIn}
-          primary
-          link
-          @click=${() => this.legacyCreateNewChange()}
-        >
-          Create Change
-        </gr-button>
-        <table id="list" class="genericList">
-          <tbody>
-            <tr class="headerRow">
-              <th class="name topHeader">Repository Name</th>
-              <th class="repositoryBrowser topHeader">Repository Browser</th>
-              <th class="changesLink topHeader">Changes</th>
-              <th class="topHeader readOnly">Read only</th>
-              <th class="description topHeader">Repository Description</th>
-            </tr>
-            <tr
-              id="loading"
-              class="loadingMsg ${this.computeLoadingClass(this.loading)}"
-            >
-              <td>Loading...</td>
-            </tr>
-          </tbody>
-          <tbody class=${this.computeLoadingClass(this.loading)}>
-            ${this.legacyRenderRepoList()}
-          </tbody>
-        </table>
-      </gr-list-view>
-      <dialog id="createRepoModal" tabindex="-1">
-        <gr-dialog
-          id="createDialog"
-          class="confirmDialog"
-          ?disabled=${!this.newRepoName}
-          confirm-label="Create"
-          @confirm=${() => this.handleCreateRepo()}
-          @cancel=${() => this.handleCloseCreate()}
-        >
-          <div class="header" slot="header">Create Repository</div>
-          <div class="main" slot="main">
-            <gr-create-repo-dialog
-              id="createNewModal"
-              @new-repo-name=${() => this.handleNewRepoName()}
-            ></gr-create-repo-dialog>
-          </div>
-        </gr-dialog>
-      </dialog>
-      <dialog id="createModal" tabindex="-1">
-        <gr-dialog
-          id="repoBranchPicker"
-          confirm-label="Next"
-          @confirm=${this.pickerConfirm}
-          @cancel=${() => {
-            assertIsDefined(this.createModal, 'createModal');
-            this.createModal.close();
-            this.repo = '' as RepoName;
-            this.branch = '' as BranchName;
-          }}
-          ?disabled=${!(this.repo && this.branch)}
-        >
-          <div class="header" slot="header">Create change</div>
-          <div class="main" slot="main">
-            <gr-repo-branch-picker
-              .repo=${this.repo}
-              .branch=${this.branch}
-              @repo-changed=${(e: BindValueChangeEvent) => {
-                this.repo = e.detail.value as RepoName;
-              }}
-              @branch-changed=${(e: BindValueChangeEvent) => {
-                this.branch = e.detail.value as BranchName;
-              }}
-            ></gr-repo-branch-picker>
-          </div>
-        </gr-dialog>
-      </dialog>
-      <dialog id="createChangeModal" tabindex="-1">
-        <gr-dialog
-          id="createChangeDialog"
-          confirm-label="Create"
-          ?disabled=${!this.canCreateChange}
-          @confirm=${() => {
-            this.handleCreateChange();
-          }}
-          @cancel=${() => {
-            this.handleCloseCreateChange();
-          }}
-        >
-          <div class="header" slot="header">Create Change</div>
-          <div class="main" slot="main">
-            <gr-create-change-dialog
-              id="createNewChangeModal"
-              .repoName=${this.repo}
-              .branch=${this.branch}
-              @can-create-change=${() => {
-                this.handleCanCreateChange();
-              }}
-            ></gr-create-change-dialog>
-          </div>
-        </gr-dialog>
-      </dialog>
     `;
   }
 
@@ -669,11 +531,6 @@ export class GrRepoList extends LitElement {
       .map(item => this.renderRepo(item));
   }
 
-  private legacyRenderRepoList() {
-    const shownRepos = this.repos.slice(0, this.reposPerPage);
-    return shownRepos.map(item => this.legacyRenderRepo(item));
-  }
-
   private renderRepo(item: ProjectInfoWithName) {
     const createChangeDisabled =
       item.state === RepoState.READ_ONLY || item.state === RepoState.HIDDEN;
@@ -708,24 +565,6 @@ export class GrRepoList extends LitElement {
               </td>
             `
           : nothing}
-      </tr>
-    `;
-  }
-
-  private legacyRenderRepo(item: ProjectInfoWithName) {
-    return html`
-      <tr class="table">
-        <td class="name">
-          <a href=${createRepoUrl({repo: item.name})}>${item.name}</a>
-        </td>
-        <td class="repositoryBrowser">${this.renderWebLinks(item)}</td>
-        <td class="changesLink">
-          <a href=${createSearchUrl({repo: item.name})}>view all</a>
-        </td>
-        <td class="readOnly">
-          ${item.state === RepoState.READ_ONLY ? 'Y' : ''}
-        </td>
-        <td class="description">${item.description}</td>
       </tr>
     `;
   }
@@ -879,10 +718,6 @@ export class GrRepoList extends LitElement {
     `;
   }
 
-  private legacyRenderWebLink(info: WebLinkInfo) {
-    return html`<gr-weblink imageAndText .info=${info}></gr-weblink>`;
-  }
-
   private renderCreateRepoDialog() {
     return html`
       <dialog id="createRepoModal" tabindex="-1">
@@ -966,11 +801,6 @@ export class GrRepoList extends LitElement {
     `;
   }
 
-  private renderWebLinks(links: ProjectInfoWithName) {
-    const webLinks = links.web_links ? links.web_links : [];
-    return webLinks.map(link => this.legacyRenderWebLink(link));
-  }
-
   private handleRepositoryStateChange(e: Event) {
     const target = e.currentTarget as MdOutlinedSelect;
     const status = target.value;
@@ -984,12 +814,12 @@ export class GrRepoList extends LitElement {
 
   async _paramsChanged() {
     const params = this.params;
+
     this.loading = true;
     this.filter = params?.filter ?? '';
     this.offset = Number(params?.offset ?? 0);
-    return this.modernLayout
-      ? await this.getRepos()
-      : await this.legacyGetRepos();
+
+    return await this.getRepos();
   }
 
   /**
@@ -1003,12 +833,15 @@ export class GrRepoList extends LitElement {
     }
   }
 
+  // private but used in test
   async getRepos(): Promise<ProjectInfoWithName[] | undefined> {
     const requestId = ++this.reposRequestId;
 
     this.repos = [];
     this.loading = true;
 
+    // We save the filter before getting the repos
+    // and then we check the value hasn't changed aftwards.
     const filter = this.filter;
     const offset = this.offset;
 
@@ -1091,50 +924,30 @@ export class GrRepoList extends LitElement {
     }
   }
 
-  // private but used in test
-  async legacyGetRepos() {
-    this.repos = [];
-
-    // We save the filter before getting the repos
-    // and then we check the value hasn't changed aftwards.
-    const filter = this.filter;
-
-    const repos = await this.restApiService.getRepos(
-      this.filter,
-      this.reposPerPage,
-      this.offset
-    );
-
-    // Late response.
-    if (filter !== this.filter || !repos) return;
-
-    this.repos = repos;
-    this.loading = false;
-
-    return repos;
-  }
-
   private async refreshReposList() {
     this.restApiService.invalidateReposCache();
-    return this.modernLayout
-      ? await this.getRepos()
-      : await this.legacyGetRepos();
+
+    return await this.getRepos();
   }
 
+  // private but used in test
   async handleCreateRepo() {
     await this.createNewModal?.handleCreateRepo();
     await this.refreshReposList();
   }
 
+  // private but used in test
   handleCloseCreate() {
     this.createRepoModal?.close();
   }
 
+  // private but used in test
   handleCreateClicked() {
     this.createRepoModal?.showModal();
     this.createNewModal?.focus();
   }
 
+  // private but used in test
   computeLoadingClass(loading: boolean) {
     return loading ? 'loading' : '';
   }
@@ -1180,26 +993,22 @@ export class GrRepoList extends LitElement {
     this.createChangeModal.showModal();
   }
 
-  private legacyCreateNewChange() {
-    assertIsDefined(this.createModal, 'createModal');
-    assertIsDefined(this.createNewChangeModal, 'createNewChangeModal');
-    this.createModal.showModal();
-  }
-
   private handleCreateChange() {
     assertIsDefined(this.createNewChangeModal, 'createNewChangeModal');
+
     this.createNewChangeModal.handleCreateChange();
+
     this.handleCloseCreateChange();
   }
 
   private handleCloseCreateChange() {
     assertIsDefined(this.createChangeModal, 'createChangeModal');
+
     this.createChangeModal.close();
+
     this.repo = '' as RepoName;
     this.branch = '' as BranchName;
-    if (this.modernLayout) {
-      this.canCreateChange = false;
-    }
+    this.canCreateChange = false;
   }
 
   private handleClosePicker() {
@@ -1216,11 +1025,5 @@ export class GrRepoList extends LitElement {
 
     this.canCreateChange =
       !!this.createNewChangeModal.branch && !!this.createNewChangeModal.subject;
-  }
-}
-
-declare global {
-  interface HTMLElementTagNameMap {
-    'gr-repo-list': GrRepoList;
   }
 }

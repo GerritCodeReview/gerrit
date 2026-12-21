@@ -47,6 +47,7 @@ import com.google.gerrit.entities.Permission;
 import com.google.gerrit.entities.Project;
 import com.google.gerrit.entities.RefNames;
 import com.google.gerrit.extensions.api.accounts.EmailInput;
+import com.google.gerrit.extensions.api.accounts.OutOfOfficeInput;
 import com.google.gerrit.extensions.api.changes.ReviewerInput;
 import com.google.gerrit.extensions.client.ReviewerState;
 import com.google.gerrit.extensions.common.ChangeInput;
@@ -865,6 +866,39 @@ public class SuggestReviewersIT extends AbstractDaemonTest {
     assertThat(accountIds(reviewers))
         .containsExactly(setup.ranked.get(0).id().get(), setup.ranked.get(2).id().get())
         .inOrder();
+  }
+
+  @Test
+  public void outOfOfficeReviewersRankLastEvenWithLimitedVisibleResults() throws Exception {
+    MixedVisibilitySetup setup = setUpMixedVisibility();
+    OutOfOfficeInput input = new OutOfOfficeInput();
+    input.enabled = true;
+    adminRestSession
+        .put("/accounts/" + setup.ranked.get(0).id().get() + "/out_of_office", input)
+        .assertOK();
+
+    requestScopeOperations.setApiUser(setup.caller.id());
+    String changeId = createChangeFromApi();
+    assertThat(accountIds(suggestReviewers(changeId, null, 1)))
+        .containsExactly(setup.ranked.get(2).id().get());
+    assertThat(accountIds(suggestReviewers(changeId, null, 4)))
+        .containsExactly(
+            setup.ranked.get(2).id().get(),
+            setup.ranked.get(4).id().get(),
+            setup.ranked.get(0).id().get())
+        .inOrder();
+  }
+
+  @Test
+  public void availableAccountsAndGroupsRankBeforeOutOfOfficeReviewers() throws Exception {
+    OutOfOfficeInput input = new OutOfOfficeInput();
+    input.enabled = true;
+    adminRestSession.put("/accounts/" + user1.id().get() + "/out_of_office", input).assertOK();
+
+    List<SuggestedReviewerInfo> reviewers =
+        suggestReviewers(createChange().getChangeId(), name("user"), 3);
+    assertThat(accountIds(reviewers)).containsExactly(user2.id().get(), user3.id().get()).inOrder();
+    assertThat(reviewers.get(2).group).isNotNull();
   }
 
   @Test

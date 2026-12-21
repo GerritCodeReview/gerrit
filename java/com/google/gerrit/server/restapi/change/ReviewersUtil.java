@@ -47,6 +47,7 @@ import com.google.gerrit.metrics.MetricMaker;
 import com.google.gerrit.metrics.Timer0;
 import com.google.gerrit.server.CurrentUser;
 import com.google.gerrit.server.FanOutExecutor;
+import com.google.gerrit.server.account.AccountCache;
 import com.google.gerrit.server.account.AccountControl;
 import com.google.gerrit.server.account.AccountDirectory.FillOptions;
 import com.google.gerrit.server.account.AccountLoader;
@@ -65,10 +66,13 @@ import com.google.gerrit.server.project.NoSuchProjectException;
 import com.google.gerrit.server.project.ProjectState;
 import com.google.gerrit.server.query.account.AccountPredicates;
 import com.google.gerrit.server.query.account.AccountQueryBuilder;
+import com.google.gerrit.server.util.time.TimeUtil;
 import com.google.inject.Inject;
 import com.google.inject.Provider;
 import com.google.inject.Singleton;
 import java.io.IOException;
+import java.time.LocalDate;
+import java.time.ZoneOffset;
 import java.util.ArrayList;
 import java.util.Collections;
 import java.util.EnumSet;
@@ -124,6 +128,7 @@ public class ReviewersUtil {
   }
 
   private final AccountVisibility accountVisibility;
+  private final AccountCache accountCache;
   private final AccountLoader.Factory accountLoaderFactory;
   private final AccountQueryBuilder accountQueryBuilder;
   private final AccountIndexRewriter accountIndexRewriter;
@@ -141,6 +146,7 @@ public class ReviewersUtil {
   @Inject
   ReviewersUtil(
       AccountVisibility accountVisibility,
+      AccountCache accountCache,
       AccountLoader.Factory accountLoaderFactory,
       AccountQueryBuilder accountQueryBuilder,
       AccountIndexRewriter accountIndexRewriter,
@@ -155,6 +161,7 @@ public class ReviewersUtil {
       ServiceUserClassifier serviceUserClassifier,
       @FanOutExecutor ExecutorService executor) {
     this.accountVisibility = accountVisibility;
+    this.accountCache = accountCache;
     this.accountLoaderFactory = accountLoaderFactory;
     this.accountQueryBuilder = accountQueryBuilder;
     this.accountIndexRewriter = accountIndexRewriter;
@@ -224,23 +231,35 @@ public class ReviewersUtil {
     // Filter accounts by visibility, skip service users and enforce limit
     List<Account.Id> filteredRecommendations = new ArrayList<>();
     try (Timer0.Context ctx = metrics.filterVisibility.start()) {
-      List<Account.Id> eligibleCandidates = new ArrayList<>();
+      List<Account.Id> availableCandidates = new ArrayList<>();
+      List<Account.Id> outOfOfficeCandidates = new ArrayList<>();
+      LocalDate today = LocalDate.ofInstant(TimeUtil.now(), ZoneOffset.UTC);
       for (Account.Id reviewer : sortedRecommendations) {
         if (suggestReviewers.isSkipServiceUsers()
             && serviceUserClassifier.isServiceUser(reviewer)) {
           logger.atFine().log("Filter out %s because it's a service user", reviewer);
           continue;
         }
-        eligibleCandidates.add(reviewer);
+        if (accountCache
+            .get(reviewer)
+            .map(state -> state.account().isOutOfOffice(today))
+            .orElse(false)) {
+          outOfOfficeCandidates.add(reviewer);
+        } else {
+          availableCandidates.add(reviewer);
+        }
       }
 
-      if (!eligibleCandidates.isEmpty() && limit > 0) {
+      for (List<Account.Id> candidates : List.of(availableCandidates, outOfOfficeCandidates)) {
+        if (candidates.isEmpty() || filteredRecommendations.size() >= limit) {
+          continue;
+        }
         VisibilityCheckPipeline pipeline =
             new VisibilityCheckPipeline(
-                eligibleCandidates,
+                candidates,
                 id -> isSuggestable(id, visibilityControl, accountControl, currentUser),
                 executor,
-                limit);
+                limit - filteredRecommendations.size());
         try {
           Account.Id reviewer;
           while ((reviewer = pipeline.get()) != null) {
@@ -351,6 +370,15 @@ public class ReviewersUtil {
       List<Account.Id> filteredRecommendations)
       throws PermissionBackendException, IOException {
     List<SuggestedReviewerInfo> suggestedReviewers = loadAccounts(filteredRecommendations);
+    List<SuggestedReviewerInfo> outOfOfficeReviewers = new ArrayList<>();
+    suggestedReviewers.removeIf(
+        reviewer -> {
+          if (reviewer.account != null && Boolean.TRUE.equals(reviewer.account.outOfOffice)) {
+            outOfOfficeReviewers.add(reviewer);
+            return true;
+          }
+          return false;
+        });
 
     int limit = suggestReviewers.getLimit();
     if (!excludeGroups
@@ -366,6 +394,7 @@ public class ReviewersUtil {
               limit - suggestedReviewers.size()));
     }
 
+    suggestedReviewers.addAll(outOfOfficeReviewers);
     if (suggestedReviewers.size() > limit) {
       suggestedReviewers = suggestedReviewers.subList(0, limit);
       logger.atFine().log("Limited suggested reviewers to %d accounts.", limit);

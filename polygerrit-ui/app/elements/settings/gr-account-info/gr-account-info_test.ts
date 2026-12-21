@@ -131,6 +131,20 @@ suite('gr-account-info tests', () => {
             </span>
           </section>
           <section>
+            <label class="title" for="outOfOfficeInput">Out of office</label>
+            <span class="value">
+              <md-checkbox id="outOfOfficeInput"></md-checkbox>
+            </span>
+          </section>
+          <section>
+            <label class="title" for="outOfOfficeUntilInput">
+              Until (optional, inclusive)
+            </label>
+            <span class="value">
+              <input disabled="" id="outOfOfficeUntilInput" type="date" />
+            </span>
+          </section>
+          <section>
             <span class="title">
               <gr-tooltip-content
                 has-tooltip=""
@@ -241,6 +255,36 @@ suite('gr-account-info tests', () => {
       nameStub = stubRestApi('setAccountName').resolves();
       usernameStub = stubRestApi('setAccountUsername').resolves();
       statusStub = stubRestApi('setAccountStatus').resolves();
+    });
+
+    test('out of office can be set with an optional date and cleared', async () => {
+      const setOutOfOffice = stubRestApi('setOutOfOffice').resolves();
+      const checkbox = queryAndAssert<HTMLInputElement>(
+        element,
+        '#outOfOfficeInput'
+      );
+      checkbox.checked = true;
+      checkbox.dispatchEvent(new Event('change'));
+      await element.updateComplete;
+      const date = queryAndAssert<HTMLInputElement>(
+        element,
+        '#outOfOfficeUntilInput'
+      );
+      assert.isFalse(date.disabled);
+      date.value = '2028-12-08';
+      date.dispatchEvent(new Event('change'));
+      await element.updateComplete;
+      assert.isTrue(element.hasUnsavedChanges);
+      await element.save();
+      assert.isTrue(setOutOfOffice.calledOnceWithExactly(true, '2028-12-08'));
+      assert.isFalse(element.hasUnsavedChanges);
+
+      checkbox.checked = false;
+      checkbox.dispatchEvent(new Event('change'));
+      await element.updateComplete;
+      await element.save();
+      assert.isTrue(setOutOfOffice.calledWithExactly(false, undefined));
+      assert.isUndefined(element.account?.out_of_office_until);
     });
 
     test('name', async () => {

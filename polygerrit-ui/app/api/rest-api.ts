@@ -240,6 +240,8 @@ export declare interface AccountInfo {
   avatars?: AvatarInfo[];
   _more_accounts?: boolean; // not set if false
   status?: string; // status message of the account
+  out_of_office?: boolean;
+  out_of_office_until?: string; // YYYY-MM-DD
   inactive?: boolean; // not set if false
   tags?: string[];
   deleted?: boolean; // not set if false

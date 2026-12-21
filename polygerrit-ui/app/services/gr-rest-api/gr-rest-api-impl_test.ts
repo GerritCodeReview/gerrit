@@ -857,6 +857,45 @@ suite('gr-rest-api-service-impl tests', () => {
     );
   });
 
+  test('setOutOfOffice updates account details', async () => {
+    const fetchStub = sinon
+      .stub(element._restApiHelper, 'fetch')
+      .resolves(new Response(makePrefixedJSON(true)));
+    element._cache.set(
+      '/accounts/self/detail',
+      createAccountDetailWithId() as unknown as ParsedJSON
+    );
+    await element.setOutOfOffice(true, '2028-12-08');
+    assert.equal(
+      fetchStub.lastCall.args[0].url,
+      '/accounts/self/out_of_office'
+    );
+    assert.deepEqual(
+      JSON.parse(fetchStub.lastCall.args[0].fetchOptions?.body as string),
+      {enabled: true, until: '2028-12-08'}
+    );
+    assert.equal(
+      (
+        element._cache.get(
+          '/accounts/self/detail'
+        ) as unknown as AccountDetailInfo
+      ).out_of_office_until,
+      '2028-12-08'
+    );
+    await element.setOutOfOffice(false);
+    assert.deepEqual(
+      JSON.parse(fetchStub.lastCall.args[0].fetchOptions?.body as string),
+      {enabled: false}
+    );
+    assert.isUndefined(
+      (
+        element._cache.get(
+          '/accounts/self/detail'
+        ) as unknown as AccountDetailInfo
+      ).out_of_office
+    );
+  });
+
   test('setAccountStatus', async () => {
     const fetchStub = sinon
       .stub(element._restApiHelper, 'fetch')

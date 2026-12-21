@@ -605,6 +605,9 @@ export const grRestApiMock: RestApiService = {
   setAccountStatus(): Promise<void> {
     return Promise.resolve();
   },
+  setOutOfOffice(): Promise<void> {
+    return Promise.resolve();
+  },
   setAccountUsername(): Promise<void> {
     return Promise.resolve();
   },

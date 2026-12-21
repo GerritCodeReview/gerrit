@@ -3,23 +3,17 @@
  * Copyright 2017 Google LLC
  * SPDX-License-Identifier: Apache-2.0
  */
-import {
-  FIELD_HEIGHT,
-  groupMembersLegacyStyles,
-  groupMembersStyles,
-} from './gr-group-members-styles';
+import {FIELD_HEIGHT, groupMembersStyles} from './gr-group-members-styles';
 import {ViewportLayoutController} from '../../lit/viewport-layout-controller';
 import '../../shared/gr-account-label/gr-account-label';
 import '../../shared/gr-icon/gr-icon';
 import '../../shared/gr-autocomplete/gr-autocomplete';
-import {AutocompleteQuery} from '../../shared/gr-autocomplete/gr-autocomplete';
 import '../../shared/gr-button/gr-button';
-import {GrButton} from '../../shared/gr-button/gr-button';
 import '../gr-confirm-delete-item-dialog/gr-confirm-delete-item-dialog';
 import '@material/web/button/outlined-button';
 import '@material/web/iconbutton/icon-button';
 import '@material/web/textfield/outlined-text-field';
-import {type MdOutlinedTextField} from '@material/web/textfield/outlined-text-field';
+import type {MdOutlinedTextField} from '@material/web/textfield/outlined-text-field';
 import {getSafeAdminWebLinkUrl} from '../../../utils/admin-web-link-util';
 import {getBaseUrl} from '../../../utils/url-util';
 import {
@@ -31,6 +25,7 @@ import {
   NumericChangeId,
   ServerInfo,
 } from '../../../types/common';
+import {AutocompleteQuery} from '../../shared/gr-autocomplete/gr-autocomplete';
 import {AutocompleteSuggestion} from '../../../utils/autocomplete-util';
 import {
   fireAlert,
@@ -40,6 +35,7 @@ import {
 import {getAppContext} from '../../../services/app-context';
 import {ErrorCallback} from '../../../api/rest';
 import {assertNever} from '../../../utils/common-util';
+import {GrButton} from '../../shared/gr-button/gr-button';
 import {materialStyles} from '../../../styles/gr-material-styles';
 import {fontStyles} from '../../../styles/gr-font-styles';
 import {sharedStyles} from '../../../styles/shared-styles';
@@ -52,19 +48,12 @@ import {modalStyles} from '../../../styles/gr-modal-styles';
 import {throwingErrorCallback} from '../../shared/gr-rest-api-interface/gr-rest-apis/gr-rest-api-helper';
 import {ValueChangedEvent} from '../../../types/events';
 import {getAccountDisplayName} from '../../../utils/display-name-util';
-import {grFormStyles} from '../../../styles/gr-form-styles';
-import {subpageStyles} from '../../../styles/gr-subpage-styles';
-import {tableStyles} from '../../../styles/gr-table-styles';
-import {ifDefined} from 'lit/directives/if-defined.js';
-import {KnownExperimentId} from '../../../services/flags/flags';
 
 const SAVING_ERROR_TEXT =
   'Group may not exist, or you may not have ' + 'permission to add it';
 
 const URL_REGEX = '^(?:[a-z]+:)?//';
-
 const SUGGESTIONS_LIMIT = 15;
-
 const ITEMS_PER_PAGE = 10;
 
 interface ListPage<T> {
@@ -111,6 +100,12 @@ export enum ItemType {
   INCLUDED_GROUP = 'includedGroup',
 }
 
+declare global {
+  interface HTMLElementTagNameMap {
+    'gr-group-members': GrGroupMembers;
+  }
+}
+
 @customElement('gr-group-members')
 export class GrGroupMembers extends LitElement {
   @query('#modal') protected modal!: HTMLDialogElement;
@@ -151,8 +146,10 @@ export class GrGroupMembers extends LitElement {
 
   @state() protected groupMembers?: AccountInfo[];
 
+  /* private but used in test */
   @state() includedGroups?: GroupInfo[];
 
+  /* private but used in test */
   @state() itemName?: string;
 
   @state() protected itemType?: ItemType;
@@ -161,10 +158,12 @@ export class GrGroupMembers extends LitElement {
 
   @state() protected queryIncludedGroup?: AutocompleteQuery;
 
+  /* private but used in test */
   @state() groupOwner = false;
 
   @state() protected isAdmin = false;
 
+  /* private but used in test */
   @state() itemId?: AccountId | GroupId;
 
   private readonly restApiService = getAppContext().restApiService;
@@ -172,12 +171,6 @@ export class GrGroupMembers extends LitElement {
   private readonly getConfigModel = resolve(this, configModelToken);
 
   private serverConfig?: ServerInfo;
-
-  private get modernLayout() {
-    return getAppContext().flagsService.isEnabled(
-      KnownExperimentId.ADMIN_MODERN_LAYOUT
-    );
-  }
 
   private get canModify() {
     return this.isAdmin || this.groupOwner;
@@ -208,9 +201,7 @@ export class GrGroupMembers extends LitElement {
 
   constructor() {
     super();
-    if (this.modernLayout) {
-      new ViewportLayoutController(this);
-    }
+    new ViewportLayoutController(this);
     subscribe(
       this,
       () => this.getConfigModel().serverConfig$,
@@ -225,54 +216,37 @@ export class GrGroupMembers extends LitElement {
 
   static override get styles() {
     return [
+      materialStyles,
       fontStyles,
       sharedStyles,
       modalStyles,
-      grFormStyles,
-      subpageStyles,
-      tableStyles,
-      groupMembersLegacyStyles,
-      materialStyles,
       groupMembersStyles,
     ];
   }
 
   override connectedCallback() {
-    this.toggleAttribute('modern-layout', this.modernLayout);
     super.connectedCallback();
-    if (!this.modernLayout) {
-      this.legacyLoadGroupDetails();
-    }
+
     fireTitleChange('Members');
   }
 
   override willUpdate(changedProperties: PropertyValues) {
-    if (this.modernLayout) {
-      if (
-        changedProperties.has('groupId') &&
-        this.requestedGroupId !== this.groupId
-      ) {
-        void this.loadGroupDetails();
-      }
-      // Clamp the current page when an add/remove refresh changes the list size.
-      if (changedProperties.has('groupMembers')) {
-        this.memberPage = this.membersPage.page;
-      }
-      if (changedProperties.has('includedGroups')) {
-        this.includedGroupPage = this.groupsPage.page;
-      }
-    } else {
-      super.willUpdate(changedProperties);
+    if (
+      changedProperties.has('groupId') &&
+      this.requestedGroupId !== this.groupId
+    ) {
+      void this.loadGroupDetails();
+    }
+    // Clamp the current page when an add/remove refresh changes the list size.
+    if (changedProperties.has('groupMembers')) {
+      this.memberPage = this.membersPage.page;
+    }
+    if (changedProperties.has('includedGroups')) {
+      this.includedGroupPage = this.groupsPage.page;
     }
   }
 
   override render() {
-    return this.modernLayout
-      ? this.renderModernLayout()
-      : this.renderLegacyLayout();
-  }
-
-  private renderModernLayout() {
     return html`
       <div class="main membersPage">
         <div
@@ -296,108 +270,6 @@ export class GrGroupMembers extends LitElement {
           .item=${this.itemName}
           .itemTypeName=${this.computeItemTypeName(this.itemType)}
           @confirm=${this.handleDeleteConfirm}
-          @cancel=${this.handleConfirmDialogCancel}
-        ></gr-confirm-delete-item-dialog>
-      </dialog>
-    `;
-  }
-
-  private renderLegacyLayout() {
-    return html`
-      <div
-        class="main gr-form-styles ${this.isAdmin || this.groupOwner
-          ? ''
-          : 'canModify'}"
-      >
-        <div id="loading" class=${this.loading ? 'loading' : ''}>
-          Loading...
-        </div>
-        <div id="loadedContent" class=${this.loading ? 'loading' : ''}>
-          <h1 id="Title" class="heading-1">${this.groupName}</h1>
-          <div id="form">
-            <h3 id="members" class="heading-3">Members</h3>
-            <fieldset>
-              <span class="value">
-                <gr-autocomplete
-                  id="groupMemberSearchInput"
-                  .text=${this.groupMemberSearchName ?? ''}
-                  .value=${`${this.groupMemberSearchId ?? ''}`}
-                  .query=${this.queryMembers}
-                  .showBlueFocusBorder=${true}
-                  placeholder="Name Or Email"
-                  @text-changed=${this.handleGroupMemberTextChanged}
-                  @value-changed=${this.handleGroupMemberValueChanged}
-                >
-                </gr-autocomplete>
-              </span>
-              <gr-button
-                id="saveGroupMember"
-                ?disabled=${!this.groupMemberSearchId}
-                @click=${this.legacyHandleSavingGroupMember}
-              >
-                Add
-              </gr-button>
-              <table id="groupMembers">
-                <tbody>
-                  <tr class="headerRow">
-                    <th class="nameHeader">Name</th>
-                    <th class="emailAddressHeader">Email Address</th>
-                    <th class="deleteHeader">Delete Member</th>
-                  </tr>
-                </tbody>
-                <tbody>
-                  ${this.groupMembers?.map((member, index) =>
-                    this.legacyRenderGroupMember(member, index)
-                  )}
-                </tbody>
-              </table>
-            </fieldset>
-            <h3 id="includedGroups" class="heading-3">Included Groups</h3>
-            <fieldset>
-              <span class="value">
-                <gr-autocomplete
-                  id="includedGroupSearchInput"
-                  .text=${this.includedGroupSearchName ?? ''}
-                  .value=${this.includedGroupSearchId ?? ''}
-                  .query=${this.queryIncludedGroup}
-                  .showBlueFocusBorder=${true}
-                  placeholder="Group Name"
-                  @text-changed=${this.handleIncludedGroupTextChanged}
-                  @value-changed=${this.handleIncludedGroupValueChanged}
-                >
-                </gr-autocomplete>
-              </span>
-              <gr-button
-                id="saveIncludedGroups"
-                ?disabled=${!this.includedGroupSearchId}
-                @click=${this.legacyHandleSavingIncludedGroups}
-              >
-                Add
-              </gr-button>
-              <table id="includedGroups">
-                <tbody>
-                  <tr class="headerRow">
-                    <th class="groupNameHeader">Group Name</th>
-                    <th class="descriptionHeader">Description</th>
-                    <th class="deleteIncludedHeader">Delete Group</th>
-                  </tr>
-                </tbody>
-                <tbody>
-                  ${this.includedGroups?.map((group, index) =>
-                    this.legacyRenderIncludedGroup(group, index)
-                  )}
-                </tbody>
-              </table>
-            </fieldset>
-          </div>
-        </div>
-      </div>
-      <dialog id="modal" tabindex="-1">
-        <gr-confirm-delete-item-dialog
-          class="confirmDialog"
-          .item=${this.itemName}
-          .itemTypeName=${this.computeItemTypeName(this.itemType)}
-          @confirm=${this.legacyHandleDeleteConfirm}
           @cancel=${this.handleConfirmDialogCancel}
         ></gr-confirm-delete-item-dialog>
       </dialog>
@@ -430,12 +302,14 @@ export class GrGroupMembers extends LitElement {
     return html`
       <span class="buttonContent">
         <gr-icon icon=${icon} aria-hidden="true"></gr-icon>
-        ${mobileLabel === undefined
-          ? html`<span>${label}</span>`
-          : html`
+        ${
+          mobileLabel === undefined
+            ? html`<span>${label}</span>`
+            : html`
               <span class="desktopAddLabel">${label}</span>
               <span class="mobileAddLabel">${mobileLabel}</span>
-            `}
+            `
+        }
       </span>
     `;
   }
@@ -468,14 +342,17 @@ export class GrGroupMembers extends LitElement {
             icon="search"
             aria-hidden="true"
           ></gr-icon>
-          ${filter
-            ? html`
+          ${
+            filter
+              ? html`
                 <md-icon-button
                   slot="trailing-icon"
                   class="clearFilterButton"
-                  aria-label=${isMember
-                    ? 'Clear member search'
-                    : 'Clear included group search'}
+                  aria-label=${
+                    isMember
+                      ? 'Clear member search'
+                      : 'Clear included group search'
+                  }
                   title="Clear search"
                   @click=${() => {
                     this.setFilter(type, '');
@@ -485,15 +362,17 @@ export class GrGroupMembers extends LitElement {
                   <gr-icon icon="close" aria-hidden="true"></gr-icon>
                 </md-icon-button>
               `
-            : nothing}
+              : nothing
+          }
         </md-outlined-text-field>
-        ${this.canModify
-          ? html`
+        ${
+          this.canModify
+            ? html`
               <md-outlined-button
                 class="toggleAddButton"
-                aria-label=${adding
-                  ? `Cancel ${addLabel.toLowerCase()}`
-                  : addLabel}
+                aria-label=${
+                  adding ? `Cancel ${addLabel.toLowerCase()}` : addLabel
+                }
                 aria-expanded=${adding ? 'true' : 'false'}
                 aria-controls=${isMember ? 'addMemberRow' : 'addGroupRow'}
                 has-icon
@@ -501,11 +380,9 @@ export class GrGroupMembers extends LitElement {
               >
                 <gr-icon
                   slot="icon"
-                  icon=${adding
-                    ? 'close'
-                    : isMember
-                    ? 'person_add'
-                    : 'group_add'}
+                  icon=${
+                    adding ? 'close' : isMember ? 'person_add' : 'group_add'
+                  }
                   aria-hidden="true"
                 ></gr-icon>
                 <span class="desktopAddLabel"
@@ -514,7 +391,8 @@ export class GrGroupMembers extends LitElement {
                 <span class="mobileAddLabel">${adding ? 'Cancel' : 'Add'}</span>
               </md-outlined-button>
             `
-          : nothing}
+            : nothing
+        }
       </div>
     `;
   }
@@ -531,18 +409,23 @@ export class GrGroupMembers extends LitElement {
     return html`
       <div class="listFooter">
         <span class="resultCount" role="status">
-          ${count
-            ? `Showing ${start} – ${end} of ${count}`
-            : 'Showing 0 results'}
+          ${
+            count
+              ? `Showing ${start} – ${end} of ${count}`
+              : 'Showing 0 results'
+          }
           ${count !== total ? `(filtered from ${total})` : ''}
         </span>
-        ${count
-          ? html`
+        ${
+          count
+            ? html`
               <nav
                 class="pagination"
-                aria-label=${type === ItemType.MEMBER
-                  ? 'Group members pagination'
-                  : 'Included groups pagination'}
+                aria-label=${
+                  type === ItemType.MEMBER
+                    ? 'Group members pagination'
+                    : 'Included groups pagination'
+                }
               >
                 <md-outlined-button
                   class="pageButton"
@@ -599,7 +482,8 @@ export class GrGroupMembers extends LitElement {
                 </md-outlined-button>
               </nav>
             `
-          : nothing}
+            : nothing
+        }
       </div>
     `;
   }
@@ -615,9 +499,7 @@ export class GrGroupMembers extends LitElement {
             <div class="cardHeadingTitle">
               <h2 id="members">Group members</h2>
               <span class="itemCount"
-                >${`${members.length} ${
-                  members.length === 1 ? 'member' : 'members'
-                }`}</span
+                >${`${members.length} ${members.length === 1 ? 'member' : 'members'}`}</span
               >
             </div>
             <p>Add individual users to this group.</p>
@@ -653,8 +535,9 @@ export class GrGroupMembers extends LitElement {
           </gr-button>
         </div>
         <div class="memberList">
-          ${list.count
-            ? html`
+          ${
+            list.count
+              ? html`
                 <table
                   id="groupMembers"
                   class="memberTable"
@@ -683,18 +566,19 @@ export class GrGroupMembers extends LitElement {
                   </tbody>
                 </table>
               `
-            : members.length
-            ? this.renderEmptyState(
-                'search',
-                'No matching members',
-                'Try a different name, username or email address.',
-                true
-              )
-            : this.renderEmptyState(
-                'group',
-                'No group members',
-                'Users added here will appear in this list.'
-              )}
+              : members.length
+              ? this.renderEmptyState(
+                  'search',
+                  'No matching members',
+                  'Try a different name, username or email address.',
+                  true
+                )
+              : this.renderEmptyState(
+                  'group',
+                  'No group members',
+                  'Users added here will appear in this list.'
+                )
+          }
         </div>
         ${this.renderListFooter(ItemType.MEMBER, list)}
       </section>
@@ -712,9 +596,7 @@ export class GrGroupMembers extends LitElement {
             <div class="cardHeadingTitle">
               <h2 id="includedGroupsHeading">Included groups</h2>
               <span class="itemCount"
-                >${`${groups.length} ${
-                  groups.length === 1 ? 'group' : 'groups'
-                }`}</span
+                >${`${groups.length} ${groups.length === 1 ? 'group' : 'groups'}`}</span
               >
             </div>
             <p>Include members of other groups in this group.</p>
@@ -750,8 +632,9 @@ export class GrGroupMembers extends LitElement {
           </gr-button>
         </div>
         <div class="memberList">
-          ${list.count
-            ? html`
+          ${
+            list.count
+              ? html`
                 <table
                   id="includedGroups"
                   class="memberTable"
@@ -778,18 +661,19 @@ export class GrGroupMembers extends LitElement {
                   </tbody>
                 </table>
               `
-            : groups.length
-            ? this.renderEmptyState(
-                'search',
-                'No matching included groups',
-                'Try a different group name or description.',
-                true
-              )
-            : this.renderEmptyState(
-                'groups',
-                'No included groups',
-                'Groups added here will appear in this list.'
-              )}
+              : groups.length
+              ? this.renderEmptyState(
+                  'search',
+                  'No matching included groups',
+                  'Try a different group name or description.',
+                  true
+                )
+              : this.renderEmptyState(
+                  'groups',
+                  'No included groups',
+                  'Groups added here will appear in this list.'
+                )
+          }
         </div>
         ${this.renderListFooter(ItemType.INCLUDED_GROUP, list)}
       </section>
@@ -844,26 +728,6 @@ export class GrGroupMembers extends LitElement {
     `;
   }
 
-  private legacyRenderGroupMember(member: AccountInfo, index: number) {
-    return html`
-      <tr>
-        <td class="nameColumn">
-          <gr-account-label .account=${member} clickable></gr-account-label>
-        </td>
-        <td>${member.email}</td>
-        <td class="deleteColumn">
-          <gr-button
-            class="deleteMembersButton"
-            data-index=${index}
-            @click=${this.legacyHandleDeleteMember}
-          >
-            Delete
-          </gr-button>
-        </td>
-      </tr>
-    `;
-  }
-
   private renderIncludedGroup(group: GroupInfo, index: number) {
     return html`
       <tr class="memberRow" role="row">
@@ -892,24 +756,6 @@ export class GrGroupMembers extends LitElement {
     `;
   }
 
-  private legacyRenderIncludedGroup(group: GroupInfo, index: number) {
-    return html`
-      <tr>
-        <td class="nameColumn">${this.renderIncludedGroupHref(group)}</td>
-        <td>${group.description}</td>
-        <td class="deleteColumn">
-          <gr-button
-            class="deleteIncludedGroupButton"
-            data-index=${index}
-            @click=${this.legacyHandleDeleteIncludedGroup}
-          >
-            Delete
-          </gr-button>
-        </td>
-      </tr>
-    `;
-  }
-
   private renderIncludedGroupIdentity(group: GroupInfo) {
     const content = html`
       <span class="memberAvatar" aria-hidden="true">
@@ -920,26 +766,17 @@ export class GrGroupMembers extends LitElement {
     const url = this.computeGroupUrl(group.url);
     if (url) {
       return html`
-        <a class="memberIdentity" href=${url} rel="noopener"> ${content} </a>
-      `;
-    }
-
-    return html`<span class="memberIdentity">${content}</span>`;
-  }
-
-  private renderIncludedGroupHref(group: GroupInfo) {
-    if (group.url) {
-      return html`
         <a
-          href=${ifDefined(this.legacyComputeGroupUrl(group.url))}
+          class="memberIdentity"
+          href=${url}
           rel="noopener"
         >
-          ${group.name}
+          ${content}
         </a>
       `;
     }
 
-    return group.name;
+    return html`<span class="memberIdentity">${content}</span>`;
   }
 
   private setFilter(type: ItemType, filter: string) {
@@ -1004,6 +841,7 @@ export class GrGroupMembers extends LitElement {
       });
   }
 
+  /* private but used in test */
   async loadGroupDetails() {
     const groupId = this.groupId;
     this.requestedGroupId = groupId;
@@ -1059,57 +897,7 @@ export class GrGroupMembers extends LitElement {
     }
   }
 
-  legacyLoadGroupDetails() {
-    if (!this.groupId) return;
-
-    const promises: Promise<void>[] = [];
-
-    const errFn: ErrorCallback = response => {
-      firePageError(response);
-    };
-
-    return this.restApiService
-      .getGroupConfig(this.groupId, errFn)
-      .then(config => {
-        if (!config || !config.name) {
-          this.loading = false;
-          return Promise.resolve();
-        }
-
-        this.groupName = config.name;
-
-        promises.push(
-          this.restApiService.getIsAdmin().then(isAdmin => {
-            this.isAdmin = !!isAdmin;
-          })
-        );
-
-        promises.push(
-          this.restApiService.getIsGroupOwner(this.groupName).then(isOwner => {
-            this.groupOwner = !!isOwner;
-          })
-        );
-
-        promises.push(
-          this.restApiService.getGroupMembers(this.groupName).then(members => {
-            this.groupMembers = members;
-          })
-        );
-
-        promises.push(
-          this.restApiService
-            .getIncludedGroup(this.groupName)
-            .then(includedGroup => {
-              this.includedGroups = includedGroup;
-            })
-        );
-
-        return Promise.all(promises).then(() => {
-          this.loading = false;
-        });
-      });
-  }
-
+  /* private but used in test */
   computeGroupUrl(value?: string) {
     const url = getSafeAdminWebLinkUrl(value);
     if (!url) return;
@@ -1126,21 +914,7 @@ export class GrGroupMembers extends LitElement {
     return getBaseUrl() + url;
   }
 
-  legacyComputeGroupUrl(url?: string) {
-    if (!url) return;
-
-    const r = new RegExp(URL_REGEX, 'i');
-    if (r.test(url)) {
-      return url;
-    }
-
-    // For GWT compatibility
-    if (url.startsWith('#')) {
-      return getBaseUrl() + url.slice(1);
-    }
-    return getBaseUrl() + url;
-  }
-
+  /* private but used in test */
   handleSavingGroupMember() {
     const groupId = this.groupId;
     const groupName = this.groupName;
@@ -1167,24 +941,7 @@ export class GrGroupMembers extends LitElement {
       });
   }
 
-  legacyHandleSavingGroupMember() {
-    if (!this.groupName) {
-      return Promise.reject(new Error('group name undefined'));
-    }
-    return this.restApiService
-      .saveGroupMember(this.groupName, this.groupMemberSearchId as AccountId)
-      .then(config => {
-        if (!config || !this.groupName) {
-          return;
-        }
-        this.restApiService.getGroupMembers(this.groupName).then(members => {
-          this.groupMembers = members;
-        });
-        this.groupMemberSearchName = '';
-        this.groupMemberSearchId = undefined;
-      });
-  }
-
+  /* private but used in test */
   handleDeleteConfirm() {
     const groupId = this.groupId;
     const groupName = this.groupName;
@@ -1227,42 +984,7 @@ export class GrGroupMembers extends LitElement {
     return Promise.reject(new Error('Unrecognized item type'));
   }
 
-  legacyHandleDeleteConfirm() {
-    if (!this.groupName) {
-      return Promise.reject(new Error('group name undefined'));
-    }
-    this.modal.close();
-    if (this.itemType === ItemType.MEMBER) {
-      return this.restApiService
-        .deleteGroupMember(this.groupName, this.itemId! as AccountId)
-        .then(itemDeleted => {
-          if (itemDeleted.status === 204 && this.groupName) {
-            this.restApiService
-              .getGroupMembers(this.groupName)
-              .then(members => {
-                this.groupMembers = members;
-              });
-          }
-        });
-    } else if (this.itemType === ItemType.INCLUDED_GROUP) {
-      return this.restApiService
-        .deleteIncludedGroup(this.groupName, this.itemId! as GroupId)
-        .then(itemDeleted => {
-          if (
-            (itemDeleted.status === 204 || itemDeleted.status === 205) &&
-            this.groupName
-          ) {
-            this.restApiService
-              .getIncludedGroup(this.groupName)
-              .then(includedGroup => {
-                this.includedGroups = includedGroup;
-              });
-          }
-        });
-    }
-    return Promise.reject(new Error('Unrecognized item type'));
-  }
-
+  /* private but used in test */
   computeItemTypeName(itemType?: ItemType): string {
     if (itemType === undefined) return '';
     switch (itemType) {
@@ -1295,21 +1017,7 @@ export class GrGroupMembers extends LitElement {
     this.modal.showModal();
   }
 
-  private legacyHandleDeleteMember(e: Event) {
-    if (!this.groupMembers) return;
-
-    const el = e.target as GrButton;
-    const index = Number(el.getAttribute('data-index')!);
-    const keys = this.groupMembers[index];
-    const item =
-      keys.username || keys.name || keys.email || keys._account_id?.toString();
-    if (!item) return;
-    this.itemName = item;
-    this.itemId = keys._account_id;
-    this.itemType = ItemType.MEMBER;
-    this.modal.showModal();
-  }
-
+  /* private but used in test */
   handleSavingIncludedGroups() {
     const groupId = this.groupId;
     const groupName = this.groupName;
@@ -1351,41 +1059,6 @@ export class GrGroupMembers extends LitElement {
       });
   }
 
-  legacyHandleSavingIncludedGroups() {
-    if (!this.groupName || !this.includedGroupSearchId) {
-      return Promise.reject(
-        new Error('group name or includedGroupSearchId undefined')
-      );
-    }
-    return this.restApiService
-      .saveIncludedGroup(
-        this.groupName,
-        this.includedGroupSearchId.replace(/\+/g, ' ') as GroupId,
-        (errResponse, err) => {
-          if (errResponse) {
-            if (errResponse.status === 404) {
-              fireAlert(this, SAVING_ERROR_TEXT);
-              return;
-            }
-            throw Error(errResponse.statusText);
-          }
-          throw err;
-        }
-      )
-      .then(config => {
-        if (!config || !this.groupName) {
-          return;
-        }
-        this.restApiService
-          .getIncludedGroup(this.groupName)
-          .then(includedGroup => {
-            this.includedGroups = includedGroup;
-          });
-        this.includedGroupSearchName = '';
-        this.includedGroupSearchId = '';
-      });
-  }
-
   private handleDeleteIncludedGroup(e: Event) {
     if (!this.includedGroups) return;
 
@@ -1404,23 +1077,7 @@ export class GrGroupMembers extends LitElement {
     this.modal.showModal();
   }
 
-  private legacyHandleDeleteIncludedGroup(e: Event) {
-    if (!this.includedGroups) return;
-
-    const el = e.target as GrButton;
-    const index = Number(el.getAttribute('data-index')!);
-    const keys = this.includedGroups[index];
-
-    const id = decodeURIComponent(keys.id).replace(/\+/g, ' ') as GroupId;
-    const name = keys.name;
-    const item = name || id;
-    if (!item) return;
-    this.itemName = item;
-    this.itemId = id;
-    this.itemType = ItemType.INCLUDED_GROUP;
-    this.modal.showModal();
-  }
-
+  /* private but used in test */
   getGroupSuggestions(input: string) {
     return this.restApiService
       .getSuggestedGroups(
@@ -1456,11 +1113,5 @@ export class GrGroupMembers extends LitElement {
   private handleIncludedGroupValueChanged(e: ValueChangedEvent) {
     if (this.loading) return;
     this.includedGroupSearchId = e.detail.value;
-  }
-}
-
-declare global {
-  interface HTMLElementTagNameMap {
-    'gr-group-members': GrGroupMembers;
   }
 }

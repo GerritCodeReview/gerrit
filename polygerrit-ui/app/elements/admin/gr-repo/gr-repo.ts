@@ -3,14 +3,12 @@
  * Copyright 2017 Google LLC
  * SPDX-License-Identifier: Apache-2.0
  */
-import {repoLegacyStyles, repoStyles} from './gr-repo-styles';
+import {repoStyles} from './gr-repo-styles';
 import '../../plugins/gr-endpoint-decorator/gr-endpoint-decorator';
 import '../../plugins/gr-endpoint-param/gr-endpoint-param';
 import '../../shared/gr-button/gr-button';
-import {GrButton} from '../../shared/gr-button/gr-button';
 import '../../shared/gr-dialog/gr-dialog';
 import '../../shared/gr-download-commands/gr-download-commands';
-import {Command} from '../../shared/gr-download-commands/gr-download-commands';
 import '../gr-repo-plugin-config/gr-repo-plugin-config';
 import {navigationToken} from '../../core/gr-navigation/gr-navigation';
 import {
@@ -18,7 +16,6 @@ import {
   ConfigInput,
   DownloadSchemeInfo,
   InheritedBooleanInfo,
-  MaxObjectSizeLimitInfo,
   PluginParameterToConfigParameterInfoMap,
   RepoName,
   SchemesInfoMap,
@@ -57,8 +54,10 @@ import {createSearchUrl} from '../../../models/views/search';
 import {userModelToken} from '../../../models/user/user-model';
 import {resolve} from '../../../models/dependency';
 import {configModelToken} from '../../../models/config/config-model';
+import {GrButton} from '../../shared/gr-button/gr-button';
 import {getSafeAdminWebLinkUrl} from '../../../utils/admin-web-link-util';
 import {computeMainCodeBrowserWeblink} from '../../../utils/weblink-util';
+import {Command} from '../../shared/gr-download-commands/gr-download-commands';
 import '@material/web/textfield/outlined-text-field';
 import {materialStyles} from '../../../styles/gr-material-styles';
 import {modalStyles} from '../../../styles/gr-modal-styles';
@@ -70,8 +69,13 @@ import '@material/web/select/select-option';
 import '@material/web/checkbox/checkbox';
 import {MdCheckbox} from '@material/web/checkbox/checkbox';
 import '../../shared/gr-icon/gr-icon';
-import {KnownExperimentId} from '../../../services/flags/flags';
 
+/*
+ * Plugin configuration components render into their own shadow roots.
+ *
+ * Keep their existing functionality and controls, but apply the same
+ * presentation rules used by the repository configuration cards.
+ */
 const STATES = {
   active: {value: RepoState.ACTIVE, label: 'Active'},
   readOnly: {value: RepoState.READ_ONLY, label: 'Read Only'},
@@ -106,10 +110,14 @@ const SUBMIT_TYPES = {
   },
 };
 
+declare global {
+  interface HTMLElementTagNameMap {
+    'gr-repo': GrRepo;
+  }
+}
+
 @customElement('gr-repo')
 export class GrRepo extends LitElement {
-  @state() private pluginConfigChanged = false;
-
   private schemes: string[] = [];
 
   @property({type: String})
@@ -118,12 +126,16 @@ export class GrRepo extends LitElement {
   // private but used in test
   @state() loading = true;
 
+  // private but used in test
   @state() repoConfig?: ConfigInfo;
 
+  // private but used in test
   @state() readOnly = true;
 
+  // private but used in test
   @state() isAdmin = false;
 
+  // private but used in test
   @state() disableSaveWithoutReview = true;
 
   @state() private states = Object.values(STATES);
@@ -132,6 +144,7 @@ export class GrRepo extends LitElement {
 
   @state() private selectedScheme?: string;
 
+  // private but used in test
   @state() schemesObj?: SchemesInfoMap;
 
   @state() serverConfig?: ServerInfo;
@@ -153,12 +166,10 @@ export class GrRepo extends LitElement {
 
   private readonly getConfigModel = resolve(this, configModelToken);
 
-  private get modernLayout() {
-    return getAppContext().flagsService.isEnabled(
-      KnownExperimentId.ADMIN_MODERN_LAYOUT
-    );
-  }
-
+  /*
+   * Ref storage conversion.
+   */
+  // Conversion requires the global administrateServer capability.
   private get showConvertRefStorage() {
     return this.isAdmin && this.repoConfig?.ref_storage !== undefined;
   }
@@ -177,13 +188,9 @@ export class GrRepo extends LitElement {
     return this.refStorageLabel(this.repoConfig?.ref_storage);
   }
 
-  // Conversion requires the global administrateServer capability.
-  private get legacyShowConvertRefStorage() {
-    return this.isAdmin && this.repoConfig?.ref_storage !== undefined;
-  }
-
   constructor() {
     super();
+
     subscribe(
       this,
       () => this.getUserModel().preferences$,
@@ -217,14 +224,12 @@ export class GrRepo extends LitElement {
       subpageStyles,
       sharedStyles,
       modalStyles,
-      repoLegacyStyles,
       repoStyles,
       repoSettingSelectStyles,
     ];
   }
 
   override connectedCallback() {
-    this.toggleAttribute('modern-layout', this.modernLayout);
     super.connectedCallback();
 
     fireTitleChange(`${this.repo}`);
@@ -232,24 +237,15 @@ export class GrRepo extends LitElement {
 
   override willUpdate(changedProperties: PropertyValues) {
     if (changedProperties.has('repo')) {
-      if (this.modernLayout) {
-        this.loadRepo();
-      } else {
-        this.legacyLoadRepo();
-      }
+      this.loadRepo();
     }
+
     if (changedProperties.has('schemesObj')) {
       this.computeSchemesAndDefault();
     }
   }
 
   override render() {
-    return this.modernLayout
-      ? this.renderModernLayout()
-      : this.renderLegacyLayout();
-  }
-
-  private renderModernLayout() {
     const changed = this.hasConfigChanged();
     const browseUrl = getSafeAdminWebLinkUrl(this.getWebLink()?.url);
 
@@ -262,7 +258,12 @@ export class GrRepo extends LitElement {
 
           <div>
             <a href=${browseUrl ?? ''}>
-              <gr-button link ?disabled=${!browseUrl}> Browse </gr-button>
+              <gr-button
+                link
+                ?disabled=${!browseUrl}
+              >
+                Browse
+              </gr-button>
             </a>
 
             <a href=${this.computeChangesUrl(this.repo)}>
@@ -271,15 +272,17 @@ export class GrRepo extends LitElement {
           </div>
         </div>
 
-        ${this.loading || !this.repoConfig
-          ? html`<div id="loading">Loading...</div>`
-          : html`
+        ${
+          this.loading || !this.repoConfig
+            ? html`<div id="loading">Loading...</div>`
+            : html`
               <div id="loadedContent">
                 ${this.renderDownloadCommands()}
 
                 <div id="form">
                   ${this.renderRepositoryInformation(changed)}
-                  ${this.renderRepoOptions()} ${this.renderPluginConfig()}
+                  ${this.renderRepoOptions()}
+                  ${this.renderPluginConfig()}
 
                   <gr-endpoint-decorator name="repo-config">
                     <gr-endpoint-param
@@ -296,77 +299,18 @@ export class GrRepo extends LitElement {
                   ${this.renderSaveActions(changed)}
                 </div>
               </div>
-            `}
+            `
+        }
       </div>
     `;
   }
 
-  private renderLegacyLayout() {
-    const configChanged = this.legacyHasConfigChanged();
-    return html`
-      <div class="main gr-form-styles read-only">
-        <div class="info">
-          <h1 id="Title" class="heading-1">${this.repo}</h1>
-          <hr />
-          <div>
-            <a href=${this.getWebLink()?.url ?? ''}
-              ><gr-button link ?disabled=${!this.getWebLink()?.url}
-                >Browse</gr-button
-              ></a
-            ><a href=${this.computeChangesUrl(this.repo)}
-              ><gr-button link>View Changes</gr-button></a
-            >
-          </div>
-        </div>
-        ${when(
-          this.loading || !this.repoConfig,
-          () => html`<div id="loading">Loading...</div>`,
-          () => html`<div id="loadedContent">
-            ${this.legacyRenderDownloadCommands()}
-            <h2
-              id="configurations"
-              class="heading-2 ${configChanged ? 'edited' : ''}"
-            >
-              Configurations
-            </h2>
-            <div id="form">
-              <fieldset>
-                ${this.legacyRenderDescription()}
-                ${this.legacyRenderRefStorage(configChanged)}
-                ${this.legacyRenderRepoOptions()}
-                ${this.legacyRenderPluginConfig()}
-                <gr-button
-                  id="saveBtn"
-                  ?disabled=${this.readOnly ||
-                  this.disableSaveWithoutReview ||
-                  !configChanged}
-                  @click=${this.legacyHandleSaveRepoConfig}
-                  >Save Changes</gr-button
-                >
-                <gr-button
-                  id="saveReviewBtn"
-                  ?disabled=${this.readOnly || !configChanged}
-                  @click=${this.handleSaveRepoConfigForReview}
-                  >Save For Review</gr-button
-                >
-              </fieldset>
-              <gr-endpoint-decorator name="repo-config">
-                <gr-endpoint-param
-                  name="repoName"
-                  .value=${this.repo}
-                ></gr-endpoint-param>
-                <gr-endpoint-param
-                  name="readOnly"
-                  .value=${this.readOnly}
-                ></gr-endpoint-param>
-              </gr-endpoint-decorator>
-            </div>
-          </div>`
-        )}
-      </div>
-    `;
-  }
-
+  /**
+   * Render a consistent heading for a configuration card.
+   *
+   * The asterisk is displayed only when that particular
+   * configuration section contains unsaved changes.
+   */
   private renderCardHeader(
     id: string,
     title: string,
@@ -388,17 +332,18 @@ export class GrRepo extends LitElement {
               edited,
             })}
           >
-            ${title}${edited
-              ? html`
+            ${title}${
+      edited
+        ? html`
                   <span
                     class="dirtyMarker"
                     role="img"
                     aria-label="Unsaved changes"
                     title="Unsaved changes"
-                    >*</span
-                  >
+                  >*</span>
                 `
-              : nothing}
+        : nothing
+    }
           </h2>
 
           ${description ? html`<p>${description}</p>` : nothing}
@@ -442,28 +387,6 @@ export class GrRepo extends LitElement {
     `;
   }
 
-  private legacyRenderDownloadCommands() {
-    if (!this.schemes.length) return nothing;
-    return html`
-      <div id="downloadContent">
-        <h2 id="download" class="heading-2">Download</h2>
-        <fieldset>
-          <gr-download-commands
-            id="downloadCommands"
-            .commands=${this.computeCommands()}
-            .schemes=${this.schemes}
-            .selectedScheme=${this.selectedScheme}
-            .description=${this.computeDescription()}
-            @selected-scheme-changed=${(e: BindValueChangeEvent) => {
-              if (this.loading) return;
-              this.selectedScheme = e.detail.value;
-            }}
-          ></gr-download-commands>
-        </fieldset>
-      </div>
-    `;
-  }
-
   private renderRepositoryInformation(configChanged: boolean) {
     return html`
       <div
@@ -481,7 +404,8 @@ export class GrRepo extends LitElement {
         )}
 
         <div class="informationFields">
-          ${this.renderDescription()} ${this.renderRefStorage(configChanged)}
+          ${this.renderDescription()}
+          ${this.renderRefStorage(configChanged)}
         </div>
       </div>
     `;
@@ -492,7 +416,9 @@ export class GrRepo extends LitElement {
 
     return html`
       <div class="descriptionLabel">
-        <h3 id="Description" class="heading-3">Description</h3>
+        <h3 id="Description" class="heading-3">
+          Description
+        </h3>
 
         <span class="settingHelp">
           A short description for this repository.
@@ -516,30 +442,12 @@ export class GrRepo extends LitElement {
     `;
   }
 
-  private legacyRenderDescription() {
-    assertIsDefined(this.repoConfig, 'repoConfig');
-    return html`
-      <h3 id="Description" class="heading-3">Description</h3>
-      <fieldset>
-        <gr-autogrow-textarea
-          id="descriptionInput"
-          class="description"
-          autocomplete="on"
-          placeholder="&lt;Insert repo description here&gt;"
-          .rows=${4}
-          .maxRows=${10}
-          .value=${this.repoConfig.description ?? ''}
-          ?disabled=${this.readOnly}
-          @input=${this.handleDescriptionInput}
-        ></gr-autogrow-textarea>
-      </fieldset>
-    `;
-  }
-
   private renderRefStorage(configChanged: boolean) {
     return html`
       <div>
-        <h3 id="RefStorage" class="heading-3">Ref Storage</h3>
+        <h3 id="RefStorage" class="heading-3">
+          Ref Storage
+        </h3>
 
         <span class="settingHelp">
           Storage format for repository references.
@@ -560,11 +468,16 @@ export class GrRepo extends LitElement {
               <gr-button
                 id="convertRefStorageBtn"
                 ?disabled=${this.readOnly || configChanged || this.isConverting}
-                title=${configChanged
-                  ? 'Save or discard configuration edits before converting'
-                  : nothing}
+                title=${
+                  configChanged
+                    ? 'Save or discard configuration edits before converting'
+                    : nothing
+                }
                 @click=${() => {
                   // Reset on open as well as on @close.
+                  // Reset on open as well as on @close, so the dialog is always
+                  // shown unchecked even if a prior instance was torn down while
+                  // open (e.g. the convert affordance disappeared mid-dialog).
                   this.keepBackup = false;
                   this.convertRefStorageModal?.showModal();
                 }}
@@ -597,8 +510,8 @@ export class GrRepo extends LitElement {
 
               <div class="main" slot="main">
                 <p>
-                  Convert ${this.repo} to the ${this.convertTargetLabel} ref
-                  storage backend?
+                  Convert ${this.repo} to the
+                  ${this.convertTargetLabel} ref storage backend?
                 </p>
 
                 <section id="keepBackupOption">
@@ -624,80 +537,17 @@ export class GrRepo extends LitElement {
     `;
   }
 
-  private legacyRenderRefStorage(configChanged: boolean) {
-    return html`
-      <h3 id="RefStorage" class="heading-3">Ref Storage</h3>
-      <fieldset>
-        <section>
-          <span class="title">Format</span>
-          <span class="value" id="refStorageFormat"
-            >${this.currentRefStorageLabel}</span
-          >
-          ${when(
-            this.legacyShowConvertRefStorage,
-            () => html`<gr-button
-              id="convertRefStorageBtn"
-              ?disabled=${this.readOnly || configChanged || this.isConverting}
-              title=${configChanged
-                ? 'Save or discard configuration edits before converting'
-                : nothing}
-              @click=${() => {
-                // Reset on open as well as on @close, so the dialog is always
-                // shown unchecked even if a prior instance was torn down while
-                // open (e.g. the convert affordance disappeared mid-dialog).
-                this.keepBackup = false;
-                this.convertRefStorageModal?.showModal();
-              }}
-              >Convert to ${this.convertTargetLabel}</gr-button
-            >`
-          )}
-        </section>
-      </fieldset>
-      ${when(
-        this.legacyShowConvertRefStorage,
-        () => html`<dialog
-          id="convertRefStorageModal"
-          tabindex="-1"
-          @close=${() => {
-            this.keepBackup = false;
-          }}
-        >
-          <gr-dialog
-            confirm-label="Convert"
-            @confirm=${this.handleConvertRefStorageConfirm}
-            @cancel=${() => this.convertRefStorageModal?.close()}
-          >
-            <div class="header" slot="header">
-              Convert to ${this.convertTargetLabel}
-            </div>
-            <div class="main" slot="main">
-              <p>
-                Convert ${this.repo} to the ${this.convertTargetLabel} ref
-                storage backend?
-              </p>
-              <section id="keepBackupOption">
-                <md-checkbox
-                  id="keepBackupCheckbox"
-                  ?checked=${this.keepBackup}
-                  @change=${(e: Event) => {
-                    this.keepBackup = (e.target as MdCheckbox).checked;
-                  }}
-                ></md-checkbox>
-                <label for="keepBackupCheckbox"
-                  >Keep a backup of the previous ref storage</label
-                >
-              </section>
-              ${this.legacyRenderConvertBackupNote()}
-            </div>
-          </gr-dialog>
-        </dialog>`
-      )}
-    `;
-  }
-
+  /**
+   * Repository options and contributor agreements are rendered
+   * as separate, permanently expanded configuration cards.
+   */
   private renderRepoOptions() {
     return html`
-      <div class="repoCard" role="region" aria-labelledby="Options">
+      <div
+        class="repoCard"
+        role="region"
+        aria-labelledby="Options"
+      >
         ${this.renderCardHeader(
           'Options',
           'Repository options',
@@ -707,11 +557,16 @@ export class GrRepo extends LitElement {
         )}
 
         <fieldset id="options">
-          ${this.renderState()} ${this.renderSubmitType()}
-          ${this.renderContentMerges()} ${this.renderNewChange()}
-          ${this.renderChangeId()} ${this.renderEnableSignedPush()}
-          ${this.renderRequireSignedPush()} ${this.renderRejectImplicitMerges()}
-          ${this.renderUnRegisteredCc()} ${this.renderPrivateByDefault()}
+          ${this.renderState()}
+          ${this.renderSubmitType()}
+          ${this.renderContentMerges()}
+          ${this.renderNewChange()}
+          ${this.renderChangeId()}
+          ${this.renderEnableSignedPush()}
+          ${this.renderRequireSignedPush()}
+          ${this.renderRejectImplicitMerges()}
+          ${this.renderUnRegisteredCc()}
+          ${this.renderPrivateByDefault()}
           ${this.renderWorkInProgressByDefault()}
           ${this.renderMaxGitObjectSize()}
           ${this.renderMatchAuthoredDateWithCommitterDate()}
@@ -733,33 +588,10 @@ export class GrRepo extends LitElement {
         )}
 
         <fieldset id="agreements">
-          ${this.renderContributorAgreement()} ${this.renderUseSignedOffBy()}
+          ${this.renderContributorAgreement()}
+          ${this.renderUseSignedOffBy()}
         </fieldset>
       </div>
-    `;
-  }
-
-  private legacyRenderRepoOptions() {
-    return html`
-      <h3 id="Options" class="heading-3">Repository Options</h3>
-      <fieldset id="options">
-        ${this.legacyRenderState()} ${this.legacyRenderSubmitType()}
-        ${this.legacyRenderContentMerges()} ${this.legacyRenderNewChange()}
-        ${this.legacyRenderChangeId()} ${this.legacyRenderEnableSignedPush()}
-        ${this.legacyRenderRequireSignedPush()}
-        ${this.legacyRenderRejectImplicitMerges()}
-        ${this.legacyRenderUnRegisteredCc()}
-        ${this.legacyRenderPrivateByDefault()}
-        ${this.legacyRenderWorkInProgressByDefault()}
-        ${this.legacyRenderMaxGitObjectSize()}
-        ${this.legacyRenderMatchAuthoredDateWithCommitterDate()}
-        ${this.legacyRenderRejectEmptyCommit()}
-      </fieldset>
-      <h3 id="Options" class="heading-3">Contributor Agreements</h3>
-      <fieldset id="agreements">
-        ${this.legacyRenderContributorAgreement()}
-        ${this.legacyRenderUseSignedOffBy()}
-      </fieldset>
     `;
   }
 
@@ -780,30 +612,6 @@ export class GrRepo extends LitElement {
           <md-outlined-select
             id="stateSelect"
             aria-label="State"
-            value=${this.repoConfig?.state ?? ''}
-            ?disabled=${this.readOnly}
-            @change=${this.handleStateSelectChange}
-          >
-            ${this.states.map(
-              item => html`
-                <md-select-option value=${item.value}>
-                  <div slot="headline">${item.label}</div>
-                </md-select-option>
-              `
-            )}
-          </md-outlined-select>
-        </span>
-      </section>
-    `;
-  }
-
-  private legacyRenderState() {
-    return html`
-      <section>
-        <span class="title">State</span>
-        <span class="value">
-          <md-outlined-select
-            id="stateSelect"
             value=${this.repoConfig?.state ?? ''}
             ?disabled=${this.readOnly}
             @change=${this.handleStateSelectChange}
@@ -855,36 +663,12 @@ export class GrRepo extends LitElement {
     `;
   }
 
-  private legacyRenderSubmitType() {
-    return html`
-      <section>
-        <span class="title">Submit type</span>
-        <span class="value">
-          <md-outlined-select
-            id="submitTypeSelect"
-            value=${this.repoConfig?.submit_type ?? ''}
-            ?disabled=${this.readOnly}
-            @change=${this.handleSubmitTypeSelectChange}
-          >
-            ${this.formatSubmitTypeSelect(this.repoConfig).map(
-              item => html`
-                <md-select-option value=${item.value}>
-                  <div slot="headline">${item.label}</div>
-                </md-select-option>
-              `
-            )}
-          </md-outlined-select>
-        </span>
-      </section>
-    `;
-  }
-
   private renderContentMerges() {
     return html`
       <section
-        class="settingRow ${this.settingChanged('use_content_merge')
-          ? 'edited'
-          : ''}"
+        class="settingRow ${
+          this.settingChanged('use_content_merge') ? 'edited' : ''
+        }"
       >
         <span class="title">
           Allow content merges
@@ -915,44 +699,21 @@ export class GrRepo extends LitElement {
     `;
   }
 
-  private legacyRenderContentMerges() {
-    return html`
-      <section>
-        <span class="title">Allow content merges</span>
-        <span class="value">
-          <md-outlined-select
-            id="contentMergeSelect"
-            value=${this.repoConfig?.use_content_merge?.configured_value ?? ''}
-            ?disabled=${this.readOnly}
-            @change=${this.handleContentMergeSelectChange}
-          >
-            ${this.formatBooleanSelect(this.repoConfig?.use_content_merge).map(
-              item => html`
-                <md-select-option value=${item.value}>
-                  <div slot="headline">${item.label}</div>
-                </md-select-option>
-              `
-            )}
-          </md-outlined-select>
-        </span>
-      </section>
-    `;
-  }
-
   private renderNewChange() {
     return html`
       <section
-        class="settingRow ${this.settingChanged(
-          'create_new_change_for_all_not_in_target'
-        )
-          ? 'edited'
-          : ''}"
+        class="settingRow ${
+          this.settingChanged('create_new_change_for_all_not_in_target')
+            ? 'edited'
+            : ''
+        }"
       >
         <span class="title">
           Create a new change for every commit not in the target branch
 
           <span class="settingHelp">
-            Automatically create a change for commits not in the target branch.
+            Automatically create a change for commits not in the
+            target branch.
           </span>
         </span>
 
@@ -960,37 +721,10 @@ export class GrRepo extends LitElement {
           <md-outlined-select
             id="newChangeSelect"
             aria-label="Create a new change for every commit not in the target branch"
-            value=${this.repoConfig?.create_new_change_for_all_not_in_target
-              ?.configured_value ?? ''}
-            ?disabled=${this.readOnly}
-            @change=${this.handleNewChangeSelectChange}
-          >
-            ${this.formatBooleanSelect(
+            value=${
               this.repoConfig?.create_new_change_for_all_not_in_target
-            ).map(
-              item => html`
-                <md-select-option value=${item.value}>
-                  <div slot="headline">${item.label}</div>
-                </md-select-option>
-              `
-            )}
-          </md-outlined-select>
-        </span>
-      </section>
-    `;
-  }
-
-  private legacyRenderNewChange() {
-    return html`
-      <section>
-        <span class="title">
-          Create a new change for every commit not in the target branch
-        </span>
-        <span class="value">
-          <md-outlined-select
-            id="newChangeSelect"
-            value=${this.repoConfig?.create_new_change_for_all_not_in_target
-              ?.configured_value ?? ''}
+                ?.configured_value ?? ''
+            }
             ?disabled=${this.readOnly}
             @change=${this.handleNewChangeSelectChange}
           >
@@ -1012,9 +746,9 @@ export class GrRepo extends LitElement {
   private renderChangeId() {
     return html`
       <section
-        class="settingRow ${this.settingChanged('require_change_id')
-          ? 'edited'
-          : ''}"
+        class="settingRow ${
+          this.settingChanged('require_change_id') ? 'edited' : ''
+        }"
       >
         <span class="title">
           Require Change-Id in commit message
@@ -1045,30 +779,6 @@ export class GrRepo extends LitElement {
     `;
   }
 
-  private legacyRenderChangeId() {
-    return html`
-      <section>
-        <span class="title">Require Change-Id in commit message</span>
-        <span class="value">
-          <md-outlined-select
-            id="requireChangeIdSelect"
-            value=${this.repoConfig?.require_change_id?.configured_value ?? ''}
-            ?disabled=${this.readOnly}
-            @change=${this.handleRequireChangeIdSelectChange}
-          >
-            ${this.formatBooleanSelect(this.repoConfig?.require_change_id).map(
-              item => html`
-                <md-select-option value=${item.value}>
-                  <div slot="headline">${item.label}</div>
-                </md-select-option>
-              `
-            )}
-          </md-outlined-select>
-        </span>
-      </section>
-    `;
-  }
-
   private renderEnableSignedPush() {
     return html`
       <section
@@ -1081,42 +791,15 @@ export class GrRepo extends LitElement {
         <span class="title">
           Enable signed push
 
-          <span class="settingHelp"> Enable support for signed pushes. </span>
+          <span class="settingHelp">
+            Enable support for signed pushes.
+          </span>
         </span>
 
         <span class="value">
           <md-outlined-select
             id="enableSignedPush"
             aria-label="Enable signed push"
-            value=${this.repoConfig?.enable_signed_push?.configured_value ?? ''}
-            ?disabled=${this.readOnly}
-            @change=${this.handleEnableSignedPushChange}
-          >
-            ${this.formatBooleanSelect(this.repoConfig?.enable_signed_push).map(
-              item => html`
-                <md-select-option value=${item.value}>
-                  <div slot="headline">${item.label}</div>
-                </md-select-option>
-              `
-            )}
-          </md-outlined-select>
-        </span>
-      </section>
-    `;
-  }
-
-  private legacyRenderEnableSignedPush() {
-    return html`
-      <section
-        id="enableSignedPushSettings"
-        class="repositorySettings ${this.repoConfig?.enable_signed_push
-          ? 'showConfig'
-          : ''}"
-      >
-        <span class="title">Enable signed push</span>
-        <span class="value">
-          <md-outlined-select
-            id="enableSignedPush"
             value=${this.repoConfig?.enable_signed_push?.configured_value ?? ''}
             ?disabled=${this.readOnly}
             @change=${this.handleEnableSignedPushChange}
@@ -1146,47 +829,18 @@ export class GrRepo extends LitElement {
         <span class="title">
           Require signed push
 
-          <span class="settingHelp"> Reject pushes that are not signed. </span>
+          <span class="settingHelp">
+            Reject pushes that are not signed.
+          </span>
         </span>
 
         <span class="value">
           <md-outlined-select
             id="requireSignedPush"
             aria-label="Require signed push"
-            value=${this.repoConfig?.require_signed_push?.configured_value ??
-            ''}
-            ?disabled=${this.readOnly}
-            @change=${this.handleRequireSignedPushChange}
-          >
-            ${this.formatBooleanSelect(
-              this.repoConfig?.require_signed_push
-            ).map(
-              item => html`
-                <md-select-option value=${item.value}>
-                  <div slot="headline">${item.label}</div>
-                </md-select-option>
-              `
-            )}
-          </md-outlined-select>
-        </span>
-      </section>
-    `;
-  }
-
-  private legacyRenderRequireSignedPush() {
-    return html`
-      <section
-        id="requireSignedPushSettings"
-        class="repositorySettings ${this.repoConfig?.require_signed_push
-          ? 'showConfig'
-          : ''}"
-      >
-        <span class="title">Require signed push</span>
-        <span class="value">
-          <md-outlined-select
-            id="requireSignedPush"
-            value=${this.repoConfig?.require_signed_push?.configured_value ??
-            ''}
+            value=${
+              this.repoConfig?.require_signed_push?.configured_value ?? ''
+            }
             ?disabled=${this.readOnly}
             @change=${this.handleRequireSignedPushChange}
           >
@@ -1208,9 +862,9 @@ export class GrRepo extends LitElement {
   private renderRejectImplicitMerges() {
     return html`
       <section
-        class="settingRow ${this.settingChanged('reject_implicit_merges')
-          ? 'edited'
-          : ''}"
+        class="settingRow ${
+          this.settingChanged('reject_implicit_merges') ? 'edited' : ''
+        }"
       >
         <span class="title">
           Reject implicit merges when changes are uploaded or submitted
@@ -1224,37 +878,9 @@ export class GrRepo extends LitElement {
           <md-outlined-select
             id="rejectImplicitMergesSelect"
             aria-label="Reject implicit merges when changes are uploaded or submitted"
-            value=${this.repoConfig?.reject_implicit_merges?.configured_value ??
-            ''}
-            ?disabled=${this.readOnly}
-            @change=${this.handleRejectImplicitMergeSelectChange}
-          >
-            ${this.formatBooleanSelect(
-              this.repoConfig?.reject_implicit_merges
-            ).map(
-              item => html`
-                <md-select-option value=${item.value}>
-                  <div slot="headline">${item.label}</div>
-                </md-select-option>
-              `
-            )}
-          </md-outlined-select>
-        </span>
-      </section>
-    `;
-  }
-
-  private legacyRenderRejectImplicitMerges() {
-    return html`
-      <section>
-        <span class="title">
-          Reject implicit merges when changes are uploaded or submitted
-        </span>
-        <span class="value">
-          <md-outlined-select
-            id="rejectImplicitMergesSelect"
-            value=${this.repoConfig?.reject_implicit_merges?.configured_value ??
-            ''}
+            value=${
+              this.repoConfig?.reject_implicit_merges?.configured_value ?? ''
+            }
             ?disabled=${this.readOnly}
             @change=${this.handleRejectImplicitMergeSelectChange}
           >
@@ -1276,9 +902,9 @@ export class GrRepo extends LitElement {
   private renderUnRegisteredCc() {
     return html`
       <section
-        class="settingRow ${this.settingChanged('enable_reviewer_by_email')
-          ? 'edited'
-          : ''}"
+        class="settingRow ${
+          this.settingChanged('enable_reviewer_by_email') ? 'edited' : ''
+        }"
       >
         <span class="title">
           Enable adding unregistered users as reviewers and CCs on changes
@@ -1292,37 +918,9 @@ export class GrRepo extends LitElement {
           <md-outlined-select
             id="unRegisteredCcSelect"
             aria-label="Enable adding unregistered users as reviewers and CCs on changes"
-            value=${this.repoConfig?.enable_reviewer_by_email
-              ?.configured_value ?? ''}
-            ?disabled=${this.readOnly}
-            @change=${this.handleUnRegisteredCcSelectChange}
-          >
-            ${this.formatBooleanSelect(
-              this.repoConfig?.enable_reviewer_by_email
-            ).map(
-              item => html`
-                <md-select-option value=${item.value}>
-                  <div slot="headline">${item.label}</div>
-                </md-select-option>
-              `
-            )}
-          </md-outlined-select>
-        </span>
-      </section>
-    `;
-  }
-
-  private legacyRenderUnRegisteredCc() {
-    return html`
-      <section>
-        <span class="title">
-          Enable adding unregistered users as reviewers and CCs on changes</span
-        >
-        <span class="value">
-          <md-outlined-select
-            id="unRegisteredCcSelect"
-            value=${this.repoConfig?.enable_reviewer_by_email
-              ?.configured_value ?? ''}
+            value=${
+              this.repoConfig?.enable_reviewer_by_email?.configured_value ?? ''
+            }
             ?disabled=${this.readOnly}
             @change=${this.handleUnRegisteredCcSelectChange}
           >
@@ -1344,9 +942,9 @@ export class GrRepo extends LitElement {
   private renderPrivateByDefault() {
     return html`
       <section
-        class="settingRow ${this.settingChanged('private_by_default')
-          ? 'edited'
-          : ''}"
+        class="settingRow ${
+          this.settingChanged('private_by_default') ? 'edited' : ''
+        }"
       >
         <span class="title">
           Set all new changes private by default
@@ -1377,36 +975,12 @@ export class GrRepo extends LitElement {
     `;
   }
 
-  private legacyRenderPrivateByDefault() {
-    return html`
-      <section>
-        <span class="title"> Set all new changes private by default</span>
-        <span class="value">
-          <md-outlined-select
-            id="setAllnewChangesPrivateByDefaultSelect"
-            value=${this.repoConfig?.private_by_default?.configured_value ?? ''}
-            ?disabled=${this.readOnly}
-            @change=${this.handleSetAllNewChangesPrivateByDefaultSelectChange}
-          >
-            ${this.formatBooleanSelect(this.repoConfig?.private_by_default).map(
-              item => html`
-                <md-select-option value=${item.value}>
-                  <div slot="headline">${item.label}</div>
-                </md-select-option>
-              `
-            )}
-          </md-outlined-select>
-        </span>
-      </section>
-    `;
-  }
-
   private renderWorkInProgressByDefault() {
     return html`
       <section
-        class="settingRow ${this.settingChanged('work_in_progress_by_default')
-          ? 'edited'
-          : ''}"
+        class="settingRow ${
+          this.settingChanged('work_in_progress_by_default') ? 'edited' : ''
+        }"
       >
         <span class="title">
           Set new changes to "work in progress" by default
@@ -1420,41 +994,14 @@ export class GrRepo extends LitElement {
           <md-outlined-select
             id="setAllNewChangesWorkInProgressByDefaultSelect"
             aria-label='Set new changes to "work in progress" by default'
-            value=${this.repoConfig?.work_in_progress_by_default
-              ?.configured_value ?? ''}
+            value=${
+              this.repoConfig?.work_in_progress_by_default?.configured_value ??
+              ''
+            }
             ?disabled=${this.readOnly}
-            @change=${this
-              .handleSetAllNewChangesWorkInProgressByDefaultSelectChange}
-          >
-            ${this.formatBooleanSelect(
-              this.repoConfig?.work_in_progress_by_default
-            ).map(
-              item => html`
-                <md-select-option value=${item.value}>
-                  <div slot="headline">${item.label}</div>
-                </md-select-option>
-              `
-            )}
-          </md-outlined-select>
-        </span>
-      </section>
-    `;
-  }
-
-  private legacyRenderWorkInProgressByDefault() {
-    return html`
-      <section>
-        <span class="title">
-          Set new changes to "work in progress" by default</span
-        >
-        <span class="value">
-          <md-outlined-select
-            id="setAllNewChangesWorkInProgressByDefaultSelect"
-            value=${this.repoConfig?.work_in_progress_by_default
-              ?.configured_value ?? ''}
-            ?disabled=${this.readOnly}
-            @change=${this
-              .handleSetAllNewChangesWorkInProgressByDefaultSelectChange}
+            @change=${
+              this.handleSetAllNewChangesWorkInProgressByDefaultSelectChange
+            }
           >
             ${this.formatBooleanSelect(
               this.repoConfig?.work_in_progress_by_default
@@ -1507,37 +1054,12 @@ export class GrRepo extends LitElement {
     `;
   }
 
-  private legacyRenderMaxGitObjectSize() {
-    return html`
-      <section>
-        <span class="title">Maximum Git object size limit</span>
-        <span class="value">
-          <md-outlined-text-field
-            id="maxGitObjSizeInput"
-            class="showBlueFocusBorder"
-            type="text"
-            ?disabled=${this.readOnly}
-            .value=${this.repoConfig?.max_object_size_limit?.configured_value ??
-            ''}
-            @input=${this.handleMaxGitObjSizeInputChanged}
-          >
-          </md-outlined-text-field>
-          ${this.repoConfig?.max_object_size_limit?.value
-            ? `effective: ${this.repoConfig.max_object_size_limit.value} bytes`
-            : ''}
-        </span>
-      </section>
-    `;
-  }
-
   private renderMatchAuthoredDateWithCommitterDate() {
     return html`
       <section
-        class="settingRow ${this.settingChanged(
-          'match_author_to_committer_date'
-        )
-          ? 'edited'
-          : ''}"
+        class="settingRow ${
+          this.settingChanged('match_author_to_committer_date') ? 'edited' : ''
+        }"
       >
         <span class="title">
           Match authored date with committer date upon submit
@@ -1551,37 +1073,10 @@ export class GrRepo extends LitElement {
           <md-outlined-select
             id="matchAuthoredDateWithCommitterDateSelect"
             aria-label="Match authored date with committer date upon submit"
-            value=${this.repoConfig?.match_author_to_committer_date
-              ?.configured_value ?? ''}
-            ?disabled=${this.readOnly}
-            @change=${this.handleMatchAuthoredDateWithCommitterDateSelectChange}
-          >
-            ${this.formatBooleanSelect(
+            value=${
               this.repoConfig?.match_author_to_committer_date
-            ).map(
-              item => html`
-                <md-select-option value=${item.value}>
-                  <div slot="headline">${item.label}</div>
-                </md-select-option>
-              `
-            )}
-          </md-outlined-select>
-        </span>
-      </section>
-    `;
-  }
-
-  private legacyRenderMatchAuthoredDateWithCommitterDate() {
-    return html`
-      <section>
-        <span class="title"
-          >Match authored date with committer date upon submit</span
-        >
-        <span class="value">
-          <md-outlined-select
-            id="matchAuthoredDateWithCommitterDateSelect"
-            value=${this.repoConfig?.match_author_to_committer_date
-              ?.configured_value ?? ''}
+                ?.configured_value ?? ''
+            }
             ?disabled=${this.readOnly}
             @change=${this.handleMatchAuthoredDateWithCommitterDateSelectChange}
           >
@@ -1603,9 +1098,9 @@ export class GrRepo extends LitElement {
   private renderRejectEmptyCommit() {
     return html`
       <section
-        class="settingRow ${this.settingChanged('reject_empty_commit')
-          ? 'edited'
-          : ''}"
+        class="settingRow ${
+          this.settingChanged('reject_empty_commit') ? 'edited' : ''
+        }"
       >
         <span class="title">
           Reject empty commit upon submit
@@ -1619,35 +1114,9 @@ export class GrRepo extends LitElement {
           <md-outlined-select
             id="rejectEmptyCommitSelect"
             aria-label="Reject empty commit upon submit"
-            value=${this.repoConfig?.reject_empty_commit?.configured_value ??
-            ''}
-            ?disabled=${this.readOnly}
-            @change=${this.handleRejectEmptyCommitSelectChange}
-          >
-            ${this.formatBooleanSelect(
-              this.repoConfig?.reject_empty_commit
-            ).map(
-              item => html`
-                <md-select-option value=${item.value}>
-                  <div slot="headline">${item.label}</div>
-                </md-select-option>
-              `
-            )}
-          </md-outlined-select>
-        </span>
-      </section>
-    `;
-  }
-
-  private legacyRenderRejectEmptyCommit() {
-    return html`
-      <section>
-        <span class="title">Reject empty commit upon submit</span>
-        <span class="value">
-          <md-outlined-select
-            id="rejectEmptyCommitSelect"
-            value=${this.repoConfig?.reject_empty_commit?.configured_value ??
-            ''}
+            value=${
+              this.repoConfig?.reject_empty_commit?.configured_value ?? ''
+            }
             ?disabled=${this.readOnly}
             @change=${this.handleRejectEmptyCommitSelectChange}
           >
@@ -1669,9 +1138,9 @@ export class GrRepo extends LitElement {
   private renderContributorAgreement() {
     return html`
       <section
-        class="settingRow ${this.settingChanged('use_contributor_agreements')
-          ? 'edited'
-          : ''}"
+        class="settingRow ${
+          this.settingChanged('use_contributor_agreements') ? 'edited' : ''
+        }"
       >
         <span class="title">
           Require a valid contributor agreement to upload
@@ -1685,37 +1154,10 @@ export class GrRepo extends LitElement {
           <md-outlined-select
             id="contributorAgreementSelect"
             aria-label="Require a valid contributor agreement to upload"
-            value=${this.repoConfig?.use_contributor_agreements
-              ?.configured_value ?? ''}
-            ?disabled=${this.readOnly}
-            @change=${this.handleUseContributorAgreementsChange}
-          >
-            ${this.formatBooleanSelect(
-              this.repoConfig?.use_contributor_agreements
-            ).map(
-              item => html`
-                <md-select-option value=${item.value}>
-                  <div slot="headline">${item.label}</div>
-                </md-select-option>
-              `
-            )}
-          </md-outlined-select>
-        </span>
-      </section>
-    `;
-  }
-
-  private legacyRenderContributorAgreement() {
-    return html`
-      <section>
-        <span class="title">
-          Require a valid contributor agreement to upload</span
-        >
-        <span class="value">
-          <md-outlined-select
-            id="contributorAgreementSelect"
-            value=${this.repoConfig?.use_contributor_agreements
-              ?.configured_value ?? ''}
+            value=${
+              this.repoConfig?.use_contributor_agreements?.configured_value ??
+              ''
+            }
             ?disabled=${this.readOnly}
             @change=${this.handleUseContributorAgreementsChange}
           >
@@ -1737,9 +1179,9 @@ export class GrRepo extends LitElement {
   private renderUseSignedOffBy() {
     return html`
       <section
-        class="settingRow ${this.settingChanged('use_signed_off_by')
-          ? 'edited'
-          : ''}"
+        class="settingRow ${
+          this.settingChanged('use_signed_off_by') ? 'edited' : ''
+        }"
       >
         <span class="title">
           Require Signed-off-by in commit message
@@ -1770,30 +1212,12 @@ export class GrRepo extends LitElement {
     `;
   }
 
-  private legacyRenderUseSignedOffBy() {
-    return html`
-      <section>
-        <span class="title">Require Signed-off-by in commit message</span>
-        <span class="value">
-          <md-outlined-select
-            id="useSignedOffBySelect"
-            value=${this.repoConfig?.use_signed_off_by?.configured_value ?? ''}
-            ?disabled=${this.readOnly}
-            @change=${this.handleUseSignedOffBySelectChange}
-          >
-            ${this.formatBooleanSelect(this.repoConfig?.use_signed_off_by).map(
-              item => html`
-                <md-select-option value=${item.value}>
-                  <div slot="headline">${item.label}</div>
-                </md-select-option>
-              `
-            )}
-          </md-outlined-select>
-        </span>
-      </section>
-    `;
-  }
-
+  /**
+   * Group plugin settings in one card.
+   *
+   * Plugin names and configuration options are obtained dynamically
+   * from the repository configuration.
+   */
   private renderPluginConfig() {
     const plugins = this.computePluginData();
 
@@ -1847,41 +1271,28 @@ export class GrRepo extends LitElement {
     `;
   }
 
-  private legacyRenderPluginConfig() {
-    const pluginData = this.computePluginData();
-    if (!pluginData.length) return nothing;
-    return html` <div
-      class="pluginConfig"
-      @plugin-config-changed=${this.handlePluginConfigChanged}
-    >
-      <h3 class="heading-3">Plugins</h3>
-      ${pluginData.map(
-        item => html`
-          <gr-repo-plugin-config
-            .pluginData=${item}
-            ?disabled=${this.readOnly}
-          ></gr-repo-plugin-config>
-        `
-      )}
-    </div>`;
-  }
-
+  /**
+   * Render the save actions at the bottom of the page.
+   *
+   * Preserve the existing permissions for saving directly
+   * or creating a configuration change for review.
+   */
   private renderSaveActions(changed: boolean) {
     return html`
-      <div
-        class="saveActions"
-        role="group"
-        aria-label="Configuration actions"
-        tabindex="-1"
-      >
+      <div class="saveActions" role="group" aria-label="Configuration actions" tabindex="-1">
         <div class="saveStatus" role="status">
-          ${changed
-            ? html`
-                <span class="dirtyMarker" aria-hidden="true">*</span>
+          ${
+            changed
+              ? html`
+                <span
+                  class="dirtyMarker"
+                  aria-hidden="true"
+                >*</span>
 
                 You have unsaved changes.
               `
-            : nothing}
+              : nothing
+          }
         </div>
 
         <div class="saveButtons">
@@ -1896,10 +1307,12 @@ export class GrRepo extends LitElement {
 
           <gr-button
             id="saveReviewBtn"
-            ?disabled=${this.readOnly ||
-            !changed ||
-            this.isConverting ||
-            !!this.maxGitObjectSizeError()}
+            ?disabled=${
+              this.readOnly ||
+              !changed ||
+              this.isConverting ||
+              !!this.maxGitObjectSizeError()
+            }
             @click=${this.handleSaveRepoConfigForReview}
           >
             Save For Review
@@ -1908,11 +1321,13 @@ export class GrRepo extends LitElement {
           <gr-button
             id="saveBtn"
             primary
-            ?disabled=${this.readOnly ||
-            this.disableSaveWithoutReview ||
-            !changed ||
-            this.isConverting ||
-            !!this.maxGitObjectSizeError()}
+            ?disabled=${
+              this.readOnly ||
+              this.disableSaveWithoutReview ||
+              !changed ||
+              this.isConverting ||
+              !!this.maxGitObjectSizeError()
+            }
             @click=${this.handleSaveRepoConfig}
           >
             Save Changes
@@ -1925,7 +1340,9 @@ export class GrRepo extends LitElement {
   private renderConvertBackupNote() {
     if (!this.keepBackup) {
       return html`
-        <p>The previous ref storage is removed after conversion.</p>
+        <p>
+          The previous ref storage is removed after conversion.
+        </p>
       `;
     }
 
@@ -1939,42 +1356,23 @@ export class GrRepo extends LitElement {
         <div class="warning">
           <gr-icon icon="warning"></gr-icon>
 
-          The previous ${this.currentRefStorageLabel} ref storage is kept as a
-          backup. A later conversion back to ${this.currentRefStorageLabel} will
-          fail until the leftover reftable directory is removed manually.
+          The previous ${this.currentRefStorageLabel} ref storage
+          is kept as a backup. A later conversion back to
+          ${this.currentRefStorageLabel} will fail until the
+          leftover reftable directory is removed manually.
         </div>
       `;
     }
 
     return html`
       <p>
-        The previous ${this.currentRefStorageLabel} ref storage is kept as a
-        backup. Remove it manually when no longer needed.
+        The previous ${this.currentRefStorageLabel} ref storage
+        is kept as a backup. Remove it manually when no longer needed.
       </p>
     `;
   }
 
-  private legacyRenderConvertBackupNote() {
-    if (!this.keepBackup) {
-      return html`<p>The previous ref storage is removed after conversion.</p>`;
-    }
-    // Only converting away from reftable is hazardous: the old reftable/ dir is
-    // left in place and blocks a later conversion back. The .old files from a
-    // files->reftable conversion are harmless.
-    if (this.convertTarget === RefStorage.FILES) {
-      return html`<div class="warning">
-        <gr-icon icon="warning"></gr-icon>
-        The previous ${this.currentRefStorageLabel} ref storage is kept as a
-        backup. A later conversion back to ${this.currentRefStorageLabel} will
-        fail until the leftover reftable directory is removed manually.
-      </div>`;
-    }
-    return html`<p>
-      The previous ${this.currentRefStorageLabel} ref storage is kept as a
-      backup. Remove it manually when no longer needed.
-    </p>`;
-  }
-
+  /** Validate the configured value without restricting normal typing. */
   private maxGitObjectSizeError(): string {
     const value =
       this.repoConfig?.max_object_size_limit?.configured_value?.trim() ?? '';
@@ -1997,6 +1395,7 @@ export class GrRepo extends LitElement {
     return '';
   }
 
+  /** Convert raw byte counts and Git size suffixes to exact byte counts. */
   private maxGitObjectSizeHelp(changed: boolean, error: string): string {
     if (error) return '';
 
@@ -2034,6 +1433,12 @@ export class GrRepo extends LitElement {
     }`;
   }
 
+  /**
+   * Restore the original configuration.
+   *
+   * This also removes the section-level change indicators
+   * because they are calculated from the configuration values.
+   */
   private async handleDiscard() {
     if (!this.originalConfig || this.readOnly || this.isConverting) {
       return;
@@ -2090,27 +1495,25 @@ export class GrRepo extends LitElement {
     }
   }
 
+  // private but used in test
   computePluginData() {
     if (!this.repoConfig || !this.repoConfig.plugin_config) {
       return [];
     }
+
     const pluginConfig = this.repoConfig.plugin_config;
-    if (this.modernLayout) {
-      return Object.keys(pluginConfig)
-        .filter(name => Object.keys(pluginConfig[name] ?? {}).length > 0)
-        .map(name => {
-          return {
-            name,
-            config: pluginConfig[name],
-          };
-        });
-    } else {
-      return Object.keys(pluginConfig).map(name => {
-        return {name, config: pluginConfig[name]};
+
+    return Object.keys(pluginConfig)
+      .filter(name => Object.keys(pluginConfig[name] ?? {}).length > 0)
+      .map(name => {
+        return {
+          name,
+          config: pluginConfig[name],
+        };
       });
-    }
   }
 
+  // private but used in test
   async loadRepo() {
     if (!this.repo) return Promise.resolve();
     const repo = this.repo;
@@ -2174,6 +1577,8 @@ export class GrRepo extends LitElement {
 
       // Normalize empty values so they can be compared correctly
       // against the values supplied by the form controls.
+      // To properly check if the config has changed we need it to be a string
+      // as it's converted to a string in the input.
       if (config.description === undefined) {
         config.description = '';
       }
@@ -2204,101 +1609,22 @@ export class GrRepo extends LitElement {
     await Promise.all(promises);
   }
 
-  async legacyLoadRepo() {
-    if (!this.repo) return Promise.resolve();
-    this.repoConfig = undefined;
-    this.originalConfig = undefined;
-    this.loading = true;
-    this.weblinks = [];
-    this.schemesObj = undefined;
-    this.readOnly = true;
-
-    const promises = [];
-
-    const errFn: ErrorCallback = response => {
-      firePageError(response);
-    };
-
-    promises.push(
-      this.restApiService.getLoggedIn().then(loggedIn => {
-        if (loggedIn) {
-          const repo = this.repo;
-          if (!repo) throw new Error('undefined repo');
-          this.restApiService.getRepo(repo).then(repo => {
-            if (!repo?.web_links) return;
-            this.weblinks = repo.web_links;
-          });
-          this.restApiService.getRepoAccess(repo).then(access => {
-            if (!access || this.repo !== repo) {
-              return;
-            }
-
-            // If the user is not an owner, is_owner is not a property.
-            this.readOnly = !access[repo]?.is_owner;
-            this.disableSaveWithoutReview =
-              !!access[repo]?.require_change_for_config_update;
-          });
-        }
-      })
-    );
-
-    const repoConfigHelper = async () => {
-      const config = await this.restApiService.getProjectConfig(
-        this.repo as RepoName,
-        errFn
-      );
-      if (!config) return;
-
-      if (config.default_submit_type) {
-        // The gr-select is bound to submit_type, which needs to be the
-        // *configured* submit type. When default_submit_type is
-        // present, the server reports the *effective* submit type in
-        // submit_type, so we need to overwrite it before storing the
-        // config in this.
-        config.submit_type = config.default_submit_type.configured_value;
-      }
-      if (!config.state) {
-        config.state = STATES.active.value;
-      }
-      // To properly check if the config has changed we need it to be a string
-      // as it's converted to a string in the input.
-      if (config.description === undefined) {
-        config.description = '';
-      }
-      // To properly check if the config has changed we need it to be a string
-      // as it's converted to a string in the input.
-      if (config.max_object_size_limit.configured_value === undefined) {
-        config.max_object_size_limit.configured_value = '';
-      }
-      this.repoConfig = config;
-      this.originalConfig = deepClone<ConfigInfo>(config);
-      this.loading = false;
-    };
-    promises.push(repoConfigHelper());
-
-    const configHelper = async () => {
-      const config = await this.restApiService.getConfig();
-      if (!config) return;
-
-      this.schemesObj = config.download.schemes;
-    };
-    promises.push(configHelper());
-
-    await Promise.all(promises);
-  }
-
+  /**
+   * Preserve all three inherited boolean values.
+   *
+   * The inherited effective value is displayed alongside
+   * the Inherit option when supplied by the server.
+   */
+  // private but used in test
   formatBooleanSelect(item?: InheritedBooleanInfo) {
     if (!item) return [];
+
     let inheritLabel = 'Inherit';
-    if (this.modernLayout) {
-      if (item.inherited_value !== undefined) {
-        inheritLabel = `Inherit (${item.inherited_value})`;
-      }
-    } else {
-      if (!(item.inherited_value === undefined)) {
-        inheritLabel = `Inherit (${item.inherited_value})`;
-      }
+
+    if (item.inherited_value !== undefined) {
+      inheritLabel = `Inherit (${item.inherited_value})`;
     }
+
     return [
       {
         label: inheritLabel,
@@ -2320,9 +1646,6 @@ export class GrRepo extends LitElement {
   }
 
   private formatSubmitTypeSelect(repoConfig?: ConfigInfo) {
-    // Server is too old to report default_submit_type, so assume INHERIT
-    // is not a valid value.
-
     if (!repoConfig) return [];
 
     const allValues = Object.values(SUBMIT_TYPES);
@@ -2357,12 +1680,8 @@ export class GrRepo extends LitElement {
     ];
   }
 
+  // private but used in test
   formatRepoConfigForSave(repoConfig?: ConfigInfo): ConfigInput {
-    // This is changed only through the dedicated conversion endpoint.
-    // default_submit_type is not in the input type, and the
-    // configured value was already copied to submit_type by
-    // _loadProject. Omit this property when saving.
-
     if (!repoConfig) return {};
 
     const configInputObj: ConfigInput = {};
@@ -2403,6 +1722,14 @@ export class GrRepo extends LitElement {
     return configInputObj;
   }
 
+  /**
+   * Save the current configuration.
+   *
+   * Take a snapshot of the submitted configuration so changes
+   * made while the request is in progress are not incorrectly
+   * marked as saved.
+   */
+  // private but used in test
   async handleSaveRepoConfig() {
     if (!this.repoConfig || !this.repo) {
       return Promise.reject(new Error('undefined repoConfig or repo'));
@@ -2454,29 +1781,19 @@ export class GrRepo extends LitElement {
     return;
   }
 
-  async legacyHandleSaveRepoConfig() {
-    if (!this.repoConfig || !this.repo)
-      return Promise.reject(new Error('undefined repoConfig or repo'));
-    await this.restApiService.saveRepoConfig(
-      this.repo,
-      this.formatRepoConfigForSave(this.repoConfig)
-    );
-    this.originalConfig = deepClone<ConfigInfo>(this.repoConfig);
-    this.pluginConfigChanged = false;
-    return;
-  }
-
   async handleSaveRepoConfigForReview(e: Event) {
     if (!this.repoConfig || !this.repo) {
       return Promise.reject(new Error('undefined repoConfig or repo'));
     }
-    if (this.modernLayout) {
-      if (this.maxGitObjectSizeError()) return;
-    }
+
+    if (this.maxGitObjectSizeError()) return;
+
     const button = e && (e.target as GrButton);
+
     if (button) {
       button.loading = true;
     }
+
     return this.restApiService
       .saveRepoConfigForReview(
         this.repo,
@@ -2503,61 +1820,46 @@ export class GrRepo extends LitElement {
     const repo = this.repo;
     const targetName = this.convertTargetLabel;
     const target = this.convertTarget;
-    // Snapshot the backup choice before closing the dialog, since closing it
-    // resets keepBackup via the dialog's @close handler.
+
     // Snapshot the backup choice before closing the dialog,
     // since closing it resets keepBackup.
+    // Snapshot the backup choice before closing the dialog, since closing it
+    // resets keepBackup via the dialog's @close handler.
     const backup = this.keepBackup;
+
     this.convertRefStorageModal?.close();
-    if (this.modernLayout) {
-      if (!repo || !this.showConvertRefStorage || this.hasConfigChanged()) {
-        return;
-      }
-    } else {
-      if (
-        !repo ||
-        !this.legacyShowConvertRefStorage ||
-        this.legacyHasConfigChanged()
-      )
-        return;
+
+    if (!repo || !this.showConvertRefStorage || this.hasConfigChanged()) {
+      return;
     }
+
     if (this.isConverting) return;
+
     this.isConverting = true;
-    if (this.modernLayout) {
-      try {
-        // convertRepoRefStorage reports failures itself.
-        const response = await this.restApiService.convertRepoRefStorage(
-          repo,
-          target,
-          backup
-        );
 
-        if (!response?.ok) return;
+    try {
+      // convertRepoRefStorage reports failures itself.
+      // convertRepoRefStorage reports failures itself (reportServerError),
+      // so only react to success here, like handleSaveRepoConfig.
+      const response = await this.restApiService.convertRepoRefStorage(
+        repo,
+        target,
+        backup
+      );
 
-        fireAlert(this, `Converted ${repo} to ${targetName}`);
+      if (!response?.ok) return;
 
-        await this.loadRepo();
-      } finally {
-        this.isConverting = false;
-      }
-    } else {
-      try {
-        // convertRepoRefStorage reports failures itself (reportServerError),
-        // so only react to success here, like handleSaveRepoConfig.
-        const response = await this.restApiService.convertRepoRefStorage(
-          repo,
-          target,
-          backup
-        );
-        if (!response?.ok) return;
-        fireAlert(this, `Converted ${repo} to ${targetName}`);
-        await this.legacyLoadRepo();
-      } finally {
-        this.isConverting = false;
-      }
+      fireAlert(this, `Converted ${repo} to ${targetName}`);
+
+      await this.loadRepo();
+    } finally {
+      this.isConverting = false;
     }
   }
 
+  /*
+   * Section-specific configuration change tracking.
+   */
   private descriptionChanged() {
     return (
       !!this.originalConfig &&
@@ -2566,6 +1868,12 @@ export class GrRepo extends LitElement {
     );
   }
 
+  /**
+   * Compare an individual repository configuration property.
+   *
+   * For inherited values, compare the configured value rather
+   * than the effective inherited value.
+   */
   private settingChanged(key: keyof ConfigInfo) {
     if (!this.originalConfig || !this.repoConfig) {
       return false;
@@ -2588,6 +1896,10 @@ export class GrRepo extends LitElement {
     return !deepEqual(original, current);
   }
 
+  /**
+   * Determine whether the Repository options card contains
+   * unsaved changes.
+   */
   private repositoryOptionsChanged() {
     return (
       [
@@ -2609,6 +1921,10 @@ export class GrRepo extends LitElement {
     ).some(key => this.settingChanged(key));
   }
 
+  /**
+   * Determine whether the Contributor agreements card contains
+   * unsaved changes.
+   */
   private contributorAgreementsChanged() {
     return (
       this.settingChanged('use_contributor_agreements') ||
@@ -2616,6 +1932,11 @@ export class GrRepo extends LitElement {
     );
   }
 
+  /**
+   * Compare an individual plugin's configuration.
+   *
+   * Each plugin has its own independent unsaved-change indicator.
+   */
   private pluginChanged(name: string) {
     if (!this.originalConfig || !this.repoConfig) {
       return false;
@@ -2627,6 +1948,12 @@ export class GrRepo extends LitElement {
     );
   }
 
+  /**
+   * Determine whether any repository configuration has changed.
+   *
+   * Restoring a field to its original value removes its edited
+   * state automatically.
+   */
   private hasConfigChanged() {
     if (!this.repoConfig || !this.originalConfig) {
       return false;
@@ -2645,136 +1972,9 @@ export class GrRepo extends LitElement {
     );
   }
 
-  private legacyHasConfigChanged() {
-    const {repoConfig, originalConfig} = this;
-
-    if (!repoConfig || !originalConfig) return false;
-
-    if (originalConfig.description !== repoConfig.description) {
-      return true;
-    }
-    if (originalConfig.state !== repoConfig.state) {
-      return true;
-    }
-    if (originalConfig.submit_type !== repoConfig.submit_type) {
-      return true;
-    }
-    if (
-      this.isEdited(
-        originalConfig.use_content_merge,
-        repoConfig.use_content_merge
-      )
-    ) {
-      return true;
-    }
-    if (
-      this.isEdited(
-        originalConfig.create_new_change_for_all_not_in_target,
-        repoConfig.create_new_change_for_all_not_in_target
-      )
-    ) {
-      return true;
-    }
-    if (
-      this.isEdited(
-        originalConfig.require_change_id,
-        repoConfig.require_change_id
-      )
-    ) {
-      return true;
-    }
-    if (
-      this.isEdited(
-        originalConfig.enable_signed_push,
-        repoConfig.enable_signed_push
-      )
-    ) {
-      return true;
-    }
-    if (
-      this.isEdited(
-        originalConfig.require_signed_push,
-        repoConfig.require_signed_push
-      )
-    ) {
-      return true;
-    }
-    if (
-      this.isEdited(
-        originalConfig.reject_implicit_merges,
-        repoConfig.reject_implicit_merges
-      )
-    ) {
-      return true;
-    }
-    if (
-      this.isEdited(
-        originalConfig.enable_reviewer_by_email,
-        repoConfig.enable_reviewer_by_email
-      )
-    ) {
-      return true;
-    }
-    if (
-      this.isEdited(
-        originalConfig.private_by_default,
-        repoConfig.private_by_default
-      )
-    ) {
-      return true;
-    }
-    if (
-      this.isEdited(
-        originalConfig.work_in_progress_by_default,
-        repoConfig.work_in_progress_by_default
-      )
-    ) {
-      return true;
-    }
-    if (
-      this.isEdited(
-        originalConfig.max_object_size_limit,
-        repoConfig.max_object_size_limit
-      )
-    ) {
-      return true;
-    }
-    if (
-      this.isEdited(
-        originalConfig.match_author_to_committer_date,
-        repoConfig.match_author_to_committer_date
-      )
-    ) {
-      return true;
-    }
-    if (
-      this.isEdited(
-        originalConfig.reject_empty_commit,
-        repoConfig.reject_empty_commit
-      )
-    ) {
-      return true;
-    }
-    if (
-      this.isEdited(
-        originalConfig.use_contributor_agreements,
-        repoConfig.use_contributor_agreements
-      )
-    ) {
-      return true;
-    }
-    if (
-      this.isEdited(
-        originalConfig.use_signed_off_by,
-        repoConfig.use_signed_off_by
-      )
-    ) {
-      return true;
-    }
-
-    return this.pluginConfigChanged;
-  }
-
+  /*
+   * Download schemes and commands.
+   */
   private computeSchemesAndDefault() {
     this.schemes = !this.schemesObj ? [] : Object.keys(this.schemesObj).sort();
 
@@ -2799,14 +1999,19 @@ export class GrRepo extends LitElement {
 
   private computeDescription() {
     const schemeInfo = this.getSchemeInfo();
+
     return schemeInfo?.description;
   }
 
   private computeCommands(): Command[] {
     const schemeInfo = this.getSchemeInfo();
+
     if (!this.repo || !schemeInfo) return [];
+
     const commandObj = schemeInfo.clone_commands ?? {};
+
     const commands = [];
+
     for (const [title, command] of Object.entries(commandObj)) {
       commands.push({
         title,
@@ -2819,6 +2024,7 @@ export class GrRepo extends LitElement {
           ),
       });
     }
+
     return commands;
   }
 
@@ -2828,6 +2034,10 @@ export class GrRepo extends LitElement {
     return createSearchUrl({repo: name});
   }
 
+  /*
+   * Configuration change handlers.
+   */
+  // private but used in test
   handlePluginConfigChanged({
     detail: {name, config},
   }: {
@@ -2837,12 +2047,8 @@ export class GrRepo extends LitElement {
     };
   }) {
     if (this.repoConfig?.plugin_config) {
-      if (this.modernLayout) {
-        this.repoConfig.plugin_config[name] = deepClone(config);
-      } else {
-        this.repoConfig.plugin_config[name] = config;
-        this.pluginConfigChanged = true;
-      }
+      this.repoConfig.plugin_config[name] = deepClone(config);
+
       this.requestUpdate();
     }
   }
@@ -3016,12 +2222,12 @@ export class GrRepo extends LitElement {
     if (!this.repoConfig?.max_object_size_limit || this.loading) {
       return;
     }
+
     const target = e.target as HTMLInputElement;
-    if (!this.modernLayout) {
-      this.repoConfig.max_object_size_limit.value = target.value;
-    }
+
     // Keep the effective value from the server separate from the draft.
     this.repoConfig.max_object_size_limit.configured_value = target.value;
+
     this.requestUpdate();
   }
 
@@ -3075,18 +2281,5 @@ export class GrRepo extends LitElement {
       select.value as InheritedBooleanInfoConfiguredValue;
 
     this.requestUpdate();
-  }
-
-  private isEdited(
-    original?: InheritedBooleanInfo | MaxObjectSizeLimitInfo,
-    repo?: InheritedBooleanInfo | MaxObjectSizeLimitInfo
-  ) {
-    return original?.configured_value !== repo?.configured_value;
-  }
-}
-
-declare global {
-  interface HTMLElementTagNameMap {
-    'gr-repo': GrRepo;
   }
 }

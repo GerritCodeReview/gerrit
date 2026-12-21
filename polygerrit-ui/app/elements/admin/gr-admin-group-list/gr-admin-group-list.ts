@@ -3,17 +3,14 @@
  * Copyright 2017 Google LLC
  * SPDX-License-Identifier: Apache-2.0
  */
-import {
-  adminGroupListLegacyStyles,
-  adminGroupListStyles,
-} from './gr-admin-group-list-styles';
+import {adminGroupListStyles} from './gr-admin-group-list-styles';
 import {ViewportLayoutController} from '../../lit/viewport-layout-controller';
 import '../../shared/gr-dialog/gr-dialog';
 import '../../shared/gr-icon/gr-icon';
 import '../gr-create-group-dialog/gr-create-group-dialog';
-import {GrCreateGroupDialog} from '../gr-create-group-dialog/gr-create-group-dialog';
 import '../../shared/gr-list-view/gr-list-view';
 import {GroupId, GroupInfo, GroupName} from '../../../types/common';
+import {GrCreateGroupDialog} from '../gr-create-group-dialog/gr-create-group-dialog';
 import {fireServerError, fireTitleChange} from '../../../utils/event-util';
 import {getAppContext} from '../../../services/app-context';
 import {sharedStyles} from '../../../styles/shared-styles';
@@ -29,8 +26,12 @@ import {
 import {createGroupUrl} from '../../../models/views/group';
 import {whenVisible} from '../../../utils/dom-util';
 import {modalStyles} from '../../../styles/gr-modal-styles';
-import {tableStyles} from '../../../styles/gr-table-styles';
-import {KnownExperimentId} from '../../../services/flags/flags';
+
+declare global {
+  interface HTMLElementTagNameMap {
+    'gr-admin-group-list': GrAdminGroupList;
+  }
+}
 
 @customElement('gr-admin-group-list')
 export class GrAdminGroupList extends LitElement {
@@ -66,34 +67,20 @@ export class GrAdminGroupList extends LitElement {
 
   private readonly restApiService = getAppContext().restApiService;
 
-  private get modernLayout() {
-    return getAppContext().flagsService.isEnabled(
-      KnownExperimentId.ADMIN_MODERN_LAYOUT
-    );
-  }
-
   constructor() {
     super();
-    if (this.modernLayout) {
-      new ViewportLayoutController(this);
-    }
+    new ViewportLayoutController(this);
   }
 
   static override get styles() {
-    return [
-      sharedStyles,
-      modalStyles,
-      tableStyles,
-      adminGroupListLegacyStyles,
-      materialStyles,
-      adminGroupListStyles,
-    ];
+    return [materialStyles, sharedStyles, modalStyles, adminGroupListStyles];
   }
 
   override connectedCallback() {
-    this.toggleAttribute('modern-layout', this.modernLayout);
     super.connectedCallback();
+
     this.getCreateGroupCapability();
+
     fireTitleChange('Groups');
   }
 
@@ -104,15 +91,8 @@ export class GrAdminGroupList extends LitElement {
   }
 
   override render() {
-    return this.modernLayout
-      ? this.renderModernLayout()
-      : this.renderLegacyLayout();
-  }
-
-  private renderModernLayout() {
     return html`
       <gr-list-view
-        ?modern-layout=${this.modernLayout}
         .createNew=${this.createNewCapability}
         .createNewText=${'Create Group'}
         .createNewIcon=${'add'}
@@ -135,62 +115,6 @@ export class GrAdminGroupList extends LitElement {
       </gr-list-view>
 
       ${this.renderCreateGroupDialog()}
-    `;
-  }
-
-  private renderLegacyLayout() {
-    return html`
-      <gr-list-view
-        .createNew=${this.createNewCapability}
-        .createNewText=${'Create Group'}
-        .filter=${this.filter}
-        .items=${this.groups}
-        .itemsPerPage=${this.groupsPerPage}
-        .loading=${this.loading}
-        .offset=${this.offset}
-        .path=${createAdminUrl({adminView: AdminChildView.GROUPS})}
-        @create-clicked=${() => this.handleCreateClicked()}
-      >
-        <table id="list" class="genericList">
-          <tbody>
-            <tr class="headerRow">
-              <th class="name topHeader">Group Name</th>
-              <th class="description topHeader">Group Description</th>
-              <th class="visibleToAll topHeader">Visible To All</th>
-            </tr>
-            <tr
-              id="loading"
-              class="loadingMsg ${this.loading ? 'loading' : ''}"
-            >
-              <td>Loading...</td>
-            </tr>
-          </tbody>
-          <tbody class=${this.loading ? 'loading' : ''}>
-            ${this.groups
-              .slice(0, this.groupsPerPage)
-              .map(group => this.legacyRenderGroupList(group))}
-          </tbody>
-        </table>
-      </gr-list-view>
-      <dialog id="createModal" tabindex="-1">
-        <gr-dialog
-          id="createDialog"
-          class="confirmDialog"
-          ?disabled=${!this.hasNewGroupName}
-          confirm-label="Create"
-          confirm-on-enter
-          @confirm=${() => this.legacyHandleCreateGroup()}
-          @cancel=${() => this.handleCloseCreate()}
-        >
-          <div class="header" slot="header">Create Group</div>
-          <div class="main" slot="main">
-            <gr-create-group-dialog
-              id="createNewModal"
-              @has-new-group-name=${this.handleHasNewGroupName}
-            ></gr-create-group-dialog>
-          </div>
-        </gr-dialog>
-      </dialog>
     `;
   }
 
@@ -245,17 +169,21 @@ export class GrAdminGroupList extends LitElement {
           ${this.groups
             .slice(0, this.groupsPerPage)
             .map(group => this.renderGroupList(group))}
-          ${!this.loading && !this.groups.length
-            ? html`
+          ${
+            !this.loading && !this.groups.length
+              ? html`
                 <tr class="emptyRow" role="row">
                   <td colspan="3" role="cell">
-                    ${this.queryError
-                      ? html`<span role="alert">${this.queryError}</span>`
-                      : 'No matching groups found.'}
+                    ${
+                      this.queryError
+                        ? html`<span role="alert">${this.queryError}</span>`
+                        : 'No matching groups found.'
+                    }
                   </td>
                 </tr>
               `
-            : nothing}
+              : nothing
+          }
         </tbody>
       </table>
     `;
@@ -272,20 +200,6 @@ export class GrAdminGroupList extends LitElement {
 
         <td class="visibleToAll" role="cell">
           ${this.renderGroupVisibility(group)}
-        </td>
-      </tr>
-    `;
-  }
-
-  private legacyRenderGroupList(group: GroupInfo) {
-    return html`
-      <tr class="table">
-        <td class="name">
-          <a href=${this.computeGroupUrl(group.id)}>${group.name}</a>
-        </td>
-        <td class="description">${group.description}</td>
-        <td class="visibleToAll">
-          ${group.options?.visible_to_all === true ? 'Y' : 'N'}
         </td>
       </tr>
     `;
@@ -353,12 +267,17 @@ export class GrAdminGroupList extends LitElement {
   paramsChanged() {
     this.filter = this.params?.filter ?? '';
     this.offset = Number(this.params?.offset ?? 0);
+
     this.maybeOpenCreateModal(this.params);
-    return this.modernLayout
-      ? this.getGroups(this.filter, this.groupsPerPage, this.offset)
-      : this.legacyGetGroups(this.filter, this.groupsPerPage, this.offset);
+
+    return this.getGroups(this.filter, this.groupsPerPage, this.offset);
   }
 
+  /**
+   * Opens the create overlay if the route has a hash 'create'.
+   *
+   * private but used in test
+   */
   /**
    * Opens the create overlay if the route has a hash 'create'
    *
@@ -366,16 +285,15 @@ export class GrAdminGroupList extends LitElement {
    */
   async maybeOpenCreateModal(params?: AdminViewState) {
     if (!params?.openCreateModal) return;
+
     await this.updateComplete;
-    if (
-      (!this.modernLayout || this.isConnected) &&
-      this.createModal &&
-      !this.createModal.open
-    ) {
+
+    if (this.isConnected && this.createModal && !this.createModal.open) {
       this.createModal.showModal();
     }
   }
 
+  // private but used in test
   computeGroupUrl(encodedId: string) {
     const groupId = decodeURIComponent(encodedId) as GroupId;
 
@@ -384,13 +302,14 @@ export class GrAdminGroupList extends LitElement {
 
   private async getCreateGroupCapability() {
     const account = await this.restApiService.getAccount();
+
     if (!account) return;
+
     const capabilities = await this.restApiService.getAccountCapabilities([
       'createGroup',
     ]);
-    if (this.modernLayout || capabilities?.createGroup) {
-      this.createNewCapability = capabilities?.createGroup === true;
-    }
+
+    this.createNewCapability = capabilities?.createGroup === true;
   }
 
   private async getGroups(
@@ -447,35 +366,13 @@ export class GrAdminGroupList extends LitElement {
     }
   }
 
-  private legacyGetGroups(
-    filter: string,
-    groupsPerPage: number,
-    offset?: number
-  ) {
-    this.groups = [];
-    this.loading = true;
-    return this.restApiService
-      .getGroups(filter, groupsPerPage, offset)
-      .then(groups => {
-        if (!groups) return;
-        this.groups = Object.keys(groups).map(key => {
-          const group = groups[key];
-          group.name = key as GroupName;
-          return group;
-        });
-      })
-      .finally(() => {
-        this.loading = false;
-      });
-  }
-
   private refreshGroupsList() {
     this.restApiService.invalidateGroupsCache();
-    return this.modernLayout
-      ? this.getGroups(this.filter, this.groupsPerPage, this.offset)
-      : this.legacyGetGroups(this.filter, this.groupsPerPage, this.offset);
+
+    return this.getGroups(this.filter, this.groupsPerPage, this.offset);
   }
 
+  // private but used in test
   async handleCreateGroup() {
     assertIsDefined(this.createNewModal, 'createNewModal');
 
@@ -484,19 +381,14 @@ export class GrAdminGroupList extends LitElement {
     return this.refreshGroupsList();
   }
 
-  legacyHandleCreateGroup() {
-    assertIsDefined(this.createNewModal, 'createNewModal');
-    this.createNewModal.handleCreateGroup().then(() => {
-      this.refreshGroupsList();
-    });
-  }
-
+  // private but used in test
   handleCloseCreate() {
     assertIsDefined(this.createModal, 'createModal');
 
     this.createModal.close();
   }
 
+  // private but used in test
   handleCreateClicked() {
     assertIsDefined(this.createModal, 'createModal');
 
@@ -513,11 +405,5 @@ export class GrAdminGroupList extends LitElement {
     assertIsDefined(this.createNewModal, 'createNewModal');
 
     this.hasNewGroupName = !!this.createNewModal.name;
-  }
-}
-
-declare global {
-  interface HTMLElementTagNameMap {
-    'gr-admin-group-list': GrAdminGroupList;
   }
 }

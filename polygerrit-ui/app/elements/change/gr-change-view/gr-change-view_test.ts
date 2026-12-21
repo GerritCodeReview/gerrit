@@ -1651,6 +1651,114 @@ suite('gr-change-view tests', () => {
     });
   });
 
+  test('copy links modified by plugin and refreshed on pluginsLoaded', async () => {
+    const pluginLoader = testResolver(pluginLoaderToken);
+    let customLinkEnabled = false;
+    const modifyStub = sinon
+      .stub(pluginLoader.jsApiService, 'modifyCopyLinks')
+      .callsFake((links, change, revision) => {
+        if (!customLinkEnabled) return links;
+        return [
+          ...links,
+          {
+            label: 'Short Link',
+            shortcut: 'l',
+            value: `short/${change._number}/${revision?._number}`,
+          },
+        ];
+      });
+
+    const change = createChangeViewChange();
+    const revision = createRevision();
+    element.change = change;
+    element.revision = revision;
+    element.loading = false;
+    await element.updateComplete;
+
+    const copyLinksDialog = queryAndAssert<GrCopyLinks>(
+      element,
+      'gr-copy-links'
+    );
+    assert.isTrue(modifyStub.called);
+    assert.isUndefined(
+      copyLinksDialog.copyLinks.find(link => link.label === 'Short Link')
+    );
+
+    customLinkEnabled = true;
+    pluginLoader.pluginsModel.updateState({pluginsLoaded: false});
+    pluginLoader.pluginsModel.updateState({pluginsLoaded: true});
+    await element.updateComplete;
+
+    assert.deepEqual(
+      copyLinksDialog.copyLinks.find(link => link.label === 'Short Link'),
+      {
+        label: 'Short Link',
+        shortcut: 'l',
+        value: `short/${change._number}/${revision._number}`,
+      }
+    );
+  });
+
+  test('refreshes copy links before opening dropdown', async () => {
+    const pluginLoader = testResolver(pluginLoaderToken);
+    let label = 'Initial Link';
+    sinon
+      .stub(pluginLoader.jsApiService, 'modifyCopyLinks')
+      .callsFake(links => [
+        ...links,
+        {label, shortcut: 'l', value: 'short/42'},
+      ]);
+
+    element.change = createChangeViewChange();
+    element.loading = false;
+    await element.updateComplete;
+
+    const copyLinksDialog = queryAndAssert<GrCopyLinks>(
+      element,
+      'gr-copy-links'
+    );
+    assert.isDefined(
+      copyLinksDialog.copyLinks.find(link => link.label === 'Initial Link')
+    );
+
+    let linksAtOpen: string[] = [];
+    const openDropdownSpy = sinon
+      .stub(copyLinksDialog, 'openDropdown')
+      .callsFake(() => {
+        linksAtOpen = copyLinksDialog.copyLinks.map(link => link.label);
+      });
+
+    label = 'Late Async Link';
+    const openButton = queryAndAssert<HTMLElement>(
+      element,
+      '#copyLinkDialogButton'
+    );
+    openButton.click();
+    await waitUntil(() => openDropdownSpy.called);
+
+    assert.include(linksAtOpen, 'Late Async Link');
+  });
+
+  test('does not recompute copy links on unrelated renders', async () => {
+    const pluginLoader = testResolver(pluginLoaderToken);
+    const modifyStub = sinon
+      .stub(pluginLoader.jsApiService, 'modifyCopyLinks')
+      .callsFake(links => links);
+
+    element.change = createChangeViewChange();
+    element.loading = false;
+    await element.updateComplete;
+
+    const callsAfterInitial = modifyStub.callCount;
+    assert.isAbove(callsAfterInitial, 0);
+
+    element.replyDisabled = !element.replyDisabled;
+    element.loggedIn = !element.loggedIn;
+    await element.updateComplete;
+
+    assert.equal(modifyStub.callCount, callsAfterInitial);
+  });
+
   test('explain-code-requested opens sidebar and starts chat', async () => {
     const chatModel = testResolver(chatModelToken);
     const processChatRequestStub = sinon.stub(chatModel, 'processChatRequest');

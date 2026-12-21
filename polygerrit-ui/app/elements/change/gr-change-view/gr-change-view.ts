@@ -314,6 +314,9 @@ export class GrChangeView extends LitElement {
   @state()
   private shownFileCount?: number;
 
+  @state()
+  private copyLinks?: CopyLink[];
+
   // Private but used in tests.
   @state()
   replyDisabled = true;
@@ -582,7 +585,7 @@ export class GrChangeView extends LitElement {
           '#copyLinkDialogButton'
         );
         if (!button) return;
-        this.copyLinksDropdown?.openDropdown(button);
+        this.openCopyLinksDropdown(button);
       }
     );
   }
@@ -782,6 +785,15 @@ export class GrChangeView extends LitElement {
       () => this.getChatModel().chatPanelOpen$,
       open => {
         this.showSidebarChat = open;
+      }
+    );
+    subscribe(
+      this,
+      () => this.getPluginLoader().pluginsModel.pluginsLoaded$,
+      pluginsLoaded => {
+        if (pluginsLoaded) {
+          this.copyLinks = this.computeCopyLinks();
+        }
       }
     );
   }
@@ -1343,7 +1355,7 @@ export class GrChangeView extends LitElement {
             // option, because then the click does not reach the top-level gr-page
             // click handler and would result is a full page reload.
             if ((e.target as HTMLElement)?.nodeName !== 'GR-BUTTON') return;
-            this.copyLinksDropdown?.toggleDropdown(e.target as HTMLElement);
+            this.openCopyLinksDropdown(e.target as HTMLElement, true);
           }}
           ><gr-change-star
             id="changeStar"
@@ -1374,9 +1386,9 @@ export class GrChangeView extends LitElement {
     </div>`;
   }
 
-  private renderCopyLinksDropdown() {
+  private computeCopyLinks(): CopyLink[] | undefined {
     const url = this.computeChangeUrl();
-    if (!url) return;
+    if (!url) return undefined;
     const changeURL = prependOrigin(url);
     const links: CopyLink[] = [
       {
@@ -1427,7 +1439,38 @@ export class GrChangeView extends LitElement {
         value: this.change.current_revision,
       });
     }
-    return html`<gr-copy-links .copyLinks=${links} .shortcutPrefix=${'l -'}>
+    if (this.change) {
+      const revision =
+        this.revision && this.revision._number !== EDIT
+          ? (this.revision as RevisionInfo)
+          : undefined;
+      return this.getPluginLoader().jsApiService.modifyCopyLinks(
+        links,
+        this.change,
+        revision
+      );
+    }
+    return links;
+  }
+
+  private async openCopyLinksDropdown(button: HTMLElement, toggle = false) {
+    if (toggle && this.copyLinksDropdown?.isDropdownOpen) {
+      this.copyLinksDropdown.toggleDropdown(button);
+      return;
+    }
+    this.copyLinks = this.computeCopyLinks();
+    await this.updateComplete;
+    await this.copyLinksDropdown?.updateComplete;
+    if (!this.isConnected) return;
+    this.copyLinksDropdown?.openDropdown(button);
+  }
+
+  private renderCopyLinksDropdown() {
+    if (!this.copyLinks) return;
+    return html`<gr-copy-links
+      .copyLinks=${this.copyLinks}
+      .shortcutPrefix=${'l -'}
+    >
     </gr-copy-links>`;
   }
 
@@ -2126,6 +2169,9 @@ export class GrChangeView extends LitElement {
   override willUpdate(changedProperties: PropertyValues) {
     if (changedProperties.has('changeNum')) {
       this.commitMessageMarkdown = false;
+    }
+    if (changedProperties.has('change') || changedProperties.has('revision')) {
+      this.copyLinks = this.computeCopyLinks();
     }
   }
 

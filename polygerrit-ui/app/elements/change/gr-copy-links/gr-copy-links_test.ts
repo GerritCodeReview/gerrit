@@ -95,4 +95,36 @@ suite('gr-copy-links tests', () => {
     assert.equal(mdMenu.menuCorner, 'start-end');
     assert.equal(mdMenu.anchorCorner, 'end-end');
   });
+
+  test('openDropdown selects textarea when first link is multiline', async () => {
+    const multilineElement = await fixture<GrCopyLinks>(
+      html`<gr-copy-links
+        .copyLinks=${[
+          {
+            label: 'Multiline',
+            shortcut: 'm',
+            value: 'line 1\nline 2',
+            multiline: true,
+          },
+        ]}
+      ></gr-copy-links>`
+    );
+    await multilineElement.updateComplete;
+
+    const copyClipboard = queryAndAssert<GrCopyClipboard>(
+      multilineElement,
+      'gr-copy-clipboard'
+    );
+    const textarea = queryAndAssert<HTMLTextAreaElement>(
+      copyClipboard,
+      'textarea#input'
+    );
+    const selectStub = sinon.stub(textarea, 'select');
+
+    const button = document.createElement('button');
+    multilineElement.openDropdown(button);
+    await waitUntil(() => multilineElement.isDropdownOpen);
+    await waitUntil(() => selectStub.called);
+    assert.isTrue(selectStub.calledOnce);
+  });
 });

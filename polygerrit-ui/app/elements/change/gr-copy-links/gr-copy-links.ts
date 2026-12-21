@@ -9,20 +9,16 @@ import {css, html, LitElement, nothing, PropertyValues} from 'lit';
 import {createRef, ref, Ref} from 'lit/directives/ref.js';
 import {customElement, property, query} from 'lit/decorators.js';
 import {strToClassName} from '../../../utils/dom-util';
-import {copyToClipboard, queryAndAssert} from '../../../utils/common-util';
+import {copyToClipboard} from '../../../utils/common-util';
 import {formStyles} from '../../../styles/form-styles';
 import {GrCopyClipboard} from '../../shared/gr-copy-clipboard/gr-copy-clipboard';
 import '@material/web/menu/menu';
 import {MdMenu} from '@material/web/menu/menu';
 import {MdOutlinedTextField} from '@material/web/textfield/outlined-text-field';
 import {materialStyles} from '../../../styles/gr-material-styles';
+import {CopyLink} from '../../../api/plugin';
 
-export interface CopyLink {
-  label: string;
-  shortcut: string;
-  value: string;
-  multiline?: boolean;
-}
+export type {CopyLink};
 
 const AWAIT_MAX_ITERS = 10;
 const AWAIT_STEP = 5;
@@ -184,10 +180,11 @@ export class GrCopyLinks extends LitElement {
     this.dropdown?.show();
     this.awaitOpen(() => {
       if (!this.copyClipboardRef?.value) return;
-      queryAndAssert<MdOutlinedTextField>(
-        this.copyClipboardRef.value,
-        'md-outlined-text-field'
-      )?.select();
+      this.copyClipboardRef.value.shadowRoot
+        ?.querySelector<MdOutlinedTextField | HTMLTextAreaElement>(
+          'md-outlined-text-field, textarea#input'
+        )
+        ?.select();
     });
   }
 

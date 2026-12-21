@@ -11,7 +11,7 @@ import {
   ReviewInput,
   RevisionInfo,
 } from '../../../types/common';
-import {EventType, TargetElement} from '../../../api/plugin';
+import {CopyLink, EventType, TargetElement} from '../../../api/plugin';
 import {Finalizable, ParsedChangeInfo} from '../../../types/types';
 import {MenuLink} from '../../../api/admin';
 import {FileRange, PatchRange} from '../../../api/diff';
@@ -80,6 +80,11 @@ export interface JsApiService extends Finalizable {
   handleShowRevisionActions(detail: ShowRevisionActionsDetail): void;
   handleLabelChange(detail: {change?: ParsedChangeInfo}): void;
   handleViewChange(view?: string): void;
+  modifyCopyLinks(
+    links: CopyLink[],
+    change: ChangeInfo | ParsedChangeInfo,
+    revision?: RevisionInfo
+  ): CopyLink[];
   modifyEmojis(emojis?: EmojiSuggestion[]): EmojiSuggestion[] | undefined;
   modifyRevertMsg(
     change: ChangeInfo,

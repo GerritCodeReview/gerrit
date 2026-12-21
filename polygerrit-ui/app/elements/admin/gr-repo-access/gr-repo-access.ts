@@ -3,18 +3,12 @@
  * Copyright 2017 Google LLC
  * SPDX-License-Identifier: Apache-2.0
  */
-import {
-  repoAccessLegacyStyles,
-  repoAccessStyles,
-} from './gr-repo-access-styles';
+import {repoAccessStyles} from './gr-repo-access-styles';
 import {ViewportLayoutController} from '../../lit/viewport-layout-controller';
 import {getSafeAdminWebLinkUrl} from '../../../utils/admin-web-link-util';
 import '../gr-access-section/gr-access-section';
-import {GrAccessSection} from '../gr-access-section/gr-access-section';
 import '../../shared/gr-autocomplete/gr-autocomplete';
-import {AutocompleteQuery} from '../../shared/gr-autocomplete/gr-autocomplete';
 import '../../shared/gr-button/gr-button';
-import {GrButton} from '../../shared/gr-button/gr-button';
 import '../../shared/gr-icon/gr-icon';
 import {materialStyles} from '../../../styles/gr-material-styles';
 import {singleDecodeURL} from '../../../utils/url-util';
@@ -24,10 +18,10 @@ import {
   toSortedPermissionsArray,
 } from '../../../utils/access-util';
 import '@material/web/textfield/outlined-text-field';
-import {MdOutlinedTextField} from '@material/web/textfield/outlined-text-field';
 import '@material/web/iconbutton/icon-button';
 import '@material/web/menu/menu';
 import '@material/web/menu/menu-item';
+import {MdOutlinedTextField} from '@material/web/textfield/outlined-text-field';
 import {
   CapabilityInfoMap,
   GitRef,
@@ -38,6 +32,9 @@ import {
   RepoName,
   UrlEncodedRepoName,
 } from '../../../types/common';
+import {GrButton} from '../../shared/gr-button/gr-button';
+import {GrAccessSection} from '../gr-access-section/gr-access-section';
+import {AutocompleteQuery} from '../../shared/gr-autocomplete/gr-autocomplete';
 import {AutocompleteSuggestion} from '../../../utils/autocomplete-util';
 import {
   EditableLocalAccessSectionInfo,
@@ -63,9 +60,6 @@ import {throwingErrorCallback} from '../../shared/gr-rest-api-interface/gr-rest-
 import {createRepoUrl, RepoDetailView} from '../../../models/views/repo';
 import {ifDefined} from 'lit/directives/if-defined.js';
 import {repeat} from 'lit/directives/repeat.js';
-import {subpageStyles} from '../../../styles/gr-subpage-styles';
-import '../../shared/gr-weblink/gr-weblink';
-import {KnownExperimentId} from '../../../services/flags/flags';
 
 const NOTHING_TO_SAVE = 'No changes to save.';
 
@@ -76,6 +70,12 @@ export interface AccessReferenceIndexEntry {
   id: string;
   permissions: number;
   deleted: boolean;
+}
+
+declare global {
+  interface HTMLElementTagNameMap {
+    'gr-repo-access': GrRepoAccess;
+  }
 }
 
 /**
@@ -95,32 +95,46 @@ export class GrRepoAccess extends LitElement {
 
   @state() disableSaveWithoutReview = true;
 
+  // private but used in test
   @state() inheritFromFilter?: RepoName;
 
+  // private but used in test
   @state() ownerOf?: GitRef[];
 
+  // private but used in test
   @state() capabilities?: CapabilityInfoMap;
 
+  // private but used in test
   @state() groups?: RepoAccessGroups;
 
+  // private but used in test
   @state() inheritsFrom?: ProjectInfo;
 
+  // private but used in test
   @state() labels?: LabelNameToLabelTypeInfoMap;
 
+  // private but used in test
   @state() local?: EditableLocalAccessSectionInfo;
 
+  // private but used in test
   @property({type: Boolean}) editing = false;
 
+  // private but used in test
   @state() modified = false;
 
+  // private but used in test
   @state() sections?: PermissionAccessSection[];
 
+  // Updated by ViewportLayoutController when the desktop breakpoint changes.
   @property({type: Boolean, attribute: 'desktop-layout'})
   private desktopLayout = false;
 
+  // Opt in from gr-admin-view. Standalone and mobile views keep the selector.
   @property({type: Boolean, attribute: 'sidebar-reference-index'})
   sidebarReferenceIndex = false;
 
+  // Repository access reference index.
+  // Reflect the open state so gr-admin-view can reserve the sidebar width.
   @property({type: Boolean, attribute: 'reference-index-open', reflect: true})
   referenceIndexOpen = false;
 
@@ -140,10 +154,13 @@ export class GrRepoAccess extends LitElement {
 
   @state() private collapsedSections = new Set<PermissionAccessSection>();
 
+  // Freeze search membership during edits so a renamed ref or changed action
+  // cannot disappear underneath the focused control. Refresh on filter input.
   private editingFilterMatches?: Set<PermissionAccessSection>;
 
   @state() private weblinks?: WebLinkInfo[];
 
+  // private but used in test
   @state() loading = true;
 
   // private but used in the tests
@@ -157,12 +174,6 @@ export class GrRepoAccess extends LitElement {
 
   private readonly getNavigation = resolve(this, navigationToken);
 
-  private get modernLayout() {
-    return getAppContext().flagsService.isEnabled(
-      KnownExperimentId.ADMIN_MODERN_LAYOUT
-    );
-  }
-
   private get visibleSections(): PermissionAccessSection[] {
     return (this.sections ?? []).filter(section =>
       this.isSectionVisible(section)
@@ -171,104 +182,66 @@ export class GrRepoAccess extends LitElement {
 
   constructor() {
     super();
-    if (this.modernLayout) {
-      new ViewportLayoutController(this);
-      this.query = () => this.getInheritFromSuggestions();
-      this.addEventListener('access-modified', () =>
-        this._handleAccessModified()
-      );
-    } else {
-      this.query = () => this.getInheritFromSuggestions();
-      this.addEventListener('access-modified', () =>
-        this.legacyHandleAccessModified()
-      );
-    }
+    new ViewportLayoutController(this);
+    this.query = () => this.getInheritFromSuggestions();
+    this.addEventListener('access-modified', () =>
+      this._handleAccessModified()
+    );
   }
 
   static override get styles() {
-    return [
-      fontStyles,
-      sharedStyles,
-      repoAccessLegacyStyles,
-      subpageStyles,
-      materialStyles,
-      repoAccessStyles,
-    ];
-  }
-
-  override connectedCallback() {
-    this.toggleAttribute('modern-layout', this.modernLayout);
-    super.connectedCallback();
+    return [fontStyles, sharedStyles, materialStyles, repoAccessStyles];
   }
 
   override disconnectedCallback() {
-    if (this.modernLayout) {
-      this.jumpMenuOpen = false;
-      this.pendingReferenceJump = undefined;
-      this.cancelReferenceIndexJump();
-    }
+    this.jumpMenuOpen = false;
+    this.pendingReferenceJump = undefined;
+    this.cancelReferenceIndexJump();
     super.disconnectedCallback();
   }
 
   override willUpdate(changedProperties: PropertyValues) {
-    if (this.modernLayout) {
-      if (
-        changedProperties.has('repo') ||
-        changedProperties.has('desktopLayout')
-      ) {
-        this.jumpMenuOpen = false;
-        this.pendingReferenceJump = undefined;
-      }
-      if (changedProperties.has('desktopLayout') && !this.desktopLayout) {
-        this.cancelReferenceIndexJump();
-      }
-      if (changedProperties.has('repo')) {
-        this.referenceIndexOpen = false;
-        this.referenceIndexFilter = '';
-        this._repoChanged(this.repo);
-      }
-      if (
-        changedProperties.has('sidebarReferenceIndex') &&
-        !this.sidebarReferenceIndex
-      ) {
-        this.referenceIndexOpen = false;
-      }
-    } else {
-      if (changedProperties.has('repo')) {
-        this._repoChanged(this.repo);
-      }
+    if (
+      changedProperties.has('repo') ||
+      changedProperties.has('desktopLayout')
+    ) {
+      this.jumpMenuOpen = false;
+      this.pendingReferenceJump = undefined;
     }
+    if (changedProperties.has('desktopLayout') && !this.desktopLayout) {
+      this.cancelReferenceIndexJump();
+    }
+    if (changedProperties.has('repo')) {
+      this.referenceIndexOpen = false;
+      this.referenceIndexFilter = '';
+      this._repoChanged(this.repo);
+    }
+    if (
+      changedProperties.has('sidebarReferenceIndex') &&
+      !this.sidebarReferenceIndex
+    ) {
+      this.referenceIndexOpen = false;
+    }
+
     if (changedProperties.has('editing')) {
-      if (this.modernLayout) {
-        this.editingFilterMatches =
-          this.editing && this.accessFilter.trim()
-            ? new Set(
-                (this.sections ?? []).filter(section =>
-                  this.matchesFilter(section)
-                )
+      this.editingFilterMatches =
+        this.editing && this.accessFilter.trim()
+          ? new Set(
+              (this.sections ?? []).filter(section =>
+                this.matchesFilter(section)
               )
-            : undefined;
-        if (this.editing && this.local) {
-          this.editSnapshot = structuredClone(this.local);
-          this.modified = false;
-        }
-        this.handleEditingChanged(changedProperties.get('editing') as boolean);
-      } else {
-        this.legacyHandleEditingChanged(
-          changedProperties.get('editing') as boolean
-        );
+            )
+          : undefined;
+      if (this.editing && this.local) {
+        this.editSnapshot = structuredClone(this.local);
+        this.modified = false;
       }
+      this.handleEditingChanged(changedProperties.get('editing') as boolean);
       this.requestUpdate();
     }
   }
 
   override render() {
-    return this.modernLayout
-      ? this.renderModernLayout()
-      : this.renderLegacyLayout();
-  }
-
-  private renderModernLayout() {
     const sharedHeading = !!this.querySelector('[slot="admin-heading"]');
     const canEdit = this.canEditAccess();
     return html`
@@ -290,8 +263,9 @@ export class GrRepoAccess extends LitElement {
         <div class="adminTabs" ?data-shared-heading=${sharedHeading}>
           <slot name="admin-tabs"></slot>
         </div>
-        ${this.editing && !this.loading
-          ? html`
+        ${
+          this.editing && !this.loading
+            ? html`
               <div
                 class="editToolbar"
                 role="group"
@@ -301,7 +275,8 @@ export class GrRepoAccess extends LitElement {
                 ${this.renderEditActions(canEdit)}
               </div>
             `
-          : nothing}
+            : nothing
+        }
         <div id="loading" role="status" ?hidden=${!this.loading}>
           Loading...
         </div>
@@ -364,19 +339,26 @@ export class GrRepoAccess extends LitElement {
               (section, index) => this.renderPermissionSections(section, index)
             )}
           </div>
-          ${this.accessFilter.trim() &&
-          this.sections?.length &&
-          !this.visibleSections.length
-            ? html`<div class="emptyState" role="status">
+          ${
+            this.accessFilter.trim() &&
+            this.sections?.length &&
+            !this.visibleSections.length
+              ? html`<div class="emptyState" role="status">
                 No matching references. Try a different filter.
               </div>`
-            : nothing}
-          ${!this.sections?.length && !this.editing
-            ? html`<div class="emptyState" role="status">
+              : nothing
+          }
+          ${
+            !this.sections?.length && !this.editing
+              ? html`<div class="emptyState" role="status">
                 No local access rules.
               </div>`
-            : ''}
-          <div class="referenceContainer" ?hidden=${!this.editing}>
+              : ''
+          }
+          <div
+            class="referenceContainer"
+            ?hidden=${!this.editing}
+          >
             <gr-button
               id="addReferenceBtn"
               class="secondary"
@@ -386,91 +368,6 @@ export class GrRepoAccess extends LitElement {
                 ><gr-icon icon="add" aria-hidden="true"></gr-icon
                 ><span>Add Reference</span></span
               ></gr-button
-            >
-          </div>
-        </div>
-      </div>
-    `;
-  }
-
-  private renderLegacyLayout() {
-    return html`
-      <div class="main ${this.computeMainClass()}">
-        <div id="loading" class=${this.loading ? 'loading' : ''}>
-          Loading...
-        </div>
-        <div id="loadedContent" class=${this.loading ? 'loading' : ''}>
-          <h3
-            id="inheritsFrom"
-            class="heading-3 ${this.editing || this.inheritsFrom?.id?.length
-              ? 'show'
-              : ''}"
-          >
-            <span class="rightsText">Rights Inherit From</span>
-            <a
-              id="inheritFromName"
-              href=${this.computeParentHref()}
-              rel="noopener"
-            >
-              ${this.inheritsFrom?.name}</a
-            >
-            <gr-autocomplete
-              id="editInheritFromInput"
-              .text=${this.inheritFromFilter ?? ''}
-              .query=${this.query}
-              .showBlueFocusBorder=${true}
-              @commit=${(e: AutocompleteCommitEvent) => {
-                this.handleUpdateInheritFrom(e);
-              }}
-              @text-changed=${(e: ValueChangedEvent) => {
-                this.handleEditInheritFromTextChanged(e);
-                this.handleUpdateInheritFrom(e);
-              }}
-            ></gr-autocomplete>
-          </h3>
-          <div class="topLevelButtons">
-            <div class="weblinks ${this.weblinks?.length ? 'show' : ''}">
-              History:
-              ${this.weblinks?.map(
-                info => html`<gr-weblink .info=${info}></gr-weblink>`
-              )}
-            </div>
-            <div>
-              <gr-button
-                id="editBtn"
-                @click=${() => {
-                  this.handleEdit();
-                }}
-                >${this.editing ? 'Cancel' : 'Edit'}</gr-button
-              >
-              <gr-button
-                id="saveBtn"
-                class=${this.ownerOf && this.ownerOf.length === 0
-                  ? 'invisible'
-                  : ''}
-                primary
-                ?disabled=${!this.modified || this.disableSaveWithoutReview}
-                @click=${this.legacyHandleSave}
-                >Save</gr-button
-              >
-              <gr-button
-                id="saveReviewBtn"
-                class=${!this.canUpload ? 'invisible' : ''}
-                primary
-                ?disabled=${!this.modified}
-                @click=${this.legacyHandleSaveForReview}
-                >Save For Review</gr-button
-              >
-            </div>
-          </div>
-          ${this.sections?.map((section, index) =>
-            this.legacyRenderPermissionSections(section, index)
-          )}
-          <div class="referenceContainer">
-            <gr-button
-              id="addReferenceBtn"
-              @click=${() => this.legacyHandleCreateSection()}
-              >Add Reference</gr-button
             >
           </div>
         </div>
@@ -544,15 +441,17 @@ export class GrRepoAccess extends LitElement {
             slot="leading-icon"
             aria-hidden="true"
           ></gr-icon>
-          ${this.referenceIndexFilter
-            ? html` <md-icon-button
+          ${
+            this.referenceIndexFilter
+              ? html` <md-icon-button
                 slot="trailing-icon"
                 aria-label="Clear reference filter"
                 @click=${this.clearReferenceIndexFilter}
               >
                 <gr-icon icon="close" aria-hidden="true"></gr-icon>
               </md-icon-button>`
-            : nothing}
+              : nothing
+          }
         </md-outlined-text-field>
         ${this.renderReferenceIndexEntries(entries, visible)}
       </aside>
@@ -613,8 +512,9 @@ export class GrRepoAccess extends LitElement {
   private renderEditActions(canEdit: boolean) {
     return html`
       <div class="topLevelButtons">
-        ${this.sidebarReferenceIndex && this.desktopLayout
-          ? html`
+        ${
+          this.sidebarReferenceIndex && this.desktopLayout
+            ? html`
               <gr-button
                 id="referenceIndexToggle"
                 class="secondary"
@@ -625,14 +525,17 @@ export class GrRepoAccess extends LitElement {
                 <span class="buttonContent">
                   <gr-icon icon="list" aria-hidden="true"></gr-icon>
                   <span
-                    >${this.referenceIndexOpen
-                      ? 'Hide references'
-                      : 'Show references'}</span
+                    >${
+                      this.referenceIndexOpen
+                        ? 'Hide references'
+                        : 'Show references'
+                    }</span
                   >
                 </span>
               </gr-button>
             `
-          : nothing}
+            : nothing
+        }
         <gr-button
           id="editBtn"
           ?primary=${!this.editing}
@@ -723,15 +626,17 @@ export class GrRepoAccess extends LitElement {
             slot="leading-icon"
             aria-hidden="true"
           ></gr-icon>
-          ${this.accessFilter
-            ? html`<md-icon-button
+          ${
+            this.accessFilter
+              ? html`<md-icon-button
                 slot="trailing-icon"
                 aria-label="Clear filter"
                 @click=${this.clearAccessFilter}
               >
                 <gr-icon icon="close" aria-hidden="true"></gr-icon>
               </md-icon-button>`
-            : nothing}
+              : nothing
+          }
         </md-outlined-text-field>
         <div class="jumpReferenceControl">
           <button
@@ -747,9 +652,11 @@ export class GrRepoAccess extends LitElement {
               this.jumpMenuOpen = !this.jumpMenuOpen;
             }}
           >
-            ${this.desktopLayout
-              ? html`<gr-icon icon="alt_route" aria-hidden="true"></gr-icon>`
-              : nothing}
+            ${
+              this.desktopLayout
+                ? html`<gr-icon icon="alt_route" aria-hidden="true"></gr-icon>`
+                : nothing
+            }
             <span>${this.desktopLayout ? 'Jump to reference' : 'Jump to'}</span>
             <gr-icon icon="arrow_drop_down" aria-hidden="true"></gr-icon>
           </button>
@@ -774,9 +681,11 @@ export class GrRepoAccess extends LitElement {
                   ) => this.handleReferenceMenuAction(e, section)}
                 >
                   <div slot="headline">
-                    ${section.id === 'GLOBAL_CAPABILITIES'
-                      ? 'Global Capabilities'
-                      : section.id}
+                    ${
+                      section.id === 'GLOBAL_CAPABILITIES'
+                        ? 'Global Capabilities'
+                        : section.id
+                    }
                   </div>
                 </md-menu-item>
               `
@@ -786,9 +695,11 @@ export class GrRepoAccess extends LitElement {
       </div>
       <div class="referenceTools">
         <span class="accessCount" role="status">
-          ${this.accessFilter.trim()
-            ? `${visible.length} of ${sections.length} references shown · `
-            : ''}
+          ${
+            this.accessFilter.trim()
+              ? `${visible.length} of ${sections.length} references shown · `
+              : ''
+          }
           ${count(active.length, 'reference')} ·
           ${count(permissions.length, 'permission')} · ${count(rules, 'rule')}
         </span>
@@ -809,13 +720,17 @@ export class GrRepoAccess extends LitElement {
           >
         </div>
       </div>
-      ${this.accessFilter.trim()
-        ? html`<p class="fieldHelp">
-            ${this.editing
-              ? 'Matching references stay visible while editing. Change the filter to refresh matches.'
-              : 'Matching references show all their rules for context.'}
+      ${
+        this.accessFilter.trim()
+          ? html`<p class="fieldHelp">
+            ${
+              this.editing
+                ? 'Matching references stay visible while editing. Change the filter to refresh matches.'
+                : 'Matching references show all their rules for context.'
+            }
           </p>`
-        : nothing}
+          : nothing
+      }
     </section>`;
   }
 
@@ -859,17 +774,22 @@ export class GrRepoAccess extends LitElement {
     return html`
       <gr-access-section
         data-reference-index=${index}
-        ?data-index-highlight=${this.sidebarReferenceIndex &&
-        this.desktopLayout &&
-        this.highlightedReference === section}
+        ?data-index-highlight=${
+          this.sidebarReferenceIndex &&
+          this.desktopLayout &&
+          this.highlightedReference === section
+        }
         tabindex="-1"
         role="group"
-        aria-label=${section.id === 'GLOBAL_CAPABILITIES'
-          ? 'Global Capabilities'
-          : `Reference: ${section.id ?? ''}`}
+        aria-label=${
+          section.id === 'GLOBAL_CAPABILITIES'
+            ? 'Global Capabilities'
+            : `Reference: ${section.id ?? ''}`
+        }
         ?hidden=${!this.isSectionVisible(section)}
-        .collapsed=${this.collapsedSections.has(section) &&
-        !section.value.deleted}
+        .collapsed=${
+          this.collapsedSections.has(section) && !section.value.deleted
+        }
         @reference-toggle=${() => this.toggleSection(section)}
         .capabilities=${this.capabilities}
         .section=${section}
@@ -889,36 +809,13 @@ export class GrRepoAccess extends LitElement {
     `;
   }
 
-  private legacyRenderPermissionSections(
-    section: PermissionAccessSection,
-    index: number
-  ) {
-    return html`
-      <gr-access-section
-        .capabilities=${this.capabilities}
-        .section=${section}
-        .labels=${this.labels}
-        .canUpload=${this.canUpload}
-        .editing=${this.editing}
-        .ownerOf=${this.ownerOf}
-        .groups=${this.groups}
-        .repo=${this.repo}
-        @added-section-removed=${() => {
-          this.legacyHandleAddedSectionRemoved(index);
-        }}
-        @section-changed=${(e: ValueChangedEvent<PermissionAccessSection>) => {
-          this.handleAccessSectionChanged(e, index);
-        }}
-      ></gr-access-section>
-    `;
-  }
-
   focusReferenceIndexToggle() {
     this.renderRoot
       .querySelector<HTMLElement>('#referenceIndexToggle')
       ?.focus({preventScroll: true});
   }
 
+  /* Repository access reference index */
   private referenceIndexName(entry: AccessReferenceIndexEntry) {
     return entry.id === 'GLOBAL_CAPABILITIES'
       ? 'Global Capabilities'
@@ -966,6 +863,7 @@ export class GrRepoAccess extends LitElement {
       ?.focus();
   }
 
+  /** Search full references, retaining all their permissions for context. */
   private matchesFilter(section: PermissionAccessSection): boolean {
     const terms = this.accessFilter
       .toLowerCase()
@@ -1078,6 +976,7 @@ export class GrRepoAccess extends LitElement {
     }
   }
 
+  /** Cancel stale navigation and clear any temporary destination highlight. */
   private cancelReferenceIndexJump() {
     this.referenceIndexJump++;
     if (this.referenceHighlightTimer !== undefined) {
@@ -1087,6 +986,7 @@ export class GrRepoAccess extends LitElement {
     this.highlightedReference = undefined;
   }
 
+  /** Jump from the desktop index, including to a reference hidden by a filter. */
   async jumpFromReferenceIndex(
     entry: AccessReferenceIndexEntry
   ): Promise<boolean> {
@@ -1167,19 +1067,15 @@ export class GrRepoAccess extends LitElement {
     this.requestUpdate();
   }
 
-  legacyHandleAccessModified() {
-    this.modified = true;
-  }
-
   _repoChanged(repo?: RepoName) {
-    if (this.modernLayout) {
-      this.cancelReferenceIndexJump();
-    }
+    this.cancelReferenceIndexJump();
     this.loading = true;
+
     if (!repo) {
       return Promise.resolve();
     }
-    return this.modernLayout ? this.reload(repo) : this.legacyReload(repo);
+
+    return this.reload(repo);
   }
 
   private reload(repo: RepoName) {
@@ -1254,92 +1150,14 @@ export class GrRepoAccess extends LitElement {
     });
   }
 
-  private legacyReload(repo: RepoName) {
-    const errFn = (response?: Response | null) => {
-      firePageError(response);
-    };
-
-    this.editing = false;
-
-    // Always reset sections when a repo changes.
-    this.sections = [];
-    const sectionsPromises = this.restApiService
-      .getRepoAccessRights(repo, errFn)
-      .then(res => {
-        if (!res) {
-          return Promise.resolve(undefined);
-        }
-
-        // Keep a copy of the original inherit from values separate from
-        // the ones data bound to gr-autocomplete, so the original value
-        // can be restored if the user cancels.
-        if (res.inherits_from) {
-          this.inheritsFrom = {...res.inherits_from};
-          this.originalInheritsFrom = {...res.inherits_from};
-        } else {
-          this.inheritsFrom = undefined;
-          this.originalInheritsFrom = undefined;
-        }
-        // Initialize the filter value so when the user clicks edit, the
-        // current value appears. If there is no parent repo, it is
-        // initialized as an empty string.
-        this.inheritFromFilter = res.inherits_from
-          ? res.inherits_from.name
-          : ('' as RepoName);
-        // 'as EditableLocalAccessSectionInfo' is required because res.local
-        // type doesn't have index signature
-        this.local = res.local as EditableLocalAccessSectionInfo;
-        this.groups = res.groups;
-        this.weblinks = res.config_web_links || [];
-        this.canUpload = res.can_upload;
-        this.disableSaveWithoutReview = !!res.require_change_for_config_update;
-        this.ownerOf = res.owner_of || [];
-        return toSortedPermissionsArray(this.local);
-      });
-
-    const capabilitiesPromises = this.restApiService
-      .getCapabilities(errFn)
-      .then(res => {
-        if (!res) {
-          return Promise.resolve(undefined);
-        }
-
-        return res;
-      });
-
-    const labelsPromises = this.restApiService
-      .getRepo(repo, errFn)
-      .then(res => {
-        if (!res) {
-          return Promise.resolve(undefined);
-        }
-
-        return res.labels;
-      });
-
-    return Promise.all([
-      sectionsPromises,
-      capabilitiesPromises,
-      labelsPromises,
-    ]).then(([sections, capabilities, labels]) => {
-      this.capabilities = capabilities;
-      this.labels = labels;
-      this.sections = sections;
-      this.loading = false;
-    });
-  }
-
+  // private but used in test
   handleUpdateInheritFrom(e: AutocompleteCommitEvent) {
     this.inheritsFrom = {
       ...(this.inheritsFrom ?? {}),
       id: e.detail.value as UrlEncodedRepoName,
       name: this.inheritFromFilter,
     };
-    if (this.modernLayout) {
-      this._handleAccessModified();
-    } else {
-      this.legacyHandleAccessModified();
-    }
+    this._handleAccessModified();
   }
 
   private getInheritFromSuggestions(): Promise<AutocompleteSuggestion[]> {
@@ -1370,9 +1188,7 @@ export class GrRepoAccess extends LitElement {
   }
 
   private handleEdit() {
-    if (this.modernLayout) {
-      if (!this.editing && (this.loading || !this.canEditAccess())) return;
-    }
+    if (!this.editing && (this.loading || !this.canEditAccess())) return;
     this.editing = !this.editing;
   }
 
@@ -1478,6 +1294,7 @@ export class GrRepoAccess extends LitElement {
     return true;
   }
 
+  // private but used in tests
   handleAddedSectionRemoved(index: number) {
     if (!this.sections) return;
     assertIsDefined(this.local, 'local');
@@ -1495,16 +1312,6 @@ export class GrRepoAccess extends LitElement {
       .slice(0, index)
       .concat(this.sections.slice(index + 1, this.sections.length));
     this._handleAccessModified();
-  }
-
-  // private but used in tests
-  legacyHandleAddedSectionRemoved(index: number) {
-    if (!this.sections) return;
-    assertIsDefined(this.local, 'local');
-    delete this.local[this.sections[index].id];
-    this.sections = this.sections
-      .slice(0, index)
-      .concat(this.sections.slice(index + 1, this.sections.length));
   }
 
   private handleEditingChanged(editingOld: boolean) {
@@ -1529,32 +1336,6 @@ export class GrRepoAccess extends LitElement {
       this.inheritFromFilter = this.originalInheritsFrom?.name;
     }
     this.inheritFromFilter = this.originalInheritsFrom?.name;
-    if (!this.local) {
-      return;
-    }
-    for (const key of Object.keys(this.local)) {
-      if (this.local[key].added) {
-        delete this.local[key];
-      }
-    }
-  }
-
-  private legacyHandleEditingChanged(editingOld: boolean) {
-    // Ignore when editing gets set initially.
-    if (!editingOld || this.editing) {
-      return;
-    }
-    // Remove any unsaved but added refs.
-    if (this.sections) {
-      this.sections = this.sections.filter(p => !p.value.added);
-    }
-    // Restore inheritFrom.
-    if (this.inheritsFrom) {
-      this.inheritsFrom = this.originalInheritsFrom
-        ? {...this.originalInheritsFrom}
-        : undefined;
-      this.inheritFromFilter = this.originalInheritsFrom?.name;
-    }
     if (!this.local) {
       return;
     }
@@ -1614,6 +1395,11 @@ export class GrRepoAccess extends LitElement {
     return addRemoveObj;
   }
 
+  /**
+   * Used to recursively remove any objects with a 'deleted' bit.
+   *
+   * private but used in test
+   */
   recursivelyRemoveDeleted(obj?: PropertyTreeNode) {
     if (!obj) return;
     for (const k of Object.keys(obj)) {
@@ -1628,25 +1414,7 @@ export class GrRepoAccess extends LitElement {
     }
   }
 
-  /**
-   * Used to recursively remove any objects with a 'deleted' bit.
-   *
-   * private but used in test
-   */
-  legacyRecursivelyRemoveDeleted(obj?: PropertyTreeNode) {
-    if (!obj) return;
-    for (const k of Object.keys(obj)) {
-      const node = obj[k];
-      if (typeof node === 'object') {
-        if (node.deleted) {
-          delete obj[k];
-          return;
-        }
-        this.legacyRecursivelyRemoveDeleted(node);
-      }
-    }
-  }
-
+  // private but used in test
   recursivelyUpdateAddRemoveObj(
     obj: PropertyTreeNode | undefined,
     addRemoveObj: {
@@ -1682,59 +1450,6 @@ export class GrRepoAccess extends LitElement {
     }
   }
 
-  legacyRecursivelyUpdateAddRemoveObj(
-    obj: PropertyTreeNode | undefined,
-    addRemoveObj: {
-      add: PropertyTreeNode;
-      remove: PropertyTreeNode;
-    },
-    path: string[] = []
-  ) {
-    if (!obj) return;
-    for (const k of Object.keys(obj)) {
-      const node = obj[k];
-      if (typeof node === 'object') {
-        const updatedId = node.updatedId;
-        const ref = updatedId ? updatedId : k;
-        if (node.deleted) {
-          this.updateRemoveObj(addRemoveObj, path.concat(k));
-          continue;
-        } else if (node.modified) {
-          this.updateRemoveObj(addRemoveObj, path.concat(k));
-          this.updateAddObj(addRemoveObj, path.concat(ref), node);
-          /* Special case for ref changes because they need to be added and
-          removed in a different way. The new ref needs to include all
-          changes but also the initial state. To do this, instead of
-          continuing with the same recursion, just remove anything that is
-          deleted in the current state. */
-          if (updatedId && updatedId !== k) {
-            this.legacyRecursivelyRemoveDeleted(
-              addRemoveObj.add[updatedId] as PropertyTreeNode
-            );
-          }
-          continue;
-        } else if (node.added) {
-          this.updateAddObj(addRemoveObj, path.concat(ref), node);
-          /**
-           * As add / delete both can happen in the new section,
-           * so here to make sure it will remove the deleted ones.
-           *
-           * @see Issue 11339
-           */
-          this.legacyRecursivelyRemoveDeleted(
-            addRemoveObj.add[k] as PropertyTreeNode
-          );
-          continue;
-        }
-        this.legacyRecursivelyUpdateAddRemoveObj(
-          node,
-          addRemoveObj,
-          path.concat(k)
-        );
-      }
-    }
-  }
-
   /**
    * Returns an object formatted for saving or submitting access changes for
    * review
@@ -1750,25 +1465,26 @@ export class GrRepoAccess extends LitElement {
       add: {},
       remove: {},
     };
+
     const originalInheritsFromId = this.originalInheritsFrom
       ? singleDecodeURL(this.originalInheritsFrom.id)
       : undefined;
     const inheritsFromId = this.inheritsFrom
       ? singleDecodeURL(this.inheritsFrom.id)
       : undefined;
+
     const inheritFromChanged =
       // Inherit from changed
       (originalInheritsFromId && originalInheritsFromId !== inheritsFromId) ||
       // Inherit from added (did not have one initially);
       (!originalInheritsFromId && inheritsFromId);
+
     if (!this.local) {
       return addRemoveObj;
     }
-    if (this.modernLayout) {
-      this.recursivelyUpdateAddRemoveObj(this.local, addRemoveObj);
-    } else {
-      this.legacyRecursivelyUpdateAddRemoveObj(this.local, addRemoveObj);
-    }
+
+    this.recursivelyUpdateAddRemoveObj(this.local, addRemoveObj);
+
     if (inheritFromChanged) {
       addRemoveObj.parent = inheritsFromId;
     }
@@ -1796,23 +1512,6 @@ export class GrRepoAccess extends LitElement {
     sectionEditor?.editReference();
   }
 
-  private legacyHandleCreateSection() {
-    if (!this.local) return;
-    let newRef = 'refs/for/*';
-    // Avoid using an already used key for the placeholder, since it
-    // immediately gets added to an object.
-    while (this.local[newRef]) {
-      newRef = `${newRef}*`;
-    }
-    const section = {permissions: {}, added: true};
-    this.sections!.push({id: newRef as GitRef, value: section});
-    this.local[newRef] = section;
-    this.requestUpdate();
-    assertIsDefined(this.accessSection, 'accessSection');
-    // Template already instantiated at this point
-    this.accessSection.editReference();
-  }
-
   private getObjforSave(): ProjectAccessInput | undefined {
     const addRemoveObj = this.computeAddAndRemove();
     // If there are no changes, don't actually save.
@@ -1834,6 +1533,7 @@ export class GrRepoAccess extends LitElement {
     return obj;
   }
 
+  // private but used in test
   handleSave(e: Event) {
     const obj = this.getObjforSave();
     if (!obj) {
@@ -1857,32 +1557,7 @@ export class GrRepoAccess extends LitElement {
       });
   }
 
-  legacyHandleSave(e: Event) {
-    const obj = this.getObjforSave();
-    if (!obj) {
-      return;
-    }
-    const button = e && (e.target as GrButton);
-    if (button) {
-      button.loading = true;
-    }
-    const repo = this.repo;
-    if (!repo) {
-      return Promise.resolve();
-    }
-    return this.restApiService
-      .setRepoAccessRights(repo, obj)
-      .then(() => {
-        this.legacyReload(repo);
-      })
-      .finally(() => {
-        this.modified = false;
-        if (button) {
-          button.loading = false;
-        }
-      });
-  }
-
+  // private but used in test
   handleSaveForReview(e: Event) {
     const obj = this.getObjforSave();
     if (!obj) {
@@ -1911,44 +1586,11 @@ export class GrRepoAccess extends LitElement {
       });
   }
 
-  legacyHandleSaveForReview(e: Event) {
-    const obj = this.getObjforSave();
-    if (!obj) {
-      return;
-    }
-    const button = e && (e.target as GrButton);
-    if (button) {
-      button.loading = true;
-    }
-    if (!this.repo) {
-      return;
-    }
-    return this.restApiService
-      .setRepoAccessRightsForReview(this.repo, obj)
-      .then(change => {
-        // Don't navigate on server error.
-        if (change) {
-          this.getNavigation().setUrl(createChangeUrl({change}));
-        }
-      })
-      .finally(() => {
-        this.modified = false;
-        if (button) {
-          button.loading = false;
-        }
-      });
-  }
-
+  // private but used in test
   computeMainClass() {
     const classList = [];
-    if (this.modernLayout) {
-      if (this.canEditAccess()) {
-        classList.push('admin');
-      }
-    } else {
-      if ((this.ownerOf && this.ownerOf.length > 0) || this.canUpload) {
-        classList.push('admin');
-      }
+    if (this.canEditAccess()) {
+      classList.push('admin');
     }
     if (this.editing) {
       classList.push('editing');
@@ -1974,11 +1616,5 @@ export class GrRepoAccess extends LitElement {
   ) {
     this.sections![index] = e.detail.value;
     this.requestUpdate();
-  }
-}
-
-declare global {
-  interface HTMLElementTagNameMap {
-    'gr-repo-access': GrRepoAccess;
   }
 }

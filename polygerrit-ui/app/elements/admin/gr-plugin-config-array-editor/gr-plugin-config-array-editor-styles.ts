@@ -5,50 +5,8 @@
  */
 import {css} from 'lit';
 
-export const pluginConfigArrayEditorLegacyStyles = css`
-  :host(:not([modern-layout])) .wrapper {
-    width: 30em;
-  }
-  :host(:not([modern-layout])) .existingItems {
-    background: var(--table-header-background-color);
-    border: 1px solid var(--border-color);
-    border-radius: var(--border-radius);
-  }
-  :host(:not([modern-layout])) gr-button {
-    float: right;
-    margin-left: var(--spacing-m);
-    width: 4.5em;
-  }
-  :host(:not([modern-layout])) .row {
-    align-items: center;
-    display: flex;
-    justify-content: space-between;
-    padding: var(--spacing-m) 0;
-    width: 100%;
-  }
-  :host(:not([modern-layout])) .existingItems .row {
-    padding: var(--spacing-m);
-  }
-  :host(:not([modern-layout])) .existingItems .row:not(:first-of-type) {
-    border-top: 1px solid var(--border-color);
-  }
-  :host(:not([modern-layout])) input {
-    flex-grow: 1;
-  }
-  :host(:not([modern-layout])) .hide {
-    display: none;
-  }
-  :host(:not([modern-layout])) .placeholder {
-    color: var(--deemphasized-text-color);
-    padding-top: var(--spacing-m);
-  }
-  :host(:not([modern-layout])) md-outlined-text-field {
-    flex-grow: 1;
-  }
-`;
-
 export const pluginConfigArrayEditorStyles = css`
-  :host([modern-layout]) {
+  :host {
     display: block;
     min-width: 0;
     width: 100%;
@@ -56,14 +14,14 @@ export const pluginConfigArrayEditorStyles = css`
 
   /* Array editor */
 
-  :host([modern-layout]) .wrapper {
+  .wrapper {
     box-sizing: border-box;
     max-width: 100%;
     min-width: 0;
     width: 100%;
   }
 
-  :host([modern-layout]) .row {
+  .row {
     align-items: center;
     box-sizing: border-box;
     display: flex;
@@ -76,37 +34,37 @@ export const pluginConfigArrayEditorStyles = css`
 
   /* Existing values */
 
-  :host([modern-layout]) .existingItems {
+  .existingItems {
     background-color: var(--table-header-background-color);
     border: 1px solid var(--border-color);
     border-radius: var(--border-radius);
   }
 
-  :host([modern-layout]) .existingItems .row {
+  .existingItems .row {
     padding: var(--spacing-m);
   }
 
-  :host([modern-layout]) .existingItems .row + .row {
+  .existingItems .row + .row {
     border-top: 1px solid var(--border-color);
   }
 
-  :host([modern-layout]) .row > span {
+  .row > span {
     min-width: 0;
     overflow-wrap: anywhere;
   }
 
-  :host([modern-layout]) .placeholder {
+  .placeholder {
     color: var(--deemphasized-text-color);
   }
 
   /* Form controls */
 
-  :host([modern-layout]) gr-button {
+  gr-button {
     flex: 0 0 4.5em;
     width: 4.5em;
   }
 
-  :host([modern-layout]) md-outlined-text-field {
+  md-outlined-text-field {
     --md-outlined-field-top-space: 8px;
     --md-outlined-field-bottom-space: 8px;
     --md-outlined-field-leading-space: 12px;
@@ -117,18 +75,18 @@ export const pluginConfigArrayEditorStyles = css`
     min-width: 0;
   }
 
-  :host([modern-layout]) input {
+  input {
     min-width: 0;
   }
 
-  :host([modern-layout]) .row.hide {
+  .row.hide {
     display: none;
   }
 
   /* Mobile */
 
   @media only screen and (max-width: 53em) {
-    :host([modern-layout]) md-outlined-text-field {
+    md-outlined-text-field {
       --md-outlined-field-top-space: 12px;
       --md-outlined-field-bottom-space: 12px;
 

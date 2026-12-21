@@ -4,8 +4,7 @@
  * SPDX-License-Identifier: Apache-2.0
  */
 import {listViewStyles} from './gr-list-view-styles';
-import {observeViewportLayout} from '../../lit/viewport-layout-controller';
-import '../gr-button/gr-button';
+import {ViewportLayoutController} from '../../lit/viewport-layout-controller';
 import '../gr-icon/gr-icon';
 import '@material/web/button/filled-button';
 import '@material/web/iconbutton/icon-button';
@@ -42,12 +41,6 @@ declare global {
 }
 @customElement('gr-list-view')
 export class GrListView extends LitElement {
-  /** Temporary layout selector. Migrated pages bind this to the experiment. */
-  @property({type: Boolean, reflect: true, attribute: 'modern-layout'})
-  modernLayout = false;
-
-  private stopObservingLayout?: () => void;
-
   @property({type: Boolean}) createNew?: boolean;
 
   @property({type: String}) createNewText = 'Create New';
@@ -88,45 +81,26 @@ export class GrListView extends LitElement {
 
   private readonly getNavigation = resolve(this, navigationToken);
 
+  constructor() {
+    super();
+    new ViewportLayoutController(this);
+  }
+
   static override get styles() {
     return [materialStyles, formStyles, sharedStyles, listViewStyles];
   }
 
-  override connectedCallback() {
-    super.connectedCallback();
-    if (this.modernLayout) {
-      this.stopObservingLayout = observeViewportLayout(this);
-    }
-  }
-
   override disconnectedCallback() {
     this.reloadTask?.cancel();
-    this.stopObservingLayout?.();
-    this.stopObservingLayout = undefined;
     super.disconnectedCallback();
   }
 
   override willUpdate(changedProperties: PropertyValues) {
-    if (!this.modernLayout) {
-      // Keep the original programmatic-filter behavior for legacy callers.
-      if (changedProperties.has('filter')) {
-        const previous = changedProperties.get('filter') as string | undefined;
-        // newFilter can be empty string and then !newFilter === true
-        if (this.filter || previous) this.debounceReload(this.filter);
-      }
-      return;
-    }
     if (changedProperties.has('localFilter') && this.localFilter)
       this.reloadTask?.cancel();
   }
 
   override render() {
-    return this.modernLayout
-      ? this.renderModernLayout()
-      : this.renderLegacyLayout();
-  }
-
-  private renderModernLayout() {
     return html`
       <div id="topContainer">
         <div class="listHeading"><slot name="heading"></slot></div>
@@ -137,59 +111,12 @@ export class GrListView extends LitElement {
       ${this.renderFilter()}
       <div class="listSurface">
         <div class="listContent"><slot></slot></div>
-        ${this.localFilter && !this.localPagination
-          ? nothing
-          : this.renderPagination()}
+        ${
+          this.localFilter && !this.localPagination
+            ? nothing
+            : this.renderPagination()
+        }
       </div>
-    `;
-  }
-
-  /** Preserve the original markup and filter lifecycle during migration. */
-  private renderLegacyLayout() {
-    return html`
-      <div id="topContainer">
-        <div class="filterContainer">
-          <label>Filter:</label>
-          <md-outlined-text-field
-            .value=${this.filter ?? ''}
-            @input=${(e: InputEvent) => {
-              const target = e.target as HTMLInputElement;
-              this.filter = target.value;
-            }}
-          ></md-outlined-text-field>
-        </div>
-        <div id="createNewContainer">
-          <slot name="createNewContainerTop"></slot>
-          <gr-button
-            id="createNew"
-            ?hidden=${!this.createNew}
-            primary
-            link
-            @click=${() => this.createNewItem()}
-          >
-            ${this.createNewText}
-          </gr-button>
-          <slot name="createNewContainerBottom"></slot>
-        </div>
-      </div>
-      <slot></slot>
-      <nav>
-        Page ${this.computePage()}
-        <a
-          id="prevArrow"
-          href=${this.computeNavLink(-1)}
-          ?hidden=${this.loading || this.offset === 0}
-        >
-          <gr-icon icon="chevron_left"></gr-icon>
-        </a>
-        <a
-          id="nextArrow"
-          href=${this.computeNavLink(1)}
-          ?hidden=${this.hideNextArrow()}
-        >
-          <gr-icon icon="chevron_right"></gr-icon>
-        </a>
-      </nav>
     `;
   }
 
@@ -213,8 +140,9 @@ export class GrListView extends LitElement {
             icon="search"
             aria-hidden="true"
           ></gr-icon>
-          ${text
-            ? html`<md-icon-button
+          ${
+            text
+              ? html`<md-icon-button
                 class="clearFilterButton"
                 slot="trailing-icon"
                 touch-target="none"
@@ -224,19 +152,20 @@ export class GrListView extends LitElement {
                 @click=${this.handleClearFilter}
                 ><gr-icon icon="close" aria-hidden="true"></gr-icon
               ></md-icon-button>`
-            : this.filterHelpUrl
-            ? html`<md-icon-button
-                class="filterHelpLink"
-                slot="trailing-icon"
-                touch-target="none"
-                href=${this.filterHelpUrl}
-                target="_blank"
-                aria-label="Search help (opens in a new tab)"
-                title="Search help"
-              >
-                <gr-icon icon="help" aria-hidden="true"></gr-icon>
-              </md-icon-button>`
-            : nothing}
+              : this.filterHelpUrl
+              ? html`<md-icon-button
+                  class="filterHelpLink"
+                  slot="trailing-icon"
+                  touch-target="none"
+                  href=${this.filterHelpUrl}
+                  target="_blank"
+                  aria-label="Search help (opens in a new tab)"
+                  title="Search help"
+                >
+                  <gr-icon icon="help" aria-hidden="true"></gr-icon>
+                </md-icon-button>`
+              : nothing
+          }
         </md-outlined-text-field>
         <slot name="filter-controls"></slot>
       </div>
@@ -266,8 +195,9 @@ export class GrListView extends LitElement {
     const previousDisabled = !!this.loading || Number(this.offset) <= 0;
     const nextDisabled = this.hideNextArrow();
     return html`<nav class="pagination" aria-label="Pagination">
-      ${this.localPagination
-        ? html`<md-icon-button
+      ${
+        this.localPagination
+          ? html`<md-icon-button
             id="firstArrow"
             class="paginationJump"
             aria-label="First page"
@@ -277,13 +207,16 @@ export class GrListView extends LitElement {
             @click=${() => this.changeLocalPage('first')}
             ><gr-icon icon="first_page" aria-hidden="true"></gr-icon
           ></md-icon-button>`
-        : nothing}
+          : nothing
+      }
       <md-icon-button
         id="prevArrow"
         class="paginationButton"
-        .href=${previousDisabled || this.localPagination
-          ? ''
-          : this.computeNavLink(-1)}
+        .href=${
+          previousDisabled || this.localPagination
+            ? ''
+            : this.computeNavLink(-1)
+        }
         @click=${() => this.changeLocalPage(-1)}
         ?disabled=${previousDisabled}
         aria-label="Previous page"
@@ -300,9 +233,9 @@ export class GrListView extends LitElement {
       <md-icon-button
         id="nextArrow"
         class="paginationButton"
-        .href=${nextDisabled || this.localPagination
-          ? ''
-          : this.computeNavLink(1)}
+        .href=${
+          nextDisabled || this.localPagination ? '' : this.computeNavLink(1)
+        }
         @click=${() => this.changeLocalPage(1)}
         ?disabled=${nextDisabled}
         aria-label="Next page"
@@ -310,8 +243,9 @@ export class GrListView extends LitElement {
         touch-target="none"
         ><gr-icon icon="chevron_right" aria-hidden="true"></gr-icon
       ></md-icon-button>
-      ${this.localPagination
-        ? html`<md-icon-button
+      ${
+        this.localPagination
+          ? html`<md-icon-button
             id="lastArrow"
             class="paginationJump"
             aria-label="Last page"
@@ -321,7 +255,8 @@ export class GrListView extends LitElement {
             @click=${() => this.changeLocalPage('last')}
             ><gr-icon icon="last_page" aria-hidden="true"></gr-icon
           ></md-icon-button>`
-        : nothing}
+          : nothing
+      }
     </nav>`;
   }
 
@@ -362,10 +297,6 @@ export class GrListView extends LitElement {
 
   /** Apply a filter immediately, for example from a slotted filter control. */
   applyFilter(filter: string) {
-    if (!this.modernLayout) {
-      this.filter = filter;
-      return;
-    }
     if (this.filter === filter) this.handleApplyFilter();
     else this.updateFilter(filter, true);
   }
@@ -418,12 +349,7 @@ export class GrListView extends LitElement {
   }
 
   private navigateToFilter(filter?: string) {
-    if (
-      (this.modernLayout && this.localFilter) ||
-      !this.isConnected ||
-      !this.path
-    )
-      return;
+    if (this.localFilter || !this.isConnected || !this.path) return;
     this.getNavigation().setUrl(
       filter
         ? `${this.path}/q/filter:${encodeURL(filter)}`
@@ -434,7 +360,7 @@ export class GrListView extends LitElement {
   // Private but used in test.
   // private but used in test
   debounceReload(filter?: string) {
-    if (this.modernLayout && this.localFilter) return;
+    if (this.localFilter) return;
     this.reloadTask = debounce(
       this.reloadTask,
       () => this.navigateToFilter(filter),
@@ -461,7 +387,7 @@ export class GrListView extends LitElement {
   // Private but used in test.
   hideNextArrow() {
     if (this.loading || !this.items?.length) return true;
-    if (this.modernLayout && this.localPagination)
+    if (this.localPagination)
       return this.offset + this.itemsPerPage >= this.items.length;
     return this.items.length < this.itemsPerPage + 1;
   }

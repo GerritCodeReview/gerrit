@@ -3,10 +3,7 @@
  * Copyright 2017 Google LLC
  * SPDX-License-Identifier: Apache-2.0
  */
-import {
-  repoDetailListLegacyStyles,
-  repoDetailListStyles,
-} from './gr-repo-detail-list-styles';
+import {repoDetailListStyles} from './gr-repo-detail-list-styles';
 import {ViewportLayoutController} from '../../lit/viewport-layout-controller';
 import '../../shared/gr-account-label/gr-account-label';
 import '../../shared/gr-button/gr-button';
@@ -16,12 +13,12 @@ import '../../shared/gr-dialog/gr-dialog';
 import '../../shared/gr-icon/gr-icon';
 import '../../shared/gr-tooltip-content/gr-tooltip-content';
 import '../gr-create-pointer-dialog/gr-create-pointer-dialog';
-import {GrCreatePointerDialog} from '../gr-create-pointer-dialog/gr-create-pointer-dialog';
 import '../gr-confirm-delete-item-dialog/gr-confirm-delete-item-dialog';
 import '@material/web/textfield/outlined-text-field';
-import {type MdOutlinedTextField} from '@material/web/textfield/outlined-text-field';
 import '@material/web/chips/assist-chip';
+import type {MdOutlinedTextField} from '@material/web/textfield/outlined-text-field';
 import '../../shared/gr-list-view/gr-list-view';
+import {GrCreatePointerDialog} from '../gr-create-pointer-dialog/gr-create-pointer-dialog';
 import {
   BranchInfo,
   GitPersonInfo,
@@ -52,12 +49,14 @@ import {
   RepoDetailView,
   RepoViewState,
 } from '../../../models/views/repo';
-import '../../shared/gr-weblink/gr-weblink';
-import {tableStyles} from '../../../styles/gr-table-styles';
-import {ifDefined} from 'lit/directives/if-defined.js';
-import {KnownExperimentId} from '../../../services/flags/flags';
 
 const PGP_START = '-----BEGIN PGP SIGNATURE-----';
+
+declare global {
+  interface HTMLElementTagNameMap {
+    'gr-repo-detail-list': GrRepoDetailList;
+  }
+}
 
 @customElement('gr-repo-detail-list')
 export class GrRepoDetailList extends LitElement {
@@ -111,17 +110,11 @@ export class GrRepoDetailList extends LitElement {
 
   private readonly getConfigModel = resolve(this, configModelToken);
 
-  private get modernLayout() {
-    return getAppContext().flagsService.isEnabled(
-      KnownExperimentId.ADMIN_MODERN_LAYOUT
-    );
-  }
-
   constructor() {
     super();
-    if (this.modernLayout) {
-      new ViewportLayoutController(this);
-    }
+
+    new ViewportLayoutController(this);
+
     subscribe(
       this,
       () => this.getConfigModel().serverConfig$,
@@ -135,41 +128,23 @@ export class GrRepoDetailList extends LitElement {
       grFormStyles,
       sharedStyles,
       modalStyles,
-      tableStyles,
-      repoDetailListLegacyStyles,
       repoDetailListStyles,
     ];
   }
 
-  override connectedCallback() {
-    this.toggleAttribute('modern-layout', this.modernLayout);
-    super.connectedCallback();
-  }
-
   override willUpdate(changedProperties: PropertyValues) {
     if (changedProperties.has('params')) {
-      if (this.modernLayout) {
-        this.paramsChanged();
-      } else {
-        this.legacyParamsChanged();
-      }
+      this.paramsChanged();
     }
   }
 
   override render() {
-    return this.modernLayout
-      ? this.renderModernLayout()
-      : this.renderLegacyLayout();
-  }
-
-  private renderModernLayout() {
     if (!this.repo || !this.detailType) return nothing;
 
     const isBranches = this.detailType === RepoDetailView.BRANCHES;
 
     return html`
       <gr-list-view
-        ?modern-layout=${this.modernLayout}
         .createNew=${this.loggedIn && (!isBranches || this.canAdd)}
         .createNewText=${isBranches ? 'Create Branch' : 'Create Tag'}
         .createNewIcon=${'add'}
@@ -191,106 +166,6 @@ export class GrRepoDetailList extends LitElement {
     `;
   }
 
-  private renderLegacyLayout() {
-    if (!this.repo) return nothing;
-    if (!this.detailType) return nothing;
-    return html`
-      <gr-list-view
-        .createNew=${this.loggedIn &&
-        (this.detailType !== RepoDetailView.BRANCHES || this.canAdd)}
-        .createNewText=${this.detailType === RepoDetailView.BRANCHES
-          ? 'Create Branch'
-          : ' Create Tag'}
-        .filter=${this.filter}
-        .itemsPerPage=${this.itemsPerPage}
-        .items=${this.items}
-        .loading=${this.loading}
-        .offset=${this.offset}
-        .path=${this.getPath()}
-        @create-clicked=${() => {
-          this.handleCreateClicked();
-        }}
-      >
-        <table id="list" class="genericList gr-form-styles">
-          <tbody>
-            <tr class="headerRow">
-              <th class="name topHeader">Name</th>
-              <th class="revision topHeader">Revision</th>
-              <th
-                class="message topHeader ${this.detailType ===
-                RepoDetailView.BRANCHES
-                  ? 'hideItem'
-                  : ''}"
-              >
-                Message
-              </th>
-              <th
-                class="tagger topHeader ${this.detailType ===
-                RepoDetailView.BRANCHES
-                  ? 'hideItem'
-                  : ''}"
-              >
-                Tagger
-              </th>
-              <th class="repositoryBrowser topHeader">Repository Browser</th>
-              <th class="delete topHeader"></th>
-            </tr>
-            <tr
-              id="loading"
-              class="loadingMsg ${this.loading ? 'loading' : ''}"
-            >
-              <td>Loading...</td>
-            </tr>
-          </tbody>
-          <tbody class=${this.loading ? 'loading' : ''}>
-            ${this.items
-              ?.slice(0, this.itemsPerPage)
-              .map((item, index) => this.legacyRenderItemList(item, index))}
-          </tbody>
-        </table>
-        <dialog id="modal" tabindex="-1">
-          <gr-confirm-delete-item-dialog
-            class="confirmDialog"
-            .item=${this.refName}
-            .itemTypeName=${this.computeItemName(this.detailType)}
-            @confirm=${() => this.legacyHandleDeleteItemConfirm()}
-            @cancel=${() => {
-              this.handleConfirmDialogCancel();
-            }}
-          ></gr-confirm-delete-item-dialog>
-        </dialog>
-      </gr-list-view>
-      <dialog id="createModal" tabindex="-1">
-        <gr-dialog
-          id="createDialog"
-          ?disabled=${!this.newItemName}
-          confirm-label="Create"
-          @confirm=${() => {
-            this.handleCreateItem();
-          }}
-          @cancel=${() => {
-            this.handleCloseCreate();
-          }}
-        >
-          <div class="header" slot="header">
-            Create ${this.computeItemName(this.detailType)}
-          </div>
-          <div class="main" slot="main">
-            <gr-create-pointer-dialog
-              id="createNewModal"
-              .detailType=${this.computeItemName(this.detailType)}
-              .itemDetail=${this.detailType}
-              .repoName=${this.repo}
-              @update-item-name=${() => {
-                this.handleUpdateItemName();
-              }}
-            ></gr-create-pointer-dialog>
-          </div>
-        </gr-dialog>
-      </dialog>
-    `;
-  }
-
   private renderHeading() {
     const isBranches = this.detailType === RepoDetailView.BRANCHES;
 
@@ -301,9 +176,11 @@ export class GrRepoDetailList extends LitElement {
         <h1>${isBranches ? 'Branches' : 'Tags'}</h1>
 
         <p>
-          ${isBranches
-            ? 'Browse and manage repository branches.'
-            : 'Browse and manage repository tags.'}
+          ${
+            isBranches
+              ? 'Browse and manage repository branches.'
+              : 'Browse and manage repository tags.'
+          }
         </p>
       </div>
     `;
@@ -370,8 +247,9 @@ export class GrRepoDetailList extends LitElement {
               Revision
             </th>
 
-            ${isTags
-              ? html`
+            ${
+              isTags
+                ? html`
                   <th class="message topHeader" scope="col" role="columnheader">
                     Message
                   </th>
@@ -380,7 +258,8 @@ export class GrRepoDetailList extends LitElement {
                     Tagger
                   </th>
                 `
-              : nothing}
+                : nothing
+            }
 
             <th
               class="repositoryBrowser topHeader"
@@ -400,13 +279,15 @@ export class GrRepoDetailList extends LitElement {
         </thead>
 
         <tbody role="rowgroup">
-          ${this.loading
-            ? html`
+          ${
+            this.loading
+              ? html`
                 <tr id="loading" class="loadingMsg loading" role="row">
                   <td colspan=${columnCount} role="cell">Loading...</td>
                 </tr>
               `
-            : this.renderItems(columnCount)}
+              : this.renderItems(columnCount)
+          }
         </tbody>
       </table>
     `;
@@ -420,9 +301,11 @@ export class GrRepoDetailList extends LitElement {
       return html`
         <tr class="emptyRow" role="row">
           <td colspan=${columnCount} role="cell" aria-live="polite">
-            ${this.filter?.trim()
-              ? `No matching ${itemName} found.`
-              : `No ${itemName} found.`}
+            ${
+              this.filter?.trim()
+                ? `No matching ${itemName} found.`
+                : `No ${itemName} found.`
+            }
           </td>
         </tr>
       `;
@@ -474,9 +357,11 @@ export class GrRepoDetailList extends LitElement {
         >
           <span class="fieldLabel"> ${isHead ? 'Branch' : 'Revision'} </span>
 
-          ${isEditing
-            ? this.renderRevisionEditor(index)
-            : this.renderRevision(item, index, isHead, canEdit)}
+          ${
+            isEditing
+              ? this.renderRevisionEditor(index)
+              : this.renderRevision(item, index, isHead, canEdit)
+          }
         </td>
 
         ${isTags ? this.renderTagFields(item as TagInfo) : nothing}
@@ -486,8 +371,9 @@ export class GrRepoDetailList extends LitElement {
           role="cell"
           ?data-empty=${!webLinks.length}
         >
-          ${webLinks.length
-            ? html`
+          ${
+            webLinks.length
+              ? html`
                 <div
                   class="repositoryChips"
                   role="group"
@@ -496,107 +382,12 @@ export class GrRepoDetailList extends LitElement {
                   ${webLinks}
                 </div>
               `
-            : html`<span class="placeholder">—</span>`}
+              : html`<span class="placeholder">—</span>`
+          }
         </td>
 
         <td class="delete" role="cell" ?data-empty=${!canDelete}>
           ${this.renderDeleteButton(name, index, canDelete)}
-        </td>
-      </tr>
-    `;
-  }
-
-  private legacyRenderItemList(item: BranchInfo | TagInfo, index: number) {
-    return html`
-      <tr class="table">
-        <td class="${this.detailType} name">
-          <a href=${ifDefined(this.computeFirstWebLink(item)?.url)}>
-            ${this.stripRefs(item.ref, this.detailType)}
-          </a>
-        </td>
-        <td
-          class="${this.detailType} revision ${this.computeCanEditClass(
-            item.ref,
-            this.detailType,
-            this.isOwner
-          )}"
-        >
-          <span class="revisionNoEditing"> ${item.revision} </span>
-          <span class="revisionEdit ${this.isEditing ? 'editing' : ''}">
-            <span class="revisionWithEditing"> ${item.revision} </span>
-            <gr-button
-              class="editBtn"
-              link
-              data-index=${index}
-              @click=${() => {
-                this.legacyHandleEditRevision(index);
-              }}
-            >
-              Edit
-            </gr-button>
-            <md-outlined-text-field
-              class="editItem showBlueFocusBorder"
-              .value=${this.revisedRef ?? ''}
-              @input=${(e: InputEvent) => {
-                const target = e.target as HTMLInputElement;
-                this.revisedRef = target.value as GitRef;
-              }}
-            >
-            </md-outlined-text-field>
-            <gr-button
-              class="cancelBtn editItem"
-              link
-              @click=${() => {
-                this.handleCancelRevision();
-              }}
-            >
-              Cancel
-            </gr-button>
-            <gr-button
-              class="saveBtn editItem"
-              link
-              data-index=${index}
-              ?disabled=${!this.revisedRef}
-              @click=${() => {
-                this.legacyHandleSaveRevision(index);
-              }}
-            >
-              Save
-            </gr-button>
-          </span>
-        </td>
-        <td
-          class="message ${this.detailType === RepoDetailView.BRANCHES
-            ? 'hideItem'
-            : ''}"
-        >
-          ${(item as TagInfo)?.message
-            ? (item as TagInfo).message?.split(PGP_START)[0]
-            : ''}
-        </td>
-        <td
-          class="tagger ${this.detailType === RepoDetailView.BRANCHES
-            ? 'hideItem'
-            : ''}"
-        >
-          ${this.legacyRenderTagger((item as TagInfo).tagger)}
-        </td>
-        <td class="repositoryBrowser">
-          ${this.legacyComputeWeblink(item).map(link =>
-            this.legacyRenderWeblink(link)
-          )}
-        </td>
-        <td class="delete">
-          <gr-button
-            class="deleteButton ${item.can_delete ? 'show' : ''}"
-            link
-            data-index=${index}
-            @click=${() => {
-              this.legacyHandleDeleteItem(index);
-            }}
-          >
-            Delete
-          </gr-button>
         </td>
       </tr>
     `;
@@ -611,9 +402,11 @@ export class GrRepoDetailList extends LitElement {
 
     return html`
       <div class="nameContent">
-        ${href
-          ? html`<a class="refName" href=${href}>${name}</a>`
-          : html`<span class="refName">${name}</span>`}
+        ${
+          href
+            ? html`<a class="refName" href=${href}>${name}</a>`
+            : html`<span class="refName">${name}</span>`
+        }
         ${isHead ? this.renderDefaultBranchLabel() : nothing}
       </div>
     `;
@@ -641,11 +434,14 @@ export class GrRepoDetailList extends LitElement {
       <div class="revisionContent ${isHead ? 'symbolic' : ''}">
         <code class="revisionValue revisionNoEditing">${item.revision}</code>
 
-        ${!isHead && item.revision
-          ? this.renderRevisionCopy(item.revision)
-          : nothing}
-        ${canEdit
-          ? html`
+        ${
+          !isHead && item.revision
+            ? this.renderRevisionCopy(item.revision)
+            : nothing
+        }
+        ${
+          canEdit
+            ? html`
               <gr-tooltip-content has-tooltip title="Change the default branch">
                 <gr-button
                   class="rowAction editBtn"
@@ -662,7 +458,8 @@ export class GrRepoDetailList extends LitElement {
                 </gr-button>
               </gr-tooltip-content>
             `
-          : nothing}
+            : nothing
+        }
       </div>
     `;
   }
@@ -743,17 +540,21 @@ export class GrRepoDetailList extends LitElement {
       <td class="message" role="cell" ?data-empty=${!message}>
         <span class="fieldLabel">Message</span>
 
-        ${message
-          ? html`<div class="messageText">${message}</div>`
-          : html`<span class="placeholder">—</span>`}
+        ${
+          message
+            ? html`<div class="messageText">${message}</div>`
+            : html`<span class="placeholder">—</span>`
+        }
       </td>
 
       <td class="tagger" role="cell" ?data-empty=${!tag.tagger}>
         <span class="fieldLabel">Tagger</span>
 
-        ${tag.tagger
-          ? this.renderTagger(tag.tagger)
-          : html`<span class="placeholder">—</span>`}
+        ${
+          tag.tagger
+            ? this.renderTagger(tag.tagger)
+            : html`<span class="placeholder">—</span>`
+        }
       </td>
     `;
   }
@@ -765,8 +566,9 @@ export class GrRepoDetailList extends LitElement {
       <div class="taggerDetails">
         <gr-account-label .account=${tagger} clickable></gr-account-label>
 
-        ${tagger.date
-          ? html`
+        ${
+          tagger.date
+            ? html`
               <span class="taggerDate">
                 <gr-date-formatter
                   withTooltip
@@ -774,20 +576,8 @@ export class GrRepoDetailList extends LitElement {
                 ></gr-date-formatter>
               </span>
             `
-          : nothing}
-      </div>
-    `;
-  }
-
-  private legacyRenderTagger(tagger?: GitPersonInfo) {
-    if (!tagger) return;
-
-    return html`
-      <div class="tagger">
-        <gr-account-label .account=${tagger} clickable> </gr-account-label>
-        (<gr-date-formatter withTooltip .dateStr=${tagger.date}>
-        </gr-date-formatter
-        >)
+            : nothing
+        }
       </div>
     `;
   }
@@ -811,22 +601,20 @@ export class GrRepoDetailList extends LitElement {
           aria-label="${info.name} (opens in a new tab)"
           touch-target="none"
         >
-          ${imageUrl
-            ? html` <img slot="icon" src=${imageUrl} alt="" /> `
-            : html`
+          ${
+            imageUrl
+              ? html` <img slot="icon" src=${imageUrl} alt="" /> `
+              : html`
                 <gr-icon
                   slot="icon"
                   icon="open_in_new"
                   aria-hidden="true"
                 ></gr-icon>
-              `}
+              `
+          }
         </md-assist-chip>
       </gr-tooltip-content>
     `;
-  }
-
-  private legacyRenderWeblink(info: WebLinkInfo) {
-    return html`<gr-weblink imageAndText .info=${info}></gr-weblink>`;
   }
 
   private renderDeleteButton(name: string, index: number, canDelete: boolean) {
@@ -893,22 +681,17 @@ export class GrRepoDetailList extends LitElement {
   // private but used in test
   determineRepoAccess(repo: RepoName) {
     this.canAdd = false;
-    if (this.modernLayout) {
-      this.isOwner = false;
-      return this.restApiService.getRepoAccess(repo).then(access => {
-        if (this.repo !== repo) return;
+    this.isOwner = false;
 
-        this.isOwner = !!access?.[repo]?.is_owner;
-        this.canAdd = !!access?.[repo]?.can_add;
-      });
-    } else {
-      return this.restApiService.getRepoAccess(repo).then(access => {
-        this.isOwner = !!access?.[repo]?.is_owner;
-        this.canAdd = !!access?.[repo]?.can_add;
-      });
-    }
+    return this.restApiService.getRepoAccess(repo).then(access => {
+      if (this.repo !== repo) return;
+
+      this.isOwner = !!access?.[repo]?.is_owner;
+      this.canAdd = !!access?.[repo]?.can_add;
+    });
   }
 
+  // private but used in test
   paramsChanged() {
     if (!this.params?.repo) {
       return Promise.reject(new Error('undefined repo'));
@@ -957,45 +740,7 @@ export class GrRepoDetailList extends LitElement {
     );
   }
 
-  legacyParamsChanged() {
-    if (!this.params?.repo) {
-      return Promise.reject(new Error('undefined repo'));
-    }
-
-    if (
-      !(
-        this.params?.detail === RepoDetailView.BRANCHES ||
-        this.params?.detail === RepoDetailView.TAGS
-      )
-    ) {
-      return;
-    }
-
-    this.repo = this.params.repo;
-
-    this.getLoggedIn().then(loggedIn => {
-      this.loggedIn = loggedIn;
-      if (loggedIn && this.repo) {
-        this.determineRepoAccess(this.repo);
-      }
-    });
-
-    this.detailType = this.params.detail;
-
-    this.filter = this.params?.filter ?? '';
-    this.offset = Number(this.params?.offset ?? 0);
-    if (!this.detailType)
-      return Promise.reject(new Error('undefined detailType'));
-
-    return this.legacyGetItems(
-      this.filter,
-      this.repo,
-      this.itemsPerPage,
-      this.offset,
-      this.detailType
-    );
-  }
-
+  // TODO(TS) Move this to object for easier read, understand.
   private async getItems(
     filter: string | undefined,
     repo: RepoName | undefined,
@@ -1057,54 +802,9 @@ export class GrRepoDetailList extends LitElement {
     }
   }
 
-  // TODO(TS) Move this to object for easier read, understand.
-  private legacyGetItems(
-    filter: string | undefined,
-    repo: RepoName | undefined,
-    itemsPerPage: number,
-    offset: number | undefined,
-    detailType?: string
-  ) {
-    if (filter === undefined || !repo || offset === undefined) {
-      return Promise.reject(new Error('filter or repo or offset undefined'));
-    }
-    this.loading = true;
-    this.items = [];
-
-    const errFn: ErrorCallback = response => {
-      firePageError(response);
-    };
-
-    if (detailType === RepoDetailView.BRANCHES) {
-      return this.restApiService
-        .getRepoBranches(filter, repo, itemsPerPage, offset, errFn)
-        .then(items => {
-          this.items = items ?? [];
-          this.loading = false;
-        })
-        .finally(() => {
-          this.loading = false;
-        });
-    } else if (detailType === RepoDetailView.TAGS) {
-      return this.restApiService
-        .getRepoTags(filter, repo, itemsPerPage, offset, errFn)
-        .then(items => {
-          this.items = items ?? [];
-        })
-        .finally(() => {
-          this.loading = false;
-        });
-    }
-    return Promise.reject(new Error('unknown detail type'));
-  }
-
   private getPath() {
-    if (this.modernLayout) {
-      if (!this.repo || !this.detailType) return '';
-    } else {
-      if (!this.repo) return '';
-      if (!this.detailType) return '';
-    }
+    if (!this.repo || !this.detailType) return '';
+
     return createRepoUrl({
       repo: this.repo,
       detail: this.detailType,
@@ -1115,40 +815,25 @@ export class GrRepoDetailList extends LitElement {
     return item.web_links ?? [];
   }
 
-  private legacyComputeWeblink(repo: ProjectInfo | BranchInfo | TagInfo) {
-    if (!repo.web_links) return [];
-    const webLinks = repo.web_links;
-    return webLinks.length ? webLinks : [];
-  }
-
   private computeFirstWebLink(item: ProjectInfo | BranchInfo | TagInfo) {
-    return this.modernLayout
-      ? computeMainCodeBrowserWeblink(item.web_links, this.serverConfig)
-      : computeMainCodeBrowserWeblink(item?.web_links, this.serverConfig);
+    return computeMainCodeBrowserWeblink(item.web_links, this.serverConfig);
   }
 
+  // private but used in test
   stripRefs(item: GitRef, detailType?: RepoDetailView) {
-    if (this.modernLayout) {
-      switch (detailType) {
-        case RepoDetailView.BRANCHES:
-          return item.replace(/^refs\/heads\//, '');
+    switch (detailType) {
+      case RepoDetailView.BRANCHES:
+        return item.replace(/^refs\/heads\//, '');
 
-        case RepoDetailView.TAGS:
-          return item.replace(/^refs\/tags\//, '');
+      case RepoDetailView.TAGS:
+        return item.replace(/^refs\/tags\//, '');
 
-        default:
-          throw new Error('unknown detailType');
-      }
-    } else {
-      if (detailType === RepoDetailView.BRANCHES) {
-        return item.replace('refs/heads/', '');
-      } else if (detailType === RepoDetailView.TAGS) {
-        return item.replace('refs/tags/', '');
-      }
-      throw new Error('unknown detailType');
+      default:
+        throw new Error('unknown detailType');
     }
   }
 
+  // private but used in test
   getLoggedIn() {
     return this.restApiService.getLoggedIn();
   }
@@ -1158,22 +843,15 @@ export class GrRepoDetailList extends LitElement {
     detailType?: RepoDetailView,
     isOwner?: boolean
   ) {
-    if (this.modernLayout) {
-      /*
-       * Only the actual symbolic HEAD reference is editable.
-       *
-       * Do not confuse refs/heads/HEAD or a tag named HEAD
-       * with the repository's default branch reference.
-       */
-      return isOwner && detailType === RepoDetailView.BRANCHES && ref === 'HEAD'
-        ? 'canEdit'
-        : '';
-    } else {
-      if (ref === undefined || detailType === undefined) return '';
-      return isOwner && this.stripRefs(ref, detailType) === 'HEAD'
-        ? 'canEdit'
-        : '';
-    }
+    /*
+     * Only the actual symbolic HEAD reference is editable.
+     *
+     * Do not confuse refs/heads/HEAD or a tag named HEAD
+     * with the repository's default branch reference.
+     */
+    return isOwner && detailType === RepoDetailView.BRANCHES && ref === 'HEAD'
+      ? 'canEdit'
+      : '';
   }
 
   private handleEditRevision(index: number) {
@@ -1200,23 +878,16 @@ export class GrRepoDetailList extends LitElement {
     });
   }
 
-  private legacyHandleEditRevision(index: number) {
-    if (!this.items) return;
-
-    this.revisedRef = this.items[index].revision as GitRef;
-    this.isEditing = true;
-  }
-
   private handleCancelRevision() {
     this.isEditing = false;
-    if (this.modernLayout) {
-      this.revisedRef = undefined;
-      this.updateComplete.then(() => {
-        this.renderRoot.querySelector<HTMLElement>('.editBtn')?.focus();
-      });
-    }
+    this.revisedRef = undefined;
+
+    this.updateComplete.then(() => {
+      this.renderRoot.querySelector<HTMLElement>('.editBtn')?.focus();
+    });
   }
 
+  // private but used in test
   handleSaveRevision(index: number) {
     const revisedRef = this.revisedRef?.trim();
 
@@ -1235,11 +906,7 @@ export class GrRepoDetailList extends LitElement {
     return this.setRepoHead(this.repo, revisedRef as GitRef, index);
   }
 
-  legacyHandleSaveRevision(index: number) {
-    if (this.revisedRef && this.repo)
-      this.legacySetRepoHead(this.repo, this.revisedRef, index);
-  }
-
+  // private but used in test
   setRepoHead(repo: RepoName, ref: GitRef, index: number) {
     if (!this.items) return;
 
@@ -1271,48 +938,20 @@ export class GrRepoDetailList extends LitElement {
     });
   }
 
-  legacySetRepoHead(repo: RepoName, ref: GitRef, index: number) {
-    if (!this.items) return;
-    return this.restApiService.setRepoHead(repo, ref).then(res => {
-      if (res.status < 400) {
-        this.isEditing = false;
-        this.items![index].revision = ref;
-        // This is needed to refresh 'items' property with fresh data,
-        // specifically can_delete from the json response.
-        this.legacyGetItems(
-          this.filter,
-          this.repo,
-          this.itemsPerPage,
-          this.offset,
-          this.detailType
-        );
-      }
-    });
-  }
-
+  // private but used in test
   computeItemName(detailType?: RepoDetailView) {
-    if (this.modernLayout) {
-      switch (detailType) {
-        case RepoDetailView.BRANCHES:
-          return 'Branch';
-
-        case RepoDetailView.TAGS:
-          return 'Tag';
-
-        case undefined:
-          return '';
-
-        default:
-          throw new Error('unknown detailType');
-      }
-    } else {
-      if (detailType === undefined) return '';
-      if (detailType === RepoDetailView.BRANCHES) {
+    switch (detailType) {
+      case RepoDetailView.BRANCHES:
         return 'Branch';
-      } else if (detailType === RepoDetailView.TAGS) {
+
+      case RepoDetailView.TAGS:
         return 'Tag';
-      }
-      throw new Error('unknown detailType');
+
+      case undefined:
+        return '';
+
+      default:
+        throw new Error('unknown detailType');
     }
   }
 
@@ -1360,44 +999,6 @@ export class GrRepoDetailList extends LitElement {
     }
   }
 
-  private legacyHandleDeleteItemConfirm() {
-    assertIsDefined(this.modal, 'modal');
-    this.modal.close();
-    if (!this.repo || !this.refName) {
-      return Promise.reject(new Error('undefined repo or refName'));
-    }
-    if (this.detailType === RepoDetailView.BRANCHES) {
-      return this.restApiService
-        .deleteRepoBranches(this.repo, this.refName)
-        .then(itemDeleted => {
-          if (itemDeleted.status === 204) {
-            this.legacyGetItems(
-              this.filter,
-              this.repo,
-              this.itemsPerPage,
-              this.offset,
-              this.detailType
-            );
-          }
-        });
-    } else if (this.detailType === RepoDetailView.TAGS) {
-      return this.restApiService
-        .deleteRepoTags(this.repo, this.refName)
-        .then(itemDeleted => {
-          if (itemDeleted.status === 204) {
-            this.legacyGetItems(
-              this.filter,
-              this.repo,
-              this.itemsPerPage,
-              this.offset,
-              this.detailType
-            );
-          }
-        });
-    }
-    return Promise.reject(new Error('unknown detail type'));
-  }
-
   private handleConfirmDialogCancel() {
     assertIsDefined(this.modal, 'modal');
 
@@ -1420,18 +1021,7 @@ export class GrRepoDetailList extends LitElement {
     this.modal.showModal();
   }
 
-  private legacyHandleDeleteItem(index: number) {
-    if (!this.items) return;
-    assertIsDefined(this.modal, 'modal');
-    const name = this.stripRefs(
-      this.items[index].ref,
-      this.detailType
-    ) as GitRef;
-    if (!name) return;
-    this.refName = name;
-    this.modal.showModal();
-  }
-
+  // private but used in test
   handleCreateItem() {
     assertIsDefined(this.createNewModal, 'createNewModal');
 
@@ -1440,12 +1030,14 @@ export class GrRepoDetailList extends LitElement {
     this.handleCloseCreate();
   }
 
+  // private but used in test
   handleCloseCreate() {
     assertIsDefined(this.createModal, 'createModal');
 
     this.createModal.close();
   }
 
+  // private but used in test
   handleCreateClicked() {
     assertIsDefined(this.createModal, 'createModal');
 
@@ -1456,11 +1048,5 @@ export class GrRepoDetailList extends LitElement {
     assertIsDefined(this.createNewModal, 'createNewModal');
 
     this.newItemName = !!this.createNewModal.itemName;
-  }
-}
-
-declare global {
-  interface HTMLElementTagNameMap {
-    'gr-repo-detail-list': GrRepoDetailList;
   }
 }

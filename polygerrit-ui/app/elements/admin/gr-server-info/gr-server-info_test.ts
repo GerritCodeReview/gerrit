@@ -8,17 +8,11 @@ import {assert, fixture, html} from '@open-wc/testing';
 import {setViewport} from '@web/test-runner-commands';
 import './gr-server-info';
 import {GrServerInfo} from './gr-server-info';
-import {type GrListView} from '../../shared/gr-list-view/gr-list-view';
-import {type MdAssistChip} from '@material/web/chips/assist-chip';
-import {type MdOutlinedTextField} from '@material/web/textfield/outlined-text-field';
+import type {GrListView} from '../../shared/gr-list-view/gr-list-view';
+import type {MdAssistChip} from '@material/web/chips/assist-chip';
+import type {MdOutlinedTextField} from '@material/web/textfield/outlined-text-field';
 import {createServerInfo} from '../../../test/test-data-generators';
-import {
-  query,
-  queryAll,
-  queryAndAssert,
-  stubFlags as stubExperimentFlags,
-} from '../../../test/test-utils';
-import {KnownExperimentId} from '../../../services/flags/flags';
+import {query, queryAll, queryAndAssert} from '../../../test/test-utils';
 
 suite('gr-server-info tests', () => {
   let element: GrServerInfo;
@@ -29,7 +23,7 @@ suite('gr-server-info tests', () => {
 
   function getSettingNames() {
     return Array.from(queryAll(element, '.settingName'), setting =>
-      setting.textContent?.trim()
+      setting.textContent?.trim(),
     );
   }
 
@@ -38,7 +32,7 @@ suite('gr-server-info tests', () => {
     await listView.updateComplete;
     const input = queryAndAssert<MdOutlinedTextField>(
       listView,
-      'md-outlined-text-field'
+      'md-outlined-text-field',
     );
     input.value = filter;
     input.dispatchEvent(new Event('input', {bubbles: true, composed: true}));
@@ -46,10 +40,7 @@ suite('gr-server-info tests', () => {
     await listView.updateComplete;
   }
 
-  async function createElement(modernLayout = true) {
-    stubExperimentFlags('isEnabled')
-      .withArgs(KnownExperimentId.ADMIN_MODERN_LAYOUT)
-      .returns(modernLayout);
+  setup(async () => {
     element = await fixture<GrServerInfo>(html`
       <gr-server-info></gr-server-info>
     `);
@@ -64,15 +55,14 @@ suite('gr-server-info tests', () => {
       ],
     };
     await element.updateComplete;
-    if (modernLayout) await getListView().updateComplete;
-  }
+    await getListView().updateComplete;
+  });
 
-  test('renders', async () => {
-    await createElement();
+  test('renders', () => {
     assert.shadowDom.equal(
       element,
       `
-        <gr-list-view local-filter modern-layout>
+        <gr-list-view local-filter>
           <div class="pageHeading" slot="heading">
             <gr-icon aria-hidden="true" icon="info"></gr-icon>
             <h1>Server Info</h1>
@@ -151,7 +141,7 @@ suite('gr-server-info tests', () => {
           'narrow-layout',
           'very-narrow-layout',
         ],
-      }
+      },
     );
     const listView = getListView();
     assert.isTrue(listView.localFilter);
@@ -162,7 +152,6 @@ suite('gr-server-info tests', () => {
   });
 
   test('filters settings by name, value and description', async () => {
-    await createElement();
     for (const filter of ['TEST.NAME', 'test.value', 'test description']) {
       await setFilter(filter);
       assert.deepEqual(getSettingNames(), ['test.name']);
@@ -171,7 +160,6 @@ suite('gr-server-info tests', () => {
   });
 
   test('matches all search terms regardless of case or order', async () => {
-    await createElement();
     await setFilter('  DESCRIPTION  TEST.VALUE  ');
     assert.deepEqual(getSettingNames(), ['test.name']);
 
@@ -180,7 +168,6 @@ suite('gr-server-info tests', () => {
   });
 
   test('shows an empty state when no settings match', async () => {
-    await createElement();
     const status = queryAndAssert(element, '[role="status"]');
     assert.equal(status.textContent?.trim(), '');
 
@@ -188,12 +175,12 @@ suite('gr-server-info tests', () => {
     assert.strictEqual(queryAndAssert(element, '[role="status"]'), status);
     assert.equal(
       status.textContent?.trim(),
-      'No matching server settings found.'
+      'No matching server settings found.',
     );
     assert.isEmpty(getSettingNames());
     assert.equal(
       queryAndAssert(element, '.emptyState p').textContent?.trim(),
-      'No matching server settings found.'
+      'No matching server settings found.',
     );
     assert.lengthOf(getListView().items!, 0);
 
@@ -203,7 +190,6 @@ suite('gr-server-info tests', () => {
   });
 
   test('clearing the filter restores all settings', async () => {
-    await createElement();
     await setFilter('test.name');
     assert.deepEqual(getSettingNames(), ['test.name']);
 
@@ -217,18 +203,17 @@ suite('gr-server-info tests', () => {
   });
 
   test('shows a loading state until server information is available', async () => {
-    await createElement();
     const serverInfo = element.serverInfo;
     element.serverInfo = undefined;
     await element.updateComplete;
 
     assert.equal(
       queryAndAssert(element, '#loading').textContent?.trim(),
-      'Loading...'
+      'Loading...',
     );
     assert.equal(
       queryAndAssert(element, '#list').getAttribute('aria-busy'),
-      'true'
+      'true',
     );
     assert.isTrue(getListView().loading);
     assert.isEmpty(getSettingNames());
@@ -238,14 +223,13 @@ suite('gr-server-info tests', () => {
     assert.isNotOk(query(element, '#loading'));
     assert.equal(
       queryAndAssert(element, '#list').getAttribute('aria-busy'),
-      'false'
+      'false',
     );
     assert.isFalse(getListView().loading);
     assert.deepEqual(getSettingNames(), ['accounts.visibility', 'test.name']);
   });
 
   test('renders placeholders for missing metadata', async () => {
-    await createElement();
     element.serverInfo = {
       ...createServerInfo(),
       metadata: [{name: 'empty.setting', value: ''}],
@@ -255,20 +239,19 @@ suite('gr-server-info tests', () => {
     assert.lengthOf(row.querySelectorAll('.placeholder'), 3);
     assert.equal(
       row.querySelector('.metadataValue .placeholder')?.textContent,
-      '—'
+      '—',
     );
     assert.equal(
       row.querySelector('.metadataWebLinks')?.hasAttribute('data-empty'),
-      true
+      true,
     );
     assert.equal(
       row.querySelector('.metadataDescription')?.hasAttribute('data-empty'),
-      true
+      true,
     );
   });
 
   test('renders valid metadata links and ignores invalid links', async () => {
-    await createElement();
     element.serverInfo = {
       ...createServerInfo(),
       metadata: [
@@ -301,7 +284,7 @@ suite('gr-server-info tests', () => {
     assert.equal(chip.title, 'Setting guide');
     assert.equal(
       chip.querySelector('gr-icon')?.getAttribute('icon'),
-      'open_in_new'
+      'open_in_new',
     );
 
     for (const filter of [
@@ -326,7 +309,6 @@ suite('gr-server-info tests', () => {
   });
 
   test('uses safe, trimmed metadata link and image URLs', async () => {
-    await createElement();
     element.serverInfo = {
       ...createServerInfo(),
       metadata: [
@@ -361,19 +343,18 @@ suite('gr-server-info tests', () => {
     assert.equal(chips[0].href, '/Documentation/index.html');
     assert.equal(
       chips[0].querySelector('img')?.getAttribute('src'),
-      '/plugins/example/icon.svg'
+      '/plugins/example/icon.svg',
     );
     for (const chip of [chips[1], chips[2]]) {
       assert.isNull(chip.querySelector('img'));
       assert.equal(
         chip.querySelector('gr-icon')?.getAttribute('icon'),
-        'open_in_new'
+        'open_in_new',
       );
     }
   });
 
   test('shows a placeholder when all metadata links are invalid', async () => {
-    await createElement();
     element.serverInfo = {
       ...createServerInfo(),
       metadata: [
@@ -399,7 +380,6 @@ suite('gr-server-info tests', () => {
   });
 
   test('keeps table headers and empty cells accessible on mobile', async () => {
-    await createElement();
     const previousViewport = {
       width: window.innerWidth,
       height: window.innerHeight,
@@ -429,58 +409,21 @@ suite('gr-server-info tests', () => {
       assert.equal(getComputedStyle(description).position, 'absolute');
       assert.equal(
         description.querySelector('.fieldLabel')?.textContent,
-        'Description'
+        'Description',
       );
       assert.closeTo(
         links.getBoundingClientRect().top -
           value.getBoundingClientRect().bottom,
         6,
-        1
+        1,
       );
       assert.equal(
         getComputedStyle(queryAndAssert(getListView(), '.afterHeading'))
           .display,
-        'none'
+        'none',
       );
     } finally {
       await setViewport(previousViewport);
     }
-  });
-
-  test('renders the legacy layout', async () => {
-    await createElement(false);
-    assert.shadowDom.equal(
-      element,
-      `
-        <main class="gr-form-styles read-only">
-          <table id="list" class="genericList">
-            <tbody>
-              <tr class="headerRow">
-                <th class="metadataName topHeader">Name</th>
-                <th class="metadataValue topHeader">Value</th>
-                <th class="metadataWebLinks topHeader">Links</th>
-                <th class="metadataDescription topHeader">Description</th>
-              </tr>
-            </tbody>
-            <tbody>
-              <tr class="table">
-                <td class="metadataName">accounts.visibility</td>
-                <td class="metadataValue">ALL</td>
-                <td class="metadataWebLinks"></td>
-                <td class="metadataDescription">
-                  Controls visibility of other users' dashboard pages and completion suggestions to web users.
-                </td>
-              </tr>
-              <tr class="table">
-                <td class="metadataName">test.name</td>
-                <td class="metadataValue">test.value</td>
-                <td class="metadataWebLinks"></td>
-                <td class="metadataDescription">test description</td>
-              </tr>
-            </tbody>
-          </table>
-        </main>
-      `
-    );
   });
 });

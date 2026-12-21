@@ -3,10 +3,7 @@
  * Copyright (C) 2024 The Android Open Source Project
  * SPDX-License-Identifier: Apache-2.0
  */
-import {
-  serverInfoLegacyStyles,
-  serverInfoStyles,
-} from './gr-server-info-styles';
+import {serverInfoStyles} from './gr-server-info-styles';
 import '../../shared/gr-icon/gr-icon';
 import '../../shared/gr-list-view/gr-list-view';
 import '@material/web/chips/assist-chip';
@@ -20,11 +17,12 @@ import {getSafeAdminWebLinkUrl} from '../../../utils/admin-web-link-util';
 import {resolve} from '../../../models/dependency';
 import {sharedStyles} from '../../../styles/shared-styles';
 import {subscribe} from '../../lit/subscription-controller';
-import '../../shared/gr-weblink/gr-weblink';
-import {map} from 'lit/directives/map.js';
-import {tableStyles} from '../../../styles/gr-table-styles';
-import {KnownExperimentId} from '../../../services/flags/flags';
-import {getAppContext} from '../../../services/app-context';
+
+declare global {
+  interface HTMLElementTagNameMap {
+    'gr-server-info': GrServerInfo;
+  }
+}
 
 @customElement('gr-server-info')
 export class GrServerInfo extends LitElement {
@@ -34,50 +32,32 @@ export class GrServerInfo extends LitElement {
 
   private readonly getConfigModel = resolve(this, configModelToken);
 
-  private get modernLayout() {
-    return getAppContext().flagsService.isEnabled(
-      KnownExperimentId.ADMIN_MODERN_LAYOUT
-    );
-  }
-
   constructor() {
     super();
+
     subscribe(
       this,
       () => this.getConfigModel().serverConfig$,
       serverInfo => {
         this.serverInfo = serverInfo;
-      }
+      },
     );
   }
 
   static override get styles() {
-    return [
-      sharedStyles,
-      tableStyles,
-      serverInfoLegacyStyles,
-      serverInfoStyles,
-    ];
+    return [sharedStyles, serverInfoStyles];
   }
 
   override connectedCallback() {
-    this.toggleAttribute('modern-layout', this.modernLayout);
     super.connectedCallback();
     fireTitleChange('Server Info');
   }
 
   override render() {
-    return this.modernLayout
-      ? this.renderModernLayout()
-      : this.renderLegacyLayout();
-  }
-
-  private renderModernLayout() {
     const metadata = this.getFilteredMetadata();
 
     return html`
       <gr-list-view
-        ?modern-layout=${this.modernLayout}
         local-filter
         .filterPlaceholder=${'Filter server settings'}
         .filter=${this.filter}
@@ -93,24 +73,6 @@ export class GrServerInfo extends LitElement {
 
         ${this.renderTable(metadata)}
       </gr-list-view>
-    `;
-  }
-
-  private renderLegacyLayout() {
-    return html`
-      <main class="gr-form-styles read-only">
-        <table id="list" class="genericList">
-          <tbody>
-            <tr class="headerRow">
-              <th class="metadataName topHeader">Name</th>
-              <th class="metadataValue topHeader">Value</th>
-              <th class="metadataWebLinks topHeader">Links</th>
-              <th class="metadataDescription topHeader">Description</th>
-            </tr>
-          </tbody>
-          ${this.legacyRenderServerInfoTable()}
-        </table>
-      </main>
     `;
   }
 
@@ -181,19 +143,11 @@ export class GrServerInfo extends LitElement {
 
     return html`
       <tbody role="rowgroup">
-        ${metadata.length
-          ? metadata.map(item => this.renderServerInfo(item))
-          : this.renderEmptyState(this.getEmptyMessage(metadata))}
-      </tbody>
-    `;
-  }
-
-  private legacyRenderServerInfoTable() {
-    return html`
-      <tbody>
-        ${map(this.legacyGetServerInfoAsMetadataInfos(), metadata =>
-          this.legacyRenderServerInfo(metadata)
-        )}
+        ${
+          metadata.length
+            ? metadata.map(item => this.renderServerInfo(item))
+            : this.renderEmptyState(this.getEmptyMessage(metadata))
+        }
       </tbody>
     `;
   }
@@ -241,9 +195,11 @@ export class GrServerInfo extends LitElement {
         <td class="metadataValue" role="cell">
           <span class="fieldLabel">Value</span>
 
-          ${hasValue
-            ? html`<code class="settingValue">${metadata.value}</code>`
-            : html`<span class="placeholder">—</span>`}
+          ${
+            hasValue
+              ? html`<code class="settingValue">${metadata.value}</code>`
+              : html`<span class="placeholder">—</span>`
+          }
         </td>
 
         <td
@@ -252,16 +208,18 @@ export class GrServerInfo extends LitElement {
           ?data-empty=${!webLinks.length}
         >
           <span class="fieldLabel">Links</span>
-          ${webLinks.length
-            ? html`
-                <md-chip-set
-                  class="metadataChips"
-                  aria-label="Links for ${metadata.name}"
-                >
-                  ${webLinks.map(link => this.renderWebLink(link))}
-                </md-chip-set>
-              `
-            : html`<span class="placeholder">—</span>`}
+          ${
+            webLinks.length
+              ? html`
+                  <md-chip-set
+                    class="metadataChips"
+                    aria-label="Links for ${metadata.name}"
+                  >
+                    ${webLinks.map(link => this.renderWebLink(link))}
+                  </md-chip-set>
+                `
+              : html`<span class="placeholder">—</span>`
+          }
         </td>
 
         <td
@@ -270,32 +228,11 @@ export class GrServerInfo extends LitElement {
           ?data-empty=${!metadata.description}
         >
           <span class="fieldLabel">Description</span>
-          ${metadata.description
-            ? html`<div class="descriptionText">${metadata.description}</div>`
-            : html`<span class="placeholder">—</span>`}
-        </td>
-      </tr>
-    `;
-  }
-
-  private legacyRenderServerInfo(metadata: MetadataInfo) {
-    return html`
-      <tr class="table">
-        <td class="metadataName">${metadata.name}</td>
-        <td class="metadataValue">
-          ${metadata.value
-            ? metadata.value
-            : html`<span class="placeholder">--</span>`}
-        </td>
-        <td class="metadataWebLinks">
-          ${metadata.web_links
-            ? map(metadata.web_links, webLink =>
-                this.legacyRenderWebLink(webLink)
-              )
-            : ''}
-        </td>
-        <td class="metadataDescription">
-          ${metadata.description ? metadata.description : ''}
+          ${
+            metadata.description
+              ? html`<div class="descriptionText">${metadata.description}</div>`
+              : html`<span class="placeholder">—</span>`
+          }
         </td>
       </tr>
     `;
@@ -323,24 +260,23 @@ export class GrServerInfo extends LitElement {
         title=${info.tooltip ?? info.name}
         touch-target="none"
       >
-        ${imageUrl
-          ? html`<img slot="icon" src=${imageUrl} alt="" />`
-          : html`
-              <gr-icon
-                slot="icon"
-                icon="open_in_new"
-                aria-hidden="true"
-              ></gr-icon>
-            `}
+        ${
+          imageUrl
+            ? html`<img slot="icon" src=${imageUrl} alt="" />`
+            : html`
+                <gr-icon
+                  slot="icon"
+                  icon="open_in_new"
+                  aria-hidden="true"
+                ></gr-icon>
+              `
+        }
         ${info.name}
       </md-assist-chip>
     `;
   }
 
-  private legacyRenderWebLink(info: WebLinkInfo) {
-    return html`<p><gr-weblink imageAndText .info=${info}></gr-weblink></p>`;
-  }
-
+  /* Client-side filtering */
   private handleFilterChanged(e: CustomEvent<string>) {
     this.filter = e.detail;
   }
@@ -373,6 +309,7 @@ export class GrServerInfo extends LitElement {
     });
   }
 
+  /* Server configuration metadata */
   private getServerInfoAsMetadataInfos(): MetadataInfo[] {
     const visibility = this.createAccountVisibilityMetadata();
 
@@ -380,22 +317,6 @@ export class GrServerInfo extends LitElement {
       ...(visibility ? [visibility] : []),
       ...(this.serverInfo?.metadata ?? []),
     ];
-  }
-
-  private legacyGetServerInfoAsMetadataInfos() {
-    let metadataList = new Array<MetadataInfo>();
-
-    const accountsVisibilityMetadata =
-      this.legacyCreateAccountVisibilityMetadata();
-    if (accountsVisibilityMetadata) {
-      metadataList.push(accountsVisibilityMetadata);
-    }
-
-    if (this.serverInfo?.metadata) {
-      metadataList = metadataList.concat(this.serverInfo.metadata);
-    }
-
-    return metadataList;
   }
 
   private createAccountVisibilityMetadata(): MetadataInfo | undefined {
@@ -421,34 +342,5 @@ export class GrServerInfo extends LitElement {
         "Controls visibility of other users' dashboard pages and completion suggestions to web users.",
       web_links: webLinks,
     };
-  }
-
-  private legacyCreateAccountVisibilityMetadata(): MetadataInfo | undefined {
-    if (this.serverInfo?.accounts?.visibility) {
-      const accountsVisibilityMetadata = {
-        name: 'accounts.visibility',
-        value: this.serverInfo.accounts.visibility,
-        description:
-          "Controls visibility of other users' dashboard pages and completion suggestions to web users.",
-        web_links: new Array<WebLinkInfo>(),
-      };
-      if (this.serverInfo?.gerrit?.doc_url) {
-        const docWebLink = {
-          name: 'Documentation',
-          url:
-            this.serverInfo.gerrit.doc_url +
-            'config-gerrit.html#accounts.visibility',
-        };
-        accountsVisibilityMetadata.web_links.push(docWebLink);
-      }
-      return accountsVisibilityMetadata;
-    }
-    return undefined;
-  }
-}
-
-declare global {
-  interface HTMLElementTagNameMap {
-    'gr-server-info': GrServerInfo;
   }
 }

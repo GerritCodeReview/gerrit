@@ -19,6 +19,24 @@
       "serverId": "173816e5-2b9a-37c3-8a2e-48639d4f1153"
     },
     {
+      "unresolved": false,
+      "key": {
+        "uuid": "d47d1d8a_2e6eaf38",
+        "filename": "polygerrit-ui/app/elements/admin/gr-plugin-list/gr-plugin-list.ts",
+        "patchSetId": 15
+      },
+      "lineNbr": 74,
+      "author": {
+        "id": 1029953
+      },
+      "writtenOn": "2026-12-21T20:19:03Z",
+      "side": 1,
+      "message": "Thanks, done.",
+      "parentUuid": "453fc8ba_748c71db",
+      "revId": "42a9624d91ac30de14f46480aa82b25ff5a1272f",
+      "serverId": "173816e5-2b9a-37c3-8a2e-48639d4f1153"
+    },
+    {
       "unresolved": true,
       "key": {
         "uuid": "1be35377_f30c45ef",
@@ -33,6 +51,24 @@
       "side": 1,
       "message": "A few `:host` custom property cleanups:\n- `--repo-list-inline-padding` leaks repo-list naming; `gr-list-view` already supports `--list-inline-padding` as its primary hook.\n- `--plugin-enabled-color: #318653` (line 96) hardcodes a hex value instead of using a theme token from `app-theme.ts` / `dark-theme.ts` (e.g., `var(--success-foreground)`, `var(--positive-green-text-color)`, or `var(--status-ready)`), so it will not adapt to dark mode or custom themes.\n- `--plugin-list-shadow` (line 111) is not referenced anywhere and can be removed.",
       "isAi": true,
+      "revId": "42a9624d91ac30de14f46480aa82b25ff5a1272f",
+      "serverId": "173816e5-2b9a-37c3-8a2e-48639d4f1153"
+    },
+    {
+      "unresolved": false,
+      "key": {
+        "uuid": "5d2e4f70_33bb9324",
+        "filename": "polygerrit-ui/app/elements/admin/gr-plugin-list/gr-plugin-list.ts",
+        "patchSetId": 15
+      },
+      "lineNbr": 84,
+      "author": {
+        "id": 1029953
+      },
+      "writtenOn": "2026-12-21T20:19:03Z",
+      "side": 1,
+      "message": "Thanks, done.",
+      "parentUuid": "1be35377_f30c45ef",
       "revId": "42a9624d91ac30de14f46480aa82b25ff5a1272f",
       "serverId": "173816e5-2b9a-37c3-8a2e-48639d4f1153"
     },
@@ -55,6 +91,24 @@
       "serverId": "173816e5-2b9a-37c3-8a2e-48639d4f1153"
     },
     {
+      "unresolved": false,
+      "key": {
+        "uuid": "da344002_e2a8297f",
+        "filename": "polygerrit-ui/app/elements/admin/gr-plugin-list/gr-plugin-list.ts",
+        "patchSetId": 15
+      },
+      "lineNbr": 301,
+      "author": {
+        "id": 1029953
+      },
+      "writtenOn": "2026-12-21T20:19:03Z",
+      "side": 1,
+      "message": "Thanks, done.",
+      "parentUuid": "33ca709b_ef4fbc4a",
+      "revId": "42a9624d91ac30de14f46480aa82b25ff5a1272f",
+      "serverId": "173816e5-2b9a-37c3-8a2e-48639d4f1153"
+    },
+    {
       "unresolved": true,
       "key": {
         "uuid": "54588c50_8a3a47ac",
@@ -69,6 +123,24 @@
       "side": 1,
       "message": "Nit: lines 496–507 (`column-gap: 8px`, `padding: var(--list-card-padding)`, `padding-inline-end: 32px`, `inset-inline-end: 8px`) repeat the exact values already set under `:host(:not([desktop-layout]))` (lines 313, 320, 336, 466). Since `narrow-layout` always matches `:not([desktop-layout])`, these three rules are no-ops and can be removed.",
       "isAi": true,
+      "revId": "42a9624d91ac30de14f46480aa82b25ff5a1272f",
+      "serverId": "173816e5-2b9a-37c3-8a2e-48639d4f1153"
+    },
+    {
+      "unresolved": false,
+      "key": {
+        "uuid": "afadc5af_b47752ad",
+        "filename": "polygerrit-ui/app/elements/admin/gr-plugin-list/gr-plugin-list.ts",
+        "patchSetId": 15
+      },
+      "lineNbr": 496,
+      "author": {
+        "id": 1029953
+      },
+      "writtenOn": "2026-12-21T20:19:03Z",
+      "side": 1,
+      "message": "Thanks, done.",
+      "parentUuid": "54588c50_8a3a47ac",
       "revId": "42a9624d91ac30de14f46480aa82b25ff5a1272f",
       "serverId": "173816e5-2b9a-37c3-8a2e-48639d4f1153"
     },
@@ -91,6 +163,24 @@
       "serverId": "173816e5-2b9a-37c3-8a2e-48639d4f1153"
     },
     {
+      "unresolved": false,
+      "key": {
+        "uuid": "299f9112_e899be2a",
+        "filename": "polygerrit-ui/app/elements/admin/gr-plugin-list/gr-plugin-list.ts",
+        "patchSetId": 15
+      },
+      "lineNbr": 605,
+      "author": {
+        "id": 1029953
+      },
+      "writtenOn": "2026-12-21T20:19:03Z",
+      "side": 1,
+      "message": "Thanks, done.",
+      "parentUuid": "a4f9acc0_abfc954b",
+      "revId": "42a9624d91ac30de14f46480aa82b25ff5a1272f",
+      "serverId": "173816e5-2b9a-37c3-8a2e-48639d4f1153"
+    },
+    {
       "unresolved": true,
       "key": {
         "uuid": "f58f7363_38feddb4",
@@ -105,6 +195,24 @@
       "side": 1,
       "message": "`.genericList tr.table` (`0,2,1`) has lower specificity than `:host(:not([desktop-layout])) .genericList tr.table.linked` on line 334 (`0,5,1`), so `transition: none` is overridden and will not apply under `prefers-reduced-motion: reduce`. Matching the line 334 selector fixes this.",
       "isAi": true,
+      "revId": "42a9624d91ac30de14f46480aa82b25ff5a1272f",
+      "serverId": "173816e5-2b9a-37c3-8a2e-48639d4f1153"
+    },
+    {
+      "unresolved": false,
+      "key": {
+        "uuid": "ae62df8a_0542ed44",
+        "filename": "polygerrit-ui/app/elements/admin/gr-plugin-list/gr-plugin-list.ts",
+        "patchSetId": 15
+      },
+      "lineNbr": 655,
+      "author": {
+        "id": 1029953
+      },
+      "writtenOn": "2026-12-21T20:19:03Z",
+      "side": 1,
+      "message": "Thanks, done.",
+      "parentUuid": "f58f7363_38feddb4",
       "revId": "42a9624d91ac30de14f46480aa82b25ff5a1272f",
       "serverId": "173816e5-2b9a-37c3-8a2e-48639d4f1153"
     },
@@ -127,6 +235,24 @@
       "serverId": "173816e5-2b9a-37c3-8a2e-48639d4f1153"
     },
     {
+      "unresolved": false,
+      "key": {
+        "uuid": "2161e793_18cd2bac",
+        "filename": "polygerrit-ui/app/elements/admin/gr-plugin-list/gr-plugin-list.ts",
+        "patchSetId": 15
+      },
+      "lineNbr": 839,
+      "author": {
+        "id": 1029953
+      },
+      "writtenOn": "2026-12-21T20:19:03Z",
+      "side": 1,
+      "message": "Thanks, done.",
+      "parentUuid": "77955bfc_e8d3c63b",
+      "revId": "42a9624d91ac30de14f46480aa82b25ff5a1272f",
+      "serverId": "173816e5-2b9a-37c3-8a2e-48639d4f1153"
+    },
+    {
       "unresolved": true,
       "key": {
         "uuid": "c4cec0ad_7c07c2e0",
@@ -145,6 +271,24 @@
       "serverId": "173816e5-2b9a-37c3-8a2e-48639d4f1153"
     },
     {
+      "unresolved": false,
+      "key": {
+        "uuid": "1eaf51bf_e11708d1",
+        "filename": "polygerrit-ui/app/elements/admin/gr-plugin-list/gr-plugin-list_test.ts",
+        "patchSetId": 15
+      },
+      "lineNbr": 79,
+      "author": {
+        "id": 1029953
+      },
+      "writtenOn": "2026-12-21T20:19:03Z",
+      "side": 1,
+      "message": "Thanks, done.",
+      "parentUuid": "c4cec0ad_7c07c2e0",
+      "revId": "42a9624d91ac30de14f46480aa82b25ff5a1272f",
+      "serverId": "173816e5-2b9a-37c3-8a2e-48639d4f1153"
+    },
+    {
       "unresolved": true,
       "key": {
         "uuid": "87644c23_a9f8906b",
@@ -159,6 +303,24 @@
       "side": 1,
       "message": "Optional: this covers the stale request resolving *after* the newer one finishes. Consider also testing when the stale request resolves or calls `errFn` *while* the newer request is still pending (to verify `loading` stays `true` and `page-error` is suppressed).",
       "isAi": true,
+      "revId": "42a9624d91ac30de14f46480aa82b25ff5a1272f",
+      "serverId": "173816e5-2b9a-37c3-8a2e-48639d4f1153"
+    },
+    {
+      "unresolved": false,
+      "key": {
+        "uuid": "d348d428_866ca4cb",
+        "filename": "polygerrit-ui/app/elements/admin/gr-plugin-list/gr-plugin-list_test.ts",
+        "patchSetId": 15
+      },
+      "lineNbr": 893,
+      "author": {
+        "id": 1029953
+      },
+      "writtenOn": "2026-12-21T20:19:03Z",
+      "side": 1,
+      "message": "Thanks, done.",
+      "parentUuid": "87644c23_a9f8906b",
       "revId": "42a9624d91ac30de14f46480aa82b25ff5a1272f",
       "serverId": "173816e5-2b9a-37c3-8a2e-48639d4f1153"
     }

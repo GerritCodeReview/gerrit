@@ -1,0 +1,21 @@
+{
+  "comments": [
+    {
+      "unresolved": false,
+      "key": {
+        "uuid": "1b84d347_53326af2",
+        "filename": "/PATCHSET_LEVEL",
+        "patchSetId": 3
+      },
+      "lineNbr": 0,
+      "author": {
+        "id": 1085182
+      },
+      "writtenOn": "2026-12-21T09:23:26Z",
+      "side": 1,
+      "message": "That\u0027s cool. I wanted to enable plugins to manipulate copy links. Thanks",
+      "revId": "f75793f6c6f57528d20152690676f2cd91582df8",
+      "serverId": "173816e5-2b9a-37c3-8a2e-48639d4f1153"
+    }
+  ]
+}

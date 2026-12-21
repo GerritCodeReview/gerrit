@@ -355,6 +355,39 @@ Retrieves the status of an account.
 
 If the account does not have a status an empty string is returned.
 
+[[set-out-of-office]]
+=== Set Out of Office
+--
+'PUT /accounts/link:#account-id[\{account-id\}]/out_of_office'
+--
+
+Sets the structured out-of-office availability of an account. The caller must
+own the account or have the
+link:access-control.html#capability_modifyAccount[Modify Account]
+capability. This does not change the free-form account status message.
+
+The `enabled` field is required. `until` is an optional ISO-8601 calendar date
+(`YYYY-MM-DD`), inclusive in UTC. An omitted date leaves out of office enabled
+indefinitely. Setting `enabled` to `false` clears the date. Past dates and
+dates supplied when disabled are rejected.
+
+.Request
+----
+  PUT /accounts/self/out_of_office HTTP/1.0
+  Content-Type: application/json; charset=UTF-8
+
+  {"enabled": true, "until": "2028-12-08"}
+----
+
+.Response
+----
+  HTTP/1.1 200 OK
+  Content-Type: application/json; charset=UTF-8
+
+  )]}'
+  true
+----
+
 [[set-account-status]]
 === Set Account Status
 --
@@ -2494,6 +2527,12 @@ entities that provide information about avatar images of the account.
 Whether the query would deliver more results if not limited. +
 Only set on the last account that is returned.
 |`status`          |optional|Status message of the account.
+|`out_of_office`   |not set if `false`|Whether structured out-of-office
+availability is currently active. Recomputed at read time; independent of
+`status`.
+|`out_of_office_until`|optional|Inclusive calendar date (`YYYY-MM-DD`) of
+an out-of-office setting, including an expired setting. No timezone is stored;
+the setting expires at the start of the next day in UTC.
 |`inactive`        |not set if `false`|
 Whether the account is inactive.
 |`deleted`        |not set if `false`|

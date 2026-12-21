@@ -48,6 +48,8 @@ public class AccountProtoConverterTest {
             .setAvatarEmail("avatar@example.com")
             .setInactive(false)
             .setStatus("OOO")
+            .setOutOfOffice(true)
+            .setOutOfOfficeUntil("2028-12-08")
             .setMetaId("meta-123")
             .setUniqueTag("unique-123")
             .build();
@@ -71,6 +73,8 @@ public class AccountProtoConverterTest {
     assertThat(roundTripped.preferredEmail()).isNull();
     assertThat(roundTripped.avatarEmail()).isNull();
     assertThat(roundTripped.status()).isNull();
+    assertThat(roundTripped.outOfOffice()).isFalse();
+    assertThat(roundTripped.outOfOfficeUntil()).isNull();
   }
 
   @Test
@@ -134,6 +138,8 @@ public class AccountProtoConverterTest {
                 .put("avatarEmail", String.class)
                 .put("inactive", boolean.class)
                 .put("status", String.class)
+                .put("outOfOffice", boolean.class)
+                .put("outOfOfficeUntil", String.class)
                 .put("metaId", String.class)
                 .put("uniqueTag", String.class)
                 .buildOrThrow());

@@ -58,6 +58,7 @@ public class AccountLoader {
               FillOptions.USERNAME,
               FillOptions.DISPLAY_NAME,
               FillOptions.STATUS,
+              FillOptions.OUT_OF_OFFICE,
               FillOptions.STATE,
               FillOptions.AVATARS,
               FillOptions.TAGS,

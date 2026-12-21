@@ -37,6 +37,8 @@ public enum AccountProtoConverter implements ProtoConverter<AccountProto, Accoun
         .setPreferredEmail(Strings.nullToEmpty(account.preferredEmail()))
         .setAvatarEmail(Strings.nullToEmpty(account.avatarEmail()))
         .setStatus(Strings.nullToEmpty(account.status()))
+        .setOutOfOffice(account.outOfOffice())
+        .setOutOfOfficeUntil(Strings.nullToEmpty(account.outOfOfficeUntil()))
         .setMetaId(Strings.nullToEmpty(account.metaId()))
         .setUniqueTag(Strings.nullToEmpty(account.uniqueTag()))
         .build();
@@ -52,6 +54,8 @@ public enum AccountProtoConverter implements ProtoConverter<AccountProto, Accoun
             .setAvatarEmail(Strings.emptyToNull(proto.getAvatarEmail()))
             .setInactive(proto.getInactive())
             .setStatus(Strings.emptyToNull(proto.getStatus()))
+            .setOutOfOffice(proto.getOutOfOffice())
+            .setOutOfOfficeUntil(Strings.emptyToNull(proto.getOutOfOfficeUntil()))
             .setMetaId(Strings.emptyToNull(proto.getMetaId()))
             .setUniqueTag(Strings.emptyToNull(proto.getUniqueTag()));
     if (Strings.isNullOrEmpty(builder.uniqueTag())) {

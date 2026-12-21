@@ -56,6 +56,8 @@ public class AccountProperties {
   public static final String KEY_PREFERRED_EMAIL = "preferredEmail";
   public static final String KEY_AVATAR_EMAIL = "avatarEmail";
   public static final String KEY_STATUS = "status";
+  public static final String KEY_OUT_OF_OFFICE = "outOfOffice";
+  public static final String KEY_OUT_OF_OFFICE_UNTIL = "outOfOfficeUntil";
 
   private final Account.Id accountId;
   private final Instant registeredOn;
@@ -100,6 +102,9 @@ public class AccountProperties {
     accountBuilder.setAvatarEmail(avatarEmail);
 
     accountBuilder.setStatus(get(accountConfig, KEY_STATUS));
+    accountBuilder.setOutOfOffice(
+        accountConfig.getBoolean(ACCOUNT, null, KEY_OUT_OF_OFFICE, false));
+    accountBuilder.setOutOfOfficeUntil(get(accountConfig, KEY_OUT_OF_OFFICE_UNTIL));
     accountBuilder.setMetaId(metaId != null ? metaId.name() : null);
     accountBuilder.setUniqueTag(accountBuilder.metaId());
     account = accountBuilder.build();
@@ -119,6 +124,17 @@ public class AccountProperties {
         .ifPresent(preferredEmail -> set(cfg, KEY_PREFERRED_EMAIL, preferredEmail));
     accountDelta.getAvatarEmail().ifPresent(avatarEmail -> set(cfg, KEY_AVATAR_EMAIL, avatarEmail));
     accountDelta.getStatus().ifPresent(status -> set(cfg, KEY_STATUS, status));
+    accountDelta
+        .getOutOfOffice()
+        .ifPresent(
+            enabled -> {
+              if (enabled) {
+                cfg.setBoolean(ACCOUNT, null, KEY_OUT_OF_OFFICE, true);
+              } else {
+                cfg.unset(ACCOUNT, null, KEY_OUT_OF_OFFICE);
+              }
+            });
+    accountDelta.getOutOfOfficeUntil().ifPresent(until -> set(cfg, KEY_OUT_OF_OFFICE_UNTIL, until));
   }
 
   /**

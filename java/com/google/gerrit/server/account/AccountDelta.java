@@ -108,6 +108,10 @@ public abstract class AccountDelta {
    */
   public abstract Optional<String> getStatus();
 
+  public abstract Optional<Boolean> getOutOfOffice();
+
+  public abstract Optional<String> getOutOfOfficeUntil();
+
   /**
    * Returns external IDs that should be newly created for the account.
    *
@@ -255,6 +259,12 @@ public abstract class AccountDelta {
      */
     @CanIgnoreReturnValue
     public abstract Builder setStatus(@Nullable String status);
+
+    @CanIgnoreReturnValue
+    public abstract Builder setOutOfOffice(boolean outOfOffice);
+
+    @CanIgnoreReturnValue
+    public abstract Builder setOutOfOfficeUntil(@Nullable String until);
 
     /**
      * Returns a builder for the set of created external IDs.
@@ -602,6 +612,18 @@ public abstract class AccountDelta {
       @Override
       public Builder setStatus(String status) {
         delegate.setStatus(Strings.nullToEmpty(status));
+        return this;
+      }
+
+      @Override
+      public Builder setOutOfOffice(boolean outOfOffice) {
+        delegate.setOutOfOffice(outOfOffice);
+        return this;
+      }
+
+      @Override
+      public Builder setOutOfOfficeUntil(String until) {
+        delegate.setOutOfOfficeUntil(Strings.nullToEmpty(until));
         return this;
       }
 

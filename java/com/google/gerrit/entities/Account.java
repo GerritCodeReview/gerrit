@@ -26,6 +26,8 @@ import com.google.gerrit.common.ConvertibleToProto;
 import com.google.gerrit.common.Nullable;
 import com.google.gerrit.extensions.client.DiffPreferencesInfo;
 import java.time.Instant;
+import java.time.LocalDate;
+import java.time.format.DateTimeParseException;
 import java.util.Optional;
 
 /**
@@ -57,6 +59,8 @@ import java.util.Optional;
  * @param inactive Is this user inactive? This is used to avoid showing some users (eg. former
  *     employees) in auto-suggest.
  * @param status The user-settable status of this account (e.g. busy, OOO, available)
+ * @param outOfOffice Whether the user has enabled out-of-office availability.
+ * @param outOfOfficeUntil The optional inclusive end date in ISO format.
  * @param metaId The ID of the user branch from which the account was read.
  * @param uniqueTag A unique tag which identifies the current version of the account. It can be any
  *     non-empty string. For open-source gerrit it is the same as metaId. The value can be null only
@@ -71,6 +75,8 @@ public record Account(
     @Nullable String avatarEmail,
     boolean inactive,
     @Nullable String status,
+    boolean outOfOffice,
+    @Nullable String outOfOfficeUntil,
     @Nullable String metaId,
     @Nullable String uniqueTag) {
 
@@ -161,6 +167,7 @@ public record Account(
    */
   public static Account.Builder builder(Account.Id newId, Instant registeredOn) {
     return new AutoBuilder_Account_Builder()
+        .setOutOfOffice(false)
         .setInactive(false)
         .setId(newId)
         .setRegisteredOn(registeredOn);
@@ -224,6 +231,20 @@ public record Account(
     return !inactive();
   }
 
+  public boolean isOutOfOffice(LocalDate today) {
+    if (!outOfOffice()) {
+      return false;
+    }
+    if (outOfOfficeUntil() == null) {
+      return true;
+    }
+    try {
+      return !LocalDate.parse(outOfOfficeUntil()).isBefore(today);
+    } catch (DateTimeParseException e) {
+      return false;
+    }
+  }
+
   /**
    * Returns the email address to use for avatar lookup.
    *
@@ -282,6 +303,15 @@ public record Account(
 
     public abstract Builder setStatus(String status);
 
+    public abstract boolean outOfOffice();
+
+    public abstract Builder setOutOfOffice(boolean outOfOffice);
+
+    @Nullable
+    public abstract String outOfOfficeUntil();
+
+    public abstract Builder setOutOfOfficeUntil(@Nullable String outOfOfficeUntil);
+
     @Nullable
     public abstract String metaId();
 
@@ -310,6 +340,8 @@ public record Account(
         .add("avatarEmail", avatarEmail())
         .add("inactive", inactive())
         .add("status", status())
+        .add("outOfOffice", outOfOffice())
+        .add("outOfOfficeUntil", outOfOfficeUntil())
         .add("metaId", metaId())
         .add("uniqueTag", uniqueTag())
         .toString();

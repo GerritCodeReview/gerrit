@@ -50,6 +50,9 @@ public abstract class AccountDirectory {
     /** The user-settable status of this account (e.g. busy, OOO, available) */
     STATUS,
 
+    /** The effective out-of-office availability and optional end date. */
+    OUT_OF_OFFICE,
+
     /** The state of the account (e.g. active or inactive) */
     STATE,
 

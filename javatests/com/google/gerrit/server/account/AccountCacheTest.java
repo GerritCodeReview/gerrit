@@ -52,6 +52,8 @@ public class AccountCacheTest {
             .setMetaId("dead..beef")
             .setUniqueTag("dead..beef..tag")
             .setStatus("OOO")
+            .setOutOfOffice(true)
+            .setOutOfOfficeUntil("2028-12-08")
             .setPreferredEmail("foo@bar.tld")
             .build();
     CachedAccountDetails original =
@@ -69,6 +71,8 @@ public class AccountCacheTest {
                     .setMetaId("dead..beef")
                     .setUniqueTag("dead..beef..tag")
                     .setStatus("OOO")
+                    .setOutOfOffice(true)
+                    .setOutOfOfficeUntil("2028-12-08")
                     .setPreferredEmail("foo@bar.tld"))
             .build();
     ProtoTruth.assertThat(Cache.AccountDetailsProto.parseFrom(serialized)).isEqualTo(expected);

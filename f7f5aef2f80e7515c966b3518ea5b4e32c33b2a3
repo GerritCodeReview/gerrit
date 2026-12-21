@@ -1,0 +1,40 @@
+{
+  "comments": [
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "f8e991c7_fb87cbb7",
+        "filename": "polygerrit-ui/app/elements/shared/gr-list-view/gr-list-view-styles.ts",
+        "patchSetId": 28
+      },
+      "lineNbr": 268,
+      "author": {
+        "id": 5005823
+      },
+      "writtenOn": "2026-12-21T21:13:11Z",
+      "side": 1,
+      "message": "In dark mode, only setting `--md-icon-button-icon-color` leaves hover/focus/pressed icons and state layers falling back to Material Web\u0027s default `#49454f` (`--md-sys-color-on-surface-variant`), and disabled icons falling back to `#1d1b20` (`--md-sys-color-on-surface`, at `0.38` opacity * the host `0.65` opacity below) against `--list-surface` (`#202124`), making disabled and hovered pagination icons nearly invisible. (Unlike `.clearFilterButton`/`.filterHelpLink`, these buttons aren\u0027t inside `md-outlined-text-field`, so they don\u0027t inherit those `--md-sys-color-*` variables from `gr-material-styles.ts`.)\n\nConsider setting `--md-icon-button-{hover,focus,pressed,disabled}-icon-color` and `--md-icon-button-{hover,pressed}-state-layer-color` (or `--md-sys-color-on-surface` / `--md-sys-color-on-surface-variant`) to `var(--primary-text-color)` / `var(--deemphasized-text-color)` here, similar to `#createNew` above.",
+      "isAi": true,
+      "revId": "f7f5aef2f80e7515c966b3518ea5b4e32c33b2a3",
+      "serverId": "173816e5-2b9a-37c3-8a2e-48639d4f1153"
+    },
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "e582015a_7735bac5",
+        "filename": "polygerrit-ui/app/elements/shared/gr-list-view/gr-list-view.ts",
+        "patchSetId": 28
+      },
+      "lineNbr": 269,
+      "author": {
+        "id": 5005823
+      },
+      "writtenOn": "2026-12-21T21:13:11Z",
+      "side": 1,
+      "message": "`aria-label` is prohibited on `\u003cspan\u003e` (implicit `generic` role in ARIA 1.2) and is ignored by several screen readers, which will announce only the bare number. Consider replacing `aria-label` with visually hidden text inside the span (e.g., `\u003cspan class\u003d\"srOnly\"\u003ePage \u003c/span\u003e${this.computePage()}`) so screen readers consistently announce \"Page N\".",
+      "isAi": true,
+      "revId": "f7f5aef2f80e7515c966b3518ea5b4e32c33b2a3",
+      "serverId": "173816e5-2b9a-37c3-8a2e-48639d4f1153"
+    }
+  ]
+}

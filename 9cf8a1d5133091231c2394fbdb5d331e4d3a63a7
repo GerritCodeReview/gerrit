@@ -24,6 +24,30 @@
       "serverId": "173816e5-2b9a-37c3-8a2e-48639d4f1153"
     },
     {
+      "unresolved": false,
+      "key": {
+        "uuid": "5b8570cf_c7b4b7ba",
+        "filename": "/COMMIT_MSG",
+        "patchSetId": 19
+      },
+      "lineNbr": 19,
+      "author": {
+        "id": 1029953
+      },
+      "writtenOn": "2026-12-21T14:03:08Z",
+      "side": 1,
+      "message": "Thanks, done.",
+      "parentUuid": "6127999a_75b7b88c",
+      "range": {
+        "startLine": 19,
+        "startChar": 15,
+        "endLine": 19,
+        "endChar": 19
+      },
+      "revId": "9cf8a1d5133091231c2394fbdb5d331e4d3a63a7",
+      "serverId": "173816e5-2b9a-37c3-8a2e-48639d4f1153"
+    },
+    {
       "unresolved": true,
       "key": {
         "uuid": "b37df9a1_7abeaa6b",
@@ -37,6 +61,30 @@
       "writtenOn": "2026-12-18T19:56:53Z",
       "side": 1,
       "message": "I think this should be set even higher in the dom hierarchy. Maybe gr-app-element similar to how the dark/light theme is set. That way this work to determine size is accessible across components",
+      "range": {
+        "startLine": 39,
+        "startChar": 2,
+        "endLine": 56,
+        "endChar": 4
+      },
+      "revId": "9cf8a1d5133091231c2394fbdb5d331e4d3a63a7",
+      "serverId": "173816e5-2b9a-37c3-8a2e-48639d4f1153"
+    },
+    {
+      "unresolved": false,
+      "key": {
+        "uuid": "d8c1d427_41eb197e",
+        "filename": "polygerrit-ui/app/elements/shared/gr-list-view/gr-list-view.ts",
+        "patchSetId": 19
+      },
+      "lineNbr": 56,
+      "author": {
+        "id": 1029953
+      },
+      "writtenOn": "2026-12-21T14:03:08Z",
+      "side": 1,
+      "message": "Thanks, done.",
+      "parentUuid": "b37df9a1_7abeaa6b",
       "range": {
         "startLine": 39,
         "startChar": 2,
@@ -70,6 +118,30 @@
       "serverId": "173816e5-2b9a-37c3-8a2e-48639d4f1153"
     },
     {
+      "unresolved": false,
+      "key": {
+        "uuid": "70a1eb57_ea4580f0",
+        "filename": "polygerrit-ui/app/elements/shared/gr-list-view/gr-list-view.ts",
+        "patchSetId": 19
+      },
+      "lineNbr": 60,
+      "author": {
+        "id": 1029953
+      },
+      "writtenOn": "2026-12-21T14:03:08Z",
+      "side": 1,
+      "message": "it\u0027s been changed so things are clearer and incorporating your feed back below.",
+      "parentUuid": "4c6503d7_b5285314",
+      "range": {
+        "startLine": 60,
+        "startChar": 2,
+        "endLine": 60,
+        "endChar": 29
+      },
+      "revId": "9cf8a1d5133091231c2394fbdb5d331e4d3a63a7",
+      "serverId": "173816e5-2b9a-37c3-8a2e-48639d4f1153"
+    },
+    {
       "unresolved": true,
       "key": {
         "uuid": "aa240e57_091eb774",
@@ -83,6 +155,30 @@
       "writtenOn": "2026-12-16T23:05:51Z",
       "side": 1,
       "message": "the function for the event listener could take in the event and the attribute name. you can check `if(event.matches)` to then toggle the attribute. This eliminates the loop in updateLayout and probably lets you simplify scheduleLayoutUpdate and updateLayout into one concise method",
+      "range": {
+        "startLine": 71,
+        "startChar": 39,
+        "endLine": 71,
+        "endChar": 64
+      },
+      "revId": "9cf8a1d5133091231c2394fbdb5d331e4d3a63a7",
+      "serverId": "173816e5-2b9a-37c3-8a2e-48639d4f1153"
+    },
+    {
+      "unresolved": false,
+      "key": {
+        "uuid": "be187f95_0f47ef9f",
+        "filename": "polygerrit-ui/app/elements/shared/gr-list-view/gr-list-view.ts",
+        "patchSetId": 19
+      },
+      "lineNbr": 71,
+      "author": {
+        "id": 1029953
+      },
+      "writtenOn": "2026-12-21T14:03:08Z",
+      "side": 1,
+      "message": "Thanks, done.",
+      "parentUuid": "aa240e57_091eb774",
       "range": {
         "startLine": 71,
         "startChar": 39,
@@ -116,6 +212,30 @@
       "serverId": "173816e5-2b9a-37c3-8a2e-48639d4f1153"
     },
     {
+      "unresolved": false,
+      "key": {
+        "uuid": "bc6b7e9f_b4c1d452",
+        "filename": "polygerrit-ui/app/elements/shared/gr-list-view/gr-list-view.ts",
+        "patchSetId": 19
+      },
+      "lineNbr": 72,
+      "author": {
+        "id": 1029953
+      },
+      "writtenOn": "2026-12-21T14:03:08Z",
+      "side": 1,
+      "message": "It\u0027s been removed.",
+      "parentUuid": "fb8a9208_1ecd3b7c",
+      "range": {
+        "startLine": 72,
+        "startChar": 0,
+        "endLine": 72,
+        "endChar": 65
+      },
+      "revId": "9cf8a1d5133091231c2394fbdb5d331e4d3a63a7",
+      "serverId": "173816e5-2b9a-37c3-8a2e-48639d4f1153"
+    },
+    {
       "unresolved": true,
       "key": {
         "uuid": "9d9bae96_f5dcbebd",
@@ -129,6 +249,30 @@
       "writtenOn": "2026-12-16T23:05:51Z",
       "side": 1,
       "message": "I feel like this should be it\u0027s own CSS file at this point",
+      "range": {
+        "startLine": 171,
+        "startChar": 6,
+        "endLine": 171,
+        "endChar": 10
+      },
+      "revId": "9cf8a1d5133091231c2394fbdb5d331e4d3a63a7",
+      "serverId": "173816e5-2b9a-37c3-8a2e-48639d4f1153"
+    },
+    {
+      "unresolved": false,
+      "key": {
+        "uuid": "d25e56d9_26db9048",
+        "filename": "polygerrit-ui/app/elements/shared/gr-list-view/gr-list-view.ts",
+        "patchSetId": 19
+      },
+      "lineNbr": 171,
+      "author": {
+        "id": 1029953
+      },
+      "writtenOn": "2026-12-21T14:03:08Z",
+      "side": 1,
+      "message": "Thanks, done.",
+      "parentUuid": "9d9bae96_f5dcbebd",
       "range": {
         "startLine": 171,
         "startChar": 6,

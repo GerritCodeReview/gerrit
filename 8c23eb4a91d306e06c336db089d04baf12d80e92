@@ -46,6 +46,30 @@
       },
       "revId": "8c23eb4a91d306e06c336db089d04baf12d80e92",
       "serverId": "173816e5-2b9a-37c3-8a2e-48639d4f1153"
+    },
+    {
+      "unresolved": false,
+      "key": {
+        "uuid": "ff2f8fd1_f72e1c3e",
+        "filename": "/COMMIT_MSG",
+        "patchSetId": 10
+      },
+      "lineNbr": 21,
+      "author": {
+        "id": 1152670
+      },
+      "writtenOn": "2026-12-21T05:52:51Z",
+      "side": 1,
+      "message": "Btw, did you use the author-workflow plugin for this comment?",
+      "parentUuid": "7d723b84_39b7adff",
+      "range": {
+        "startLine": 21,
+        "startChar": 0,
+        "endLine": 21,
+        "endChar": 37
+      },
+      "revId": "8c23eb4a91d306e06c336db089d04baf12d80e92",
+      "serverId": "173816e5-2b9a-37c3-8a2e-48639d4f1153"
     }
   ]
 }

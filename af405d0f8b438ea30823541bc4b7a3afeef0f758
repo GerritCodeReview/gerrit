@@ -19,6 +19,24 @@
       "serverId": "173816e5-2b9a-37c3-8a2e-48639d4f1153"
     },
     {
+      "unresolved": false,
+      "key": {
+        "uuid": "05152a6b_cda23c2f",
+        "filename": "polygerrit-ui/app/elements/admin/gr-repo-list/gr-repo-list-styles.ts",
+        "patchSetId": 23
+      },
+      "lineNbr": 23,
+      "author": {
+        "id": 1029953
+      },
+      "writtenOn": "2026-12-21T23:43:51Z",
+      "side": 1,
+      "message": "Thanks, done.",
+      "parentUuid": "46e50feb_be882a67",
+      "revId": "af405d0f8b438ea30823541bc4b7a3afeef0f758",
+      "serverId": "173816e5-2b9a-37c3-8a2e-48639d4f1153"
+    },
+    {
       "unresolved": true,
       "key": {
         "uuid": "0fe9ba44_cd671f6e",
@@ -33,6 +51,24 @@
       "side": 1,
       "message": "`--list-selected-surface` is not defined in `gr-repo-list`, `gr-list-view`, or the app/dark themes. Because this overrides `materialStyles`\u0027s `--md-sys-color-secondary-container: var(--select-secondary-container)` with an undefined variable (and no fallback), the selected `\u003cmd-select-option\u003e` falls back to Material Web\u0027s default purple (`#e8def8`), which clashes in light and dark themes. Define `--list-selected-surface` or use an existing theme token like `var(--select-secondary-container)` or `var(--selected-background)`.",
       "isAi": true,
+      "revId": "af405d0f8b438ea30823541bc4b7a3afeef0f758",
+      "serverId": "173816e5-2b9a-37c3-8a2e-48639d4f1153"
+    },
+    {
+      "unresolved": false,
+      "key": {
+        "uuid": "de50676c_f840f05c",
+        "filename": "polygerrit-ui/app/elements/admin/gr-repo-list/gr-repo-list-styles.ts",
+        "patchSetId": 23
+      },
+      "lineNbr": 360,
+      "author": {
+        "id": 1029953
+      },
+      "writtenOn": "2026-12-21T23:43:51Z",
+      "side": 1,
+      "message": "Thanks, done.",
+      "parentUuid": "0fe9ba44_cd671f6e",
       "revId": "af405d0f8b438ea30823541bc4b7a3afeef0f758",
       "serverId": "173816e5-2b9a-37c3-8a2e-48639d4f1153"
     },
@@ -55,6 +91,24 @@
       "serverId": "173816e5-2b9a-37c3-8a2e-48639d4f1153"
     },
     {
+      "unresolved": false,
+      "key": {
+        "uuid": "a5bf4d26_cf4a348a",
+        "filename": "polygerrit-ui/app/elements/admin/gr-repo-list/gr-repo-list.ts",
+        "patchSetId": 23
+      },
+      "lineNbr": 130,
+      "author": {
+        "id": 1029953
+      },
+      "writtenOn": "2026-12-21T23:43:51Z",
+      "side": 1,
+      "message": "Thanks, done.",
+      "parentUuid": "23213a16_7e8a455c",
+      "revId": "af405d0f8b438ea30823541bc4b7a3afeef0f758",
+      "serverId": "173816e5-2b9a-37c3-8a2e-48639d4f1153"
+    },
+    {
       "unresolved": true,
       "key": {
         "uuid": "ccb3a4fc_4dac8f18",
@@ -69,6 +123,24 @@
       "side": 1,
       "message": "Re-adding unscoped `tableStyles` for the legacy layout leaks `.genericList` rules into `:host([modern-layout])` because `repoListStyles` does not reset them:\n- `.genericList .description { width: var(--generic-list-description-width, 99%); }` (`gr-table-styles.ts:84-86`) sets `width: 99%` on `th.description` / `td.description` inside `table-layout: fixed; width: 100%`, distorting desktop column widths against the explicit widths on the other columns (`35%`, `112px`, `16%`, `116px`, `184px`).\n- `.genericList .loadingMsg { display: block; padding: var(--spacing-s) var(--spacing-l); }` (`gr-table-styles.ts:87-91`) leaves `tr#loading.loadingMsg.loading` as `display: block` on desktop instead of `table-row`, breaking `colspan` and collapsing `\"Loading...\"` out of full-width centering.\n- `.genericList tr th:last-of-type, .genericList tr td:last-of-type { border-left: 1px solid var(--border-color); }` (`gr-table-styles.ts:39-44`) adds a stray vertical `border-left` on desktop `th.actions`/`td.actions` (or `th.description`/`td.description` when logged out) and on `tr.emptyRow td`.\n- `.genericList tr` top/bottom borders, `.genericList tr:hover` (`--hover-background-color`), and `.genericList th { white-space: nowrap; }` leak onto `tr.headerRow`, `tr.emptyRow`, `tr#loading`, mobile `tr.table:hover`, and desktop `th` headers (conflicting with `overflow-wrap: anywhere` in `gr-repo-list-styles.ts`).\n\nPlease scope the legacy table styles under `:host(:not([modern-layout]))` (or explicitly reset these properties in `repoListStyles`).",
       "isAi": true,
+      "revId": "af405d0f8b438ea30823541bc4b7a3afeef0f758",
+      "serverId": "173816e5-2b9a-37c3-8a2e-48639d4f1153"
+    },
+    {
+      "unresolved": false,
+      "key": {
+        "uuid": "985a2087_310d9bf9",
+        "filename": "polygerrit-ui/app/elements/admin/gr-repo-list/gr-repo-list.ts",
+        "patchSetId": 23
+      },
+      "lineNbr": 316,
+      "author": {
+        "id": 1029953
+      },
+      "writtenOn": "2026-12-21T23:43:51Z",
+      "side": 1,
+      "message": "Thanks, done.",
+      "parentUuid": "ccb3a4fc_4dac8f18",
       "revId": "af405d0f8b438ea30823541bc4b7a3afeef0f758",
       "serverId": "173816e5-2b9a-37c3-8a2e-48639d4f1153"
     },
@@ -91,6 +163,24 @@
       "serverId": "173816e5-2b9a-37c3-8a2e-48639d4f1153"
     },
     {
+      "unresolved": false,
+      "key": {
+        "uuid": "6bcc5438_2265d76c",
+        "filename": "polygerrit-ui/app/elements/admin/gr-repo-list/gr-repo-list.ts",
+        "patchSetId": 23
+      },
+      "lineNbr": 353,
+      "author": {
+        "id": 1029953
+      },
+      "writtenOn": "2026-12-21T23:43:51Z",
+      "side": 1,
+      "message": "Thanks, done.",
+      "parentUuid": "225b27ad_3825b2e2",
+      "revId": "af405d0f8b438ea30823541bc4b7a3afeef0f758",
+      "serverId": "173816e5-2b9a-37c3-8a2e-48639d4f1153"
+    },
+    {
       "unresolved": true,
       "key": {
         "uuid": "9f269178_717d6315",
@@ -105,6 +195,24 @@
       "side": 1,
       "message": "PolyGerrit uses `\u003cgr-icon\u003e` (either a Material Symbol or a custom icon registered in `elements/shared/gr-icon/custom-icons.ts`) rather than inline `\u003csvg\u003e` icons. Moving this into `custom-icons.ts` (or using a Material Symbol via `\u003cgr-icon\u003e`) keeps icon styling consistent and avoids repeating the full SVG markup multiple times per row.",
       "isAi": true,
+      "revId": "af405d0f8b438ea30823541bc4b7a3afeef0f758",
+      "serverId": "173816e5-2b9a-37c3-8a2e-48639d4f1153"
+    },
+    {
+      "unresolved": false,
+      "key": {
+        "uuid": "3d327737_24609283",
+        "filename": "polygerrit-ui/app/elements/admin/gr-repo-list/gr-repo-list.ts",
+        "patchSetId": 23
+      },
+      "lineNbr": 545,
+      "author": {
+        "id": 1029953
+      },
+      "writtenOn": "2026-12-21T23:43:51Z",
+      "side": 1,
+      "message": "Thanks, done.",
+      "parentUuid": "9f269178_717d6315",
       "revId": "af405d0f8b438ea30823541bc4b7a3afeef0f758",
       "serverId": "173816e5-2b9a-37c3-8a2e-48639d4f1153"
     },
@@ -127,6 +235,24 @@
       "serverId": "173816e5-2b9a-37c3-8a2e-48639d4f1153"
     },
     {
+      "unresolved": false,
+      "key": {
+        "uuid": "101111c6_304f1629",
+        "filename": "polygerrit-ui/app/elements/admin/gr-repo-list/gr-repo-list.ts",
+        "patchSetId": 23
+      },
+      "lineNbr": 790,
+      "author": {
+        "id": 1029953
+      },
+      "writtenOn": "2026-12-21T23:43:51Z",
+      "side": 1,
+      "message": "Thanks, done.",
+      "parentUuid": "48a719f5_ca9b42cd",
+      "revId": "af405d0f8b438ea30823541bc4b7a3afeef0f758",
+      "serverId": "173816e5-2b9a-37c3-8a2e-48639d4f1153"
+    },
+    {
       "unresolved": true,
       "key": {
         "uuid": "5cb61093_a9556fe1",
@@ -141,6 +267,24 @@
       "side": 1,
       "message": "Because this aria-label omits the repository name, every row that shares a browser link name (for example, Gitiles or diffusion) gets an identical accessible name in screen reader link lists — unlike renderViewChangesLink (View all changes for ${repo}) and renderRepoCreateChangeButton (Create change for ${item.name}). Pass item.name to renderWebLink and include it in the label (e.g. ${info.name} for ${repo} (opens in a new tab)).",
       "isAi": true,
+      "revId": "af405d0f8b438ea30823541bc4b7a3afeef0f758",
+      "serverId": "173816e5-2b9a-37c3-8a2e-48639d4f1153"
+    },
+    {
+      "unresolved": false,
+      "key": {
+        "uuid": "1b7d32f8_116f3232",
+        "filename": "polygerrit-ui/app/elements/admin/gr-repo-list/gr-repo-list.ts",
+        "patchSetId": 23
+      },
+      "lineNbr": 865,
+      "author": {
+        "id": 1029953
+      },
+      "writtenOn": "2026-12-21T23:43:51Z",
+      "side": 1,
+      "message": "Thanks, done.",
+      "parentUuid": "5cb61093_a9556fe1",
       "revId": "af405d0f8b438ea30823541bc4b7a3afeef0f758",
       "serverId": "173816e5-2b9a-37c3-8a2e-48639d4f1153"
     },
@@ -163,6 +307,24 @@
       "serverId": "173816e5-2b9a-37c3-8a2e-48639d4f1153"
     },
     {
+      "unresolved": false,
+      "key": {
+        "uuid": "6d4f92c3_ad617e93",
+        "filename": "polygerrit-ui/app/elements/admin/gr-repo-list/gr-repo-list.ts",
+        "patchSetId": 23
+      },
+      "lineNbr": 1028,
+      "author": {
+        "id": 1029953
+      },
+      "writtenOn": "2026-12-21T23:43:51Z",
+      "side": 1,
+      "message": "Thanks, done.",
+      "parentUuid": "baf4ab26_625ffc96",
+      "revId": "af405d0f8b438ea30823541bc4b7a3afeef0f758",
+      "serverId": "173816e5-2b9a-37c3-8a2e-48639d4f1153"
+    },
+    {
       "unresolved": true,
       "key": {
         "uuid": "36757bca_f27bf456",
@@ -177,6 +339,24 @@
       "side": 1,
       "message": "Nit: guard with `if (!this.isConnected || this.createChangeModal.open) return;` (matching `gr-admin-group-list` in this stack) so rapid double-clicks before `updateComplete` settles do not throw `InvalidStateError` from calling `showModal()` on an already-open `\u003cdialog\u003e`.",
       "isAi": true,
+      "revId": "af405d0f8b438ea30823541bc4b7a3afeef0f758",
+      "serverId": "173816e5-2b9a-37c3-8a2e-48639d4f1153"
+    },
+    {
+      "unresolved": false,
+      "key": {
+        "uuid": "3ae17131_d98cba6b",
+        "filename": "polygerrit-ui/app/elements/admin/gr-repo-list/gr-repo-list.ts",
+        "patchSetId": 23
+      },
+      "lineNbr": 1178,
+      "author": {
+        "id": 1029953
+      },
+      "writtenOn": "2026-12-21T23:43:51Z",
+      "side": 1,
+      "message": "Thanks, done.",
+      "parentUuid": "36757bca_f27bf456",
       "revId": "af405d0f8b438ea30823541bc4b7a3afeef0f758",
       "serverId": "173816e5-2b9a-37c3-8a2e-48639d4f1153"
     }

@@ -1,0 +1,166 @@
+{
+  "comments": [
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "453fc8ba_748c71db",
+        "filename": "polygerrit-ui/app/elements/admin/gr-plugin-list/gr-plugin-list.ts",
+        "patchSetId": 15
+      },
+      "lineNbr": 74,
+      "author": {
+        "id": 5005823
+      },
+      "writtenOn": "2026-12-21T18:41:40Z",
+      "side": 1,
+      "message": "`materialStyles` is unused here since `gr-plugin-list` does not render any `md-*` elements directly (`gr-list-view` already includes `materialStyles` in its own shadow root), so the import and entry can be removed.\n\nAlso, now that the component styles are ~590 lines, consider moving them into a separate styles file (or sharing the common heading/list rules across the redesigned admin views).",
+      "isAi": true,
+      "revId": "42a9624d91ac30de14f46480aa82b25ff5a1272f",
+      "serverId": "173816e5-2b9a-37c3-8a2e-48639d4f1153"
+    },
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "1be35377_f30c45ef",
+        "filename": "polygerrit-ui/app/elements/admin/gr-plugin-list/gr-plugin-list.ts",
+        "patchSetId": 15
+      },
+      "lineNbr": 84,
+      "author": {
+        "id": 5005823
+      },
+      "writtenOn": "2026-12-21T18:41:40Z",
+      "side": 1,
+      "message": "A few `:host` custom property cleanups:\n- `--repo-list-inline-padding` leaks repo-list naming; `gr-list-view` already supports `--list-inline-padding` as its primary hook.\n- `--plugin-enabled-color: #318653` (line 96) hardcodes a hex value instead of using a theme token from `app-theme.ts` / `dark-theme.ts` (e.g., `var(--success-foreground)`, `var(--positive-green-text-color)`, or `var(--status-ready)`), so it will not adapt to dark mode or custom themes.\n- `--plugin-list-shadow` (line 111) is not referenced anywhere and can be removed.",
+      "isAi": true,
+      "revId": "42a9624d91ac30de14f46480aa82b25ff5a1272f",
+      "serverId": "173816e5-2b9a-37c3-8a2e-48639d4f1153"
+    },
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "33ca709b_ef4fbc4a",
+        "filename": "polygerrit-ui/app/elements/admin/gr-plugin-list/gr-plugin-list.ts",
+        "patchSetId": 15
+      },
+      "lineNbr": 301,
+      "author": {
+        "id": 5005823
+      },
+      "writtenOn": "2026-12-21T18:41:40Z",
+      "side": 1,
+      "message": "Setting `display: none` on `thead` removes the `\u003cth role\u003d\"columnheader\"\u003e` elements from the accessibility tree on mobile, while `.fieldLabel` in `renderVersion()` (line 803) also has `aria-hidden\u003d\"true\"`. As a result, mobile screen readers get unlabeled version/API version cells with no column headers.\n\nVisually hiding `thead` instead (using the clip/sr-only pattern from `gr-a11y-styles.ts`) would preserve column header semantics on mobile while keeping `.fieldLabel` `aria-hidden\u003d\"true\"`.",
+      "isAi": true,
+      "revId": "42a9624d91ac30de14f46480aa82b25ff5a1272f",
+      "serverId": "173816e5-2b9a-37c3-8a2e-48639d4f1153"
+    },
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "54588c50_8a3a47ac",
+        "filename": "polygerrit-ui/app/elements/admin/gr-plugin-list/gr-plugin-list.ts",
+        "patchSetId": 15
+      },
+      "lineNbr": 496,
+      "author": {
+        "id": 5005823
+      },
+      "writtenOn": "2026-12-21T18:41:40Z",
+      "side": 1,
+      "message": "Nit: lines 496–507 (`column-gap: 8px`, `padding: var(--list-card-padding)`, `padding-inline-end: 32px`, `inset-inline-end: 8px`) repeat the exact values already set under `:host(:not([desktop-layout]))` (lines 313, 320, 336, 466). Since `narrow-layout` always matches `:not([desktop-layout])`, these three rules are no-ops and can be removed.",
+      "isAi": true,
+      "revId": "42a9624d91ac30de14f46480aa82b25ff5a1272f",
+      "serverId": "173816e5-2b9a-37c3-8a2e-48639d4f1153"
+    },
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "a4f9acc0_abfc954b",
+        "filename": "polygerrit-ui/app/elements/admin/gr-plugin-list/gr-plugin-list.ts",
+        "patchSetId": 15
+      },
+      "lineNbr": 605,
+      "author": {
+        "id": 5005823
+      },
+      "writtenOn": "2026-12-21T18:41:40Z",
+      "side": 1,
+      "message": "With `table-layout: fixed`, setting `th.name` to `36%`, `th.version` to `30%`, and `th.status` to `120px` (`100px` in compact desktop) leaves `th.apiVersion` with `34% - 100px`. At compact desktop widths (just above `53em`, minus the `14em` sidebar), `apiVersion` gets squeezed to roughly half the width of `version` even though plugin versions and API versions have similar lengths. Omitting the explicit width on `th.version` lets both version columns split the remaining space evenly.",
+      "isAi": true,
+      "revId": "42a9624d91ac30de14f46480aa82b25ff5a1272f",
+      "serverId": "173816e5-2b9a-37c3-8a2e-48639d4f1153"
+    },
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "f58f7363_38feddb4",
+        "filename": "polygerrit-ui/app/elements/admin/gr-plugin-list/gr-plugin-list.ts",
+        "patchSetId": 15
+      },
+      "lineNbr": 655,
+      "author": {
+        "id": 5005823
+      },
+      "writtenOn": "2026-12-21T18:41:40Z",
+      "side": 1,
+      "message": "`.genericList tr.table` (`0,2,1`) has lower specificity than `:host(:not([desktop-layout])) .genericList tr.table.linked` on line 334 (`0,5,1`), so `transition: none` is overridden and will not apply under `prefers-reduced-motion: reduce`. Matching the line 334 selector fixes this.",
+      "isAi": true,
+      "revId": "42a9624d91ac30de14f46480aa82b25ff5a1272f",
+      "serverId": "173816e5-2b9a-37c3-8a2e-48639d4f1153"
+    },
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "77955bfc_e8d3c63b",
+        "filename": "polygerrit-ui/app/elements/admin/gr-plugin-list/gr-plugin-list.ts",
+        "patchSetId": 15
+      },
+      "lineNbr": 839,
+      "author": {
+        "id": 5005823
+      },
+      "writtenOn": "2026-12-21T18:41:40Z",
+      "side": 1,
+      "message": "If `gr-plugin-list` disconnects while `getPlugins()` is still in flight (e.g., the user navigates away to another admin view) and that request errors, `requestId \u003d\u003d\u003d this.pluginsRequestId` is still true and `firePageError()` (which dispatches on `document`) will replace the new view with an error page. Incrementing `this.pluginsRequestId` in `disconnectedCallback()` (or checking `this.isConnected`) prevents stale errors and state updates after unmount.",
+      "isAi": true,
+      "revId": "42a9624d91ac30de14f46480aa82b25ff5a1272f",
+      "serverId": "173816e5-2b9a-37c3-8a2e-48639d4f1153"
+    },
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "c4cec0ad_7c07c2e0",
+        "filename": "polygerrit-ui/app/elements/admin/gr-plugin-list/gr-plugin-list_test.ts",
+        "patchSetId": 15
+      },
+      "lineNbr": 79,
+      "author": {
+        "id": 5005823
+      },
+      "writtenOn": "2026-12-21T18:41:40Z",
+      "side": 1,
+      "message": "Nit: since the `plugins` test below already verifies the 25-item `pluginsPerPage` slice, this `render` snapshot does not need 25 repeated `\u003ctr\u003e` blocks (~670 lines). Testing 3–4 representative rows (e.g., linked, unlinked, missing API version, disabled) here would keep the test much shorter and easier to maintain.",
+      "isAi": true,
+      "revId": "42a9624d91ac30de14f46480aa82b25ff5a1272f",
+      "serverId": "173816e5-2b9a-37c3-8a2e-48639d4f1153"
+    },
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "87644c23_a9f8906b",
+        "filename": "polygerrit-ui/app/elements/admin/gr-plugin-list/gr-plugin-list_test.ts",
+        "patchSetId": 15
+      },
+      "lineNbr": 893,
+      "author": {
+        "id": 5005823
+      },
+      "writtenOn": "2026-12-21T18:41:40Z",
+      "side": 1,
+      "message": "Optional: this covers the stale request resolving *after* the newer one finishes. Consider also testing when the stale request resolves or calls `errFn` *while* the newer request is still pending (to verify `loading` stays `true` and `page-error` is suppressed).",
+      "isAi": true,
+      "revId": "42a9624d91ac30de14f46480aa82b25ff5a1272f",
+      "serverId": "173816e5-2b9a-37c3-8a2e-48639d4f1153"
+    }
+  ]
+}

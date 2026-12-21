@@ -1,0 +1,184 @@
+{
+  "comments": [
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "46e50feb_be882a67",
+        "filename": "polygerrit-ui/app/elements/admin/gr-repo-list/gr-repo-list-styles.ts",
+        "patchSetId": 23
+      },
+      "lineNbr": 23,
+      "author": {
+        "id": 5005823
+      },
+      "writtenOn": "2026-12-21T22:37:12Z",
+      "side": 1,
+      "message": "A few CSS cleanups in this stylesheet:\n- `--repo-status-active-color` (`#318653`) and `--repo-status-read-only-color` (`#b7842c`) on lines 23-24 are hardcoded hex values rather than theme tokens (e.g. `--positive-green-text-color` / `--success-foreground` and `--warning-foreground`), so they do not adapt to dark mode or custom themes.\n- `:host([modern-layout][very-narrow-layout]) .statusFilter` is split across lines 304-306 (`flex: 1 1 auto`, which stretches along the vertical main axis in `flex-direction: column`) and lines 438-440 (`width: 100%`).\n- `order: 0/1/2/3` on mobile `td`s (lines 743, 852, 900, 920) is redundant with explicit `grid-row`/`grid-column` placement.",
+      "isAi": true,
+      "revId": "af405d0f8b438ea30823541bc4b7a3afeef0f758",
+      "serverId": "173816e5-2b9a-37c3-8a2e-48639d4f1153"
+    },
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "0fe9ba44_cd671f6e",
+        "filename": "polygerrit-ui/app/elements/admin/gr-repo-list/gr-repo-list-styles.ts",
+        "patchSetId": 23
+      },
+      "lineNbr": 360,
+      "author": {
+        "id": 5005823
+      },
+      "writtenOn": "2026-12-21T22:37:12Z",
+      "side": 1,
+      "message": "`--list-selected-surface` is not defined in `gr-repo-list`, `gr-list-view`, or the app/dark themes. Because this overrides `materialStyles`\u0027s `--md-sys-color-secondary-container: var(--select-secondary-container)` with an undefined variable (and no fallback), the selected `\u003cmd-select-option\u003e` falls back to Material Web\u0027s default purple (`#e8def8`), which clashes in light and dark themes. Define `--list-selected-surface` or use an existing theme token like `var(--select-secondary-container)` or `var(--selected-background)`.",
+      "isAi": true,
+      "revId": "af405d0f8b438ea30823541bc4b7a3afeef0f758",
+      "serverId": "173816e5-2b9a-37c3-8a2e-48639d4f1153"
+    },
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "23213a16_7e8a455c",
+        "filename": "polygerrit-ui/app/elements/admin/gr-repo-list/gr-repo-list.ts",
+        "patchSetId": 23
+      },
+      "lineNbr": 130,
+      "author": {
+        "id": 5005823
+      },
+      "writtenOn": "2026-12-21T22:37:12Z",
+      "side": 1,
+      "message": "A couple of edge cases with `hasMissingSearchValue` here:\n- Checking `.endsWith(\u0027:\u0027)` matches literal colons inside values (e.g. `^[a:` or `prefix:foo:`), not just unfinished operators.\n- Running it for any `400`/`422` before inspecting `diagnostic` swallows real server diagnostics (e.g. `Invalid regular expression` for `^[a:` or `regular expressions are not permitted for your account` for `^foo:`) and replaces them with `\"Enter a value after the colon.\"`.\n\nRestricting this fallback to syntax errors (`syntaxError || !diagnostic`) and matching an operator-like token before the trailing colon avoids hijacking non-syntax 400s.\n\nAlso minor (lines 178-185): replacing Gerrit\u0027s `\"state operator must be either \u0027active\u0027 or \u0027read-only\u0027\"` diagnostic with `\"The server rejected the repository state in this search.\"` hides the valid values from the user, and when `selectedStatus \u003d\u003d\u003d RepoState.HIDDEN` with an explicit `state:` predicate (e.g. `repo-status:HIDDEN:state:foo`), line 182 misreports `\"This filter is not supported for hidden repositories.\"` even though explicit `state:` predicates override the Hidden selector.",
+      "isAi": true,
+      "revId": "af405d0f8b438ea30823541bc4b7a3afeef0f758",
+      "serverId": "173816e5-2b9a-37c3-8a2e-48639d4f1153"
+    },
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "ccb3a4fc_4dac8f18",
+        "filename": "polygerrit-ui/app/elements/admin/gr-repo-list/gr-repo-list.ts",
+        "patchSetId": 23
+      },
+      "lineNbr": 316,
+      "author": {
+        "id": 5005823
+      },
+      "writtenOn": "2026-12-21T22:37:12Z",
+      "side": 1,
+      "message": "Re-adding unscoped `tableStyles` for the legacy layout leaks `.genericList` rules into `:host([modern-layout])` because `repoListStyles` does not reset them:\n- `.genericList .description { width: var(--generic-list-description-width, 99%); }` (`gr-table-styles.ts:84-86`) sets `width: 99%` on `th.description` / `td.description` inside `table-layout: fixed; width: 100%`, distorting desktop column widths against the explicit widths on the other columns (`35%`, `112px`, `16%`, `116px`, `184px`).\n- `.genericList .loadingMsg { display: block; padding: var(--spacing-s) var(--spacing-l); }` (`gr-table-styles.ts:87-91`) leaves `tr#loading.loadingMsg.loading` as `display: block` on desktop instead of `table-row`, breaking `colspan` and collapsing `\"Loading...\"` out of full-width centering.\n- `.genericList tr th:last-of-type, .genericList tr td:last-of-type { border-left: 1px solid var(--border-color); }` (`gr-table-styles.ts:39-44`) adds a stray vertical `border-left` on desktop `th.actions`/`td.actions` (or `th.description`/`td.description` when logged out) and on `tr.emptyRow td`.\n- `.genericList tr` top/bottom borders, `.genericList tr:hover` (`--hover-background-color`), and `.genericList th { white-space: nowrap; }` leak onto `tr.headerRow`, `tr.emptyRow`, `tr#loading`, mobile `tr.table:hover`, and desktop `th` headers (conflicting with `overflow-wrap: anywhere` in `gr-repo-list-styles.ts`).\n\nPlease scope the legacy table styles under `:host(:not([modern-layout]))` (or explicitly reset these properties in `repoListStyles`).",
+      "isAi": true,
+      "revId": "af405d0f8b438ea30823541bc4b7a3afeef0f758",
+      "serverId": "173816e5-2b9a-37c3-8a2e-48639d4f1153"
+    },
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "225b27ad_3825b2e2",
+        "filename": "polygerrit-ui/app/elements/admin/gr-repo-list/gr-repo-list.ts",
+        "patchSetId": 23
+      },
+      "lineNbr": 353,
+      "author": {
+        "id": 5005823
+      },
+      "writtenOn": "2026-12-21T22:37:12Z",
+      "side": 1,
+      "message": "Hardcoding `${getBaseUrl()}/Documentation/...` ignores `serverConfig.gerrit.doc_url` and the fallback in `ConfigModel.getDocsBaseUrl()` when docs are not bundled locally. Since this component already resolves `configModelToken`, subscribe to `configModel.docsBaseUrl$` and build the link with `getDocUrl(this.docsBaseUrl, \u0027user-search-projects.html#search-operators\u0027)` (matching `gr-search-autocomplete`, `gr-permission`, `gr-main-header`, etc.).",
+      "isAi": true,
+      "revId": "af405d0f8b438ea30823541bc4b7a3afeef0f758",
+      "serverId": "173816e5-2b9a-37c3-8a2e-48639d4f1153"
+    },
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "9f269178_717d6315",
+        "filename": "polygerrit-ui/app/elements/admin/gr-repo-list/gr-repo-list.ts",
+        "patchSetId": 23
+      },
+      "lineNbr": 545,
+      "author": {
+        "id": 5005823
+      },
+      "writtenOn": "2026-12-21T22:37:12Z",
+      "side": 1,
+      "message": "PolyGerrit uses `\u003cgr-icon\u003e` (either a Material Symbol or a custom icon registered in `elements/shared/gr-icon/custom-icons.ts`) rather than inline `\u003csvg\u003e` icons. Moving this into `custom-icons.ts` (or using a Material Symbol via `\u003cgr-icon\u003e`) keeps icon styling consistent and avoids repeating the full SVG markup multiple times per row.",
+      "isAi": true,
+      "revId": "af405d0f8b438ea30823541bc4b7a3afeef0f758",
+      "serverId": "173816e5-2b9a-37c3-8a2e-48639d4f1153"
+    },
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "48a719f5_ca9b42cd",
+        "filename": "polygerrit-ui/app/elements/admin/gr-repo-list/gr-repo-list.ts",
+        "patchSetId": 23
+      },
+      "lineNbr": 790,
+      "author": {
+        "id": 5005823
+      },
+      "writtenOn": "2026-12-21T22:37:12Z",
+      "side": 1,
+      "message": "Rendering all browser link chips (including `\u003cimg\u003e` icons), `View All`, and `Create Change` twice per row (once in desktop cells and once in `.mobileActionRow`, toggling visibility with `display: none`) instantiates 2x the Material Web components per row and bloats the DOM and test snapshots. Also, on mobile, hiding `\u003cthead\u003e`, `td.changesLink`, `td.actions`, and empty `td.description` while keeping `role\u003d\"table\"` / `role\u003d\"row\"` / `role\u003d\"cell\"` creates a headerless ARIA table with inconsistent cell counts per row (3 vs 4).\n\nCould `ViewportLayoutController` expose reactive desktop/mobile state so `render()` renders only the active layout (and avoids `role\u003d\"table\"` on mobile cards)?",
+      "isAi": true,
+      "revId": "af405d0f8b438ea30823541bc4b7a3afeef0f758",
+      "serverId": "173816e5-2b9a-37c3-8a2e-48639d4f1153"
+    },
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "5cb61093_a9556fe1",
+        "filename": "polygerrit-ui/app/elements/admin/gr-repo-list/gr-repo-list.ts",
+        "patchSetId": 23
+      },
+      "lineNbr": 865,
+      "author": {
+        "id": 5005823
+      },
+      "writtenOn": "2026-12-21T22:37:12Z",
+      "side": 1,
+      "message": "Because this aria-label omits the repository name, every row that shares a browser link name (for example, Gitiles or diffusion) gets an identical accessible name in screen reader link lists — unlike renderViewChangesLink (View all changes for ${repo}) and renderRepoCreateChangeButton (Create change for ${item.name}). Pass item.name to renderWebLink and include it in the label (e.g. ${info.name} for ${repo} (opens in a new tab)).",
+      "isAi": true,
+      "revId": "af405d0f8b438ea30823541bc4b7a3afeef0f758",
+      "serverId": "173816e5-2b9a-37c3-8a2e-48639d4f1153"
+    },
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "baf4ab26_625ffc96",
+        "filename": "polygerrit-ui/app/elements/admin/gr-repo-list/gr-repo-list.ts",
+        "patchSetId": 23
+      },
+      "lineNbr": 1028,
+      "author": {
+        "id": 5005823
+      },
+      "writtenOn": "2026-12-21T22:37:12Z",
+      "side": 1,
+      "message": "A few issues when `project_state_predicate_enabled` is `false`:\n1. **Trapped `repo-status:` URLs:** `#repositoryStateFilter` is hidden (line 498), but `.filterCodec\u003d${repoFilterCodec}` (line 348) and `parseRepoListFilter(filter)` (line 1015) stay active. If a user lands on a URL with `repo-status:\u003cSTATE\u003e:` (e.g. `/admin/repos/q/filter:repo-status:READ_ONLY:foo`), the search box only shows `foo`, there is no dropdown to see or clear the state, and both editing the search and clicking Clear (`X`) call `repoFilterCodec.encode()`, preserving `repo-status:READ_ONLY:` in the URL until the user manually edits the URL bar.\n2. **Inaccurate assumption on lines 1026-1027:** Selecting `Active` or `Read only` *does* depend on the `state` predicate — `repo-search-util.ts` / `gr-rest-api-impl.ts` appends `state:active` / `state:read-only` to `\u0026query\u003d...` for indexed queries, and `ListProjectsImpl.expressAsProjectsQuery()` rewrites `\u0026state\u003dACTIVE`/`READ_ONLY` to `(state:...)` when `gerrit.listProjectsFromIndex \u003d true` (and servers with `project_state_predicate_enabled \u003d false` may also reject `\u0026state\u003d` on `/projects/`).\n3. **Dropdown flash on initial load (line 248):** Initializing `projectStatePredicateEnabled \u003d true` causes the status selector to flash and shift the filter bar on hosts where `project_state_predicate_enabled` is `false` before `serverConfig$` resolves. Waiting until `serverConfig` has loaded (while still treating an omitted `project_state_predicate_enabled` field on a loaded config as `true`) avoids the flash.",
+      "isAi": true,
+      "revId": "af405d0f8b438ea30823541bc4b7a3afeef0f758",
+      "serverId": "173816e5-2b9a-37c3-8a2e-48639d4f1153"
+    },
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "36757bca_f27bf456",
+        "filename": "polygerrit-ui/app/elements/admin/gr-repo-list/gr-repo-list.ts",
+        "patchSetId": 23
+      },
+      "lineNbr": 1178,
+      "author": {
+        "id": 5005823
+      },
+      "writtenOn": "2026-12-21T22:37:12Z",
+      "side": 1,
+      "message": "Nit: guard with `if (!this.isConnected || this.createChangeModal.open) return;` (matching `gr-admin-group-list` in this stack) so rapid double-clicks before `updateComplete` settles do not throw `InvalidStateError` from calling `showModal()` on an already-open `\u003cdialog\u003e`.",
+      "isAi": true,
+      "revId": "af405d0f8b438ea30823541bc4b7a3afeef0f758",
+      "serverId": "173816e5-2b9a-37c3-8a2e-48639d4f1153"
+    }
+  ]
+}

@@ -1,0 +1,130 @@
+{
+  "comments": [
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "5fb878d1_994be3a4",
+        "filename": "polygerrit-ui/app/elements/admin/gr-group/gr-group.ts",
+        "patchSetId": 17
+      },
+      "lineNbr": 200,
+      "author": {
+        "id": 5005823
+      },
+      "writtenOn": "2026-12-21T22:27:51Z",
+      "side": 1,
+      "message": "While `this.loading` is true (and `this.groupConfig` is `undefined`), this still mounts `renderLoadError()` (including `\u003cgr-button\u003e` and `role\u003d\"status\"` error text) inside the hidden `#loadedContent` container on every load, which also forced the loading test in `gr-group_test.ts` (line 102) to await the hidden Retry button. Short-circuiting with `this.loading ? nothing : ...` avoids rendering the error state while loading.",
+      "isAi": true,
+      "revId": "2d6c96b580d897d57a4e2dbd26686e1114cc9202",
+      "serverId": "173816e5-2b9a-37c3-8a2e-48639d4f1153"
+    },
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "e36d78fc_a12fcbde",
+        "filename": "polygerrit-ui/app/elements/admin/gr-group/gr-group.ts",
+        "patchSetId": 17
+      },
+      "lineNbr": 364,
+      "author": {
+        "id": 5005823
+      },
+      "writtenOn": "2026-12-21T22:27:51Z",
+      "side": 1,
+      "message": "IDREF attributes (`aria-labelledby`, `aria-describedby`) cannot cross Shadow DOM boundaries, and Material Web `mixinDelegatesAria` does not delegate them (unlike `aria-label`, which is converted to `data-aria-label` as seen on `\u003cmd-checkbox\u003e` in the snapshot test):\n\n- `#groupNameInput` (here) and `#descriptionInput` (line 537): `\u003cmd-outlined-text-field\u003e` ignores `aria-labelledby`, leaving the inner `\u003cinput\u003e`/`\u003ctextarea\u003e` without an accessible name. Use `aria-label\u003d\"Group name\"` and `aria-label\u003d\"Description\"` instead.\n- `#groupOwnerInput` (line 445): `\u003cgr-autocomplete\u003e` does not forward `aria-labelledby` (its inner text field only sets `aria-label` from `this.label || this.placeholder`), so the Owners field also lacks an accessible name; consider passing a descriptive `placeholder` or forwarding `aria-label` in `gr-autocomplete`.\n- `.uuidValue` (line 313): `aria-labelledby` is prohibited on `\u003ccode\u003e` per ARIA and can be removed.\n- `#visibleToAll` (line 624): `aria-describedby\u003d\"visibilityHelp\"` on `\u003cmd-checkbox\u003e` similarly does not cross into its inner `\u003cinput\u003e`.",
+      "isAi": true,
+      "revId": "2d6c96b580d897d57a4e2dbd26686e1114cc9202",
+      "serverId": "173816e5-2b9a-37c3-8a2e-48639d4f1153"
+    },
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "b9f536b5_1972bfc7",
+        "filename": "polygerrit-ui/app/elements/admin/gr-group/gr-group.ts",
+        "patchSetId": 17
+      },
+      "lineNbr": 428,
+      "author": {
+        "id": 5005823
+      },
+      "writtenOn": "2026-12-21T22:27:51Z",
+      "side": 1,
+      "message": "If `groupConfig.owner` is `undefined` (optional on `GroupInfo`, e.g., for external/system groups), `this.originalOwnerName` is `undefined` while `owner` is `\"\"`, so `this.originalOwnerName !\u003d\u003d owner` evaluates to `true`. That marks `#groupOwner` as `edited` (`Owners *`) immediately on load and disagrees with `ownerEdited` on line 279. Normalizing both sides with `?? \"\"` (matching `descriptionEdited` on lines 282 and 519) avoids this mismatch.",
+      "isAi": true,
+      "revId": "2d6c96b580d897d57a4e2dbd26686e1114cc9202",
+      "serverId": "173816e5-2b9a-37c3-8a2e-48639d4f1153"
+    },
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "487e8146_490a6b4e",
+        "filename": "polygerrit-ui/app/elements/admin/gr-group/gr-group.ts",
+        "patchSetId": 17
+      },
+      "lineNbr": 736,
+      "author": {
+        "id": 5005823
+      },
+      "writtenOn": "2026-12-21T22:27:51Z",
+      "side": 1,
+      "message": "`gr-dialog` only disables the Confirm button via `disabled`; its Cancel button is controlled separately by `.disableCancel\u003d${this.deleting}`. Without that, Cancel looks active and clickable during deletion even though `closeDeleteDialog()` ignores it.",
+      "isAi": true,
+      "revId": "2d6c96b580d897d57a4e2dbd26686e1114cc9202",
+      "serverId": "173816e5-2b9a-37c3-8a2e-48639d4f1153"
+    },
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "dda8bf62_fd1dffb5",
+        "filename": "polygerrit-ui/app/elements/admin/gr-group/gr-group.ts",
+        "patchSetId": 17
+      },
+      "lineNbr": 874,
+      "author": {
+        "id": 5005823
+      },
+      "writtenOn": "2026-12-21T22:27:51Z",
+      "side": 1,
+      "message": "On network errors, `GrRestApiHelper.fetch()` calls `errFn(null, newErr)` instead of `fireNetworkError(newErr)` before rethrowing. Passing `null` to `firePageError()` triggers `gr-app-element.handlePageError()` with `response \u003d\u003d\u003d undefined`, which clears `this.view` (unmounting `\u003cgr-group\u003e` so the inline Retry button is unreachable) and never sets `this.lastError` (leaving a blank `#errorView`).\n\nNote that `retry after load failure` in `gr-group_test.ts` (line 661) misses this because it stubs a raw rejection without invoking `errFn(null, err)`. Consider only calling `firePageError(response)` when `response` is non-null (and letting the inline Retry UI / `fireNetworkError(err)` handle network failures), and covering the `errFn(null, err)` path in tests.",
+      "isAi": true,
+      "revId": "2d6c96b580d897d57a4e2dbd26686e1114cc9202",
+      "serverId": "173816e5-2b9a-37c3-8a2e-48639d4f1153"
+    },
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "808ad8c1_eb9d44d5",
+        "filename": "polygerrit-ui/app/elements/admin/gr-group/gr-group.ts",
+        "patchSetId": 17
+      },
+      "lineNbr": 1016,
+      "author": {
+        "id": 5005823
+      },
+      "writtenOn": "2026-12-21T22:27:51Z",
+      "side": 1,
+      "message": "Across the save/delete handlers (`handleSaveName`, `handleSaveOwner`, `handleSaveDescription`, `handleSaveOptions`, `handleDeleteGroup`):\n\n1. `loadGroup()` does not reset `savingName`, `savingOwner`, `savingDescription`, `savingOptions`, or `deleting`, so navigating to another group while a write is in flight leaves that field/button disabled and spinning on the new group; conversely, each unguarded `finally` block can prematurely clear a newer request flag.\n2. Checking only `this.groupId \u003d\u003d\u003d groupId` after `await` still allows a stale write to overwrite `original*` if the same group was reloaded (e.g. via Retry or switching away and back). Capturing `const loadRequestId \u003d this.loadRequestId` at the start of each handler and gating both post-await state updates and `finally` resets on `loadRequestId \u003d\u003d\u003d this.loadRequestId` (while resetting `saving*`/`deleting` in `loadGroup()`) avoids these races.\n3. Because these async handlers are bound directly to `@click`/`@confirm` with `try`/`finally` and no `catch`, a network error (which `GrRestApiHelper.fetch()` rethrows after firing `network-error`) produces an unhandled promise rejection.",
+      "isAi": true,
+      "revId": "2d6c96b580d897d57a4e2dbd26686e1114cc9202",
+      "serverId": "173816e5-2b9a-37c3-8a2e-48639d4f1153"
+    },
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "90800212_362a98cd",
+        "filename": "polygerrit-ui/app/elements/admin/gr-group/gr-group.ts",
+        "patchSetId": 17
+      },
+      "lineNbr": 1201,
+      "author": {
+        "id": 5005823
+      },
+      "writtenOn": "2026-12-21T22:27:51Z",
+      "side": 1,
+      "message": "Unlike `saveGroupName`/`saveGroupOwner`/`saveGroupDescription`/`saveGroupOptions`, `restApiService.deleteGroup()` in `gr-rest-api-impl.ts` does not pass `reportServerError: true`, so `GrRestApiHelper.fetch()` does not fire `server-error` on non-2xx responses (such as HTTP 409 when a group owns other groups, is a subgroup, or is referenced in project access rules). Returning silently here keeps the confirmation dialog open with no error message or notification explaining why deletion failed. Consider calling `fireServerError(response)` when `response \u0026\u0026 !response.ok` (or setting `reportServerError: true` in `deleteGroup()` / rendering the error inline in the dialog).",
+      "isAi": true,
+      "revId": "2d6c96b580d897d57a4e2dbd26686e1114cc9202",
+      "serverId": "173816e5-2b9a-37c3-8a2e-48639d4f1153"
+    }
+  ]
+}

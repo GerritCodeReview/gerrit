@@ -216,6 +216,10 @@ public class PluginLoader implements LifecycleListener {
 
   private synchronized void unloadPlugin(Plugin plugin) {
     persistentCacheFactory.onStop(plugin.getName());
+    unloadPluginWithStoppedCaches(plugin);
+  }
+
+  private synchronized void unloadPluginWithStoppedCaches(Plugin plugin) {
     String name = plugin.getName();
     logger.atInfo().log("Unloading plugin %s, version %s", name, plugin.getVersion());
     plugin.stop(env);
@@ -534,8 +538,11 @@ public class PluginLoader implements LifecycleListener {
       }
       if (reload) {
         env.beforeStopPlugin(oldPlugin);
+        // Stop the old plugin's caches while onStop can still find them. Reloading rebinds the
+        // exported cache names to the caches of the new plugin.
+        persistentCacheFactory.onStop(oldPlugin.getName());
         env.onReloadPlugin(oldPlugin, newPlugin);
-        unloadPlugin(oldPlugin);
+        unloadPluginWithStoppedCaches(oldPlugin);
       } else if (!newPlugin.isDisabled()) {
         env.onStartPlugin(newPlugin);
       }

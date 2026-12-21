@@ -181,6 +181,38 @@ suite('gr-hovercard-account-contents tests', () => {
     assert.equal(status.innerText, 'I am a frog');
   });
 
+  test('shows end date only in the hovercard', async () => {
+    element.account = {
+      ...ACCOUNT,
+      out_of_office: true,
+      out_of_office_until: '2028-12-08',
+    };
+    await element.updateComplete;
+    assert.equal(
+      queryAndAssert(element, '.outOfOffice .value').textContent,
+      'Through 08.12.2028'
+    );
+    assert.equal(
+      queryAndAssert(element, '.status .value').textContent,
+      'I am a frog'
+    );
+  });
+
+  test('shows indefinite out of office without a date', async () => {
+    element.account = {...ACCOUNT, out_of_office: true};
+    await element.updateComplete;
+    assert.equal(
+      queryAndAssert(element, '.outOfOffice .value').textContent,
+      'No end date'
+    );
+  });
+
+  test('does not show expired out of office', async () => {
+    element.account = {...ACCOUNT, out_of_office_until: '2028-12-08'};
+    await element.updateComplete;
+    assert.isUndefined(query(element, '.outOfOffice'));
+  });
+
   test('voteable div is not shown if the property is not set', () => {
     assert.isUndefined(query(element, '.voteable'));
   });

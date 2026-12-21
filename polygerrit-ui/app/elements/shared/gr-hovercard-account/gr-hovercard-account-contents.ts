@@ -117,6 +117,7 @@ export class GrHovercardAccountContents extends LitElement {
         .top,
         .attention,
         .status,
+        .outOfOffice,
         .displayName,
         .voteable {
           padding: var(--spacing-s) var(--spacing-l);
@@ -211,8 +212,22 @@ export class GrHovercardAccountContents extends LitElement {
         </div>
       </div>
       ${this.renderAccountStatusPlugins()} ${this.renderAccountStatus()}
-      ${this.renderDisplayName()} ${this.renderLinks()}
-      ${this.renderChangeRelatedInfoAndActions()}
+      ${this.renderOutOfOffice()} ${this.renderDisplayName()}
+      ${this.renderLinks()} ${this.renderChangeRelatedInfoAndActions()}
+    `;
+  }
+
+  private renderOutOfOffice() {
+    if (!this.account.out_of_office) return nothing;
+    const until = this.account.out_of_office_until;
+    const date = until
+      ? `${until.slice(8, 10)}.${until.slice(5, 7)}.${until.slice(0, 4)}`
+      : undefined;
+    return html`
+      <div class="outOfOffice">
+        <span class="title">Out of office:</span>
+        <span class="value">${date ? `Through ${date}` : 'No end date'}</span>
+      </div>
     `;
   }
 

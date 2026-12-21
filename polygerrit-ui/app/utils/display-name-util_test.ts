@@ -161,6 +161,25 @@ suite('display-name-utils tests', () => {
     );
   });
 
+  test('getAccountDisplayName - structured out of office without until', () => {
+    assert.equal(
+      getAccountDisplayName(config, {name: 'Some name', out_of_office: true}),
+      'Some name (OOO)'
+    );
+  });
+
+  test('getAccountDisplayName - structured out of office with until', () => {
+    assert.equal(
+      getAccountDisplayName(config, {
+        name: 'Some name',
+        status: 'OOO',
+        out_of_office: true,
+        out_of_office_until: '2028-12-08',
+      }),
+      'Some name (OOO)'
+    );
+  });
+
   test('getAccountDisplayName - account with email only', () => {
     assert.equal(
       getAccountDisplayName(config, {

@@ -54,6 +54,22 @@ suite('gr-user-header tests', () => {
     );
   });
 
+  test('shows out-of-office availability in profile heading', async () => {
+    stubRestApi('getAccountDetails').resolves({
+      name: 'foo',
+      email: 'bar' as EmailAddress,
+      out_of_office: true,
+      out_of_office_until: '2028-12-08',
+      registered_on: '2015-03-12 18:32:08.000000000' as Timestamp,
+    });
+    element.userId = 10 as AccountId;
+    await waitEventLoop();
+    assert.equal(
+      queryAndAssert(element, 'h1.heading-1').textContent,
+      'foo (OOO)'
+    );
+  });
+
   test('loads and clears account info', async () => {
     stubRestApi('getAccountDetails').returns(
       Promise.resolve({

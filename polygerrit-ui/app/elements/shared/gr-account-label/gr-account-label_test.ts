@@ -115,6 +115,24 @@ suite('gr-account-label tests', () => {
   });
 
   suite('_computeName', () => {
+    test('appends current out-of-office availability', () => {
+      assert.equal(
+        element.computeName({name: 'Wyatt', out_of_office: true}, false),
+        'Wyatt (OOO)'
+      );
+      assert.equal(
+        element.computeName(
+          {
+            name: 'Wyatt',
+            out_of_office: true,
+            out_of_office_until: '2028-12-08',
+          },
+          false
+        ),
+        'Wyatt (OOO)'
+      );
+    });
+
     test('not showing anonymous', () => {
       const account = {name: 'Wyatt'};
       assert.deepEqual(element.computeName(account, false), 'Wyatt');

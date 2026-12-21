@@ -1,0 +1,22 @@
+{
+  "comments": [
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "123d5088_a2c56af0",
+        "filename": "polygerrit-ui/app/elements/admin/gr-server-info/gr-server-info.ts",
+        "patchSetId": 20
+      },
+      "lineNbr": 242,
+      "author": {
+        "id": 5005823
+      },
+      "writtenOn": "2026-12-21T21:16:05Z",
+      "side": 1,
+      "message": "Now that `\u003cthead\u003e` is visually hidden on mobile (staying in the accessibility tree with `role\u003d\"columnheader\"`), these `.fieldLabel` spans (lines 242, 254, and 272) become `display: block` on mobile without `aria-hidden\u003d\"true\"`. That causes screen readers to announce each label twice per cell (column header + field label, including inside visually hidden `[data-empty]` cells). Adding `aria-hidden\u003d\"true\"` to `.fieldLabel` (matching `gr-plugin-list.ts`) keeps the visual mobile labels without duplicate announcements.",
+      "isAi": true,
+      "revId": "8d7a4865a4c04d08e08d1863891ae264f824781d",
+      "serverId": "173816e5-2b9a-37c3-8a2e-48639d4f1153"
+    }
+  ]
+}

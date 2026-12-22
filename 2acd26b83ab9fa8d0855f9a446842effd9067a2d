@@ -1,5 +1,23 @@
 {
-  "comments": [],
+  "comments": [
+    {
+      "unresolved": false,
+      "key": {
+        "uuid": "01940f22_092526bf",
+        "filename": "/PATCHSET_LEVEL",
+        "patchSetId": 1
+      },
+      "lineNbr": 0,
+      "author": {
+        "id": 5004945
+      },
+      "writtenOn": "2026-12-22T07:38:17Z",
+      "side": 1,
+      "message": "add owner Giorgi Meskhidze",
+      "revId": "2acd26b83ab9fa8d0855f9a446842effd9067a2d",
+      "serverId": "173816e5-2b9a-37c3-8a2e-48639d4f1153"
+    }
+  ],
   "submitRequirementResults": [
     {
       "submitRequirement": {

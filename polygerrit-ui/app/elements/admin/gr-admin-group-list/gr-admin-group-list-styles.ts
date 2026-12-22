@@ -15,7 +15,7 @@ import {
 
 export const adminGroupListStyles = [
   css`
-    :host([modern-layout]) {
+    :host {
       --group-list-inline-padding: 12px;
 
       /*
@@ -59,8 +59,8 @@ export const adminGroupListStyles = [
   adminPageHeadingStyles,
   adminPageHeadingIconStyles,
   css`
-    :host([modern-layout]) .pageHeading h1,
-    :host([modern-layout]) .pageHeading p {
+    .pageHeading h1,
+    .pageHeading p {
       grid-column: 2;
       margin: 0;
       min-width: 0;
@@ -71,7 +71,7 @@ export const adminGroupListStyles = [
   css`
     /* Group listing */
 
-    :host([modern-layout]) .genericList {
+    .genericList {
       background-color: transparent;
       border-collapse: collapse;
       border-spacing: 0;
@@ -82,14 +82,14 @@ export const adminGroupListStyles = [
       width: 100%;
     }
 
-    :host([modern-layout]) .genericList tbody {
+    .genericList tbody {
       display: block;
       max-width: 100%;
       min-width: 0;
       width: 100%;
     }
 
-    :host([modern-layout]) .genericList thead {
+    .genericList thead {
       display: none;
     }
   `,
@@ -97,7 +97,7 @@ export const adminGroupListStyles = [
   css`
     /* Mobile group cards */
 
-    :host([modern-layout]) .genericList tr.table {
+    .genericList tr.table {
       align-items: center;
       background-color: var(--group-list-surface);
       border: 1px solid var(--group-list-divider);
@@ -120,11 +120,11 @@ export const adminGroupListStyles = [
       width: 100%;
     }
 
-    :host([modern-layout]) .genericList tr.table:last-child {
+    .genericList tr.table:last-child {
       margin-block-end: 0;
     }
 
-    :host([modern-layout]) .genericList tr.table td {
+    .genericList tr.table td {
       border: none;
       box-sizing: border-box;
       display: block;
@@ -137,13 +137,13 @@ export const adminGroupListStyles = [
 
     /* Group name */
 
-    :host([modern-layout]) .genericList tr.table td.name {
+    .genericList tr.table td.name {
       grid-column: 1;
       grid-row: 1;
       position: static;
     }
 
-    :host([modern-layout]) .groupNameContent {
+    .groupNameContent {
       align-items: flex-start;
       display: flex;
       gap: 10px;
@@ -151,7 +151,7 @@ export const adminGroupListStyles = [
       position: static;
     }
 
-    :host([modern-layout]) .groupNameContent > gr-icon {
+    .groupNameContent > gr-icon {
       --gr-icon-size: 20px;
 
       color: var(--primary-text-color);
@@ -159,7 +159,7 @@ export const adminGroupListStyles = [
       margin-block-start: 1px;
     }
 
-    :host([modern-layout]) .groupNameLink {
+    .groupNameLink {
       color: var(--primary-text-color);
       display: block;
       flex: 1 1 auto;
@@ -177,7 +177,7 @@ export const adminGroupListStyles = [
 
     /* Clickable mobile cards */
 
-    :host([modern-layout]:not([desktop-layout])) .groupNameLink::after {
+    :host(:not([desktop-layout])) .groupNameLink::after {
       border-radius: var(--group-card-radius);
       content: '';
       cursor: pointer;
@@ -187,21 +187,20 @@ export const adminGroupListStyles = [
       -webkit-tap-highlight-color: transparent;
     }
 
-    :host([modern-layout]:not([desktop-layout])) .groupNameLink:hover {
+    :host(:not([desktop-layout])) .groupNameLink:hover {
       text-decoration: none;
     }
 
-    :host([modern-layout]:not([desktop-layout])) .groupNameLink:focus-visible {
+    :host(:not([desktop-layout])) .groupNameLink:focus-visible {
       outline: none;
     }
 
-    :host([modern-layout]:not([desktop-layout]))
-      .groupNameLink:focus-visible::after {
+    :host(:not([desktop-layout])) .groupNameLink:focus-visible::after {
       outline: 2px solid var(--group-list-accent);
       outline-offset: -2px;
     }
 
-    :host([modern-layout]:not([desktop-layout]))
+    :host(:not([desktop-layout]))
       .genericList
       tr.table:has(.groupNameLink:active) {
       background-color: var(--group-list-pressed-surface);
@@ -210,7 +209,7 @@ export const adminGroupListStyles = [
 
     /* Vertically centred navigation chevron */
 
-    :host([modern-layout]) .groupChevron {
+    .groupChevron {
       --gr-icon-size: 20px;
 
       color: var(--primary-text-color);
@@ -224,7 +223,7 @@ export const adminGroupListStyles = [
       z-index: 2;
     }
 
-    :host([modern-layout]:not([desktop-layout]))
+    :host(:not([desktop-layout]))
       .genericList
       tr.table:has(.groupNameLink:active)
       .groupChevron {
@@ -233,7 +232,7 @@ export const adminGroupListStyles = [
 
     /* Group description */
 
-    :host([modern-layout]) .genericList tr.table td.description {
+    .genericList tr.table td.description {
       color: var(--deemphasized-text-color);
       font-size: 12px;
       grid-column: 1 / 3;
@@ -242,13 +241,13 @@ export const adminGroupListStyles = [
       padding-inline-start: 30px;
     }
 
-    :host([modern-layout]) .genericList tr.table td.description[data-empty] {
+    .genericList tr.table td.description[data-empty] {
       display: none;
     }
 
     /* Group visibility */
 
-    :host([modern-layout]) .genericList tr.table td.visibleToAll {
+    .genericList tr.table td.visibleToAll {
       align-self: start;
       grid-column: 2;
       grid-row: 1;
@@ -256,7 +255,7 @@ export const adminGroupListStyles = [
       padding-block-start: 1px;
     }
 
-    :host([modern-layout]) .groupVisibility {
+    .groupVisibility {
       --group-visibility-color: var(--group-restricted-color);
 
       align-items: center;
@@ -276,7 +275,7 @@ export const adminGroupListStyles = [
       white-space: nowrap;
     }
 
-    :host([modern-layout]) .groupVisibility::before {
+    .groupVisibility::before {
       background-color: var(--group-visibility-color);
       border-radius: 50%;
       content: '';
@@ -285,27 +284,27 @@ export const adminGroupListStyles = [
       width: 7px;
     }
 
-    :host([modern-layout]) .groupVisibility.visible {
+    .groupVisibility.visible {
       --group-visibility-color: var(--group-visible-color);
     }
 
-    :host([modern-layout]) .groupVisibility.restricted {
+    .groupVisibility.restricted {
       --group-visibility-color: var(--group-restricted-color);
     }
 
-    :host([modern-layout]) .emptyValue {
+    .emptyValue {
       color: var(--deemphasized-text-color);
     }
 
     /* Loading and empty states */
 
-    :host([modern-layout]) .genericList .loadingMsg,
-    :host([modern-layout]) .genericList .emptyRow {
+    .genericList .loadingMsg,
+    .genericList .emptyRow {
       display: block;
     }
 
-    :host([modern-layout]) .genericList .loadingMsg td,
-    :host([modern-layout]) .genericList .emptyRow td {
+    .genericList .loadingMsg td,
+    .genericList .emptyRow td {
       color: var(--deemphasized-text-color);
       display: block;
       font-size: 14px;
@@ -313,12 +312,12 @@ export const adminGroupListStyles = [
       text-align: center;
     }
 
-    :host([modern-layout]) .genericList tbody.loading,
-    :host([modern-layout]) .genericList .loadingMsg:not(.loading) {
+    .genericList tbody.loading,
+    .genericList .loadingMsg:not(.loading) {
       display: none;
     }
 
-    :host([modern-layout]:not([desktop-layout])) .genericList tr.table {
+    :host(:not([desktop-layout])) .genericList tr.table {
       box-shadow: 0 2px 6px
         color-mix(in srgb, var(--primary-text-color) 8%, transparent);
       margin-block-end: var(--list-card-gap);
@@ -327,49 +326,44 @@ export const adminGroupListStyles = [
       row-gap: 2px;
     }
 
-    :host([modern-layout]:not([desktop-layout]))
-      .genericList
-      tr.table:last-child {
+    :host(:not([desktop-layout])) .genericList tr.table:last-child {
       margin-block-end: 0;
     }
 
-    :host([modern-layout]:not([desktop-layout])) .groupNameContent {
+    :host(:not([desktop-layout])) .groupNameContent {
       gap: 8px;
     }
 
-    :host([modern-layout]:not([desktop-layout])) .groupNameLink {
+    :host(:not([desktop-layout])) .groupNameLink {
       line-height: 20px;
     }
 
-    :host([modern-layout]:not([desktop-layout])) .groupChevron {
+    :host(:not([desktop-layout])) .groupChevron {
       inset-inline-end: 8px;
     }
 
-    :host([modern-layout]:not([desktop-layout]))
-      .genericList
-      tr.table
-      td.description {
+    :host(:not([desktop-layout])) .genericList tr.table td.description {
       line-height: 16px;
       padding-inline-start: 28px;
     }
 
-    :host([modern-layout]:not([desktop-layout])) .groupVisibility {
+    :host(:not([desktop-layout])) .groupVisibility {
       gap: 5px;
       line-height: 18px;
     }
 
     /* Narrow mobile layout */
 
-    :host([modern-layout][narrow-layout]) {
+    :host([narrow-layout]) {
       --group-list-inline-padding: 8px;
     }
 
-    :host([modern-layout][narrow-layout]) .genericList tr.table {
+    :host([narrow-layout]) .genericList tr.table {
       column-gap: 6px;
       padding: var(--list-card-padding);
     }
 
-    :host([modern-layout][narrow-layout]) .groupChevron {
+    :host([narrow-layout]) .groupChevron {
       inset-inline-end: 8px;
     }
 
@@ -380,15 +374,12 @@ export const adminGroupListStyles = [
          * rather than squeezing the name into a small
          * column.
          */
-    :host([modern-layout][very-narrow-layout]) .genericList tr.table td.name {
+    :host([very-narrow-layout]) .genericList tr.table td.name {
       grid-column: 1 / 3;
       grid-row: 1;
     }
 
-    :host([modern-layout][very-narrow-layout])
-      .genericList
-      tr.table
-      td.visibleToAll {
+    :host([very-narrow-layout]) .genericList tr.table td.visibleToAll {
       grid-column: 1 / 3;
       grid-row: 2;
       justify-self: start;
@@ -402,7 +393,7 @@ export const adminGroupListStyles = [
          * than a shadow-root media query.
          */
 
-    :host([modern-layout][desktop-layout]) {
+    :host([desktop-layout]) {
       --group-list-inline-padding: 28px;
 
       padding: 32px var(--group-list-inline-padding) 24px;
@@ -410,42 +401,42 @@ export const adminGroupListStyles = [
 
     /* Desktop heading */
 
-    :host([modern-layout][desktop-layout]) .pageHeading {
+    :host([desktop-layout]) .pageHeading {
       column-gap: var(--spacing-m);
     }
 
-    :host([modern-layout][desktop-layout]) .pageHeading > gr-icon {
+    :host([desktop-layout]) .pageHeading > gr-icon {
       --gr-icon-size: 28px;
     }
 
-    :host([modern-layout][desktop-layout]) .pageHeading h1 {
+    :host([desktop-layout]) .pageHeading h1 {
       font-size: 26px;
       line-height: 34px;
     }
 
-    :host([modern-layout][desktop-layout]) .pageHeading p {
+    :host([desktop-layout]) .pageHeading p {
       font-size: 14px;
       line-height: 20px;
     }
 
     /* Desktop group table */
 
-    :host([modern-layout][desktop-layout]) .genericList {
+    :host([desktop-layout]) .genericList {
       background-color: var(--group-list-surface);
       display: table;
       table-layout: fixed;
     }
 
-    :host([modern-layout][desktop-layout]) .genericList thead {
+    :host([desktop-layout]) .genericList thead {
       display: table-header-group;
     }
 
-    :host([modern-layout][desktop-layout]) .genericList tbody {
+    :host([desktop-layout]) .genericList tbody {
       display: table-row-group;
     }
 
-    :host([modern-layout][desktop-layout]) .genericList th,
-    :host([modern-layout][desktop-layout]) .genericList td {
+    :host([desktop-layout]) .genericList th,
+    :host([desktop-layout]) .genericList td {
       padding: var(--list-row-padding);
       text-align: start;
       vertical-align: middle;
@@ -453,7 +444,7 @@ export const adminGroupListStyles = [
   `,
   adminDesktopTableHeaderStyles,
   css`
-    :host([modern-layout][desktop-layout]) .genericList td {
+    :host([desktop-layout]) .genericList td {
       border-block-end: 1px solid var(--group-list-divider);
       color: var(--primary-text-color);
       font-size: 14px;
@@ -461,17 +452,17 @@ export const adminGroupListStyles = [
       overflow-wrap: anywhere;
     }
 
-    :host([modern-layout][desktop-layout]) .genericList th.name {
+    :host([desktop-layout]) .genericList th.name {
       width: 28%;
     }
 
-    :host([modern-layout][desktop-layout]) .genericList th.visibleToAll {
+    :host([desktop-layout]) .genericList th.visibleToAll {
       width: 160px;
     }
 
     /* Reset mobile card layout */
 
-    :host([modern-layout][desktop-layout]) .genericList tr.table {
+    :host([desktop-layout]) .genericList tr.table {
       background-color: transparent;
       border: none;
       border-radius: 0;
@@ -486,11 +477,11 @@ export const adminGroupListStyles = [
       transition: none;
     }
 
-    :host([modern-layout][desktop-layout]) .genericList tr.table:hover {
+    :host([desktop-layout]) .genericList tr.table:hover {
       background-color: var(--group-list-hover-surface);
     }
 
-    :host([modern-layout][desktop-layout]) .genericList tr.table td {
+    :host([desktop-layout]) .genericList tr.table td {
       border-block-end: 1px solid var(--group-list-divider);
       display: table-cell;
       padding: var(--list-row-padding);
@@ -499,114 +490,101 @@ export const adminGroupListStyles = [
 
     /* Desktop group name */
 
-    :host([modern-layout][desktop-layout]) .groupNameContent {
+    :host([desktop-layout]) .groupNameContent {
       gap: var(--spacing-m);
     }
 
-    :host([modern-layout][desktop-layout]) .groupNameContent > gr-icon {
+    :host([desktop-layout]) .groupNameContent > gr-icon {
       --gr-icon-size: 22px;
 
       margin-block-start: 0;
     }
 
-    :host([modern-layout][desktop-layout]) .groupNameLink {
+    :host([desktop-layout]) .groupNameLink {
       display: inline;
       flex: 0 1 auto;
       font-size: 14px;
       line-height: 22px;
     }
 
-    :host([modern-layout][desktop-layout]) .groupNameLink:hover {
+    :host([desktop-layout]) .groupNameLink:hover {
       text-decoration: underline;
     }
 
-    :host([modern-layout][desktop-layout]) .groupNameLink:focus-visible {
+    :host([desktop-layout]) .groupNameLink:focus-visible {
       border-radius: 4px;
       outline: 2px solid var(--group-list-accent);
       outline-offset: 2px;
     }
 
-    :host([modern-layout][desktop-layout]) .groupChevron {
+    :host([desktop-layout]) .groupChevron {
       display: none;
     }
 
     /* Desktop description */
 
-    :host([modern-layout][desktop-layout])
-      .genericList
-      tr.table
-      td.description {
+    :host([desktop-layout]) .genericList tr.table td.description {
       color: var(--primary-text-color);
       font-size: 13px;
       line-height: 20px;
       padding-inline-start: 16px;
     }
 
-    :host([modern-layout][desktop-layout])
-      .genericList
-      tr.table
-      td.description[data-empty] {
+    :host([desktop-layout]) .genericList tr.table td.description[data-empty] {
       display: table-cell;
     }
 
     /* Desktop visibility */
 
-    :host([modern-layout][desktop-layout])
-      .genericList
-      tr.table
-      td.visibleToAll {
+    :host([desktop-layout]) .genericList tr.table td.visibleToAll {
       padding-block-start: 12px;
     }
 
-    :host([modern-layout][desktop-layout]) .groupVisibility {
+    :host([desktop-layout]) .groupVisibility {
       font-size: 12px;
       gap: 5px;
     }
 
-    :host([modern-layout][desktop-layout]) .groupVisibility::before {
+    :host([desktop-layout]) .groupVisibility::before {
       height: 8px;
       width: 8px;
     }
 
     /* Desktop loading and empty states */
 
-    :host([modern-layout][desktop-layout]) .genericList .loadingMsg,
-    :host([modern-layout][desktop-layout]) .genericList .emptyRow {
+    :host([desktop-layout]) .genericList .loadingMsg,
+    :host([desktop-layout]) .genericList .emptyRow {
       display: table-row;
     }
 
-    :host([modern-layout][desktop-layout]) .genericList .loadingMsg td,
-    :host([modern-layout][desktop-layout]) .genericList .emptyRow td {
+    :host([desktop-layout]) .genericList .loadingMsg td,
+    :host([desktop-layout]) .genericList .emptyRow td {
       display: table-cell;
       padding: 32px 16px;
       text-align: center;
     }
 
-    :host([modern-layout][desktop-layout]) .genericList tbody.loading,
-    :host([modern-layout][desktop-layout])
-      .genericList
-      .loadingMsg:not(.loading) {
+    :host([desktop-layout]) .genericList tbody.loading,
+    :host([desktop-layout]) .genericList .loadingMsg:not(.loading) {
       display: none;
     }
 
     /* Compact desktop layout */
 
-    :host([modern-layout][compact-desktop-layout]) {
+    :host([compact-desktop-layout]) {
       --group-list-inline-padding: 16px;
     }
 
-    :host([modern-layout][compact-desktop-layout]) .pageHeading h1 {
+    :host([compact-desktop-layout]) .pageHeading h1 {
       font-size: 24px;
     }
 
-    :host([modern-layout][compact-desktop-layout]) .genericList th,
-    :host([modern-layout][compact-desktop-layout]) .genericList tr.table td {
+    :host([compact-desktop-layout]) .genericList th,
+    :host([compact-desktop-layout]) .genericList tr.table td {
       padding-inline: 10px;
     }
 
-    :host([modern-layout][compact-desktop-layout])
-      .genericList
-      th.visibleToAll {
+    :host([compact-desktop-layout]) .genericList th.visibleToAll {
       width: 140px;
     }
 
@@ -615,13 +593,13 @@ export const adminGroupListStyles = [
          * desktop/mobile width layout.
          */
     @media (hover: hover) and (pointer: fine) {
-      :host([modern-layout]:not([desktop-layout]))
+      :host(:not([desktop-layout]))
         .genericList
         tr.table:has(.groupNameLink:hover) {
         background-color: var(--group-list-hover-surface);
       }
 
-      :host([modern-layout]:not([desktop-layout]))
+      :host(:not([desktop-layout]))
         .genericList
         tr.table:has(.groupNameLink:active) {
         background-color: var(--group-list-pressed-surface);
@@ -629,15 +607,9 @@ export const adminGroupListStyles = [
     }
 
     @media (prefers-reduced-motion: reduce) {
-      :host([modern-layout]) .genericList tr.table {
+      .genericList tr.table {
         transition: none;
       }
     }
   `,
 ];
-
-export const adminGroupListLegacyStyles = css`
-  :host(:not([modern-layout])) gr-list-view {
-    --generic-list-description-width: 70%;
-  }
-`;

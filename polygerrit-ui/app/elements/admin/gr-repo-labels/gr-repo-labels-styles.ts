@@ -13,7 +13,7 @@ import {
 
 export const repoLabelsStyles = [
   css`
-    :host([modern-layout]) {
+    :host {
       --label-list-inline-padding: 12px;
       --repo-list-inline-padding: var(--label-list-inline-padding);
 
@@ -44,7 +44,7 @@ export const repoLabelsStyles = [
       padding: 0 var(--label-list-inline-padding) 16px;
     }
 
-    :host([modern-layout]) gr-list-view[data-no-actions] {
+    gr-list-view[data-no-actions] {
       --list-create-container-display: none;
     }
 
@@ -53,8 +53,8 @@ export const repoLabelsStyles = [
   adminDetailPageHeadingStyles,
   adminPageHeadingIconStyles,
   css`
-    :host([modern-layout]) .pageHeading h1,
-    :host([modern-layout]) .pageHeading p {
+    .pageHeading h1,
+    .pageHeading p {
       grid-column: 2;
       margin: 0;
       min-width: 0;
@@ -65,14 +65,14 @@ export const repoLabelsStyles = [
   css`
     /* Configuration list */
 
-    :host([modern-layout]) .configList {
+    .configList {
       display: flex;
       flex-direction: column;
       gap: var(--list-card-gap);
       min-width: 0;
     }
 
-    :host([modern-layout]) .configCard {
+    .configCard {
       background-color: var(--label-surface);
       border: 1px solid var(--label-divider);
       border-radius: 12px;
@@ -83,7 +83,7 @@ export const repoLabelsStyles = [
 
     /* Card heading */
 
-    :host([modern-layout]) .cardHeading {
+    .cardHeading {
       align-items: center;
       background-color: var(--label-subtle-surface);
       border-block-end: 1px solid var(--label-divider);
@@ -95,7 +95,7 @@ export const repoLabelsStyles = [
       padding: var(--list-card-header-padding);
     }
 
-    :host([modern-layout]) .cardTitle {
+    .cardTitle {
       align-items: start;
       display: flex;
       flex: 1 1 120px;
@@ -103,7 +103,7 @@ export const repoLabelsStyles = [
       min-width: 0;
     }
 
-    :host([modern-layout]) .cardTitle > gr-icon {
+    .cardTitle > gr-icon {
       --gr-icon-size: 20px;
 
       color: var(--primary-text-color);
@@ -111,11 +111,11 @@ export const repoLabelsStyles = [
       margin-block-start: 2px;
     }
 
-    :host([modern-layout]) .cardName {
+    .cardName {
       min-width: 0;
     }
 
-    :host([modern-layout]) .cardHeading h2 {
+    .cardHeading h2 {
       color: var(--primary-text-color);
       font-size: 16px;
       font-weight: var(--font-weight-medium);
@@ -124,7 +124,7 @@ export const repoLabelsStyles = [
       overflow-wrap: anywhere;
     }
 
-    :host([modern-layout]) .cardDescription {
+    .cardDescription {
       color: var(--deemphasized-text-color);
       font-size: 13px;
       line-height: 20px;
@@ -135,12 +135,12 @@ export const repoLabelsStyles = [
 
     /* Card content */
 
-    :host([modern-layout]) .cardBody {
+    .cardBody {
       min-width: 0;
       padding: var(--list-card-body-padding);
     }
 
-    :host([modern-layout]) .cardBody h3 {
+    .cardBody h3 {
       color: var(--primary-text-color);
       font-size: 14px;
       font-weight: var(--font-weight-medium);
@@ -148,19 +148,19 @@ export const repoLabelsStyles = [
       margin: 0;
     }
 
-    :host([modern-layout]) .labelDetails {
+    .labelDetails {
       display: grid;
       gap: 16px;
       grid-template-columns: minmax(0, 1fr);
       min-width: 0;
     }
 
-    :host([modern-layout]) .labelConfiguration,
-    :host([modern-layout]) .labelValues {
+    .labelConfiguration,
+    .labelValues {
       min-width: 0;
     }
 
-    :host([modern-layout]) .sectionHeading {
+    .sectionHeading {
       align-items: center;
       display: flex;
       flex-wrap: wrap;
@@ -172,7 +172,7 @@ export const repoLabelsStyles = [
 
     /* Edit and Delete buttons */
 
-    :host([modern-layout]) .cardActions {
+    .cardActions {
       align-items: center;
       display: flex;
       flex-wrap: wrap;
@@ -182,7 +182,7 @@ export const repoLabelsStyles = [
       min-width: 0;
     }
 
-    :host([modern-layout]) .cardActions gr-button {
+    .cardActions gr-button {
       --gr-button-padding: 4px 8px;
       --gr-button-text-color: var(--primary-text-color);
 
@@ -199,20 +199,20 @@ export const repoLabelsStyles = [
       min-width: 52px;
     }
 
-    :host([modern-layout]) .cardActions .deleteBtn {
+    .cardActions .deleteBtn {
       --gr-button-text-color: var(--label-error-color);
 
       min-width: 64px;
     }
 
-    :host([modern-layout]) .cardActionContent {
+    .cardActionContent {
       align-items: center;
       display: inline-flex;
       gap: 4px;
       white-space: nowrap;
     }
 
-    :host([modern-layout]) .cardActionContent gr-icon {
+    .cardActionContent gr-icon {
       --gr-icon-size: 16px;
 
       flex: none;
@@ -220,7 +220,7 @@ export const repoLabelsStyles = [
 
     /* Configuration fields */
 
-    :host([modern-layout]) .configFields {
+    .configFields {
       align-items: stretch;
       display: grid;
       grid-template-columns:
@@ -230,13 +230,13 @@ export const repoLabelsStyles = [
       min-width: 0;
     }
 
-    :host([modern-layout]) .configFields dt,
-    :host([modern-layout]) .configFields dd {
+    .configFields dt,
+    .configFields dd {
       border-block-end: 1px solid var(--label-divider);
       padding-block: 4px;
     }
 
-    :host([modern-layout]) .configFields dt {
+    .configFields dt {
       padding-inline-end: 8px;
       color: var(--deemphasized-text-color);
       font-size: 12px;
@@ -246,7 +246,7 @@ export const repoLabelsStyles = [
       overflow-wrap: anywhere;
     }
 
-    :host([modern-layout]) .configFields dd {
+    .configFields dd {
       padding-inline-start: 8px;
       color: var(--primary-text-color);
       font-size: 13px;
@@ -256,21 +256,21 @@ export const repoLabelsStyles = [
       overflow-wrap: anywhere;
     }
 
-    :host([modern-layout]) .copyCondition {
+    .copyCondition {
       align-items: center;
       display: flex;
       gap: 4px;
     }
 
-    :host([modern-layout]) .copyCondition .expressionValue {
+    .copyCondition .expressionValue {
       flex: 1 1 auto;
     }
 
-    :host([modern-layout]) .copyCondition gr-copy-clipboard {
+    .copyCondition gr-copy-clipboard {
       flex: none;
     }
 
-    :host([modern-layout]) .expressionValue {
+    .expressionValue {
       background-color: var(--label-subtle-surface);
       border-radius: 6px;
       box-sizing: border-box;
@@ -288,20 +288,20 @@ export const repoLabelsStyles = [
       white-space: pre-wrap;
     }
 
-    :host([modern-layout]) .placeholder {
+    .placeholder {
       color: var(--deemphasized-text-color);
     }
 
     /* Boolean settings */
 
-    :host([modern-layout]) .booleanValue {
+    .booleanValue {
       align-items: center;
       display: inline-flex;
       gap: 7px;
       white-space: nowrap;
     }
 
-    :host([modern-layout]) .booleanValue::before {
+    .booleanValue::before {
       background-color: var(--deemphasized-text-color);
       border-radius: 50%;
       content: '';
@@ -310,13 +310,13 @@ export const repoLabelsStyles = [
       width: 7px;
     }
 
-    :host([modern-layout]) .booleanValue.enabled::before {
+    .booleanValue.enabled::before {
       background-color: #318653;
     }
 
     /* Deprecated configuration */
 
-    :host([modern-layout]) .deprecatedLabel {
+    .deprecatedLabel {
       color: var(--warning-foreground);
       display: inline-block;
       font-size: 11px;
@@ -325,14 +325,14 @@ export const repoLabelsStyles = [
 
     /* Branch restrictions */
 
-    :host([modern-layout]) .branchList {
+    .branchList {
       display: flex;
       flex-direction: column;
       gap: 4px;
       min-width: 0;
     }
 
-    :host([modern-layout]) .branchValue {
+    .branchValue {
       font-family: var(--monospace-font-family, monospace);
       font-size: 12px;
       overflow-wrap: anywhere;
@@ -340,7 +340,7 @@ export const repoLabelsStyles = [
 
     /* Formatted / JSON controls */
 
-    :host([modern-layout]) .valuesHeader {
+    .valuesHeader {
       align-items: center;
       display: flex;
       flex-wrap: wrap;
@@ -350,7 +350,7 @@ export const repoLabelsStyles = [
       min-width: 0;
     }
 
-    :host([modern-layout]) .valuesControls {
+    .valuesControls {
       align-items: center;
       display: flex;
       flex-wrap: wrap;
@@ -358,7 +358,7 @@ export const repoLabelsStyles = [
       min-width: 0;
     }
 
-    :host([modern-layout]) .viewSwitcher {
+    .viewSwitcher {
       align-items: stretch;
       background-color: var(--label-subtle-surface);
       border: 1px solid var(--label-divider);
@@ -369,7 +369,7 @@ export const repoLabelsStyles = [
       padding: 2px;
     }
 
-    :host([modern-layout]) .viewSwitcher button {
+    .viewSwitcher button {
       appearance: none;
       background-color: transparent;
       border: 1px solid transparent;
@@ -386,23 +386,23 @@ export const repoLabelsStyles = [
       white-space: nowrap;
     }
 
-    :host([modern-layout]) .viewSwitcher button:hover {
+    .viewSwitcher button:hover {
       color: var(--primary-text-color);
     }
 
-    :host([modern-layout]) .viewSwitcher button[aria-pressed='true'] {
+    .viewSwitcher button[aria-pressed='true'] {
       background-color: var(--label-surface);
       border-color: var(--label-divider);
       box-shadow: var(--label-shadow);
       color: var(--primary-text-color);
     }
 
-    :host([modern-layout]) .viewSwitcher button:focus-visible {
+    .viewSwitcher button:focus-visible {
       outline: 2px solid var(--label-accent);
       outline-offset: 2px;
     }
 
-    :host([modern-layout]) .copyValues {
+    .copyValues {
       align-items: center;
       display: inline-flex;
       flex: 0 0 auto;
@@ -411,7 +411,7 @@ export const repoLabelsStyles = [
 
     /* Dynamic voting values table */
 
-    :host([modern-layout]) .valuesSurface {
+    .valuesSurface {
       border: 1px solid var(--label-divider);
       border-radius: 8px;
       box-sizing: border-box;
@@ -420,7 +420,7 @@ export const repoLabelsStyles = [
       overflow: hidden;
     }
 
-    :host([modern-layout]) .valuesTable {
+    .valuesTable {
       border-collapse: collapse;
       border-spacing: 0;
       box-sizing: border-box;
@@ -428,8 +428,8 @@ export const repoLabelsStyles = [
       width: 100%;
     }
 
-    :host([modern-layout]) .valuesTable th,
-    :host([modern-layout]) .valuesTable td {
+    .valuesTable th,
+    .valuesTable td {
       box-sizing: border-box;
       min-width: 0;
       padding: 8px 12px;
@@ -437,12 +437,12 @@ export const repoLabelsStyles = [
       vertical-align: middle;
     }
 
-    :host([modern-layout][desktop-layout]) .valuesTable th,
-    :host([modern-layout][desktop-layout]) .valuesTable td {
+    :host([desktop-layout]) .valuesTable th,
+    :host([desktop-layout]) .valuesTable td {
       padding-block: 6px;
     }
 
-    :host([modern-layout]) .valuesTable th {
+    .valuesTable th {
       background-color: var(--label-subtle-surface);
       color: var(--deemphasized-text-color);
       font-size: 11px;
@@ -450,7 +450,7 @@ export const repoLabelsStyles = [
       line-height: 18px;
     }
 
-    :host([modern-layout]) .valuesTable td {
+    .valuesTable td {
       border-block-start: 1px solid var(--label-divider);
       color: var(--primary-text-color);
       font-size: 13px;
@@ -458,11 +458,11 @@ export const repoLabelsStyles = [
       overflow-wrap: anywhere;
     }
 
-    :host([modern-layout]) .valuesTable th.scoreColumn {
+    .valuesTable th.scoreColumn {
       width: 76px;
     }
 
-    :host([modern-layout]) .valuesTable tbody tr:hover {
+    .valuesTable tbody tr:hover {
       background-color: var(--label-hover-surface);
     }
 
@@ -471,7 +471,7 @@ export const repoLabelsStyles = [
          * is defined by the repository configuration.
          */
 
-    :host([modern-layout]) .voteScore {
+    .voteScore {
       align-items: center;
       background-color: var(--label-subtle-surface);
       border-radius: 5px;
@@ -491,7 +491,7 @@ export const repoLabelsStyles = [
       text-align: center;
     }
 
-    :host([modern-layout]) .voteDescription {
+    .voteDescription {
       align-items: center;
       display: flex;
       flex-wrap: wrap;
@@ -499,13 +499,13 @@ export const repoLabelsStyles = [
       min-width: 0;
     }
 
-    :host([modern-layout]) .voteDescription > span:first-child {
+    .voteDescription > span:first-child {
       min-width: 0;
       overflow-wrap: anywhere;
       white-space: pre-wrap;
     }
 
-    :host([modern-layout]) .defaultVote {
+    .defaultVote {
       background-color: var(--label-subtle-surface);
       border: 1px solid var(--label-divider);
       border-radius: 5px;
@@ -519,7 +519,7 @@ export const repoLabelsStyles = [
       white-space: nowrap;
     }
 
-    :host([modern-layout]) .valuesEmpty {
+    .valuesEmpty {
       color: var(--deemphasized-text-color);
       font-size: 13px;
       padding: 16px;
@@ -527,7 +527,7 @@ export const repoLabelsStyles = [
 
     /* JSON view */
 
-    :host([modern-layout]) .valuesJson {
+    .valuesJson {
       background-color: var(--label-subtle-surface);
       border: 1px solid var(--label-divider);
       border-radius: 8px;
@@ -546,7 +546,7 @@ export const repoLabelsStyles = [
       word-break: normal;
     }
 
-    :host([modern-layout]) .valuesJson code {
+    .valuesJson code {
       background-color: transparent;
       color: inherit;
       font: inherit;
@@ -556,7 +556,7 @@ export const repoLabelsStyles = [
 
     /* Loading and empty states */
 
-    :host([modern-layout]) .listMessage {
+    .listMessage {
       align-items: center;
       background-color: var(--label-surface);
       border: 1px solid var(--label-divider);
@@ -569,29 +569,29 @@ export const repoLabelsStyles = [
       text-align: center;
     }
 
-    :host([modern-layout]) .listMessage gr-icon {
+    .listMessage gr-icon {
       --gr-icon-size: 28px;
     }
 
-    :host([modern-layout]) .listMessage p {
+    .listMessage p {
       margin: 0;
       overflow-wrap: anywhere;
     }
 
     /* Create and edit dialogs */
 
-    :host([modern-layout]) gr-dialog {
+    gr-dialog {
       box-sizing: border-box;
       max-width: calc(100vw - 32px);
       width: 36em;
     }
 
-    :host([modern-layout]) gr-dialog .main {
+    gr-dialog .main {
       max-height: 70vh;
       overflow-y: auto;
     }
 
-    :host([modern-layout]) gr-dialog .footer {
+    gr-dialog .footer {
       align-items: center;
       display: flex;
       flex-wrap: wrap;
@@ -600,52 +600,52 @@ export const repoLabelsStyles = [
       width: 100%;
     }
 
-    :host([modern-layout]) #createDialog {
+    #createDialog {
       border-radius: 16px;
       box-sizing: border-box;
       max-width: calc(100% - 24px);
       width: 56em;
     }
 
-    :host([modern-layout]) #createDialog gr-dialog {
+    #createDialog gr-dialog {
       max-width: none;
       width: 100%;
     }
 
     /* The shared gr-dialog scrolls its main slot independently of
          * the header and footer. Avoid a second scrollbar in that slot. */
-    :host([modern-layout]) #createDialog .main {
+    #createDialog .main {
       max-height: none;
       overflow: visible;
     }
 
-    :host([modern-layout]) .labelDialogHeader {
+    .labelDialogHeader {
       align-items: flex-start;
       display: flex;
       flex-wrap: wrap;
       gap: 8px 12px;
     }
 
-    :host([modern-layout]) .labelDialogHeader gr-icon {
+    .labelDialogHeader gr-icon {
       --gr-icon-size: 28px;
 
       flex: none;
     }
 
-    :host([modern-layout]) .labelDialogHeading {
+    .labelDialogHeading {
       flex: 1;
       min-width: 0;
     }
 
-    :host([modern-layout]) .labelDialogTitle {
+    .labelDialogTitle {
       font-size: 20px;
       font-weight: var(--font-weight-bold);
       line-height: 28px;
       margin: 0;
     }
 
-    :host([modern-layout]) .labelDialogDescription,
-    :host([modern-layout]) .requiredFields {
+    .labelDialogDescription,
+    .requiredFields {
       color: var(--deemphasized-text-color);
       font-size: 12px;
       font-weight: normal;
@@ -653,31 +653,31 @@ export const repoLabelsStyles = [
       margin: 0;
     }
 
-    :host([modern-layout]) .requiredFields {
+    .requiredFields {
       align-self: flex-end;
       white-space: nowrap;
     }
 
-    :host([modern-layout]) .requiredMarker {
+    .requiredMarker {
       color: var(--label-error-color);
     }
 
-    :host([modern-layout]) .labelForm {
+    .labelForm {
       display: grid;
       gap: 16px;
       min-width: 0;
     }
 
-    :host([modern-layout]) .dialogSection {
+    .dialogSection {
       min-width: 0;
     }
 
-    :host([modern-layout]) .dialogSection + .dialogSection {
+    .dialogSection + .dialogSection {
       border-block-start: 1px solid var(--label-divider);
       padding-block-start: 12px;
     }
 
-    :host([modern-layout]) .dialogSectionHeading {
+    .dialogSectionHeading {
       background-color: var(--label-subtle-surface);
       border-radius: 6px;
       font-size: 14px;
@@ -687,38 +687,36 @@ export const repoLabelsStyles = [
       padding: 6px 10px;
     }
 
-    :host([modern-layout]) .dialogColumns {
+    .dialogColumns {
       align-items: start;
       display: grid;
       gap: 16px 24px;
       grid-template-columns: repeat(2, minmax(0, 1fr));
     }
 
-    :host([modern-layout]) .dialogColumn {
+    .dialogColumn {
       display: grid;
       gap: 12px;
       min-width: 0;
     }
 
-    :host([modern-layout]) .dialogField {
+    .dialogField {
       display: grid;
       gap: 4px;
       min-width: 0;
     }
 
-    :host([modern-layout]) .dialogField > label {
+    .dialogField > label {
       font-weight: var(--font-weight-medium);
     }
 
-    :host([modern-layout])
-      #createDialog
-      :is(md-outlined-text-field, md-outlined-select) {
+    #createDialog :is(md-outlined-text-field, md-outlined-select) {
       box-sizing: border-box;
       min-width: 0;
       width: 100%;
     }
 
-    :host([modern-layout]) #createDialog md-outlined-select {
+    #createDialog md-outlined-select {
       --md-outlined-select-text-field-container-shape: var(--border-radius);
       --md-outlined-select-text-field-outline-color: var(
         --prominent-border-color,
@@ -746,14 +744,12 @@ export const repoLabelsStyles = [
       border-radius: var(--border-radius);
     }
 
-    :host([modern-layout])
-      #createDialog
-      md-outlined-select:not([disabled])::part(field) {
+    #createDialog md-outlined-select:not([disabled])::part(field) {
       background-color: var(--label-subtle-surface);
       border-radius: var(--border-radius);
     }
 
-    :host([modern-layout]) .dialogCheck {
+    .dialogCheck {
       align-items: center;
       cursor: pointer;
       display: flex;
@@ -761,11 +757,11 @@ export const repoLabelsStyles = [
       min-height: 32px;
     }
 
-    :host([modern-layout]) .dialogCheck md-checkbox {
+    .dialogCheck md-checkbox {
       flex: none;
     }
 
-    :host([modern-layout]) #createDialog .footer {
+    #createDialog .footer {
       border-block-start: 1px solid var(--label-divider);
       box-sizing: border-box;
       min-width: 0;
@@ -773,25 +769,25 @@ export const repoLabelsStyles = [
     }
 
     @media (max-width: 53em) {
-      :host([modern-layout]) .dialogColumns {
+      .dialogColumns {
         grid-template-columns: minmax(0, 1fr);
       }
 
-      :host([modern-layout]) .requiredFields {
+      .requiredFields {
         flex-basis: 100%;
       }
 
-      :host([modern-layout]) #createDialog {
+      #createDialog {
         max-width: calc(100% - 16px);
       }
     }
 
-    :host([modern-layout]) md-checkbox {
+    md-checkbox {
       --md-checkbox-container-size: 15px;
       --md-checkbox-icon-size: 15px;
     }
 
-    :host([modern-layout]) textarea {
+    textarea {
       background-color: var(--view-background-color);
       border: 1px solid var(--border-color);
       border-radius: 6px;
@@ -805,16 +801,16 @@ export const repoLabelsStyles = [
       width: 100%;
     }
 
-    :host([modern-layout]) textarea:focus {
+    textarea:focus {
       border-color: var(--input-focus-border-color);
       outline: 1px solid var(--input-focus-border-color);
     }
 
-    :host([modern-layout]) textarea::placeholder {
+    textarea::placeholder {
       color: var(--deemphasized-text-color);
     }
 
-    :host([modern-layout]) #values {
+    #values {
       font-family: var(--monospace-font-family, monospace);
       font-size: 12px;
       line-height: 20px;
@@ -822,7 +818,7 @@ export const repoLabelsStyles = [
       tab-size: 2;
     }
 
-    :host([modern-layout]) .warning {
+    .warning {
       align-items: center;
       color: var(--warning-foreground);
       display: flex;
@@ -830,14 +826,14 @@ export const repoLabelsStyles = [
       margin-top: var(--spacing-s);
     }
 
-    :host([modern-layout]) .warning gr-icon {
+    .warning gr-icon {
       color: var(--warning-icon-color);
       flex-shrink: 0;
     }
 
     /* Field help and validation */
 
-    :host([modern-layout]) .fieldHelp {
+    .fieldHelp {
       color: var(--deemphasized-text-color);
       font-size: 12px;
       line-height: 18px;
@@ -845,7 +841,7 @@ export const repoLabelsStyles = [
       overflow-wrap: anywhere;
     }
 
-    :host([modern-layout]) .validationError {
+    .validationError {
       align-items: flex-start;
       color: var(--label-error-color);
       display: flex;
@@ -857,11 +853,11 @@ export const repoLabelsStyles = [
       overflow-wrap: anywhere;
     }
 
-    :host([modern-layout]) .validationError[hidden] {
+    .validationError[hidden] {
       display: none;
     }
 
-    :host([modern-layout]) .validationError gr-icon {
+    .validationError gr-icon {
       --gr-icon-size: 16px;
 
       color: var(--label-error-color);
@@ -869,21 +865,21 @@ export const repoLabelsStyles = [
       margin-block-start: 1px;
     }
 
-    :host([modern-layout]) .validationError span {
+    .validationError span {
       min-width: 0;
       overflow-wrap: anywhere;
     }
 
-    :host([modern-layout]) textarea[aria-invalid='true'] {
+    textarea[aria-invalid='true'] {
       border-color: var(--label-error-color);
     }
 
-    :host([modern-layout]) textarea[aria-invalid='true']:focus {
+    textarea[aria-invalid='true']:focus {
       border-color: var(--label-error-color);
       outline: 1px solid var(--label-error-color);
     }
 
-    :host([modern-layout]) md-outlined-text-field[error] {
+    md-outlined-text-field[error] {
       --md-outlined-text-field-error-outline-color: var(--label-error-color);
 
       --md-outlined-text-field-error-focus-outline-color: var(
@@ -901,116 +897,116 @@ export const repoLabelsStyles = [
 
     /* Mobile layout */
 
-    :host([modern-layout]:not([desktop-layout])) .labelValues {
+    :host(:not([desktop-layout])) .labelValues {
       border-block-start: 1px solid var(--label-divider);
       padding-block-start: 8px;
     }
 
-    :host([modern-layout]:not([desktop-layout])) .valuesTable td {
+    :host(:not([desktop-layout])) .valuesTable td {
       font-size: 12px;
     }
 
-    :host([modern-layout]:not([desktop-layout])) .valuesTable th,
-    :host([modern-layout]:not([desktop-layout])) .valuesTable td {
+    :host(:not([desktop-layout])) .valuesTable th,
+    :host(:not([desktop-layout])) .valuesTable td {
       padding: 4px 8px;
     }
 
-    :host([modern-layout]:not([desktop-layout])) .valuesTable th.scoreColumn {
+    :host(:not([desktop-layout])) .valuesTable th.scoreColumn {
       width: 60px;
     }
 
-    :host([modern-layout]:not([desktop-layout])) .viewSwitcher button {
+    :host(:not([desktop-layout])) .viewSwitcher button {
       min-height: 32px;
     }
 
-    :host([modern-layout]:not([desktop-layout])) .labelValues {
+    :host(:not([desktop-layout])) .labelValues {
       border-block-start: 1px solid var(--label-divider);
       padding-block-start: 12px;
     }
 
     /* Narrow mobile layout */
 
-    :host([modern-layout][narrow-layout]) {
+    :host([narrow-layout]) {
       --label-list-inline-padding: 8px;
     }
 
-    :host([modern-layout][narrow-layout]) .cardHeading,
-    :host([modern-layout][narrow-layout]) .cardBody {
+    :host([narrow-layout]) .cardHeading,
+    :host([narrow-layout]) .cardBody {
       padding-inline: 10px;
     }
 
-    :host([modern-layout][narrow-layout]) .viewSwitcher button {
+    :host([narrow-layout]) .viewSwitcher button {
       padding-inline: 8px;
     }
 
-    :host([modern-layout][narrow-layout]) .valuesTable th,
-    :host([modern-layout][narrow-layout]) .valuesTable td {
+    :host([narrow-layout]) .valuesTable th,
+    :host([narrow-layout]) .valuesTable td {
       padding-inline: 8px;
     }
 
-    :host([modern-layout][narrow-layout]) .valuesJson {
+    :host([narrow-layout]) .valuesJson {
       padding: 10px;
     }
 
     /* Desktop layout */
 
-    :host([modern-layout][desktop-layout]) {
+    :host([desktop-layout]) {
       --label-list-inline-padding: 28px;
 
       padding: 32px var(--label-list-inline-padding) 24px;
     }
 
-    :host([modern-layout][desktop-layout]) .pageHeading {
+    :host([desktop-layout]) .pageHeading {
       column-gap: var(--spacing-m);
     }
 
-    :host([modern-layout][desktop-layout]) .pageHeading > gr-icon {
+    :host([desktop-layout]) .pageHeading > gr-icon {
       --gr-icon-size: 28px;
     }
 
-    :host([modern-layout][desktop-layout]) .pageHeading h1 {
+    :host([desktop-layout]) .pageHeading h1 {
       font-size: 26px;
       line-height: 34px;
     }
 
-    :host([modern-layout][desktop-layout]) .pageHeading p {
+    :host([desktop-layout]) .pageHeading p {
       font-size: 14px;
       line-height: 20px;
     }
 
-    :host([modern-layout][desktop-layout]) .labelDetails {
+    :host([desktop-layout]) .labelDetails {
       gap: 16px;
       grid-template-columns:
         minmax(0, 1fr)
         minmax(0, 1.15fr);
     }
 
-    :host([modern-layout][desktop-layout]) .labelValues {
+    :host([desktop-layout]) .labelValues {
       border-inline-start: 1px solid var(--label-divider);
       padding-inline-start: 24px;
     }
 
     /* Compact desktop layout */
 
-    :host([modern-layout][compact-desktop-layout]) {
+    :host([compact-desktop-layout]) {
       --label-list-inline-padding: 16px;
     }
 
-    :host([modern-layout][compact-desktop-layout]) .pageHeading h1 {
+    :host([compact-desktop-layout]) .pageHeading h1 {
       font-size: 24px;
     }
 
-    :host([modern-layout][compact-desktop-layout]) .cardHeading,
-    :host([modern-layout][compact-desktop-layout]) .cardBody {
+    :host([compact-desktop-layout]) .cardHeading,
+    :host([compact-desktop-layout]) .cardBody {
       padding-inline: 16px;
     }
 
-    :host([modern-layout][compact-desktop-layout]) .labelDetails {
+    :host([compact-desktop-layout]) .labelDetails {
       gap: 16px;
       grid-template-columns: minmax(0, 1fr);
     }
 
-    :host([modern-layout][compact-desktop-layout]) .labelValues {
+    :host([compact-desktop-layout]) .labelValues {
       border-block-start: 1px solid var(--label-divider);
       border-inline-start: none;
       padding-block-start: 16px;
@@ -1018,90 +1014,3 @@ export const repoLabelsStyles = [
     }
   `,
 ];
-
-export const repoLabelsLegacyStyles = css`
-  :host(:not([modern-layout])) {
-    display: block;
-    margin-bottom: var(--spacing-xxl);
-  }
-  :host(:not([modern-layout])) .actions {
-    display: flex;
-    justify-content: flex-end;
-    margin-bottom: var(--spacing-m);
-    padding: var(--spacing-l);
-  }
-  :host(:not([modern-layout])) .createButton {
-    margin-left: var(--spacing-m);
-  }
-  :host(:not([modern-layout])) .deleteBtn {
-    --gr-button-padding: var(--spacing-s) var(--spacing-m);
-  }
-  :host(:not([modern-layout])) div.title-flex,
-  :host(:not([modern-layout])) div.value-flex {
-    display: flex;
-    flex-direction: column;
-    justify-content: center;
-  }
-  :host(:not([modern-layout])) input {
-    width: 20em;
-    box-sizing: border-box;
-  }
-  :host(:not([modern-layout])) div.gr-form-styles section {
-    margin: var(--spacing-m) 0;
-  }
-  :host(:not([modern-layout])) div.gr-form-styles span.title {
-    width: 13em;
-  }
-  :host(:not([modern-layout])) section .title gr-icon {
-    vertical-align: top;
-  }
-  :host(:not([modern-layout])) textarea {
-    width: 20em;
-    min-height: 4em;
-    resize: vertical;
-    box-sizing: border-box;
-    background-color: var(--view-background-color);
-    color: var(--primary-text-color);
-  }
-  :host(:not([modern-layout])) textarea:focus {
-    outline: none;
-    box-shadow: none;
-    border: 2px solid var(--input-focus-border-color);
-    margin: -1px;
-  }
-  :host(:not([modern-layout])) textarea::placeholder {
-    color: var(--deemphasized-text-color);
-  }
-  :host(:not([modern-layout])) gr-dialog .main {
-    max-height: 70vh;
-    overflow-y: auto;
-  }
-  :host(:not([modern-layout])) gr-dialog .footer {
-    width: 100%;
-    display: flex;
-    justify-content: flex-end;
-  }
-  :host(:not([modern-layout])) gr-dialog {
-    width: 36em;
-  }
-  :host(:not([modern-layout])) .warning {
-    color: var(--warning-foreground);
-    margin-top: var(--spacing-s);
-  }
-  :host(:not([modern-layout])) .warning gr-icon {
-    color: var(--warning-icon-color);
-    vertical-align: bottom;
-    margin-right: var(--spacing-s);
-  }
-  :host(:not([modern-layout])) td gr-icon {
-    vertical-align: bottom;
-    margin-left: var(--spacing-s);
-  }
-  :host(:not([modern-layout])) md-outlined-text-field {
-    max-width: 25em;
-  }
-  :host(:not([modern-layout])) md-checkbox {
-    --md-checkbox-container-size: 15px;
-    --md-checkbox-icon-size: 15px;
-  }
-`;

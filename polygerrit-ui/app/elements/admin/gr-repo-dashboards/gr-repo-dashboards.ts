@@ -3,10 +3,7 @@
  * Copyright 2018 Google LLC
  * SPDX-License-Identifier: Apache-2.0
  */
-import {
-  repoDashboardsLegacyStyles,
-  repoDashboardsStyles,
-} from './gr-repo-dashboards-styles';
+import {repoDashboardsStyles} from './gr-repo-dashboards-styles';
 import {ViewportLayoutController} from '../../lit/viewport-layout-controller';
 import '../../shared/gr-icon/gr-icon';
 import '../../shared/gr-button/gr-button';
@@ -30,9 +27,6 @@ import {
   RepoDetailView,
   RepoViewState,
 } from '../../../models/views/repo';
-import {tableStyles} from '../../../styles/gr-table-styles';
-import {when} from 'lit/directives/when.js';
-import {KnownExperimentId} from '../../../services/flags/flags';
 
 interface DashboardRef {
   section: string;
@@ -41,9 +35,6 @@ interface DashboardRef {
 
 @customElement('gr-repo-dashboards')
 export class GrRepoDashboards extends LitElement {
-  @state()
-  legacyDashboards?: DashboardRef[];
-
   @property({type: String}) repo?: RepoName;
 
   @property({type: Object}) params?: RepoViewState;
@@ -65,12 +56,6 @@ export class GrRepoDashboards extends LitElement {
   private readonly restApiService = getAppContext().restApiService;
 
   private readonly getNavigation = resolve(this, navigationToken);
-
-  private get modernLayout() {
-    return getAppContext().flagsService.isEnabled(
-      KnownExperimentId.ADMIN_MODERN_LAYOUT
-    );
-  }
 
   private get filteredDashboards(): DashboardInfo[] {
     const filter = this.filter.trim().toLowerCase();
@@ -99,6 +84,7 @@ export class GrRepoDashboards extends LitElement {
     );
   }
 
+  // Visible dashboard groups, derived after filtering and pagination.
   get dashboards(): DashboardRef[] {
     const groups = new Map<string, DashboardInfo[]>();
     const offset = this.pageOffset;
@@ -120,66 +106,30 @@ export class GrRepoDashboards extends LitElement {
 
   constructor() {
     super();
-    if (this.modernLayout) {
-      new ViewportLayoutController(this);
-    }
+    new ViewportLayoutController(this);
   }
 
   static override get styles() {
-    return [
-      sharedStyles,
-      tableStyles,
-      repoDashboardsLegacyStyles,
-      materialStyles,
-      repoDashboardsStyles,
-    ];
-  }
-
-  override connectedCallback() {
-    this.toggleAttribute('modern-layout', this.modernLayout);
-    super.connectedCallback();
+    return [sharedStyles, materialStyles, repoDashboardsStyles];
   }
 
   override willUpdate(changedProperties: PropertyValues) {
     if (changedProperties.has('params')) {
-      if (this.modernLayout) {
-        this.paramsChanged();
-      } else {
-        this.legacyParamsChanged();
-      }
+      this.paramsChanged();
     }
-    if (this.modernLayout) {
-      if (changedProperties.has('repo')) {
-        if (!changedProperties.has('params')) {
-          this.filter = '';
-          this.offset = 0;
-        }
-        void this.repoChanged();
+    if (changedProperties.has('repo')) {
+      if (!changedProperties.has('params')) {
+        this.filter = '';
+        this.offset = 0;
       }
-    }
-  }
-
-  override updated(changedProperties: PropertyValues) {
-    if (this.modernLayout) {
-      super.updated(changedProperties);
-    } else {
-      if (changedProperties.has('repo')) {
-        this.legacyRepoChanged();
-      }
+      void this.repoChanged();
     }
   }
 
   override render() {
-    return this.modernLayout
-      ? this.renderModernLayout()
-      : this.renderLegacyLayout();
-  }
-
-  private renderModernLayout() {
     const pageOffset = this.pageOffset;
     return html`
       <gr-list-view
-        ?modern-layout=${this.modernLayout}
         separate-cards
         .filterPlaceholder=${'Filter dashboards'}
         .filter=${this.filter}
@@ -205,69 +155,6 @@ export class GrRepoDashboards extends LitElement {
         ${this.renderCards()}
       </gr-list-view>
     `;
-  }
-
-  private renderLegacyLayout() {
-    return html` <gr-list-view
-      .filter=${this.filter}
-      .itemsPerPage=${this.itemsPerPage}
-      .items=${this.legacyDashboards}
-      .loading=${this.loading}
-      .offset=${this.offset}
-      .path=${createRepoUrl({
-        repo: this.repo,
-        detail: RepoDetailView.DASHBOARDS,
-      })}
-    >
-      <table id="list" class="genericList">
-        <tbody id="dashboards">
-          <tr class="headerRow">
-            <th class="topHeader">Dashboard name</th>
-            <th class="topHeader">Dashboard title</th>
-            <th class="topHeader">Dashboard description</th>
-            <th class="topHeader">Inherited from</th>
-            <th class="topHeader">Default</th>
-          </tr>
-          ${when(
-            this.loading,
-            () => html`<tr id="loadingContainer">
-              <td>Loading...</td>
-            </tr>`,
-            () => html`
-              ${(this.legacyDashboards ?? []).map(
-                item => html`
-                  <tr class="groupHeader">
-                    <td colspan="5">${item.section}</td>
-                  </tr>
-                  ${(item.dashboards ?? []).map(
-                    info => html`
-                      <tr class="table">
-                        <td class="name">
-                          <a href=${this.getUrl(info.project, info.id)}
-                            >${info.path}</a
-                          >
-                        </td>
-                        <td class="title">${info.title}</td>
-                        <td class="desc">${info.description}</td>
-                        <td class="inherited">
-                          ${this.legacyComputeInheritedFrom(
-                            info.project,
-                            info.defining_project
-                          )}
-                        </td>
-                        <td class="default">
-                          ${this.computeIsDefault(info.is_default)}
-                        </td>
-                      </tr>
-                    `
-                  )}
-                `
-              )}
-            `
-          )}
-        </tbody>
-      </table>
-    </gr-list-view>`;
   }
 
   private renderCards() {
@@ -353,7 +240,9 @@ export class GrRepoDashboards extends LitElement {
                 <span>Inherited from</span>
                 <a
                   class="repoLink"
-                  href=${createRepoUrl({repo: inheritedFrom})}
+                  href=${createRepoUrl({
+                    repo: inheritedFrom,
+                  })}
                 >
                   <gr-icon icon="folder" aria-hidden="true"></gr-icon>
                   <span>${inheritedFrom}</span>
@@ -413,15 +302,6 @@ export class GrRepoDashboards extends LitElement {
     this.offset = Number.isFinite(offset) ? Math.max(0, Math.floor(offset)) : 0;
   }
 
-  async legacyParamsChanged() {
-    const params = this.params;
-    this.loading = true;
-    this.filter = params?.filter ?? '';
-    this.offset = Number(params?.offset ?? 0);
-
-    await this.legacyRepoChanged(this.filter, this.offset);
-  }
-
   private async repoChanged() {
     const repo = this.repo;
     const requestId = ++this.requestId;
@@ -464,60 +344,6 @@ export class GrRepoDashboards extends LitElement {
     }
   }
 
-  private legacyRepoChanged(filter?: string, offset?: number) {
-    const repo = this.repo;
-    this.loading = true;
-
-    if (!repo) {
-      return Promise.resolve();
-    }
-
-    const errFn: ErrorCallback = response => {
-      firePageError(response);
-    };
-
-    return this.restApiService
-      .getRepoDashboards(repo, errFn)
-      .then((res?: DashboardInfo[]) => {
-        if (!res) {
-          return;
-        }
-
-        let dashboards = res.concat
-          .apply([], res)
-          .sort((a, b) => (a.id < b.id ? -1 : 1));
-
-        dashboards = dashboards
-          .filter(item =>
-            filter === undefined
-              ? true
-              : item.path.toLowerCase().includes(filter.toLowerCase())
-          )
-          .slice(offset ?? 0, (offset ?? 0) + this.itemsPerPage);
-
-        const dashboardsByRef: Record<string, DashboardInfo[]> = {};
-        dashboards.forEach(d => {
-          if (!dashboardsByRef[d.ref]) {
-            dashboardsByRef[d.ref] = [];
-          }
-          dashboardsByRef[d.ref].push(d);
-        });
-
-        const dashboardBuilder: DashboardRef[] = [];
-        Object.keys(dashboardsByRef)
-          .sort()
-          .forEach(ref => {
-            dashboardBuilder.push({
-              section: ref,
-              dashboards: dashboardsByRef[ref],
-            });
-          });
-
-        this.legacyDashboards = dashboardBuilder;
-        this.loading = false;
-      });
-  }
-
   private getUrl(project?: RepoName, dashboard?: DashboardId) {
     if (!project || !dashboard) return '';
     return createDashboardUrl({project, type: DashboardType.REPO, dashboard});
@@ -525,17 +351,6 @@ export class GrRepoDashboards extends LitElement {
 
   private computeInheritedFrom(project: RepoName, definingProject?: RepoName) {
     return project === definingProject ? undefined : definingProject;
-  }
-
-  private legacyComputeInheritedFrom(
-    project: RepoName,
-    definingProject: RepoName
-  ) {
-    return project === definingProject ? '' : definingProject;
-  }
-
-  private computeIsDefault(isDefault?: boolean) {
-    return isDefault ? '✓' : '';
   }
 }
 

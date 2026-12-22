@@ -25,8 +25,6 @@ import {
   createDocumentationUrl,
   documentationViewModelToken,
 } from '../../../models/views/documentation';
-import {tableStyles} from '../../../styles/gr-table-styles';
-import {KnownExperimentId} from '../../../services/flags/flags';
 
 const ITEMS_PER_PAGE = 25;
 
@@ -35,8 +33,10 @@ export class GrDocumentationSearch extends LitElement {
   // private but used in test
   @state() documentationSearches?: DocResult[];
 
+  // private but used in test
   @state() loading = true;
 
+  // private but used in test
   @state() filter = '';
 
   @state() private offset = 0;
@@ -53,12 +53,6 @@ export class GrDocumentationSearch extends LitElement {
 
   private readonly getConfigModel = resolve(this, configModelToken);
 
-  private get modernLayout() {
-    return getAppContext().flagsService.isEnabled(
-      KnownExperimentId.ADMIN_MODERN_LAYOUT
-    );
-  }
-
   constructor() {
     super();
     subscribe(
@@ -66,12 +60,7 @@ export class GrDocumentationSearch extends LitElement {
       () => this.getViewModel().state$,
       x => {
         this.filter = x?.filter ?? '';
-        if (x === undefined) return;
-        if (this.modernLayout) {
-          this.getDocumentationSearches();
-        } else {
-          this.legacyGetDocumentationSearches();
-        }
+        if (x !== undefined) this.getDocumentationSearches();
       }
     );
     subscribe(
@@ -82,27 +71,15 @@ export class GrDocumentationSearch extends LitElement {
   }
 
   static override get styles() {
-    return [
-      sharedStyles,
-      tableStyles,
-      materialStyles,
-      documentationSearchStyles,
-    ];
+    return [materialStyles, sharedStyles, documentationSearchStyles];
   }
 
   override connectedCallback() {
-    this.toggleAttribute('modern-layout', this.modernLayout);
     super.connectedCallback();
     fireTitleChange('Documentation Search');
   }
 
   override render() {
-    return this.modernLayout
-      ? this.renderModernLayout()
-      : this.renderLegacyLayout();
-  }
-
-  private renderModernLayout() {
     const results = this.documentationSearches ?? [];
     const page = results.slice(this.offset, this.offset + ITEMS_PER_PAGE);
     const message = this.getEmptyStateMessage();
@@ -116,7 +93,6 @@ export class GrDocumentationSearch extends LitElement {
 
     return html`
       <gr-list-view
-        ?modern-layout=${this.modernLayout}
         local-pagination
         .filterPlaceholder=${'Search documentation'}
         .filter=${this.filter}
@@ -167,33 +143,6 @@ export class GrDocumentationSearch extends LitElement {
         </div>
       </gr-list-view>
     `;
-  }
-
-  private renderLegacyLayout() {
-    return html` <gr-list-view
-      .filter=${this.filter}
-      .offset=${0}
-      .loading=${this.loading}
-      .path=${createDocumentationUrl()}
-    >
-      <table id="list" class="genericList">
-        <tbody>
-          <tr class="headerRow">
-            <th class="name topHeader">Name</th>
-            <th class="name topHeader"></th>
-            <th class="name topHeader"></th>
-          </tr>
-          <tr id="loading" class="loadingMsg ${this.loading ? 'loading' : ''}">
-            <td>Loading...</td>
-          </tr>
-        </tbody>
-        <tbody class=${this.loading ? 'loading' : ''}>
-          ${this.documentationSearches?.map(search =>
-            this.legacyRenderDocumentationList(search)
-          )}
-        </tbody>
-      </table>
-    </gr-list-view>`;
   }
 
   private renderHeading() {
@@ -259,18 +208,6 @@ export class GrDocumentationSearch extends LitElement {
     `;
   }
 
-  private legacyRenderDocumentationList(search: DocResult) {
-    return html`
-      <tr class="table">
-        <td class="name">
-          <a href=${this.computeSearchUrl(search.url)}>${search.title}</a>
-        </td>
-        <td></td>
-        <td></td>
-      </tr>
-    `;
-  }
-
   private handlePageChanged(e: CustomEvent<number>) {
     this.offset = e.detail;
   }
@@ -312,24 +249,6 @@ export class GrDocumentationSearch extends LitElement {
         if (requestId === this.requestId && filter === this.filter) {
           this.loading = false;
         }
-      });
-  }
-
-  legacyGetDocumentationSearches() {
-    const filter = this.filter;
-    this.loading = true;
-    this.documentationSearches = [];
-    return this.restApiService
-      .getDocumentationSearches(filter)
-      .then(searches => {
-        // Late response.
-        if (filter !== this.filter || !searches) {
-          return;
-        }
-        this.documentationSearches = searches;
-      })
-      .finally(() => {
-        this.loading = false;
       });
   }
 

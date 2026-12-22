@@ -6,7 +6,7 @@
 import {css} from 'lit';
 
 export const repoCommandsStyles = css`
-  :host([modern-layout]) {
+  :host {
     --commands-surface: var(
       --admin-header-surface,
       var(--background-color-primary)
@@ -32,7 +32,7 @@ export const repoCommandsStyles = css`
     min-width: 0;
     width: 100%;
   }
-  :host([modern-layout]) .main.commandsPage {
+  .main.commandsPage {
     background-color: transparent;
     box-sizing: border-box;
     display: block;
@@ -42,23 +42,23 @@ export const repoCommandsStyles = css`
     padding: 0;
     width: 100%;
   }
-  :host([modern-layout]) #loadedContent,
-  :host([modern-layout]) #form {
+  #loadedContent,
+  #form {
     box-sizing: border-box;
     max-width: 100%;
     min-width: 0;
     width: 100%;
   }
-  :host([modern-layout]) #form {
+  #form {
     display: flex;
     flex-direction: column;
     gap: var(--commands-card-gap);
   }
-  :host([modern-layout]) #loading[hidden],
-  :host([modern-layout]) #loadedContent[hidden] {
+  #loading[hidden],
+  #loadedContent[hidden] {
     display: none;
   }
-  :host([modern-layout]) .pageHeading {
+  .pageHeading {
     align-items: center;
     display: var(--admin-detail-heading-display, grid);
     column-gap: 10px;
@@ -67,13 +67,13 @@ export const repoCommandsStyles = css`
     margin: 0 0 24px;
     min-width: 0;
   }
-  :host([modern-layout]) .pageHeading > gr-icon {
+  .pageHeading > gr-icon {
     --gr-icon-size: 22px;
     color: var(--primary-text-color);
     grid-column: 1;
     grid-row: 1;
   }
-  :host([modern-layout]) .pageHeading h1 {
+  .pageHeading h1 {
     color: var(--primary-text-color);
     font-size: 24px;
     font-weight: var(--font-weight-bold, 700);
@@ -85,7 +85,7 @@ export const repoCommandsStyles = css`
     overflow-wrap: anywhere;
     white-space: normal;
   }
-  :host([modern-layout]) .pageHeading p {
+  .pageHeading p {
     color: var(--deemphasized-text-color);
     font-size: 13px;
     font-weight: var(--font-weight-normal, 400);
@@ -96,7 +96,7 @@ export const repoCommandsStyles = css`
     min-width: 0;
     overflow-wrap: anywhere;
   }
-  :host([modern-layout]) .commandCard {
+  .commandCard {
     background-color: var(--commands-surface);
     border: 1px solid var(--commands-divider);
     border-radius: var(--commands-card-radius);
@@ -109,7 +109,7 @@ export const repoCommandsStyles = css`
     padding: var(--commands-card-padding);
     width: 100%;
   }
-  :host([modern-layout]) .cardHeading {
+  .cardHeading {
     align-items: center;
     border-block-end: 1px solid var(--commands-divider);
     display: flex;
@@ -118,7 +118,7 @@ export const repoCommandsStyles = css`
     min-width: 0;
     padding-block-end: 14px;
   }
-  :host([modern-layout]) .cardIcon {
+  .cardIcon {
     align-items: center;
     background-color: color-mix(
       in srgb,
@@ -133,18 +133,18 @@ export const repoCommandsStyles = css`
     justify-content: center;
     width: 40px;
   }
-  :host([modern-layout]) .cardIcon gr-icon {
+  .cardIcon gr-icon {
     --gr-icon-size: 24px;
     color: inherit;
   }
   @media screen and (width > 53em) {
-    :host([modern-layout]) .cardIcon {
+    :host .cardIcon {
       flex-basis: 44px;
       height: 44px;
       width: 44px;
     }
   }
-  :host([modern-layout]) .cardHeading h2 {
+  .cardHeading h2 {
     color: var(--primary-text-color);
     font-size: 17px;
     font-weight: var(--font-weight-bold, 700);
@@ -153,7 +153,7 @@ export const repoCommandsStyles = css`
     min-width: 0;
     overflow-wrap: anywhere;
   }
-  :host([modern-layout]) .commandRow {
+  .commandRow {
     align-items: start;
     box-sizing: border-box;
     display: grid;
@@ -162,19 +162,19 @@ export const repoCommandsStyles = css`
     min-width: 0;
     padding-block: 18px;
   }
-  :host([modern-layout]) .commandRow + .commandRow {
+  .commandRow + .commandRow {
     border-block-start: 1px solid var(--commands-divider);
   }
-  :host([modern-layout]) .commandRow:last-child {
+  .commandRow:last-child {
     padding-block-end: 0;
   }
-  :host([modern-layout]) .commandContent {
+  .commandContent {
     display: flex;
     flex-direction: column;
     gap: 6px;
     min-width: 0;
   }
-  :host([modern-layout]) .commandContent h3 {
+  .commandContent h3 {
     color: var(--primary-text-color);
     font-size: 14px;
     font-weight: var(--font-weight-medium, 500);
@@ -183,7 +183,7 @@ export const repoCommandsStyles = css`
     min-width: 0;
     overflow-wrap: anywhere;
   }
-  :host([modern-layout]) .commandContent p {
+  .commandContent p {
     color: var(--deemphasized-text-color);
     font-size: 13px;
     line-height: 20px;
@@ -192,7 +192,7 @@ export const repoCommandsStyles = css`
     overflow-wrap: anywhere;
     white-space: normal;
   }
-  :host([modern-layout]) .commandContent code {
+  .commandContent code {
     background-color: var(--commands-code-surface);
     border-radius: 4px;
     box-decoration-break: clone;
@@ -203,7 +203,7 @@ export const repoCommandsStyles = css`
     padding: 2px 4px;
     white-space: normal;
   }
-  :host([modern-layout]) .commandActions {
+  .commandActions {
     align-items: center;
     display: flex;
     flex-wrap: wrap;
@@ -211,7 +211,7 @@ export const repoCommandsStyles = css`
     justify-content: flex-start;
     min-width: 0;
   }
-  :host([modern-layout]) .commandButton {
+  .commandButton {
     --gr-button-padding: 8px 14px;
     box-sizing: border-box;
     display: inline-block;
@@ -222,7 +222,7 @@ export const repoCommandsStyles = css`
     max-width: 100%;
     white-space: nowrap;
   }
-  :host([modern-layout]) .buttonContent {
+  .buttonContent {
     align-items: center;
     display: inline-flex;
     gap: 6px;
@@ -230,12 +230,12 @@ export const repoCommandsStyles = css`
     min-width: 0;
     white-space: nowrap;
   }
-  :host([modern-layout]) .buttonContent gr-icon {
+  .buttonContent gr-icon {
     --gr-icon-size: 18px;
     color: inherit;
     flex: none;
   }
-  :host([modern-layout]) .commandButton::part(md-elevated-button) {
+  .commandButton::part(md-elevated-button) {
     --md-elevated-button-container-shape: var(--commands-button-radius);
     --md-elevated-button-container-height: var(--commands-button-height);
     --md-elevated-button-container-elevation: 0;
@@ -248,25 +248,25 @@ export const repoCommandsStyles = css`
     min-height: var(--commands-button-height);
     width: 100%;
   }
-  :host([modern-layout]) .commandButton[primary] {
+  .commandButton[primary] {
     border-radius: var(--commands-button-radius);
   }
-  :host([modern-layout]) .secondaryButton {
+  .secondaryButton {
     --button-background-color: var(--commands-surface);
     --gr-button-text-color: var(--primary-text-color);
     background-color: var(--commands-surface);
     border: 1px solid var(--commands-divider);
     border-radius: var(--commands-button-radius);
   }
-  :host([modern-layout]) .secondaryButton::part(md-elevated-button),
-  :host([modern-layout]) .secondaryButton::part(md-text-button) {
+  .secondaryButton::part(md-elevated-button),
+  .secondaryButton::part(md-text-button) {
     border-radius: calc(var(--commands-button-radius) - 1px);
     box-shadow: none;
     box-sizing: border-box;
     min-height: calc(var(--commands-button-height) - 2px);
     width: 100%;
   }
-  :host([modern-layout]) .secondaryButton::part(md-text-button) {
+  .secondaryButton::part(md-text-button) {
     --md-text-button-container-shape: calc(var(--commands-button-radius) - 1px);
     --md-text-button-container-height: calc(
       var(--commands-button-height) - 2px
@@ -278,10 +278,10 @@ export const repoCommandsStyles = css`
     --md-text-button-hover-state-layer-color: var(--primary-text-color);
     --md-text-button-pressed-state-layer-color: var(--primary-text-color);
   }
-  :host([modern-layout]) .pluginCard {
+  .pluginCard {
     display: block;
   }
-  :host([modern-layout]) .pluginContent {
+  .pluginContent {
     box-sizing: border-box;
     display: block;
     max-width: 100%;
@@ -289,18 +289,17 @@ export const repoCommandsStyles = css`
     padding-block-start: 16px;
     width: 100%;
   }
-  :host([modern-layout]) .pluginContent > gr-endpoint-decorator {
+  .pluginContent > gr-endpoint-decorator {
     box-sizing: border-box;
     display: block;
     max-width: 100%;
     min-width: 0;
     width: 100%;
   }
-  :host([modern-layout])
-    .pluginCard:not(:has(gr-endpoint-decorator > :not(gr-endpoint-param))) {
+  .pluginCard:not(:has(gr-endpoint-decorator > :not(gr-endpoint-param))) {
     display: none;
   }
-  :host([modern-layout]) .loadingMessage {
+  .loadingMessage {
     align-items: center;
     background-color: var(--commands-surface);
     border: 1px solid var(--commands-divider);
@@ -313,101 +312,91 @@ export const repoCommandsStyles = css`
     padding: 24px 16px;
     text-align: center;
   }
-  :host([modern-layout]) #createChangeDialog {
+  #createChangeDialog {
     box-sizing: border-box;
     max-width: calc(100vw - 32px);
   }
   @media screen and (max-width: 24em) {
-    :host([modern-layout]) {
+    :host {
       --commands-card-padding: 12px;
       --commands-card-gap: 12px;
       --commands-row-gap: 12px;
     }
-    :host([modern-layout]) .pageHeading {
+    :host .pageHeading {
       column-gap: 8px;
       margin-block-end: 20px;
     }
-    :host([modern-layout]) .pageHeading h1 {
+    :host .pageHeading h1 {
       font-size: 22px;
       line-height: 30px;
     }
-    :host([modern-layout]) .commandButton {
+    :host .commandButton {
       --gr-button-padding: 8px 12px;
       font-size: 12px;
     }
   }
   @media screen and (width > 53em) {
-    :host([modern-layout]) {
+    :host {
       --commands-card-padding: 24px;
       --commands-card-gap: 24px;
       --commands-row-gap: 24px;
     }
-    :host([modern-layout]) .pageHeading {
+    :host .pageHeading {
       column-gap: var(--spacing-m);
       margin-block-end: 28px;
     }
-    :host([modern-layout]) .pageHeading > gr-icon {
+    :host .pageHeading > gr-icon {
       --gr-icon-size: 26px;
     }
-    :host([modern-layout]) .pageHeading h1 {
+    :host .pageHeading h1 {
       font-size: 26px;
       line-height: 34px;
     }
-    :host([modern-layout]) .pageHeading p {
+    :host .pageHeading p {
       font-size: 14px;
     }
-    :host([modern-layout]) .cardHeading h2 {
+    :host .cardHeading h2 {
       font-size: 18px;
       line-height: 26px;
     }
-    :host([modern-layout]) .commandRow {
+    :host .commandRow {
       align-items: center;
       grid-template-columns: minmax(0, 1fr) auto;
       padding-block: 20px;
     }
-    :host([modern-layout]) .commandRow:last-child {
+    :host .commandRow:last-child {
       padding-block-end: 0;
     }
-    :host([modern-layout]) .commandContent h3 {
+    :host .commandContent h3 {
       font-size: 15px;
     }
-    :host([modern-layout]) .commandContent p {
+    :host .commandContent p {
       font-size: 13px;
       line-height: 22px;
     }
-    :host([modern-layout]) .commandActions {
+    :host .commandActions {
       justify-content: flex-end;
     }
-    :host([modern-layout]) .commandButton {
+    :host .commandButton {
       min-width: 164px;
     }
   }
   @media screen and (53em < width <= 70em) {
-    :host([modern-layout]) {
+    :host {
       --commands-card-padding: 20px;
       --commands-card-gap: 20px;
       --commands-row-gap: 16px;
     }
-    :host([modern-layout]) .commandButton {
+    :host .commandButton {
       min-width: 152px;
     }
   }
   @media screen and (max-width: 24em) {
-    :host([modern-layout]) .buttonContent {
+    :host .buttonContent {
       gap: 4px;
     }
-    :host([modern-layout]) .buttonContent gr-icon {
+    :host .buttonContent gr-icon {
       --gr-icon-size: 16px;
     }
-  }
-`;
-
-export const repoCommandsLegacyStyles = css`
-  :host(:not([modern-layout])) #form h2,
-  :host(:not([modern-layout])) h3 {
-    margin-top: var(--spacing-xxl);
-  }
-  :host(:not([modern-layout])) p {
-    padding: var(--spacing-m) 0;
   }
 `;

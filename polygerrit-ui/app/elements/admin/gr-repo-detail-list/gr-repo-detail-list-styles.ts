@@ -17,7 +17,7 @@ import {
 
 export const repoDetailListStyles = [
   css`
-    :host([modern-layout]) {
+    :host {
       --ref-list-inline-padding: 12px;
       --repo-list-inline-padding: var(--ref-list-inline-padding);
       /* Let the page scroll; clip only the rounded outer list surface. */
@@ -55,7 +55,7 @@ export const repoDetailListStyles = [
   `,
   adminDetailPageHeadingStyles,
   css`
-    :host([modern-layout]) .headingIcon {
+    .headingIcon {
       color: var(--primary-text-color);
       display: block;
       flex-shrink: 0;
@@ -66,8 +66,8 @@ export const repoDetailListStyles = [
       width: 24px;
     }
 
-    :host([modern-layout]) .pageHeading h1,
-    :host([modern-layout]) .pageHeading p {
+    .pageHeading h1,
+    .pageHeading p {
       grid-column: 2;
       margin: 0;
       min-width: 0;
@@ -83,7 +83,7 @@ export const repoDetailListStyles = [
   css`
     /* Branch and tag names */
 
-    :host([modern-layout]) .nameContent {
+    .nameContent {
       align-items: center;
       display: flex;
       flex-wrap: wrap;
@@ -91,7 +91,7 @@ export const repoDetailListStyles = [
       min-width: 0;
     }
 
-    :host([modern-layout]) .refName {
+    .refName {
       color: var(--primary-text-color);
       font-size: 14px;
       font-weight: var(--font-weight-medium);
@@ -103,15 +103,15 @@ export const repoDetailListStyles = [
       word-break: normal;
     }
 
-    :host([modern-layout]) a.refName {
+    a.refName {
       text-decoration: none;
     }
 
-    :host([modern-layout]) a.refName:hover {
+    a.refName:hover {
       text-decoration: underline;
     }
 
-    :host([modern-layout]) a.refName:focus-visible {
+    a.refName:focus-visible {
       border-radius: 4px;
       outline: 2px solid var(--ref-list-accent);
       outline-offset: 2px;
@@ -119,13 +119,13 @@ export const repoDetailListStyles = [
 
     /* Default branch indicator */
 
-    :host([modern-layout]) .defaultBranchTooltip {
+    .defaultBranchTooltip {
       display: inline-flex;
       flex: 0 0 auto;
       max-width: 100%;
     }
 
-    :host([modern-layout]) .defaultBranchLabel {
+    .defaultBranchLabel {
       align-items: center;
       background-color: var(--ref-label-surface);
       border: 1px solid var(--ref-list-divider);
@@ -142,7 +142,7 @@ export const repoDetailListStyles = [
 
     /* Revision and copy button */
 
-    :host([modern-layout]) .revisionContent {
+    .revisionContent {
       align-items: center;
       display: flex;
       gap: 8px;
@@ -150,11 +150,11 @@ export const repoDetailListStyles = [
       width: 100%;
     }
 
-    :host([modern-layout]) .revisionContent.symbolic {
+    .revisionContent.symbolic {
       flex-wrap: wrap;
     }
 
-    :host([modern-layout]) .revisionValue {
+    .revisionValue {
       color: var(--primary-text-color);
       display: block;
       flex: 0 1 auto;
@@ -171,7 +171,7 @@ export const repoDetailListStyles = [
       word-break: normal;
     }
 
-    :host([modern-layout]) .revisionCopy {
+    .revisionCopy {
       --gr-copy-clipboard-icon-color: var(--deemphasized-text-color);
 
       align-items: center;
@@ -183,12 +183,12 @@ export const repoDetailListStyles = [
       min-width: 28px;
     }
 
-    :host([modern-layout]) .revisionCopy:hover,
-    :host([modern-layout]) .revisionCopy:focus-within {
+    .revisionCopy:hover,
+    .revisionCopy:focus-within {
       --gr-copy-clipboard-icon-color: var(--primary-text-color);
     }
 
-    :host([modern-layout]) .fieldLabel {
+    .fieldLabel {
       color: var(--deemphasized-text-color);
       display: none;
       font-size: 12px;
@@ -196,13 +196,13 @@ export const repoDetailListStyles = [
       line-height: 18px;
     }
 
-    :host([modern-layout]) .placeholder {
+    .placeholder {
       color: var(--deemphasized-text-color);
     }
 
     /* Row action buttons */
 
-    :host([modern-layout]) .rowAction {
+    .rowAction {
       --row-action-color: var(--primary-text-color);
       --row-action-height: 36px;
       --gr-button-text-color: var(--row-action-color);
@@ -224,7 +224,7 @@ export const repoDetailListStyles = [
       white-space: nowrap;
     }
 
-    :host([modern-layout]) .rowAction::part(md-text-button) {
+    .rowAction::part(md-text-button) {
       --md-text-button-container-shape: 7px;
       --md-text-button-label-text-color: var(--row-action-color);
       --md-text-button-hover-label-text-color: var(--row-action-color);
@@ -241,70 +241,69 @@ export const repoDetailListStyles = [
       width: 100%;
     }
 
-    :host([modern-layout])
-      .rowAction:not([disabled]):hover::part(md-text-button) {
+    .rowAction:not([disabled]):hover::part(md-text-button) {
       background: color-mix(in srgb, var(--row-action-color) 9%, transparent);
     }
 
-    :host([modern-layout]) .rowAction:focus-visible {
+    .rowAction:focus-visible {
       outline: 2px solid var(--link-color);
       outline-offset: 2px;
     }
 
-    :host([modern-layout]) .rowAction[disabled] {
+    .rowAction[disabled] {
       --row-action-color: var(--disabled-foreground);
     }
 
-    :host([modern-layout]) .rowAction[disabled]::part(md-text-button) {
+    .rowAction[disabled]::part(md-text-button) {
       background: transparent;
       cursor: default;
     }
 
-    :host([modern-layout]) .rowAction[hidden] {
+    .rowAction[hidden] {
       display: none;
     }
 
-    :host([modern-layout]) .rowActionContent {
+    .rowActionContent {
       align-items: center;
       display: inline-flex;
       gap: 6px;
       justify-content: center;
     }
 
-    :host([modern-layout]) .rowActionContent gr-icon {
+    .rowActionContent gr-icon {
       --gr-icon-size: 16px;
       flex: none;
       height: 16px;
       width: 16px;
     }
 
-    :host([modern-layout]) .editBtn,
-    :host([modern-layout]) .deleteButton {
+    .editBtn,
+    .deleteButton {
       --gr-button-padding: 0 8px;
       --md-text-button-label-text-size: 12px;
 
       font-size: 12px;
     }
 
-    :host([modern-layout]) .editBtn .rowActionContent,
-    :host([modern-layout]) .deleteButton .rowActionContent {
+    .editBtn .rowActionContent,
+    .deleteButton .rowActionContent {
       gap: 4px;
     }
 
-    :host([modern-layout]) .editBtn {
+    .editBtn {
       min-width: 56px;
     }
 
-    :host([modern-layout]) .deleteButton {
+    .deleteButton {
       --row-action-color: var(--error-text-color, #b3261e);
     }
 
-    :host([modern-layout]) .deleteButton gr-icon {
+    .deleteButton gr-icon {
       --gr-icon-color: var(--row-action-color);
       color: var(--row-action-color);
     }
 
-    :host([modern-layout]) .deleteButton:not([disabled]):hover {
+    .deleteButton:not([disabled]):hover {
       border-color: color-mix(
         in srgb,
         var(--row-action-color) 40%,
@@ -312,17 +311,17 @@ export const repoDetailListStyles = [
       );
     }
 
-    :host([modern-layout]) .deleteButton:not(.show) {
+    .deleteButton:not(.show) {
       display: none;
     }
 
-    :host([modern-layout]) .saveBtn {
+    .saveBtn {
       --row-action-color: var(--ref-list-accent);
     }
 
     /* HEAD revision editor */
 
-    :host([modern-layout]) .revisionEdit {
+    .revisionEdit {
       align-items: center;
       display: flex;
       flex-wrap: wrap;
@@ -331,7 +330,7 @@ export const repoDetailListStyles = [
       width: 100%;
     }
 
-    :host([modern-layout]) .revisionEdit md-outlined-text-field {
+    .revisionEdit md-outlined-text-field {
       --md-outlined-text-field-container-shape: 8px;
 
       --md-outlined-text-field-outline-color: var(--ref-list-divider);
@@ -357,7 +356,7 @@ export const repoDetailListStyles = [
       width: 100%;
     }
 
-    :host([modern-layout]) .revisionEditorActions {
+    .revisionEditorActions {
       align-items: center;
       display: flex;
       flex: 0 0 auto;
@@ -368,7 +367,7 @@ export const repoDetailListStyles = [
 
     /* Tag messages and tagger information */
 
-    :host([modern-layout]) .messageText {
+    .messageText {
       color: var(--primary-text-color);
       font-size: 13px;
       line-height: 20px;
@@ -378,7 +377,7 @@ export const repoDetailListStyles = [
       white-space: pre-wrap;
     }
 
-    :host([modern-layout]) .taggerDetails {
+    .taggerDetails {
       align-items: flex-start;
       display: flex;
       flex-direction: column;
@@ -387,12 +386,12 @@ export const repoDetailListStyles = [
       overflow-wrap: anywhere;
     }
 
-    :host([modern-layout]) .taggerDetails gr-account-label {
+    .taggerDetails gr-account-label {
       max-width: 100%;
       min-width: 0;
     }
 
-    :host([modern-layout]) .taggerDate {
+    .taggerDate {
       color: var(--deemphasized-text-color);
       font-size: 12px;
       line-height: 18px;
@@ -402,7 +401,7 @@ export const repoDetailListStyles = [
 
     /* Repository browser chips */
 
-    :host([modern-layout]) .repositoryChips {
+    .repositoryChips {
       align-items: center;
       display: flex;
       flex-wrap: wrap;
@@ -411,7 +410,7 @@ export const repoDetailListStyles = [
       min-width: 0;
     }
 
-    :host([modern-layout]) .repositoryChips gr-tooltip-content {
+    .repositoryChips gr-tooltip-content {
       align-items: center;
       display: inline-flex;
       flex: 0 1 auto;
@@ -419,7 +418,7 @@ export const repoDetailListStyles = [
       min-width: 0;
     }
 
-    :host([modern-layout]) .repositoryChip {
+    .repositoryChip {
       --md-assist-chip-container-height: 30px;
       --md-assist-chip-container-shape: 7px;
 
@@ -470,8 +469,8 @@ export const repoDetailListStyles = [
       min-width: 0;
     }
 
-    :host([modern-layout]) .repositoryChip gr-icon,
-    :host([modern-layout]) .repositoryChip img {
+    .repositoryChip gr-icon,
+    .repositoryChip img {
       display: block;
       flex: none;
       height: var(--md-assist-chip-icon-size);
@@ -480,13 +479,13 @@ export const repoDetailListStyles = [
       width: var(--md-assist-chip-icon-size);
     }
 
-    :host([modern-layout]) .repositoryChip gr-icon {
+    .repositoryChip gr-icon {
       --gr-icon-size: var(--md-assist-chip-icon-size);
 
       color: var(--primary-text-color);
     }
 
-    :host([modern-layout]) .repositoryChip img {
+    .repositoryChip img {
       object-fit: contain;
     }
 
@@ -503,13 +502,13 @@ export const repoDetailListStyles = [
   `,
   adminMobileTableStyles,
   css`
-    :host([modern-layout]:not([desktop-layout])) .genericList thead {
+    :host(:not([desktop-layout])) .genericList thead {
       display: none;
     }
 
     /* Mobile branch and tag cards */
 
-    :host([modern-layout]:not([desktop-layout])) .genericList tr.table {
+    :host(:not([desktop-layout])) .genericList tr.table {
       background-color: var(--ref-list-surface);
       border: 1px solid var(--ref-list-divider);
       border-radius: var(--ref-card-radius);
@@ -526,13 +525,11 @@ export const repoDetailListStyles = [
       width: 100%;
     }
 
-    :host([modern-layout]:not([desktop-layout]))
-      .genericList
-      tr.table:last-child {
+    :host(:not([desktop-layout])) .genericList tr.table:last-child {
       margin-block-end: 0;
     }
 
-    :host([modern-layout]:not([desktop-layout])) .genericList tr.table td {
+    :host(:not([desktop-layout])) .genericList tr.table td {
       border: none;
       display: block;
       max-width: 100%;
@@ -545,51 +542,48 @@ export const repoDetailListStyles = [
 
     /* Mobile card name */
 
-    :host([modern-layout]:not([desktop-layout])) .genericList tr.table td.name {
+    :host(:not([desktop-layout])) .genericList tr.table td.name {
       grid-column: 1 / -1;
     }
 
-    :host([modern-layout]:not([desktop-layout])) .refName {
+    :host(:not([desktop-layout])) .refName {
       font-size: 15px;
       line-height: 22px;
     }
 
-    :host([modern-layout]:not([desktop-layout])) .nameContent {
+    :host(:not([desktop-layout])) .nameContent {
       gap: 4px 8px;
     }
 
-    :host([modern-layout]:not([desktop-layout])) .defaultBranchLabel {
+    :host(:not([desktop-layout])) .defaultBranchLabel {
       font-size: 11px;
       line-height: 16px;
     }
 
     /* Mobile revision information */
 
-    :host([modern-layout]:not([desktop-layout]))
-      .genericList
-      tr.table
-      td.revision {
+    :host(:not([desktop-layout])) .genericList tr.table td.revision {
       display: grid;
       gap: 4px;
       grid-column: 1 / -1;
       grid-template-columns: minmax(0, 1fr);
     }
 
-    :host([modern-layout]:not([desktop-layout])) .fieldLabel {
+    :host(:not([desktop-layout])) .fieldLabel {
       display: block;
     }
 
-    :host([modern-layout]:not([desktop-layout])) .revisionContent {
+    :host(:not([desktop-layout])) .revisionContent {
       gap: 6px;
     }
 
-    :host([modern-layout]:not([desktop-layout])) .revisionValue {
+    :host(:not([desktop-layout])) .revisionValue {
       font-size: 12px;
       line-height: 18px;
       overflow-wrap: anywhere;
     }
 
-    :host([modern-layout]:not([desktop-layout])) .revisionCopy {
+    :host(:not([desktop-layout])) .revisionCopy {
       min-height: 32px;
       min-width: 32px;
     }
@@ -599,7 +593,7 @@ export const repoDetailListStyles = [
          * contains a branch name rather than a commit hash.
          */
 
-    :host([modern-layout]:not([desktop-layout]))
+    :host(:not([desktop-layout]))
       .genericList
       tr.table
       td.symbolicRevision:not(.editing) {
@@ -610,57 +604,43 @@ export const repoDetailListStyles = [
 
     /* Mobile HEAD editor */
 
-    :host([modern-layout]:not([desktop-layout])) .revisionEdit {
+    :host(:not([desktop-layout])) .revisionEdit {
       align-items: stretch;
       flex-direction: column;
     }
 
-    :host([modern-layout]:not([desktop-layout]))
-      .revisionEdit
-      md-outlined-text-field {
+    :host(:not([desktop-layout])) .revisionEdit md-outlined-text-field {
       flex: 0 0 auto;
       max-width: none;
       width: 100%;
     }
 
-    :host([modern-layout]:not([desktop-layout])) .revisionEditorActions {
+    :host(:not([desktop-layout])) .revisionEditorActions {
       justify-content: flex-end;
     }
 
     /* Mobile tag fields */
 
-    :host([modern-layout]:not([desktop-layout]))
-      .genericList
-      tr.table
-      td.message,
-    :host([modern-layout]:not([desktop-layout]))
-      .genericList
-      tr.table
-      td.tagger {
+    :host(:not([desktop-layout])) .genericList tr.table td.message,
+    :host(:not([desktop-layout])) .genericList tr.table td.tagger {
       display: grid;
       gap: 4px;
       grid-column: 1 / -1;
       grid-template-columns: minmax(0, 1fr);
     }
 
-    :host([modern-layout]:not([desktop-layout]))
-      .genericList
-      tr.table
-      td.message[data-empty],
-    :host([modern-layout]:not([desktop-layout]))
-      .genericList
-      tr.table
-      td.tagger[data-empty] {
+    :host(:not([desktop-layout])) .genericList tr.table td.message[data-empty],
+    :host(:not([desktop-layout])) .genericList tr.table td.tagger[data-empty] {
       display: none;
     }
 
-    :host([modern-layout]:not([desktop-layout])) .messageText {
+    :host(:not([desktop-layout])) .messageText {
       color: var(--deemphasized-text-color);
       font-size: 12px;
       line-height: 18px;
     }
 
-    :host([modern-layout]:not([desktop-layout])) .taggerDetails {
+    :host(:not([desktop-layout])) .taggerDetails {
       align-items: center;
       flex-direction: row;
       flex-wrap: wrap;
@@ -669,34 +649,31 @@ export const repoDetailListStyles = [
 
     /* Mobile repository browser */
 
-    :host([modern-layout]:not([desktop-layout]))
-      .genericList
-      tr.table
-      td.repositoryBrowser {
+    :host(:not([desktop-layout])) .genericList tr.table td.repositoryBrowser {
       align-self: center;
       grid-column: 1;
     }
 
-    :host([modern-layout]:not([desktop-layout]))
+    :host(:not([desktop-layout]))
       .genericList
       tr.table
       td.repositoryBrowser[data-empty] {
       display: none;
     }
 
-    :host([modern-layout]:not([desktop-layout]))
+    :host(:not([desktop-layout]))
       .genericList
       tr.table:not([data-deletable])
       td.repositoryBrowser {
       grid-column: 1 / -1;
     }
 
-    :host([modern-layout]:not([desktop-layout])) .repositoryChips {
+    :host(:not([desktop-layout])) .repositoryChips {
       gap: 8px 6px;
       padding-block: 4px;
     }
 
-    :host([modern-layout]:not([desktop-layout])) .repositoryChip {
+    :host(:not([desktop-layout])) .repositoryChip {
       --md-assist-chip-container-height: 36px;
       --md-assist-chip-label-text-size: 12px;
       --md-assist-chip-leading-space: 8px;
@@ -705,28 +682,22 @@ export const repoDetailListStyles = [
 
     /* Mobile Delete button */
 
-    :host([modern-layout]:not([desktop-layout]))
-      .genericList
-      tr.table
-      td.delete {
+    :host(:not([desktop-layout])) .genericList tr.table td.delete {
       align-self: center;
       grid-column: 2;
       justify-self: end;
     }
 
-    :host([modern-layout]:not([desktop-layout]))
-      .genericList
-      tr.table
-      td.delete[data-empty] {
+    :host(:not([desktop-layout])) .genericList tr.table td.delete[data-empty] {
       display: none;
     }
 
-    :host([modern-layout]:not([desktop-layout])) .rowAction {
+    :host(:not([desktop-layout])) .rowAction {
       --row-action-height: 44px;
     }
 
-    :host([modern-layout]:not([desktop-layout])) .editBtn,
-    :host([modern-layout]:not([desktop-layout])) .deleteButton {
+    :host(:not([desktop-layout])) .editBtn,
+    :host(:not([desktop-layout])) .deleteButton {
       --row-action-height: 36px;
     }
 
@@ -735,7 +706,7 @@ export const repoDetailListStyles = [
          * than between revision and tag metadata.
          */
 
-    :host([modern-layout]:not([desktop-layout])) .cardDivider {
+    :host(:not([desktop-layout])) .cardDivider {
       background-color: var(--ref-list-divider);
       display: block;
       grid-column: 1 / -1;
@@ -746,14 +717,14 @@ export const repoDetailListStyles = [
 
     /* Mobile loading and empty states */
 
-    :host([modern-layout]:not([desktop-layout])) .genericList .loadingMsg,
-    :host([modern-layout]:not([desktop-layout])) .genericList .emptyRow,
-    :host([modern-layout]:not([desktop-layout])) .genericList .loadingMsg td,
-    :host([modern-layout]:not([desktop-layout])) .genericList .emptyRow td {
+    :host(:not([desktop-layout])) .genericList .loadingMsg,
+    :host(:not([desktop-layout])) .genericList .emptyRow,
+    :host(:not([desktop-layout])) .genericList .loadingMsg td,
+    :host(:not([desktop-layout])) .genericList .emptyRow td {
       display: block;
     }
 
-    :host([modern-layout]:not([desktop-layout])) .genericList .emptyRow {
+    :host(:not([desktop-layout])) .genericList .emptyRow {
       background-color: var(--ref-list-surface);
       border: 1px solid var(--ref-list-divider);
       border-radius: var(--ref-card-radius);
@@ -762,17 +733,17 @@ export const repoDetailListStyles = [
 
     /* Narrow mobile layout */
 
-    :host([modern-layout][narrow-layout]) {
+    :host([narrow-layout]) {
       --ref-list-inline-padding: 8px;
     }
 
-    :host([modern-layout][narrow-layout]) .genericList tr.table {
+    :host([narrow-layout]) .genericList tr.table {
       column-gap: 8px;
       padding: var(--list-card-padding);
       row-gap: 6px;
     }
 
-    :host([modern-layout][narrow-layout]) .repositoryChip {
+    :host([narrow-layout]) .repositoryChip {
       --md-assist-chip-label-text-size: 11px;
       --md-assist-chip-leading-space: 7px;
       --md-assist-chip-trailing-space: 7px;
@@ -780,18 +751,15 @@ export const repoDetailListStyles = [
 
     /* Exceptionally narrow mobile layout */
 
-    :host([modern-layout][very-narrow-layout])
-      .genericList
-      tr.table
-      td.repositoryBrowser {
+    :host([very-narrow-layout]) .genericList tr.table td.repositoryBrowser {
       grid-column: 1 / -1;
     }
 
-    :host([modern-layout][very-narrow-layout]) .genericList tr.table td.delete {
+    :host([very-narrow-layout]) .genericList tr.table td.delete {
       grid-column: 1 / -1;
     }
 
-    :host([modern-layout][very-narrow-layout])
+    :host([very-narrow-layout])
       .genericList
       tr.table
       td.symbolicRevision:not(.editing) {
@@ -800,16 +768,16 @@ export const repoDetailListStyles = [
 
     /* Desktop layout */
 
-    :host([modern-layout][desktop-layout]) .rowAction {
+    :host([desktop-layout]) .rowAction {
       --row-action-height: 32px;
     }
 
-    :host([modern-layout][desktop-layout]) .editBtn,
-    :host([modern-layout][desktop-layout]) .deleteButton {
+    :host([desktop-layout]) .editBtn,
+    :host([desktop-layout]) .deleteButton {
       --row-action-height: 28px;
     }
 
-    :host([modern-layout][desktop-layout]) {
+    :host([desktop-layout]) {
       --ref-list-inline-padding: 28px;
 
       padding: 32px var(--ref-list-inline-padding) 24px;
@@ -817,35 +785,35 @@ export const repoDetailListStyles = [
 
     /* Desktop heading */
 
-    :host([modern-layout][desktop-layout]) .pageHeading {
+    :host([desktop-layout]) .pageHeading {
       column-gap: var(--spacing-m);
     }
 
-    :host([modern-layout][desktop-layout]) .headingIcon {
+    :host([desktop-layout]) .headingIcon {
       height: 28px;
       width: 28px;
     }
 
-    :host([modern-layout][desktop-layout]) .pageHeading h1 {
+    :host([desktop-layout]) .pageHeading h1 {
       font-size: 26px;
       line-height: 34px;
     }
 
-    :host([modern-layout][desktop-layout]) .pageHeading p {
+    :host([desktop-layout]) .pageHeading p {
       font-size: 14px;
       line-height: 20px;
     }
 
     /* Desktop table */
 
-    :host([modern-layout][desktop-layout]) .genericList {
+    :host([desktop-layout]) .genericList {
       background-color: var(--ref-list-surface);
       display: table;
       table-layout: fixed;
     }
 
-    :host([modern-layout][desktop-layout]) .genericList th,
-    :host([modern-layout][desktop-layout]) .genericList td {
+    :host([desktop-layout]) .genericList th,
+    :host([desktop-layout]) .genericList td {
       padding: 4px 12px;
       text-align: start;
       vertical-align: middle;
@@ -853,7 +821,7 @@ export const repoDetailListStyles = [
   `,
   adminDesktopTableHeaderStyles,
   css`
-    :host([modern-layout][desktop-layout]) .genericList td {
+    :host([desktop-layout]) .genericList td {
       border-block-end: 1px solid var(--ref-list-divider);
       color: var(--primary-text-color);
       font-size: 14px;
@@ -861,17 +829,17 @@ export const repoDetailListStyles = [
       overflow-wrap: anywhere;
     }
 
-    :host([modern-layout][desktop-layout]) .genericList tr.table:hover {
+    :host([desktop-layout]) .genericList tr.table:hover {
       background-color: var(--ref-list-hover-surface);
     }
 
     /* Desktop branch column widths */
 
-    :host([modern-layout][desktop-layout]) .genericList.branches th.name {
+    :host([desktop-layout]) .genericList.branches th.name {
       width: 23%;
     }
 
-    :host([modern-layout][desktop-layout]) .genericList.branches th.revision {
+    :host([desktop-layout]) .genericList.branches th.revision {
       width: 42%;
     }
 
@@ -882,27 +850,25 @@ export const repoDetailListStyles = [
          * side by side instead of creating oversized rows.
          */
 
-    :host([modern-layout][desktop-layout])
-      .genericList.branches
-      th.repositoryBrowser {
+    :host([desktop-layout]) .genericList.branches th.repositoryBrowser {
       width: auto;
     }
 
     /* Desktop tag column widths */
 
-    :host([modern-layout][desktop-layout]) .genericList.tags th.name {
+    :host([desktop-layout]) .genericList.tags th.name {
       width: 11%;
     }
 
-    :host([modern-layout][desktop-layout]) .genericList.tags th.revision {
+    :host([desktop-layout]) .genericList.tags th.revision {
       width: 29%;
     }
 
-    :host([modern-layout][desktop-layout]) .genericList.tags th.message {
+    :host([desktop-layout]) .genericList.tags th.message {
       width: 13%;
     }
 
-    :host([modern-layout][desktop-layout]) .genericList.tags th.tagger {
+    :host([desktop-layout]) .genericList.tags th.tagger {
       width: 12%;
     }
 
@@ -911,19 +877,17 @@ export const repoDetailListStyles = [
          * repository browser column.
          */
 
-    :host([modern-layout][desktop-layout])
-      .genericList.tags
-      th.repositoryBrowser {
+    :host([desktop-layout]) .genericList.tags th.repositoryBrowser {
       width: auto;
     }
 
-    :host([modern-layout][desktop-layout]) .genericList th.delete {
+    :host([desktop-layout]) .genericList th.delete {
       width: 108px;
     }
 
     /* Desktop repository browser */
 
-    :host([modern-layout][desktop-layout]) .repositoryChips {
+    :host([desktop-layout]) .repositoryChips {
       align-items: center;
       flex-direction: row;
       flex-wrap: wrap;
@@ -933,106 +897,61 @@ export const repoDetailListStyles = [
 
     /* Desktop Delete button */
 
-    :host([modern-layout][desktop-layout]) .genericList td.delete {
+    :host([desktop-layout]) .genericList td.delete {
       padding-inline-end: 16px;
       text-align: end;
       vertical-align: middle;
     }
 
-    :host([modern-layout][desktop-layout]) .deleteButton {
+    :host([desktop-layout]) .deleteButton {
       display: inline-flex;
       margin: 0;
       vertical-align: middle;
     }
 
-    :host([modern-layout][desktop-layout]) .deleteButton[hidden] {
+    :host([desktop-layout]) .deleteButton[hidden] {
       display: none;
     }
 
-    :host([modern-layout][desktop-layout]) .cardDivider {
+    :host([desktop-layout]) .cardDivider {
       display: none;
     }
 
     /* Desktop loading and empty states */
 
-    :host([modern-layout][desktop-layout]) .genericList .loadingMsg td,
-    :host([modern-layout][desktop-layout]) .genericList .emptyRow td {
+    :host([desktop-layout]) .genericList .loadingMsg td,
+    :host([desktop-layout]) .genericList .emptyRow td {
       padding: 32px 16px;
       text-align: center;
     }
 
     /* Compact desktop layout */
 
-    :host([modern-layout][compact-desktop-layout]) {
+    :host([compact-desktop-layout]) {
       --ref-list-inline-padding: 16px;
     }
 
-    :host([modern-layout][compact-desktop-layout]) .pageHeading h1 {
+    :host([compact-desktop-layout]) .pageHeading h1 {
       font-size: 24px;
     }
 
-    :host([modern-layout][compact-desktop-layout]) .genericList th,
-    :host([modern-layout][compact-desktop-layout]) .genericList td {
+    :host([compact-desktop-layout]) .genericList th,
+    :host([compact-desktop-layout]) .genericList td {
       padding-inline: 10px;
     }
 
-    :host([modern-layout][compact-desktop-layout]) .genericList th.delete {
+    :host([compact-desktop-layout]) .genericList th.delete {
       width: 92px;
     }
 
-    :host([modern-layout][compact-desktop-layout]) .repositoryChip {
+    :host([compact-desktop-layout]) .repositoryChip {
       --md-assist-chip-label-text-size: 11px;
       --md-assist-chip-leading-space: 8px;
       --md-assist-chip-trailing-space: 8px;
     }
 
-    :host([modern-layout][compact-desktop-layout]) .repositoryChips {
+    :host([compact-desktop-layout]) .repositoryChips {
       gap: 4px;
     }
   `,
 ];
-
-export const repoDetailListLegacyStyles = css`
-  :host(:not([modern-layout])) .tags td.name {
-    min-width: 25em;
-  }
-  :host(:not([modern-layout])) td.name,
-  :host(:not([modern-layout])) td.revision,
-  :host(:not([modern-layout])) td.message {
-    overflow-wrap: anywhere;
-  }
-  :host(:not([modern-layout])) td.revision.tags {
-    width: 27em;
-  }
-  :host(:not([modern-layout])) td.message,
-  :host(:not([modern-layout])) td.tagger {
-    max-width: 15em;
-  }
-  :host(:not([modern-layout])) .editing .editItem {
-    display: inherit;
-  }
-  :host(:not([modern-layout])) .editItem,
-  :host(:not([modern-layout])) .editing .editBtn,
-  :host(:not([modern-layout])) .canEdit .revisionNoEditing,
-  :host(:not([modern-layout])) .editing .revisionWithEditing,
-  :host(:not([modern-layout])) .revisionEdit,
-  :host(:not([modern-layout])) .hideItem {
-    display: none;
-  }
-  :host(:not([modern-layout])) .revisionEdit gr-button {
-    margin-left: var(--spacing-m);
-  }
-  :host(:not([modern-layout])) .editBtn {
-    margin-left: var(--spacing-l);
-  }
-  :host(:not([modern-layout])) .canEdit .revisionEdit {
-    align-items: center;
-    display: flex;
-  }
-  :host(:not([modern-layout])) .deleteButton:not(.show) {
-    display: none;
-  }
-  :host(:not([modern-layout])) .tagger.hide {
-    display: none;
-  }
-`;

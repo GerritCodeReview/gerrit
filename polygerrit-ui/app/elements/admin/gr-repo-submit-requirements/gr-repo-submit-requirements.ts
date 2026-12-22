@@ -3,23 +3,19 @@
  * Copyright 2025 Google LLC
  * SPDX-License-Identifier: Apache-2.0
  */
-import {
-  repoSubmitRequirementsLegacyStyles,
-  repoSubmitRequirementsStyles,
-} from './gr-repo-submit-requirements-styles';
+import {repoSubmitRequirementsStyles} from './gr-repo-submit-requirements-styles';
 import '../../shared/gr-button/gr-button';
-import {GrButton} from '../../shared/gr-button/gr-button';
 import '../../shared/gr-copy-clipboard/gr-copy-clipboard';
 import '../../shared/gr-dialog/gr-dialog';
 import '../../shared/gr-icon/gr-icon';
 import '../../shared/gr-list-view/gr-list-view';
 import '../../shared/gr-tooltip-content/gr-tooltip-content';
 import './gr-repo-submit-requirements-template-dialog';
-import {GrRepoSubmitRequirementsTemplateDialog} from './gr-repo-submit-requirements-template-dialog';
 import '@material/web/textfield/outlined-text-field';
-import {type MdOutlinedTextField} from '@material/web/textfield/outlined-text-field';
 import '@material/web/checkbox/checkbox';
-import {MdCheckbox} from '@material/web/checkbox/checkbox';
+import type {MdCheckbox} from '@material/web/checkbox/checkbox';
+import type {MdOutlinedTextField} from '@material/web/textfield/outlined-text-field';
+import {GrRepoSubmitRequirementsTemplateDialog} from './gr-repo-submit-requirements-template-dialog';
 import {RepoName, SubmitRequirementInfo} from '../../../types/common';
 import {fireError, firePageError} from '../../../utils/event-util';
 import {getAppContext} from '../../../services/app-context';
@@ -31,11 +27,7 @@ import {html, LitElement, nothing, PropertyValues} from 'lit';
 import {customElement, property, query, state} from 'lit/decorators.js';
 import {repeat} from 'lit/directives/repeat.js';
 import {assertIsDefined} from '../../../utils/common-util';
-import {
-  createRepoUrl,
-  RepoDetailView,
-  RepoViewState,
-} from '../../../models/views/repo';
+import {RepoViewState} from '../../../models/views/repo';
 import {resolve} from '../../../models/dependency';
 import {navigationToken} from '../../core/gr-navigation/gr-navigation';
 import {createChangeUrl} from '../../../models/views/change';
@@ -43,10 +35,6 @@ import {
   BatchSubmitRequirementInput,
   SubmitRequirementInput,
 } from '../../../api/rest-api';
-import {tableStyles} from '../../../styles/gr-table-styles';
-import {when} from 'lit/directives/when.js';
-import {grFormStyles} from '../../../styles/gr-form-styles';
-import {KnownExperimentId} from '../../../services/flags/flags';
 
 const ITEMS_PER_PAGE = 25;
 
@@ -69,13 +57,6 @@ const VALIDATED_FIELDS: readonly RequirementTextField[] = [
 
 @customElement('gr-repo-submit-requirements')
 export class GrRepoSubmitRequirements extends LitElement {
-  @state()
-  showCreateDialog = false;
-
-  @state() itemsPerPage = 25;
-
-  @state() showDeleteDialog = false;
-
   @property({type: String})
   repo?: RepoName;
 
@@ -133,6 +114,12 @@ export class GrRepoSubmitRequirements extends LitElement {
   @state()
   private loadError = '';
 
+  /**
+   * Tracks fields that the user has interacted with.
+   *
+   * Required fields should not immediately display an
+   * error when opening an empty creation dialog.
+   */
   @state()
   private touchedFields = new Set<RequirementTextField>();
 
@@ -146,115 +133,75 @@ export class GrRepoSubmitRequirements extends LitElement {
 
   private readonly restApiService = getAppContext().restApiService;
 
-  private get modernLayout() {
-    return getAppContext().flagsService.isEnabled(
-      KnownExperimentId.ADMIN_MODERN_LAYOUT
-    );
-  }
-
-  constructor() {
-    super();
-    if (!this.modernLayout) {
-      if (this.repo) {
-        this.legacyCheckProjectOwner();
-      }
-    }
-  }
-
   static override get styles() {
     return [
       materialStyles,
       sharedStyles,
       modalStyles,
-      tableStyles,
-      grFormStyles,
-      repoSubmitRequirementsLegacyStyles,
       repoSubmitRequirementsStyles,
     ];
   }
 
-  override connectedCallback() {
-    this.toggleAttribute('modern-layout', this.modernLayout);
-    super.connectedCallback();
-  }
-
+  /* Repository lifecycle */
   override willUpdate(changedProperties: PropertyValues) {
     if (changedProperties.has('params')) {
-      if (this.modernLayout) {
-        this._paramsChanged();
-      } else {
-        this.legacyParamsChanged();
+      this._paramsChanged();
+    }
+
+    if (changedProperties.has('repo')) {
+      /*
+       * Prevent data and permissions belonging to the
+       * previous repository from appearing in the new one.
+       */
+      ++this.listRequestId;
+      ++this.accessRequestId;
+      ++this.templateRequestId;
+
+      this.isProjectOwner = false;
+      this.disableSaveWithoutReview = true;
+      this.showSaveForReviewButton = false;
+
+      this.offset = 0;
+      this.submitRequirements = [];
+      this.submitRequirementTemplates = [];
+
+      this.loading = true;
+      this.loadError = '';
+
+      this.closeRequirementEditor();
+      this.closeDeleteDialog();
+
+      if (!changedProperties.has('params')) {
+        this.filter = '';
       }
     }
-    if (this.modernLayout) {
-      if (changedProperties.has('repo')) {
-        /*
-         * Prevent data and permissions belonging to the
-         * previous repository from appearing in the new one.
-         */
-        ++this.listRequestId;
-        ++this.accessRequestId;
-        ++this.templateRequestId;
 
-        this.isProjectOwner = false;
-        this.disableSaveWithoutReview = true;
-        this.showSaveForReviewButton = false;
-
-        this.offset = 0;
-        this.submitRequirements = [];
-        this.submitRequirementTemplates = [];
-
-        this.loading = true;
-        this.loadError = '';
-
-        this.closeRequirementEditor();
-        this.closeDeleteDialog();
-
-        if (!changedProperties.has('params')) {
-          this.filter = '';
-        }
-      }
-      if (changedProperties.has('filter')) this.offset = 0;
-      if (changedProperties.has('submitRequirements')) {
-        // A deletion or refresh can remove the last page.
-        const lastOffset =
-          Math.max(
-            0,
-            Math.ceil(this.getFilteredRequirements().length / ITEMS_PER_PAGE) -
-              1
-          ) * ITEMS_PER_PAGE;
-        this.offset = Math.min(this.offset, lastOffset);
-      }
+    if (changedProperties.has('filter')) this.offset = 0;
+    if (changedProperties.has('submitRequirements')) {
+      // A deletion or refresh can remove the last page.
+      const lastOffset =
+        Math.max(
+          0,
+          Math.ceil(this.getFilteredRequirements().length / ITEMS_PER_PAGE) - 1
+        ) * ITEMS_PER_PAGE;
+      this.offset = Math.min(this.offset, lastOffset);
     }
   }
 
   override updated(changedProperties: PropertyValues) {
     if (changedProperties.has('repo')) {
-      if (this.modernLayout) {
-        void this.getSubmitRequirements();
-        void this.checkProjectOwner();
-        void this.fetchTemplates();
-      } else {
-        this.legacyGetSubmitRequirements();
-        this.legacyCheckProjectOwner();
-        this.legacyFetchTemplates();
-      }
+      void this.getSubmitRequirements();
+      void this.checkProjectOwner();
+      void this.fetchTemplates();
     }
   }
 
   override render() {
-    return this.modernLayout
-      ? this.renderModernLayout()
-      : this.renderLegacyLayout();
-  }
-
-  private renderModernLayout() {
     const canCreate = this.isProjectOwner && !this.loadError;
     const requirements = this.getFilteredRequirements();
 
     return html`
       <gr-list-view
-        ?modern-layout=${this.modernLayout}
         separate-cards
         local-filter
         local-pagination
@@ -283,106 +230,6 @@ export class GrRepoSubmitRequirements extends LitElement {
 
       ${this.renderCreateDialog()} ${this.renderDeleteDialog()}
       ${this.isProjectOwner ? this.renderTemplateDialog() : nothing}
-    `;
-  }
-
-  private renderLegacyLayout() {
-    return html`
-      <gr-list-view
-        .createNew=${this.isProjectOwner}
-        .filter=${this.filter}
-        .itemsPerPage=${this.itemsPerPage}
-        .items=${this.submitRequirements}
-        .loading=${this.loading}
-        .offset=${this.offset}
-        .path=${createRepoUrl({
-          repo: this.repo,
-          detail: RepoDetailView.SUBMIT_REQUIREMENTS,
-        })}
-        @create-clicked=${() => this.legacyHandleCreateClick()}
-        @create-from-template-clicked=${() =>
-          this.handleCreateFromTemplateClick()}
-      >
-        <table id="list" class="genericList">
-          <tbody>
-            <tr class="headerRow">
-              <th class="topHeader">Name</th>
-              <th class="topHeader">Description</th>
-              <th class="topHeader">Applicability Expression</th>
-              <th class="topHeader">Submittability Expression</th>
-              <th class="topHeader">Override Expression</th>
-              <th
-                class="topHeader"
-                title="Whether override is allowed in child projects"
-              >
-                Allow Override
-              </th>
-              ${when(
-                this.isProjectOwner,
-                () => html`<th class="topHeader"></th>`
-              )}
-            </tr>
-          </tbody>
-          <tbody id="submit-requirements">
-            ${when(
-              this.loading,
-              () => html`<tr id="loadingContainer">
-                <td>Loading...</td>
-              </tr>`,
-              () =>
-                html` ${(this.submitRequirements ?? []).map(
-                  item => html`
-                    <tr class="table">
-                      <td class="name">${item.name}</td>
-                      <td class="desc">${item.description}</td>
-                      <td class="applicability">
-                        ${item.applicability_expression}
-                      </td>
-                      <td class="submittability">
-                        ${item.submittability_expression}
-                      </td>
-                      <td class="override">${item.override_expression}</td>
-                      <td class="allowOverride">
-                        ${this.legacyRenderCheckmark(
-                          item.allow_override_in_child_projects
-                        )}
-                      </td>
-                      ${when(
-                        this.isProjectOwner,
-                        () => html`
-                          <td class="actions">
-                            <gr-button
-                              class="editBtn"
-                              link
-                              @click=${() => this.legacyHandleEditClick(item)}
-                            >
-                              Edit
-                            </gr-button>
-                            <gr-button
-                              class="deleteBtn"
-                              link
-                              @click=${() => this.handleDeleteClick(item)}
-                            >
-                              Delete
-                            </gr-button>
-                          </td>
-                        `
-                      )}
-                    </tr>
-                  `
-                )}`
-            )}
-          </tbody>
-        </table>
-      </gr-list-view>
-
-      ${this.legacyRenderCreateDialog()} ${this.legacyRenderDeleteDialog()}
-      <gr-repo-submit-requirements-template-dialog
-        .templates=${this.submitRequirementTemplates}
-        @template-selected=${(
-          e: CustomEvent<{template: SubmitRequirementInfo}>
-        ) => this.legacyHandleTemplateSelected(e.detail.template)}
-      ></gr-repo-submit-requirements-template-dialog>
     `;
   }
 
@@ -554,6 +401,7 @@ export class GrRepoSubmitRequirements extends LitElement {
     `;
   }
 
+  /* Expression display */
   private renderExpression(
     label: string,
     className: string,
@@ -602,10 +450,6 @@ export class GrRepoSubmitRequirements extends LitElement {
     `;
   }
 
-  private legacyRenderCheckmark(check?: boolean) {
-    return check ? '✓' : '';
-  }
-
   private renderTemplateDialog() {
     return html`
       <gr-repo-submit-requirements-template-dialog
@@ -617,6 +461,7 @@ export class GrRepoSubmitRequirements extends LitElement {
     `;
   }
 
+  /* Create and Edit dialog */
   private renderCreateDialog() {
     if (!this.isProjectOwner) return nothing;
 
@@ -766,207 +611,13 @@ export class GrRepoSubmitRequirements extends LitElement {
     `;
   }
 
-  private legacyRenderCreateDialog() {
-    if (!this.isProjectOwner) return nothing;
-
-    return html`
-      <dialog id="createDialog" tabindex="-1">
-        <gr-dialog .cancelLabel=${''} .confirmLabel=${''}>
-          <div class="header" slot="header">
-            ${this.isEditing ? 'Edit' : 'Create'} Submit Requirement
-          </div>
-          <div class="main" slot="main">
-            ${when(
-              !this.isEditing &&
-                (this.submitRequirementTemplates?.length ?? 0) > 0,
-              () => html`
-                <div class="template-action-row">
-                  <gr-button
-                    class="action select-from-template"
-                    link
-                    @click=${this.handleSelectFromTemplateClick}
-                  >
-                    Select from Template
-                  </gr-button>
-                </div>
-              `
-            )}
-            <div class="gr-form-styles">
-              <div id="form">
-                <section>
-                  <div class="title-flex">
-                    <span class="title">Name</span>
-                  </div>
-                  <div class="value-flex">
-                    <span class="value">
-                      <md-outlined-text-field
-                        id="name"
-                        class="showBlueFocusBorder"
-                        ?required=${true}
-                        ?disabled=${this.isEditing}
-                        .value=${this.newRequirement.name ?? ''}
-                        @input=${(e: InputEvent) => {
-                          this.newRequirement = {
-                            ...this.newRequirement,
-                            name: (e.target as HTMLInputElement).value,
-                          };
-                        }}
-                      >
-                      </md-outlined-text-field>
-                    </span>
-                  </div>
-                </section>
-                <section>
-                  <div class="title-flex">
-                    <span class="title">Description</span>
-                  </div>
-                  <div class="value-flex">
-                    <span class="value">
-                      <textarea
-                        id="description"
-                        .value=${this.newRequirement.description ?? ''}
-                        @input=${(e: InputEvent) => {
-                          this.newRequirement = {
-                            ...this.newRequirement,
-                            description: (e.target as HTMLTextAreaElement)
-                              .value,
-                          };
-                        }}
-                        placeholder="Optional"
-                      ></textarea>
-                    </span>
-                  </div>
-                </section>
-                <section>
-                  <div class="title-flex">
-                    <span class="title">Applicability Expression</span>
-                  </div>
-                  <div class="value-flex">
-                    <span class="value">
-                      <md-outlined-text-field
-                        id="applicability"
-                        class="showBlueFocusBorder"
-                        placeholder="Optional"
-                        .value=${this.newRequirement.applicability_expression ??
-                        ''}
-                        @input=${(e: InputEvent) => {
-                          this.newRequirement = {
-                            ...this.newRequirement,
-                            applicability_expression: (
-                              e.target as HTMLInputElement
-                            ).value,
-                          };
-                        }}
-                      >
-                      </md-outlined-text-field>
-                    </span>
-                  </div>
-                </section>
-                <section>
-                  <div class="title-flex">
-                    <span class="title">Submittability Expression</span>
-                  </div>
-                  <div class="value-flex">
-                    <span class="value">
-                      <md-outlined-text-field
-                        id="submittability"
-                        class="showBlueFocusBorder"
-                        ?required=${true}
-                        .value=${this.newRequirement
-                          .submittability_expression ?? ''}
-                        @input=${(e: InputEvent) => {
-                          this.newRequirement = {
-                            ...this.newRequirement,
-                            submittability_expression: (
-                              e.target as HTMLInputElement
-                            ).value,
-                          };
-                        }}
-                      >
-                      </md-outlined-text-field>
-                    </span>
-                  </div>
-                </section>
-                <section>
-                  <div class="title-flex">
-                    <span class="title">Override Expression</span>
-                  </div>
-                  <div class="value-flex">
-                    <span class="value">
-                      <md-outlined-text-field
-                        id="override"
-                        class="showBlueFocusBorder"
-                        placeholder="Optional"
-                        .value=${this.newRequirement.override_expression ?? ''}
-                        @input=${(e: InputEvent) => {
-                          this.newRequirement = {
-                            ...this.newRequirement,
-                            override_expression: (e.target as HTMLInputElement)
-                              .value,
-                          };
-                        }}
-                      >
-                      </md-outlined-text-field>
-                    </span>
-                  </div>
-                </section>
-                <section>
-                  <div class="title-flex">
-                    <span class="title">Allow Override in Child Projects</span>
-                  </div>
-                  <div class="value-flex">
-                    <span class="value">
-                      <md-checkbox
-                        id="allowOverride"
-                        ?checked=${this.newRequirement
-                          .allow_override_in_child_projects}
-                        @change=${(e: Event) => {
-                          this.newRequirement = {
-                            ...this.newRequirement,
-                            allow_override_in_child_projects: (
-                              e.target as MdCheckbox
-                            ).checked,
-                          };
-                        }}
-                      ></md-checkbox>
-                    </span>
-                  </div>
-                </section>
-              </div>
-            </div>
-          </div>
-          <div class="footer" slot="footer">
-            <gr-button @click=${this.legacyHandleCreateCancel} link
-              >Cancel</gr-button
-            >
-            <gr-button
-              class="action save-button"
-              link
-              primary
-              ?disabled=${!this.newRequirement.name ||
-              !this.newRequirement.submittability_expression ||
-              this.disableSaveWithoutReview}
-              @click=${this.legacyHandleCreateConfirm}
-            >
-              ${this.isEditing ? 'Save' : 'Create'}
-            </gr-button>
-            <gr-button
-              class="action save-for-review"
-              primary
-              link
-              ?hidden=${!this.showSaveForReviewButton}
-              ?disabled=${!this.newRequirement.name ||
-              !this.newRequirement.submittability_expression}
-              @click=${this.legacyHandleSaveForReview}
-            >
-              Save for review
-            </gr-button>
-          </div>
-        </gr-dialog>
-      </dialog>
-    `;
-  }
-
+  /**
+   * Explain why the Save buttons are disabled.
+   *
+   * Keep the message neutral when nothing has changed.
+   * Only use error styling when there is an actual visible
+   * validation error.
+   */
   private renderDialogStatus() {
     if (this.saving) {
       return html`
@@ -1102,6 +753,7 @@ export class GrRepoSubmitRequirements extends LitElement {
     `;
   }
 
+  /* Delete dialog */
   private renderDeleteDialog() {
     if (!this.isProjectOwner) return nothing;
 
@@ -1156,42 +808,7 @@ export class GrRepoSubmitRequirements extends LitElement {
     `;
   }
 
-  private legacyRenderDeleteDialog() {
-    if (!this.isProjectOwner) return nothing;
-
-    return html`
-      <dialog id="deleteDialog" tabindex="-1">
-        <gr-dialog .cancelLabel=${''} .confirmLabel=${''}>
-          <div class="header" slot="header">Delete Submit Requirement</div>
-          <div class="main" slot="main">
-            Are you sure you want to delete the submit requirement
-            "${this.requirementToDelete?.name}"?
-          </div>
-          <div class="footer" slot="footer">
-            <gr-button link @click=${this.handleDeleteCancel}>Cancel</gr-button>
-            <gr-button
-              class="action"
-              link
-              ?disabled=${this.disableSaveWithoutReview}
-              @click=${this.legacyHandleDeleteConfirm}
-            >
-              Delete
-            </gr-button>
-            <gr-button
-              class="action"
-              primary
-              link
-              ?hidden=${!this.showSaveForReviewButton}
-              @click=${this.legacyHandleDeleteForReviewConfirm}
-            >
-              Delete for review
-            </gr-button>
-          </div>
-        </gr-dialog>
-      </dialog>
-    `;
-  }
-
+  /* Client-side filtering */
   private handleLocalFilter(e: CustomEvent<string>) {
     this.filter = e.detail;
     this.offset = 0;
@@ -1226,6 +843,7 @@ export class GrRepoSubmitRequirements extends LitElement {
     });
   }
 
+  // Private but used in tests.
   _paramsChanged() {
     /*
      * Preserve support for opening existing filtered URLs.
@@ -1238,15 +856,7 @@ export class GrRepoSubmitRequirements extends LitElement {
     this.filter = filter;
   }
 
-  async legacyParamsChanged() {
-    const params = this.params;
-    this.loading = true;
-    this.filter = params?.filter ?? '';
-    this.offset = Number(params?.offset ?? 0);
-
-    await this.legacyGetSubmitRequirements(this.filter, this.offset);
-  }
-
+  /* Load submit requirements */
   private async getSubmitRequirements() {
     const repo = this.repo;
     const requestId = ++this.listRequestId;
@@ -1303,35 +913,7 @@ export class GrRepoSubmitRequirements extends LitElement {
     }
   }
 
-  private legacyGetSubmitRequirements(filter?: string, offset?: number) {
-    const repo = this.repo;
-    this.loading = true;
-    if (!repo) {
-      return Promise.resolve();
-    }
-
-    const errFn: ErrorCallback = response => {
-      firePageError(response);
-    };
-
-    return this.restApiService
-      .getRepoSubmitRequirements(repo, errFn)
-      .then((res?: SubmitRequirementInfo[]) => {
-        if (!res) {
-          return;
-        }
-
-        this.submitRequirements = res
-          .filter(item =>
-            filter === undefined
-              ? true
-              : item.name.toLowerCase().includes(filter.toLowerCase())
-          )
-          .slice(offset ?? 0, (offset ?? 0) + this.itemsPerPage);
-        this.loading = false;
-      });
-  }
-
+  /* Project permissions */
   private async checkProjectOwner() {
     const repo = this.repo;
     const requestId = ++this.accessRequestId;
@@ -1368,20 +950,7 @@ export class GrRepoSubmitRequirements extends LitElement {
     }
   }
 
-  private async legacyCheckProjectOwner() {
-    if (!this.repo) return;
-    try {
-      const access = await this.restApiService.getRepoAccessRights(this.repo);
-      this.isProjectOwner = !!access?.is_owner;
-      this.disableSaveWithoutReview =
-        !!access?.require_change_for_config_update;
-      this.showSaveForReviewButton = true;
-    } catch (e) {
-      console.error('Failed to check project owner status:', e);
-      this.isProjectOwner = false;
-    }
-  }
-
+  /* Submit requirement templates */
   private async fetchTemplates() {
     const repo = this.repo;
     const requestId = ++this.templateRequestId;
@@ -1425,49 +994,26 @@ export class GrRepoSubmitRequirements extends LitElement {
     }
   }
 
-  private async legacyFetchTemplates() {
-    if (!this.repo) return;
-    try {
-      const errFn: ErrorCallback = response => {
-        firePageError(response);
-      };
-      const templates =
-        await this.restApiService.getRepoSubmitRequirementTemplates(
-          this.repo,
-          errFn
-        );
-      this.submitRequirementTemplates = templates ?? [];
-    } catch (e) {
-      console.error('Failed to fetch submit requirement templates:', e);
-      this.submitRequirementTemplates = [];
-    }
-  }
-
   private handleCreateFromTemplateClick() {
-    if (this.modernLayout) {
-      if (
-        !this.isProjectOwner ||
-        this.saving ||
-        this.loadError ||
-        !this.submitRequirementTemplates?.length
-      ) {
-        return;
-      }
-      assertIsDefined(this.templateDialog, 'templateDialog');
-    } else {
-      if (!this.templateDialog) {
-        console.error('Template dialog not available');
-        return;
-      }
+    if (
+      !this.isProjectOwner ||
+      this.saving ||
+      this.loadError ||
+      !this.submitRequirementTemplates?.length
+    ) {
+      return;
     }
+
+    assertIsDefined(this.templateDialog, 'templateDialog');
+
     this.templateDialog.show();
   }
 
   private handleSelectFromTemplateClick() {
-    if (this.modernLayout) {
-      if (this.saving) return;
-    }
+    if (this.saving) return;
+
     assertIsDefined(this.templateDialog, 'templateDialog');
+
     this.createDialog?.close();
     this.templateDialog.show();
   }
@@ -1486,21 +1032,7 @@ export class GrRepoSubmitRequirements extends LitElement {
     this.createDialog.showModal();
   }
 
-  private legacyHandleTemplateSelected(template: SubmitRequirementInfo) {
-    this.isEditing = false;
-    this.newRequirement = {
-      name: template.name,
-      description: template.description || '',
-      applicability_expression: template.applicability_expression || '',
-      submittability_expression: template.submittability_expression || '',
-      override_expression: template.override_expression || '',
-      allow_override_in_child_projects:
-        template.allow_override_in_child_projects || false,
-    };
-    assertIsDefined(this.createDialog, 'createDialog');
-    this.createDialog.showModal();
-  }
-
+  /* Create and edit requirements */
   private getEmptyRequirement(): SubmitRequirementInput {
     return {
       name: '',
@@ -1540,13 +1072,6 @@ export class GrRepoSubmitRequirements extends LitElement {
     this.createDialog.showModal();
   }
 
-  private legacyHandleCreateClick() {
-    this.isEditing = false;
-    this.newRequirement = this.getEmptyRequirement();
-    assertIsDefined(this.createDialog, 'createDialog');
-    this.createDialog.showModal();
-  }
-
   private handleEditClick(requirement: SubmitRequirementInfo) {
     if (!this.isProjectOwner || this.saving) return;
 
@@ -1561,34 +1086,10 @@ export class GrRepoSubmitRequirements extends LitElement {
     this.createDialog.showModal();
   }
 
-  private legacyHandleEditClick(requirement: SubmitRequirementInfo) {
-    this.isEditing = true;
-    this.requirementToEdit = requirement;
-    this.newRequirement = {
-      name: requirement.name,
-      description: requirement.description || '',
-      applicability_expression: requirement.applicability_expression || '',
-      submittability_expression: requirement.submittability_expression || '',
-      override_expression: requirement.override_expression || '',
-      allow_override_in_child_projects:
-        requirement.allow_override_in_child_projects || false,
-    };
-    assertIsDefined(this.createDialog, 'createDialog');
-    this.createDialog.showModal();
-  }
-
   private handleCreateCancel() {
     if (this.saving) return;
 
     this.closeRequirementEditor();
-  }
-
-  private legacyHandleCreateCancel() {
-    assertIsDefined(this.createDialog, 'createDialog');
-    this.createDialog.close();
-    this.newRequirement = this.getEmptyRequirement();
-    this.requirementToEdit = undefined;
-    this.isEditing = false;
   }
 
   private closeRequirementEditor() {
@@ -1600,6 +1101,16 @@ export class GrRepoSubmitRequirements extends LitElement {
     this.touchedFields = new Set();
   }
 
+  /* Unsaved changes */
+  /**
+   * Normalise optional properties before comparison.
+   *
+   * Gerrit may return undefined for an optional expression,
+   * whereas the editing dialog represents it as an empty
+   * string.
+   *
+   * These should not be considered different configurations.
+   */
   private normaliseRequirement(input: SubmitRequirementInput) {
     return {
       name: input.name?.trim() ?? '',
@@ -1612,6 +1123,13 @@ export class GrRepoSubmitRequirements extends LitElement {
     };
   }
 
+  /**
+   * Compare the current configuration against the original.
+   *
+   * For creation, compare against an empty requirement.
+   * This also allows populated templates to be saved without
+   * requiring an additional manual modification.
+   */
   private hasRequirementChanged(): boolean {
     const original =
       this.isEditing && this.requirementToEdit
@@ -1624,6 +1142,7 @@ export class GrRepoSubmitRequirements extends LitElement {
     );
   }
 
+  /* Field interaction */
   private markFieldTouched(field: RequirementTextField) {
     if (this.touchedFields.has(field)) return;
 
@@ -1641,6 +1160,11 @@ export class GrRepoSubmitRequirements extends LitElement {
     };
   }
 
+  /* Submit requirement validation */
+  /**
+   * Gerrit submit requirement names must start with a letter
+   * and may contain letters, numbers and hyphens.
+   */
   private validateRequirementName(name?: string): string {
     const value = name?.trim() ?? '';
 
@@ -1658,6 +1182,29 @@ export class GrRepoSubmitRequirements extends LitElement {
     return '';
   }
 
+  /**
+   * Perform basic client-side expression validation.
+   *
+   * This is deliberately not a complete implementation of
+   * Gerrit's query parser.
+   *
+   * Validate common structural errors without restricting
+   * available predicates, plugin operators or Java regular
+   * expression syntax.
+   *
+   * Supported quoting:
+   *
+   *   file:"some expression"
+   *   file:{some expression}
+   *
+   * Expressions copied from project.config may contain an
+   * extra level of escaping, for example:
+   *
+   *   file:\"some expression\"
+   *
+   * Such escaped surrounding quotes should not be entered
+   * directly into the REST API editing dialog.
+   */
   private validateExpression(expression?: string, required = false): string {
     const value = expression?.trim() ?? '';
 
@@ -1855,6 +1402,9 @@ export class GrRepoSubmitRequirements extends LitElement {
     return '';
   }
 
+  /**
+   * Return the validation error for a specific editor field.
+   */
   private getFieldError(field: RequirementTextField): string {
     switch (field) {
       case 'name':
@@ -1880,6 +1430,13 @@ export class GrRepoSubmitRequirements extends LitElement {
     return VALIDATED_FIELDS.some(field => !!this.getFieldError(field));
   }
 
+  /**
+   * Do not immediately display errors for empty required
+   * fields when opening a new creation dialog.
+   *
+   * Validation still prevents saving until all required
+   * fields are valid.
+   */
   private shouldShowFieldError(field: RequirementTextField): boolean {
     if (!this.getFieldError(field)) return false;
 
@@ -1888,6 +1445,12 @@ export class GrRepoSubmitRequirements extends LitElement {
     return this.isEditing || !!value.trim() || this.touchedFields.has(field);
   }
 
+  /**
+   * Both Save and Save for review use the same conditions.
+   *
+   * Invalid or unchanged requirements must not be submitted,
+   * even if an event handler is called directly.
+   */
   private canSaveRequirement(): boolean {
     return (
       this.isProjectOwner &&
@@ -1916,6 +1479,7 @@ export class GrRepoSubmitRequirements extends LitElement {
     };
   }
 
+  /* Save directly */
   private async handleCreateConfirm() {
     if (
       !this.repo ||
@@ -1975,42 +1539,7 @@ export class GrRepoSubmitRequirements extends LitElement {
     }
   }
 
-  private legacyHandleCreateConfirm() {
-    if (!this.repo) return;
-    if (
-      !this.newRequirement.name ||
-      !this.newRequirement.submittability_expression
-    ) {
-      return;
-    }
-
-    const errFn: ErrorCallback = response => {
-      firePageError(response);
-    };
-
-    const promise =
-      this.isEditing && this.requirementToEdit
-        ? this.restApiService.updateSubmitRequirement(
-            this.repo,
-            this.requirementToEdit.name,
-            this.newRequirement,
-            errFn
-          )
-        : this.restApiService.createSubmitRequirement(
-            this.repo,
-            this.newRequirement,
-            errFn
-          );
-
-    promise.then(() => {
-      this.createDialog?.close();
-      this.newRequirement = this.getEmptyRequirement();
-      this.requirementToEdit = undefined;
-      this.isEditing = false;
-      this.legacyGetSubmitRequirements(this.filter, this.offset);
-    });
-  }
-
+  /* Save for review */
   private async handleSaveForReview() {
     if (
       !this.repo ||
@@ -2070,67 +1599,20 @@ export class GrRepoSubmitRequirements extends LitElement {
     }
   }
 
-  private async legacyHandleSaveForReview(e: Event) {
-    if (!this.repo) return;
-    if (
-      !this.newRequirement.name ||
-      !this.newRequirement.submittability_expression
-    ) {
-      return;
-    }
-    const button = e.target as GrButton;
-    button.loading = true;
-
-    const errFn: ErrorCallback = response => {
-      firePageError(response);
-    };
-
-    const input: BatchSubmitRequirementInput = {};
-    if (this.isEditing && this.requirementToEdit) {
-      input.update = {[this.newRequirement.name]: this.newRequirement};
-    } else {
-      input.create = [this.newRequirement];
-    }
-
-    const promise = this.restApiService.saveRepoSubmitRequirementsForReview(
-      this.repo,
-      input,
-      errFn
-    );
-
-    try {
-      const change = await promise;
-      if (change) {
-        this.getNavigation().setUrl(createChangeUrl({change}));
-      }
-    } finally {
-      button.loading = false;
-      this.createDialog?.close();
-      this.newRequirement = this.getEmptyRequirement();
-      this.requirementToEdit = undefined;
-      this.isEditing = false;
-      void this.legacyGetSubmitRequirements(this.filter, this.offset);
-    }
-  }
-
   private handleDeleteClick(requirement: SubmitRequirementInfo) {
-    if (this.modernLayout) {
-      if (!this.isProjectOwner || this.saving) return;
-    }
+    if (!this.isProjectOwner || this.saving) return;
+
     this.requirementToDelete = requirement;
+
     assertIsDefined(this.deleteDialog, 'deleteDialog');
+
     this.deleteDialog.showModal();
   }
 
   private handleDeleteCancel() {
-    if (this.modernLayout) {
-      if (this.saving) return;
-      this.closeDeleteDialog();
-    } else {
-      assertIsDefined(this.deleteDialog, 'deleteDialog');
-      this.deleteDialog.close();
-      this.requirementToDelete = undefined;
-    }
+    if (this.saving) return;
+
+    this.closeDeleteDialog();
   }
 
   private closeDeleteDialog() {
@@ -2139,6 +1621,7 @@ export class GrRepoSubmitRequirements extends LitElement {
     this.requirementToDelete = undefined;
   }
 
+  /* Delete directly */
   private async handleDeleteConfirm() {
     if (
       !this.repo ||
@@ -2188,22 +1671,7 @@ export class GrRepoSubmitRequirements extends LitElement {
     }
   }
 
-  private legacyHandleDeleteConfirm() {
-    if (!this.repo || !this.requirementToDelete) return;
-
-    const errFn: ErrorCallback = response => {
-      firePageError(response);
-    };
-
-    this.restApiService
-      .deleteSubmitRequirement(this.repo, this.requirementToDelete.name, errFn)
-      .then(() => {
-        this.deleteDialog?.close();
-        this.requirementToDelete = undefined;
-        this.legacyGetSubmitRequirements(this.filter, this.offset);
-      });
-  }
-
+  /* Delete for review */
   private async handleDeleteForReviewConfirm() {
     if (
       !this.repo ||
@@ -2254,35 +1722,6 @@ export class GrRepoSubmitRequirements extends LitElement {
       }
     } finally {
       this.saving = false;
-    }
-  }
-
-  private async legacyHandleDeleteForReviewConfirm() {
-    if (!this.repo || !this.requirementToDelete) return;
-
-    const errFn: ErrorCallback = response => {
-      firePageError(response);
-    };
-
-    const input: BatchSubmitRequirementInput = {
-      delete: [this.requirementToDelete.name],
-    };
-
-    const promise = this.restApiService.saveRepoSubmitRequirementsForReview(
-      this.repo,
-      input,
-      errFn
-    );
-
-    try {
-      const change = await promise;
-      if (change) {
-        this.getNavigation().setUrl(createChangeUrl({change}));
-      }
-    } finally {
-      this.deleteDialog?.close();
-      this.requirementToDelete = undefined;
-      void this.legacyGetSubmitRequirements(this.filter, this.offset);
     }
   }
 }

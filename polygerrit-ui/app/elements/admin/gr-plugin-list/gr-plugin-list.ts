@@ -3,10 +3,7 @@
  * Copyright 2017 Google LLC
  * SPDX-License-Identifier: Apache-2.0
  */
-import {
-  pluginListLegacyStyles,
-  pluginListStyles,
-} from './gr-plugin-list-styles';
+import {pluginListStyles} from './gr-plugin-list-styles';
 import {ViewportLayoutController} from '../../lit/viewport-layout-controller';
 import '../../shared/gr-icon/gr-icon';
 import '../../shared/gr-list-view/gr-list-view';
@@ -23,12 +20,16 @@ import {
   AdminViewState,
   createAdminUrl,
 } from '../../../models/views/admin';
-import {tableStyles} from '../../../styles/gr-table-styles';
-import {KnownExperimentId} from '../../../services/flags/flags';
 
-// Exported for tests
+// Exported for tests.
 export interface PluginInfoWithName extends PluginInfo {
   name: string;
+}
+
+declare global {
+  interface HTMLElementTagNameMap {
+    'gr-plugin-list': GrPluginList;
+  }
 }
 
 @customElement('gr-plugin-list')
@@ -56,30 +57,17 @@ export class GrPluginList extends LitElement {
 
   private readonly restApiService = getAppContext().restApiService;
 
-  private get modernLayout() {
-    return getAppContext().flagsService.isEnabled(
-      KnownExperimentId.ADMIN_MODERN_LAYOUT
-    );
-  }
-
   constructor() {
     super();
-    if (this.modernLayout) {
-      new ViewportLayoutController(this);
-    }
+
+    new ViewportLayoutController(this);
   }
 
   static override get styles() {
-    return [
-      sharedStyles,
-      tableStyles,
-      pluginListLegacyStyles,
-      pluginListStyles,
-    ];
+    return [sharedStyles, pluginListStyles];
   }
 
   override connectedCallback() {
-    this.toggleAttribute('modern-layout', this.modernLayout);
     super.connectedCallback();
 
     fireTitleChange('Plugins');
@@ -97,15 +85,8 @@ export class GrPluginList extends LitElement {
   }
 
   override render() {
-    return this.modernLayout
-      ? this.renderModernLayout()
-      : this.renderLegacyLayout();
-  }
-
-  private renderModernLayout() {
     return html`
       <gr-list-view
-        ?modern-layout=${this.modernLayout}
         .filterPlaceholder=${'Filter plugins'}
         .filter=${this.filter}
         .itemsPerPage=${this.pluginsPerPage}
@@ -121,32 +102,6 @@ export class GrPluginList extends LitElement {
         <slot name="admin-tabs" slot="after-heading"></slot>
 
         ${this.renderTable()}
-      </gr-list-view>
-    `;
-  }
-
-  private renderLegacyLayout() {
-    return html`
-      <gr-list-view
-        .filter=${this.filter}
-        .itemsPerPage=${this.pluginsPerPage}
-        .items=${this.plugins}
-        .loading=${this.loading}
-        .offset=${this.offset}
-        .path=${createAdminUrl({adminView: AdminChildView.PLUGINS})}
-      >
-        <table id="list" class="genericList">
-          <tbody>
-            <tr class="headerRow">
-              <th class="name topHeader">Plugin Name</th>
-              <th class="version topHeader">Version</th>
-              <th class="apiVersion topHeader">API Version</th>
-              <th class="status topHeader">Status</th>
-            </tr>
-            ${this.legacyRenderLoading()}
-          </tbody>
-          ${this.legacyRenderPluginListsTable()}
-        </table>
       </gr-list-view>
     `;
   }
@@ -209,16 +164,6 @@ export class GrPluginList extends LitElement {
     `;
   }
 
-  private legacyRenderLoading() {
-    if (!this.loading) return;
-
-    return html`
-      <tr id="loading" class="loadingMsg loading">
-        <td>Loading...</td>
-      </tr>
-    `;
-  }
-
   private renderPluginListsTable() {
     if (this.loading) return nothing;
 
@@ -238,18 +183,6 @@ export class GrPluginList extends LitElement {
     `;
   }
 
-  private legacyRenderPluginListsTable() {
-    if (this.loading) return;
-
-    return html`
-      <tbody>
-        ${this.plugins
-          ?.slice(0, this.pluginsPerPage)
-          .map(plugin => this.legacyRenderPluginList(plugin))}
-      </tbody>
-    `;
-  }
-
   private renderPluginList(plugin: PluginInfoWithName) {
     return html`
       <tr class="table ${plugin.index_url ? 'linked' : ''}" role="row">
@@ -264,33 +197,6 @@ export class GrPluginList extends LitElement {
         </td>
 
         <td class="status" role="cell">${this.renderPluginStatus(plugin)}</td>
-      </tr>
-    `;
-  }
-
-  private legacyRenderPluginList(plugin: PluginInfoWithName) {
-    return html`
-      <tr class="table">
-        <td class="name">
-          ${plugin.index_url
-            ? html`<a href=${this.computePluginUrl(plugin.index_url)}
-                >${plugin.id}</a
-              >`
-            : plugin.id}
-        </td>
-        <td class="version">
-          ${plugin.version
-            ? plugin.version
-            : html`<span class="placeholder">--</span>`}
-        </td>
-        <td class="apiVersion">
-          ${plugin.api_version
-            ? plugin.api_version
-            : html`<span class="placeholder">--</span>`}
-        </td>
-        <td class="status">
-          ${plugin.disabled === true ? 'Disabled' : 'Enabled'}
-        </td>
       </tr>
     `;
   }
@@ -336,20 +242,22 @@ export class GrPluginList extends LitElement {
     this.loading = true;
     this.filter = this.params?.filter ?? '';
     this.offset = Number(this.params?.offset ?? 0);
+
     return this.getPlugins(this.filter, this.pluginsPerPage, this.offset);
   }
 
   private getPlugins(filter: string, pluginsPerPage: number, offset?: number) {
     const requestId = ++this.pluginsRequestId;
-    if (this.modernLayout) {
-      this.plugins = [];
-      this.loading = true;
-    }
+
+    this.plugins = [];
+    this.loading = true;
+
     const errFn: ErrorCallback = response => {
       if (requestId === this.pluginsRequestId) {
         firePageError(response);
       }
     };
+
     return this.restApiService
       .getPlugins(filter, pluginsPerPage, offset, errFn)
       .then(plugins => {
@@ -358,10 +266,12 @@ export class GrPluginList extends LitElement {
          * the search filter or navigates to another page.
          */
         if (requestId !== this.pluginsRequestId) return;
+
         if (!plugins) {
           this.plugins = [];
           return;
         }
+
         this.plugins = Object.keys(plugins).map(key => {
           return {
             ...plugins[key],
@@ -378,11 +288,5 @@ export class GrPluginList extends LitElement {
 
   private computePluginUrl(id: string) {
     return getBaseUrl() + '/' + encodeURL(id);
-  }
-}
-
-declare global {
-  interface HTMLElementTagNameMap {
-    'gr-plugin-list': GrPluginList;
   }
 }

@@ -6,7 +6,7 @@
 import {css} from 'lit';
 
 export const adminLinkChipStyles = css`
-  :host([modern-layout]) md-assist-chip {
+  md-assist-chip {
     --md-assist-chip-container-shape: 7px;
     --md-assist-chip-outline-color: var(--border-color);
     --md-assist-chip-focus-outline-color: var(--link-color);
@@ -40,7 +40,7 @@ export const adminLinkChipStyles = css`
 `;
 
 export const adminAccessButtonStyles = css`
-  :host([modern-layout]) gr-button {
+  gr-button {
     flex-shrink: 0;
     --gr-button-padding: 4px 10px;
     --md-text-button-container-height: 32px;
@@ -50,8 +50,8 @@ export const adminAccessButtonStyles = css`
 `;
 
 export const adminAccessDeleteButtonPartStyles = css`
-  :host([modern-layout]) #deleteBtn::part(md-text-button),
-  :host([modern-layout]) #removeBtn::part(md-text-button) {
+  #deleteBtn::part(md-text-button),
+  #removeBtn::part(md-text-button) {
     --md-text-button-container-shape: 7px;
     --md-text-button-label-text-color: var(--access-danger);
     --md-text-button-hover-label-text-color: var(--access-danger);
@@ -62,8 +62,8 @@ export const adminAccessDeleteButtonPartStyles = css`
 `;
 
 export const adminAccessDeleteButtonStyles = css`
-  :host([modern-layout]) #deleteBtn,
-  :host([modern-layout]) #removeBtn {
+  #deleteBtn,
+  #removeBtn {
     --gr-button-text-color: var(--access-danger);
     --md-text-button-label-text-color: var(--access-danger);
     --md-text-button-hover-label-text-color: var(--access-danger);
@@ -77,9 +77,9 @@ export const adminAccessDeleteButtonStyles = css`
 `;
 
 export const adminAccessFieldStyles = css`
-  :host([modern-layout]) md-outlined-select,
-  :host([modern-layout]) md-outlined-text-field,
-  :host([modern-layout]) gr-autocomplete {
+  md-outlined-select,
+  md-outlined-text-field,
+  gr-autocomplete {
     --md-outlined-select-text-field-container-shape: 8px;
     --md-outlined-text-field-container-shape: 8px;
     --md-outlined-select-text-field-outline-color: var(--access-divider);
@@ -103,7 +103,7 @@ export const adminAccessFieldStyles = css`
 `;
 
 export const adminActionButtonContentStyles = css`
-  :host([modern-layout]) .buttonContent {
+  .buttonContent {
     display: inline-flex;
     align-items: center;
     justify-content: center;
@@ -113,7 +113,7 @@ export const adminActionButtonContentStyles = css`
 `;
 
 export const adminDesktopTableHeaderStyles = css`
-  :host([modern-layout][desktop-layout]) .genericList th {
+  :host([desktop-layout]) .genericList th {
     background-color: var(--list-header-surface);
     color: var(--primary-text-color);
     font-size: 13px;
@@ -125,7 +125,7 @@ export const adminDesktopTableHeaderStyles = css`
 `;
 
 export const adminDetailPageHeadingStyles = css`
-  :host([modern-layout]) .pageHeading {
+  .pageHeading {
     align-items: start;
     display: var(--admin-detail-heading-display, grid);
     gap: 4px 10px;
@@ -135,8 +135,8 @@ export const adminDetailPageHeadingStyles = css`
 `;
 
 export const adminMobileTableStyles = css`
-  :host([modern-layout]:not([desktop-layout])) .genericList,
-  :host([modern-layout]:not([desktop-layout])) .genericList tbody {
+  :host(:not([desktop-layout])) .genericList,
+  :host(:not([desktop-layout])) .genericList tbody {
     background-color: transparent;
     display: block;
     max-width: 100%;
@@ -146,7 +146,7 @@ export const adminMobileTableStyles = css`
 `;
 
 export const adminPageHeadingDescriptionStyles = css`
-  :host([modern-layout]) .pageHeading p {
+  .pageHeading p {
     color: var(--deemphasized-text-color);
     font-size: 13px;
     grid-row: 2;
@@ -155,7 +155,7 @@ export const adminPageHeadingDescriptionStyles = css`
 `;
 
 export const adminPageHeadingIconStyles = css`
-  :host([modern-layout]) .pageHeading > gr-icon {
+  .pageHeading > gr-icon {
     --gr-icon-size: 24px;
 
     color: var(--primary-text-color);
@@ -166,7 +166,7 @@ export const adminPageHeadingIconStyles = css`
 `;
 
 export const adminPageHeadingStyles = css`
-  :host([modern-layout]) .pageHeading {
+  .pageHeading {
     align-items: start;
     display: grid;
     gap: 4px 10px;
@@ -176,7 +176,7 @@ export const adminPageHeadingStyles = css`
 `;
 
 export const adminPageHeadingTitleStyles = css`
-  :host([modern-layout]) .pageHeading h1 {
+  .pageHeading h1 {
     color: var(--primary-text-color);
     font-size: 24px;
     font-weight: var(--font-weight-bold, 700);
@@ -186,8 +186,8 @@ export const adminPageHeadingTitleStyles = css`
 `;
 
 export const adminTableCellStyles = css`
-  :host([modern-layout]) .genericList th,
-  :host([modern-layout]) .genericList td {
+  .genericList th,
+  .genericList td {
     box-sizing: border-box;
     min-width: 0;
     text-align: start;
@@ -196,8 +196,8 @@ export const adminTableCellStyles = css`
 `;
 
 export const adminTableEmptyStyles = css`
-  :host([modern-layout]) .genericList .loadingMsg td,
-  :host([modern-layout]) .genericList .emptyRow td {
+  .genericList .loadingMsg td,
+  .genericList .emptyRow td {
     color: var(--deemphasized-text-color);
     font-size: 14px;
     padding: 32px 16px;
@@ -206,7 +206,7 @@ export const adminTableEmptyStyles = css`
 `;
 
 export const adminTableStyles = css`
-  :host([modern-layout]) .genericList {
+  .genericList {
     border-collapse: collapse;
     border-spacing: 0;
     box-sizing: border-box;

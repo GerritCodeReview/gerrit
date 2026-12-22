@@ -15,7 +15,6 @@ export interface FlagsService extends Finalizable {
  * Experiment ids used in Gerrit.
  */
 export enum KnownExperimentId {
-  ADMIN_MODERN_LAYOUT = 'UiFeature__admin_modern_layout',
   NEW_IMAGE_DIFF_UI = 'UiFeature__new_image_diff_ui',
   PUSH_NOTIFICATIONS_DEVELOPER = 'UiFeature__push_notifications_developer',
   ML_SUGGESTED_EDIT_V2 = 'UiFeature__ml_suggested_edit_v2',

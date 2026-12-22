@@ -3,8 +3,6 @@
  * Copyright 2026 Google LLC
  * SPDX-License-Identifier: Apache-2.0
  */
-import {KnownExperimentId} from '../../../services/flags/flags';
-import {stubFlags as stubExperimentFlags} from '../../../test/test-utils';
 import * as sinon from 'sinon';
 import '../../../test/common-test-setup';
 import './gr-admin-view';
@@ -443,12 +441,6 @@ const screens: Screen[] = [
     };
   }),
 ];
-
-setup(() => {
-  stubExperimentFlags('isEnabled')
-    .withArgs(KnownExperimentId.ADMIN_MODERN_LAYOUT)
-    .returns(true);
-});
 
 suite('gr-admin-view screenshot tests', () => {
   let element: GrAdminView;

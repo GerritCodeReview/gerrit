@@ -5,27 +5,13 @@
  */
 import {css} from 'lit';
 
-export const repoPluginConfigLegacyStyles = css`
-  :host(:not([modern-layout])) .inherited {
-    color: var(--deemphasized-text-color);
-    margin-left: var(--spacing-m);
-  }
-  :host(:not([modern-layout])) section.section:not(.ARRAY) .title {
-    align-items: center;
-    display: flex;
-  }
-  :host(:not([modern-layout])) section.section.ARRAY .title {
-    padding-top: var(--spacing-m);
-  }
-`;
-
 export const repoPluginConfigStyles = css`
-  :host([modern-layout]) section.section:not(.ARRAY) .title {
+  section.section:not(.ARRAY) .title {
     align-items: center;
     display: flex;
   }
 
-  :host([modern-layout]) {
+  :host {
     display: block;
     min-width: 0;
 
@@ -39,7 +25,7 @@ export const repoPluginConfigStyles = css`
     );
   }
 
-  :host([modern-layout]) .gr-form-styles fieldset {
+  :host .gr-form-styles fieldset {
     border: 0;
     margin: 0;
     min-width: 0;
@@ -50,11 +36,11 @@ export const repoPluginConfigStyles = css`
    * The surrounding repository card already supplies the
    * plugin's heading.
    */
-  :host([modern-layout][admin-card]) .gr-form-styles h4 {
+  :host([admin-card]) .gr-form-styles h4 {
     display: none;
   }
 
-  :host([modern-layout]) .gr-form-styles section.section {
+  :host .gr-form-styles section.section {
     align-items: center;
     border-top: 1px solid var(--repo-card-border, var(--border-color));
     box-sizing: border-box;
@@ -71,17 +57,15 @@ export const repoPluginConfigStyles = css`
     padding: 12px;
   }
 
-  :host([modern-layout][admin-card])
-    .gr-form-styles
-    section.section:first-of-type {
+  :host([admin-card]) .gr-form-styles section.section:first-of-type {
     border-top: 0;
   }
 
-  :host([modern-layout]) .gr-form-styles section.ARRAY {
+  :host .gr-form-styles section.ARRAY {
     align-items: start;
   }
 
-  :host([modern-layout]) .gr-form-styles section.section .title {
+  :host .gr-form-styles section.section .title {
     color: var(--primary-text-color);
     font-size: 14px;
     font-weight: 600;
@@ -92,7 +76,7 @@ export const repoPluginConfigStyles = css`
     width: auto;
   }
 
-  :host([modern-layout]) .gr-form-styles .value {
+  :host .gr-form-styles .value {
     display: flex;
     flex-direction: column;
     margin: 0;
@@ -100,7 +84,7 @@ export const repoPluginConfigStyles = css`
     width: 100%;
   }
 
-  :host([modern-layout]) .inherited {
+  :host .inherited {
     color: var(--deemphasized-text-color);
     font-size: 12px;
     grid-column: 2;
@@ -109,29 +93,29 @@ export const repoPluginConfigStyles = css`
     overflow-wrap: anywhere;
   }
 
-  :host([modern-layout]) md-outlined-text-field {
+  :host md-outlined-text-field {
     box-sizing: border-box;
     max-width: 100%;
     min-width: 0;
     width: 100%;
   }
 
-  :host([modern-layout]) md-switch {
+  :host md-switch {
     align-self: flex-start;
   }
 
   @media only screen and (max-width: 53em) {
-    :host([modern-layout]) .gr-form-styles section.section {
+    :host .gr-form-styles section.section {
       gap: 8px;
       grid-template-columns: minmax(0, 1fr);
       padding: 14px 0;
     }
 
-    :host([modern-layout]) .inherited {
+    :host .inherited {
       grid-column: 1;
     }
 
-    :host([modern-layout]) md-outlined-text-field {
+    :host md-outlined-text-field {
       --md-outlined-field-top-space: 12px;
       --md-outlined-field-bottom-space: 12px;
 

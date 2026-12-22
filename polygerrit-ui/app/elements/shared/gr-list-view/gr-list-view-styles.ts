@@ -6,48 +6,7 @@
 import {css} from 'lit';
 
 export const listViewStyles = css`
-  :host(:not([modern-layout])) #topContainer {
-    align-items: center;
-    display: flex;
-    height: 3rem;
-    justify-content: space-between;
-    margin: 0 var(--spacing-l);
-  }
-  :host(:not([modern-layout])) .filterContainer {
-    display: flex;
-    align-items: center;
-    gap: 4px;
-  }
-  :host(:not([modern-layout])) .filterContainer label {
-    margin-bottom: 3px;
-  }
-  :host(:not([modern-layout])) a {
-    color: var(--primary-text-color);
-    text-decoration: none;
-  }
-  :host(:not([modern-layout])) a:hover {
-    text-decoration: underline;
-  }
-  :host(:not([modern-layout])) nav {
-    align-items: center;
-    display: flex;
-    height: 3rem;
-    justify-content: flex-end;
-    margin-right: 20px;
-    color: var(--deemphasized-text-color);
-  }
-  :host(:not([modern-layout])) gr-icon {
-    font-size: 1.85rem;
-    margin-left: 16px;
-  }
-  :host(:not([modern-layout])) md-outlined-text-field {
-    max-width: 25em;
-  }
-  :host(:not([modern-layout])) #createNew[hidden] {
-    display: none;
-  }
-
-  :host([modern-layout]) {
+  :host {
     --list-surface: var(--background-color-primary);
     --list-header-surface: color-mix(
       in srgb,
@@ -82,13 +41,13 @@ export const listViewStyles = css`
     max-width: 100%;
     min-width: 0;
   }
-  :host([modern-layout]) gr-icon {
+  :host gr-icon {
     --gr-icon-size: 20px;
     color: inherit;
     font-size: 20px;
     margin: 0;
   }
-  :host([modern-layout]) #topContainer {
+  :host #topContainer {
     align-items: center;
     display: flex;
     justify-content: space-between;
@@ -97,21 +56,21 @@ export const listViewStyles = css`
     margin: 0 0 20px;
     min-width: 0;
   }
-  :host([modern-layout]) .listHeading {
+  :host .listHeading {
     flex: 1 1 0;
     min-width: 0;
   }
-  :host([modern-layout]) .sharedListHeading {
+  .sharedListHeading {
     display: none;
   }
-  :host([modern-layout]) #createNewContainer {
+  :host #createNewContainer {
     align-items: center;
     display: var(--list-create-container-display, flex);
     flex: 0 0 auto;
     gap: var(--spacing-m);
     min-width: 0;
   }
-  :host([modern-layout]) #createNew {
+  :host #createNew {
     --md-filled-button-container-color: var(--primary-button-background-color);
     --md-filled-button-container-shape: var(--list-button-radius);
     --md-filled-button-container-height: var(--list-button-height);
@@ -163,14 +122,14 @@ export const listViewStyles = css`
     box-shadow: var(--list-shadow);
     white-space: nowrap;
   }
-  :host([modern-layout]) #createNew gr-icon {
+  :host #createNew gr-icon {
     color: var(--primary-button-text-color, white);
   }
-  :host([modern-layout]) #createNew[hidden],
-  :host([modern-layout]) .afterHeading {
+  :host #createNew[hidden],
+  :host .afterHeading {
     display: none;
   }
-  :host([modern-layout]) .filterContainer {
+  :host .filterContainer {
     align-items: center;
     display: flex;
     gap: 12px;
@@ -179,10 +138,10 @@ export const listViewStyles = css`
     min-width: 0;
     width: 100%;
   }
-  :host([modern-layout]) slot[name='filter-controls'] {
+  slot[name='filter-controls'] {
     display: contents;
   }
-  :host([modern-layout]) md-outlined-text-field {
+  :host md-outlined-text-field {
     --md-outlined-text-field-container-shape: var(--list-button-radius);
     --md-outlined-text-field-outline-color: var(--border-color);
     --md-outlined-text-field-hover-outline-color: var(
@@ -211,21 +170,21 @@ export const listViewStyles = css`
     min-width: 0;
     width: 100%;
   }
-  :host([modern-layout]) md-outlined-text-field > gr-icon[slot='leading-icon'] {
+  :host md-outlined-text-field > gr-icon[slot='leading-icon'] {
     --gr-icon-size: 22px;
     color: var(--primary-text-color);
   }
-  :host([modern-layout]) .clearFilterButton,
-  :host([modern-layout]) .filterHelpLink {
+  :host .clearFilterButton,
+  :host .filterHelpLink {
     --md-icon-button-icon-size: 20px;
     flex-shrink: 0;
   }
-  :host([modern-layout]) .clearFilterButton gr-icon,
-  :host([modern-layout]) .filterHelpLink gr-icon {
+  :host .clearFilterButton gr-icon,
+  :host .filterHelpLink gr-icon {
     --gr-icon-size: 20px;
     color: inherit;
   }
-  :host([modern-layout]) .listSurface {
+  :host .listSurface {
     background-color: var(--list-surface);
     border: 1px solid var(--border-color);
     border-radius: 14px;
@@ -235,24 +194,24 @@ export const listViewStyles = css`
     min-width: 0;
     overflow: var(--list-surface-overflow, hidden);
   }
-  :host([modern-layout]) .listContent {
+  :host .listContent {
     max-width: 100%;
     min-width: 0;
     overflow: var(--list-content-overflow, auto);
   }
   /* Opt-in for lists which render their own separate card surfaces. */
-  :host([modern-layout][separate-cards]) .listSurface {
+  :host([separate-cards]) .listSurface {
     background: transparent;
     border: none;
     border-radius: 0;
     box-shadow: none;
     overflow: visible;
   }
-  :host([modern-layout][separate-cards]) .listContent {
+  :host([separate-cards]) .listContent {
     overflow: visible;
   }
 
-  :host([modern-layout]) nav.pagination {
+  :host nav.pagination {
     align-items: center;
     display: flex;
     flex-wrap: wrap;
@@ -262,8 +221,8 @@ export const listViewStyles = css`
     margin: 0;
     padding: 8px var(--spacing-m);
   }
-  :host([modern-layout]) .paginationButton,
-  :host([modern-layout]) .paginationJump {
+  :host .paginationButton,
+  :host .paginationJump {
     --md-icon-button-icon-size: 18px;
     --md-icon-button-icon-color: var(--primary-text-color);
     --md-icon-button-hover-icon-color: var(--primary-text-color);
@@ -284,11 +243,11 @@ export const listViewStyles = css`
     height: 36px;
     width: 36px;
   }
-  :host([modern-layout]) .paginationButton gr-icon,
-  :host([modern-layout]) .paginationJump gr-icon {
+  :host .paginationButton gr-icon,
+  :host .paginationJump gr-icon {
     --gr-icon-size: 18px;
   }
-  :host([modern-layout]) .currentPage {
+  :host .currentPage {
     align-items: center;
     background-color: var(--primary-button-background-color);
     border-radius: 6px;
@@ -302,28 +261,28 @@ export const listViewStyles = css`
     min-width: 36px;
     padding-inline: var(--spacing-s);
   }
-  :host([modern-layout][local-filter]:not([local-pagination])) nav {
+  :host([local-filter]:not([local-pagination])) nav {
     display: none;
   }
 
-  :host([modern-layout][desktop-layout]) {
+  :host([desktop-layout]) {
     --list-button-height: 40px;
     --list-filter-height: 40px;
     --list-card-gap: 12px;
     --list-card-header-padding: 8px 16px;
     --list-card-body-padding: 12px 16px;
   }
-  :host([modern-layout][desktop-layout]) #topContainer {
+  :host([desktop-layout]) #topContainer {
     margin-block-end: 16px;
   }
-  :host([modern-layout][desktop-layout]) .filterContainer {
+  :host([desktop-layout]) .filterContainer {
     margin-block-end: 12px;
   }
-  :host([modern-layout][desktop-layout]) nav.pagination {
+  :host([desktop-layout]) nav.pagination {
     padding-block: 8px;
   }
 
-  :host([modern-layout]:not([desktop-layout])) {
+  :host(:not([desktop-layout])) {
     --list-button-height: 40px;
     --list-filter-height: 44px;
 
@@ -338,11 +297,11 @@ export const listViewStyles = css`
     padding-block-start: var(--admin-list-content-top-spacing, 0px);
   }
   /* Shared mobile headings: retain actions and filters. */
-  :host([modern-layout]:not([desktop-layout])) .listHeading {
+  :host(:not([desktop-layout])) .listHeading {
     display: var(--admin-detail-heading-display, block);
     flex: var(--admin-list-heading-flex, 1 1 0);
   }
-  :host([modern-layout]:not([desktop-layout])) #topContainer {
+  :host(:not([desktop-layout])) #topContainer {
     grid-row: 1;
     align-items: var(--admin-list-header-align, stretch);
     align-content: var(--admin-list-header-align-content, normal);
@@ -378,14 +337,14 @@ export const listViewStyles = css`
     );
   }
   /* Do not leave an empty action row for users without create permission. */
-  :host([modern-layout]:not([desktop-layout]))
+  :host(:not([desktop-layout]))
     #topContainer:not(:has(#createNew:not([hidden]))) {
     display: var(--admin-list-empty-header-display, flex);
   }
-  :host([modern-layout]:not([desktop-layout])) .sharedListHeading {
+  :host(:not([desktop-layout])) .sharedListHeading {
     display: var(--admin-list-shared-heading-display, none);
   }
-  :host([modern-layout]:not([desktop-layout])) #createNewContainer {
+  :host(:not([desktop-layout])) #createNewContainer {
     grid-column: 3;
     grid-row: 1;
     justify-self: end;
@@ -399,11 +358,11 @@ export const listViewStyles = css`
     );
     justify-content: var(--admin-list-action-justify, flex-start);
   }
-  :host([modern-layout]:not([desktop-layout]))
+  :host(:not([desktop-layout]))
     #createNewContainer:has(#createNew:not([hidden])) {
     margin: var(--admin-list-action-margin, 0);
   }
-  :host([modern-layout]:not([desktop-layout])) #createNew {
+  :host(:not([desktop-layout])) #createNew {
     --md-filled-button-label-text-size: 12px;
     --md-filled-button-leading-space: 12px;
     --md-filled-button-trailing-space: 12px;
@@ -411,24 +370,20 @@ export const listViewStyles = css`
     --md-filled-button-icon-size: 18px;
     flex: 0 0 auto;
   }
-  :host([modern-layout]:not([desktop-layout])) #createNew gr-icon {
+  :host(:not([desktop-layout])) #createNew gr-icon {
     --gr-icon-size: 18px;
   }
-  :host([modern-layout]:not([desktop-layout]))
-    ::slotted([slot='createNewContainerTop']),
-  :host([modern-layout]:not([desktop-layout]))
-    ::slotted([slot='createNewContainerBottom']) {
+  :host(:not([desktop-layout])) ::slotted([slot='createNewContainerTop']),
+  :host(:not([desktop-layout])) ::slotted([slot='createNewContainerBottom']) {
     flex: 0 0 auto;
   }
   /* Add spacing only to actual actions, not to an empty action row. */
-  :host([modern-layout]:not([desktop-layout])) #createNew,
-  :host([modern-layout]:not([desktop-layout]))
-    ::slotted([slot='createNewContainerTop']),
-  :host([modern-layout]:not([desktop-layout]))
-    ::slotted([slot='createNewContainerBottom']) {
+  :host(:not([desktop-layout])) #createNew,
+  :host(:not([desktop-layout])) ::slotted([slot='createNewContainerTop']),
+  :host(:not([desktop-layout])) ::slotted([slot='createNewContainerBottom']) {
     margin-block-start: var(--admin-list-action-top-spacing, 0px);
   }
-  :host([modern-layout]:not([desktop-layout])) .afterHeading {
+  :host(:not([desktop-layout])) .afterHeading {
     display: var(
       --list-after-heading-display,
       var(--admin-list-tabs-display, var(--admin-detail-heading-display, block))
@@ -436,17 +391,17 @@ export const listViewStyles = css`
     margin-inline: calc(-1 * var(--list-resolved-inline-padding));
     margin-block-end: var(--admin-list-tabs-bottom-spacing, var(--spacing-m));
   }
-  :host([modern-layout]:not([desktop-layout])) .filterContainer {
+  :host(:not([desktop-layout])) .filterContainer {
     grid-row: 3;
     gap: 8px;
     margin-block-start: var(--admin-list-filter-top-spacing, 0px);
     margin-block-end: 8px;
     max-width: none;
   }
-  :host([modern-layout]:not([desktop-layout])) md-outlined-text-field {
+  :host(:not([desktop-layout])) md-outlined-text-field {
     --md-outlined-text-field-input-text-size: 13px;
   }
-  :host([modern-layout]:not([desktop-layout])) .listSurface {
+  :host(:not([desktop-layout])) .listSurface {
     grid-row: 4;
     background-color: transparent;
     border: none;
@@ -454,35 +409,35 @@ export const listViewStyles = css`
     box-shadow: none;
     overflow: visible;
   }
-  :host([modern-layout]:not([desktop-layout])) .listContent {
+  :host(:not([desktop-layout])) .listContent {
     overflow: visible;
   }
-  :host([modern-layout]:not([desktop-layout])) nav.pagination {
+  :host(:not([desktop-layout])) nav.pagination {
     gap: var(--spacing-s);
     padding: var(--spacing-m) 0;
   }
-  :host([modern-layout]:not([desktop-layout])) .paginationButton,
-  :host([modern-layout]:not([desktop-layout])) .paginationJump {
+  :host(:not([desktop-layout])) .paginationButton,
+  :host(:not([desktop-layout])) .paginationJump {
     --md-icon-button-state-layer-width: 38px;
     --md-icon-button-state-layer-height: 38px;
     height: 40px;
     width: 40px;
   }
-  :host([modern-layout]:not([desktop-layout])) .currentPage {
+  :host(:not([desktop-layout])) .currentPage {
     min-height: 40px;
     min-width: 40px;
   }
-  :host([modern-layout][narrow-layout]) #createNew {
+  :host([narrow-layout]) #createNew {
     --md-filled-button-label-text-size: 11px;
     --md-filled-button-leading-space: 8px;
     --md-filled-button-trailing-space: 8px;
     --md-filled-button-with-icon-leading-space: 8px;
   }
-  :host([modern-layout][very-narrow-layout]) .filterContainer {
+  :host([very-narrow-layout]) .filterContainer {
     align-items: stretch;
     flex-direction: column;
   }
-  :host([modern-layout][very-narrow-layout]) md-outlined-text-field {
+  :host([very-narrow-layout]) md-outlined-text-field {
     flex: 0 0 auto;
   }
 `;

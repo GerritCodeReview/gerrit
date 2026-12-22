@@ -19,6 +19,24 @@
       "serverId": "173816e5-2b9a-37c3-8a2e-48639d4f1153"
     },
     {
+      "unresolved": false,
+      "key": {
+        "uuid": "ab6644d6_56b462f9",
+        "filename": "polygerrit-ui/app/elements/admin/gr-group/gr-group.ts",
+        "patchSetId": 17
+      },
+      "lineNbr": 200,
+      "author": {
+        "id": 1029953
+      },
+      "writtenOn": "2026-12-22T00:01:35Z",
+      "side": 1,
+      "message": "Thanks, done.",
+      "parentUuid": "5fb878d1_994be3a4",
+      "revId": "2d6c96b580d897d57a4e2dbd26686e1114cc9202",
+      "serverId": "173816e5-2b9a-37c3-8a2e-48639d4f1153"
+    },
+    {
       "unresolved": true,
       "key": {
         "uuid": "e36d78fc_a12fcbde",
@@ -33,6 +51,24 @@
       "side": 1,
       "message": "IDREF attributes (`aria-labelledby`, `aria-describedby`) cannot cross Shadow DOM boundaries, and Material Web `mixinDelegatesAria` does not delegate them (unlike `aria-label`, which is converted to `data-aria-label` as seen on `\u003cmd-checkbox\u003e` in the snapshot test):\n\n- `#groupNameInput` (here) and `#descriptionInput` (line 537): `\u003cmd-outlined-text-field\u003e` ignores `aria-labelledby`, leaving the inner `\u003cinput\u003e`/`\u003ctextarea\u003e` without an accessible name. Use `aria-label\u003d\"Group name\"` and `aria-label\u003d\"Description\"` instead.\n- `#groupOwnerInput` (line 445): `\u003cgr-autocomplete\u003e` does not forward `aria-labelledby` (its inner text field only sets `aria-label` from `this.label || this.placeholder`), so the Owners field also lacks an accessible name; consider passing a descriptive `placeholder` or forwarding `aria-label` in `gr-autocomplete`.\n- `.uuidValue` (line 313): `aria-labelledby` is prohibited on `\u003ccode\u003e` per ARIA and can be removed.\n- `#visibleToAll` (line 624): `aria-describedby\u003d\"visibilityHelp\"` on `\u003cmd-checkbox\u003e` similarly does not cross into its inner `\u003cinput\u003e`.",
       "isAi": true,
+      "revId": "2d6c96b580d897d57a4e2dbd26686e1114cc9202",
+      "serverId": "173816e5-2b9a-37c3-8a2e-48639d4f1153"
+    },
+    {
+      "unresolved": false,
+      "key": {
+        "uuid": "4cd589c0_064665fc",
+        "filename": "polygerrit-ui/app/elements/admin/gr-group/gr-group.ts",
+        "patchSetId": 17
+      },
+      "lineNbr": 364,
+      "author": {
+        "id": 1029953
+      },
+      "writtenOn": "2026-12-22T00:01:35Z",
+      "side": 1,
+      "message": "Thanks, done.",
+      "parentUuid": "e36d78fc_a12fcbde",
       "revId": "2d6c96b580d897d57a4e2dbd26686e1114cc9202",
       "serverId": "173816e5-2b9a-37c3-8a2e-48639d4f1153"
     },
@@ -55,6 +91,24 @@
       "serverId": "173816e5-2b9a-37c3-8a2e-48639d4f1153"
     },
     {
+      "unresolved": false,
+      "key": {
+        "uuid": "68b711e2_53ae14ac",
+        "filename": "polygerrit-ui/app/elements/admin/gr-group/gr-group.ts",
+        "patchSetId": 17
+      },
+      "lineNbr": 428,
+      "author": {
+        "id": 1029953
+      },
+      "writtenOn": "2026-12-22T00:01:35Z",
+      "side": 1,
+      "message": "Thanks, done.",
+      "parentUuid": "b9f536b5_1972bfc7",
+      "revId": "2d6c96b580d897d57a4e2dbd26686e1114cc9202",
+      "serverId": "173816e5-2b9a-37c3-8a2e-48639d4f1153"
+    },
+    {
       "unresolved": true,
       "key": {
         "uuid": "487e8146_490a6b4e",
@@ -69,6 +123,24 @@
       "side": 1,
       "message": "`gr-dialog` only disables the Confirm button via `disabled`; its Cancel button is controlled separately by `.disableCancel\u003d${this.deleting}`. Without that, Cancel looks active and clickable during deletion even though `closeDeleteDialog()` ignores it.",
       "isAi": true,
+      "revId": "2d6c96b580d897d57a4e2dbd26686e1114cc9202",
+      "serverId": "173816e5-2b9a-37c3-8a2e-48639d4f1153"
+    },
+    {
+      "unresolved": false,
+      "key": {
+        "uuid": "95e126b0_4f0e65ea",
+        "filename": "polygerrit-ui/app/elements/admin/gr-group/gr-group.ts",
+        "patchSetId": 17
+      },
+      "lineNbr": 736,
+      "author": {
+        "id": 1029953
+      },
+      "writtenOn": "2026-12-22T00:01:35Z",
+      "side": 1,
+      "message": "Thanks, done.",
+      "parentUuid": "487e8146_490a6b4e",
       "revId": "2d6c96b580d897d57a4e2dbd26686e1114cc9202",
       "serverId": "173816e5-2b9a-37c3-8a2e-48639d4f1153"
     },
@@ -91,6 +163,24 @@
       "serverId": "173816e5-2b9a-37c3-8a2e-48639d4f1153"
     },
     {
+      "unresolved": false,
+      "key": {
+        "uuid": "661a3460_d890719b",
+        "filename": "polygerrit-ui/app/elements/admin/gr-group/gr-group.ts",
+        "patchSetId": 17
+      },
+      "lineNbr": 874,
+      "author": {
+        "id": 1029953
+      },
+      "writtenOn": "2026-12-22T00:01:35Z",
+      "side": 1,
+      "message": "Thanks, done.",
+      "parentUuid": "dda8bf62_fd1dffb5",
+      "revId": "2d6c96b580d897d57a4e2dbd26686e1114cc9202",
+      "serverId": "173816e5-2b9a-37c3-8a2e-48639d4f1153"
+    },
+    {
       "unresolved": true,
       "key": {
         "uuid": "808ad8c1_eb9d44d5",
@@ -109,6 +199,24 @@
       "serverId": "173816e5-2b9a-37c3-8a2e-48639d4f1153"
     },
     {
+      "unresolved": false,
+      "key": {
+        "uuid": "74bc594e_b4716a0c",
+        "filename": "polygerrit-ui/app/elements/admin/gr-group/gr-group.ts",
+        "patchSetId": 17
+      },
+      "lineNbr": 1016,
+      "author": {
+        "id": 1029953
+      },
+      "writtenOn": "2026-12-22T00:01:35Z",
+      "side": 1,
+      "message": "Thanks, done.",
+      "parentUuid": "808ad8c1_eb9d44d5",
+      "revId": "2d6c96b580d897d57a4e2dbd26686e1114cc9202",
+      "serverId": "173816e5-2b9a-37c3-8a2e-48639d4f1153"
+    },
+    {
       "unresolved": true,
       "key": {
         "uuid": "90800212_362a98cd",
@@ -123,6 +231,24 @@
       "side": 1,
       "message": "Unlike `saveGroupName`/`saveGroupOwner`/`saveGroupDescription`/`saveGroupOptions`, `restApiService.deleteGroup()` in `gr-rest-api-impl.ts` does not pass `reportServerError: true`, so `GrRestApiHelper.fetch()` does not fire `server-error` on non-2xx responses (such as HTTP 409 when a group owns other groups, is a subgroup, or is referenced in project access rules). Returning silently here keeps the confirmation dialog open with no error message or notification explaining why deletion failed. Consider calling `fireServerError(response)` when `response \u0026\u0026 !response.ok` (or setting `reportServerError: true` in `deleteGroup()` / rendering the error inline in the dialog).",
       "isAi": true,
+      "revId": "2d6c96b580d897d57a4e2dbd26686e1114cc9202",
+      "serverId": "173816e5-2b9a-37c3-8a2e-48639d4f1153"
+    },
+    {
+      "unresolved": false,
+      "key": {
+        "uuid": "9286ea27_bb601fb7",
+        "filename": "polygerrit-ui/app/elements/admin/gr-group/gr-group.ts",
+        "patchSetId": 17
+      },
+      "lineNbr": 1201,
+      "author": {
+        "id": 1029953
+      },
+      "writtenOn": "2026-12-22T00:01:35Z",
+      "side": 1,
+      "message": "Thanks, done.",
+      "parentUuid": "90800212_362a98cd",
       "revId": "2d6c96b580d897d57a4e2dbd26686e1114cc9202",
       "serverId": "173816e5-2b9a-37c3-8a2e-48639d4f1153"
     }

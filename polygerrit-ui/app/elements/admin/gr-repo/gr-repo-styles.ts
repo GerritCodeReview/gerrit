@@ -6,7 +6,7 @@
 import {css} from 'lit';
 
 export const repoStyles = css`
-  :host([modern-layout]) {
+  :host {
     --repo-card-surface: var(
       --admin-header-surface,
       var(--background-color-primary)
@@ -46,18 +46,18 @@ export const repoStyles = css`
          * gr-admin-view supplies its own repository heading and
          * Browse/View Changes buttons.
          */
-  :host([modern-layout][admin-heading]) .info {
+  :host([admin-heading]) .info {
     display: none;
   }
 
-  :host([modern-layout]) .info {
+  .info {
     margin-bottom: var(--spacing-xl);
   }
 
   /*
          * Main repository content.
          */
-  :host([modern-layout]) .main.gr-form-styles {
+  .main.gr-form-styles {
     background: transparent;
     box-sizing: border-box;
     margin: 0 auto;
@@ -67,14 +67,14 @@ export const repoStyles = css`
     width: 100%;
   }
 
-  :host([modern-layout]) #loadedContent,
-  :host([modern-layout]) #form {
+  #loadedContent,
+  #form {
     box-sizing: border-box;
     min-width: 0;
     width: 100%;
   }
 
-  :host([modern-layout]) #form {
+  #form {
     display: flex;
     flex-direction: column;
     gap: var(--repo-card-gap);
@@ -85,7 +85,7 @@ export const repoStyles = css`
          *
          * Each configuration section remains permanently expanded.
          */
-  :host([modern-layout]) .repoCard {
+  .repoCard {
     background-color: var(--repo-card-surface);
     border: 1px solid var(--repo-card-border);
     border-radius: 12px;
@@ -98,7 +98,7 @@ export const repoStyles = css`
     padding: var(--repo-card-padding);
   }
 
-  :host([modern-layout]) .repoCard fieldset {
+  .repoCard fieldset {
     border: none;
     box-sizing: border-box;
     margin: 0;
@@ -109,11 +109,11 @@ export const repoStyles = css`
   /*
          * Download commands.
          */
-  :host([modern-layout]) #downloadContent {
+  #downloadContent {
     margin-bottom: var(--repo-card-gap);
   }
 
-  :host([modern-layout]) #downloadCommands {
+  #downloadCommands {
     display: block;
     min-width: 0;
     width: 100%;
@@ -122,7 +122,7 @@ export const repoStyles = css`
   /*
          * Shared card headings.
          */
-  :host([modern-layout]) .cardHeader {
+  .cardHeader {
     align-items: flex-start;
     display: flex;
     gap: 16px;
@@ -130,7 +130,7 @@ export const repoStyles = css`
     min-width: 0;
   }
 
-  :host([modern-layout]) .cardIcon {
+  .cardIcon {
     align-items: center;
     background-color: var(--repo-highlight);
     border-radius: 10px;
@@ -142,18 +142,18 @@ export const repoStyles = css`
     width: 44px;
   }
 
-  :host([modern-layout]) .cardIcon gr-icon {
+  .cardIcon gr-icon {
     --gr-icon-size: 24px;
 
     color: inherit;
   }
 
-  :host([modern-layout]) .cardHeading {
+  .cardHeading {
     flex: 1 1 auto;
     min-width: 0;
   }
 
-  :host([modern-layout]) .cardHeading h2 {
+  .cardHeading h2 {
     color: var(--primary-text-color);
     font-size: 20px;
     font-weight: 700;
@@ -162,7 +162,7 @@ export const repoStyles = css`
     overflow-wrap: anywhere;
   }
 
-  :host([modern-layout]) .cardHeading p {
+  .cardHeading p {
     color: var(--deemphasized-text-color);
     font-size: 14px;
     line-height: 20px;
@@ -172,7 +172,7 @@ export const repoStyles = css`
   /*
          * Section-level unsaved-change indicator.
          */
-  :host([modern-layout]) .dirtyMarker {
+  .dirtyMarker {
     color: var(--repo-accent);
     font-weight: 700;
     margin-inline-start: 4px;
@@ -181,7 +181,7 @@ export const repoStyles = css`
   /*
          * Repository information.
          */
-  :host([modern-layout]) .informationFields {
+  .informationFields {
     align-items: center;
     display: grid;
     gap: 20px var(--repo-field-gap);
@@ -191,16 +191,16 @@ export const repoStyles = css`
     padding: 0 12px;
   }
 
-  :host([modern-layout]) .informationFields > * {
+  .informationFields > * {
     min-width: 0;
   }
 
-  :host([modern-layout]) .informationFields > .descriptionLabel {
+  .informationFields > .descriptionLabel {
     align-self: start;
     padding-block-start: 12px;
   }
 
-  :host([modern-layout]) .informationFields h3 {
+  .informationFields h3 {
     color: var(--primary-text-color);
     font-size: 14px;
     font-weight: 600;
@@ -211,7 +211,7 @@ export const repoStyles = css`
   /*
          * Explanatory text for individual settings.
          */
-  :host([modern-layout]) .settingHelp {
+  .settingHelp {
     color: var(--deemphasized-text-color);
     display: block;
     font-size: 13px;
@@ -224,7 +224,7 @@ export const repoStyles = css`
   /*
          * Repository description.
          */
-  :host([modern-layout]) #descriptionInput {
+  #descriptionInput {
     --gr-autogrow-textarea-padding: 12px 14px;
     --gr-autogrow-textarea-border-width: 1px;
     --gr-textarea-border-color: var(--repo-control-border);
@@ -241,17 +241,17 @@ export const repoStyles = css`
     width: 100%;
   }
 
-  :host([modern-layout]) #descriptionInput:not([disabled]):hover {
+  #descriptionInput:not([disabled]):hover {
     border-color: var(--deemphasized-text-color);
   }
 
-  :host([modern-layout]) #descriptionInput:not([disabled]):focus-within {
+  #descriptionInput:not([disabled]):focus-within {
     border-color: var(--repo-accent);
     outline: 1px solid var(--repo-accent);
     outline-offset: 0;
   }
 
-  :host([modern-layout]) #descriptionInput[disabled] {
+  #descriptionInput[disabled] {
     border-color: var(--repo-card-border);
     background-color: var(
       --gr-autogrow-textarea-disabled-color,
@@ -262,7 +262,7 @@ export const repoStyles = css`
   /*
          * Ref storage.
          */
-  :host([modern-layout]) .refStorageFields section {
+  .refStorageFields section {
     align-items: center;
     display: flex;
     flex-wrap: wrap;
@@ -271,8 +271,8 @@ export const repoStyles = css`
     min-height: 40px;
   }
 
-  :host([modern-layout]) .refStorageFields .title,
-  :host([modern-layout]) .refStorageFields .value {
+  .refStorageFields .title,
+  .refStorageFields .value {
     color: var(--primary-text-color);
     font-size: 14px;
     margin: 0;
@@ -280,11 +280,11 @@ export const repoStyles = css`
     width: auto;
   }
 
-  :host([modern-layout]) .refStorageFields .title {
+  .refStorageFields .title {
     color: var(--deemphasized-text-color);
   }
 
-  :host([modern-layout]) #convertRefStorageBtn {
+  #convertRefStorageBtn {
     --gr-button-padding: 8px 12px;
 
     margin: 0;
@@ -293,7 +293,7 @@ export const repoStyles = css`
   /*
          * Repository options and contributor agreements.
          */
-  :host([modern-layout]) .repoCard fieldset .settingRow {
+  .repoCard fieldset .settingRow {
     align-items: center;
     border-top: 1px solid var(--repo-card-border);
     box-sizing: border-box;
@@ -312,8 +312,8 @@ export const repoStyles = css`
          * Highlight an individual setting while editing it,
          * or when its configured value has changed.
          */
-  :host([modern-layout]) .settingRow.edited,
-  :host([modern-layout]) .settingRow:focus-within {
+  .settingRow.edited,
+  .settingRow:focus-within {
     background-color: var(--repo-highlight);
     border-radius: 6px;
   }
@@ -322,14 +322,11 @@ export const repoStyles = css`
          * Preserve server-dependent visibility of options such
          * as signed push support.
          */
-  :host([modern-layout])
-    .repoCard
-    fieldset
-    .settingRow.repositorySettings:not(.showConfig) {
+  .repoCard fieldset .settingRow.repositorySettings:not(.showConfig) {
     display: none;
   }
 
-  :host([modern-layout]) .repoCard .settingRow .title {
+  .repoCard .settingRow .title {
     color: var(--primary-text-color);
     display: block;
     font-size: 14px;
@@ -342,7 +339,7 @@ export const repoStyles = css`
     width: auto;
   }
 
-  :host([modern-layout]) .repoCard .settingRow .value {
+  .repoCard .settingRow .value {
     display: flex;
     flex-direction: column;
     gap: 4px;
@@ -354,7 +351,7 @@ export const repoStyles = css`
   /*
          * Material Web form controls.
          */
-  :host([modern-layout]) .repoCard md-outlined-text-field {
+  .repoCard md-outlined-text-field {
     --md-outlined-field-top-space: 8px;
     --md-outlined-field-bottom-space: 8px;
     --md-outlined-field-leading-space: 12px;
@@ -371,7 +368,7 @@ export const repoStyles = css`
     width: 100%;
   }
 
-  :host([modern-layout]) .repoCard .settingRow md-outlined-text-field {
+  .repoCard .settingRow md-outlined-text-field {
     --md-outlined-text-field-container-shape: 10px;
     --md-outlined-text-field-outline-color: var(--repo-control-border);
     --md-outlined-text-field-hover-outline-color: var(
@@ -395,10 +392,7 @@ export const repoStyles = css`
     min-height: 44px;
   }
 
-  :host([modern-layout])
-    .repoCard
-    .settingRow
-    md-outlined-text-field[disabled] {
+  .repoCard .settingRow md-outlined-text-field[disabled] {
     background-color: var(
       --background-color-secondary,
       var(--repo-card-surface)
@@ -406,15 +400,15 @@ export const repoStyles = css`
   }
 
   /* Match the elevation of the enabled repository form controls. */
-  :host([modern-layout]) #descriptionInput:not([disabled]) {
+  #descriptionInput:not([disabled]) {
     box-shadow: 0 1px 2px rgb(0 0 0 / 12%), 0 2px 4px rgb(0 0 0 / 6%);
   }
 
-  :host([modern-layout]) #descriptionInput:not([disabled]):hover {
+  #descriptionInput:not([disabled]):hover {
     box-shadow: 0 1px 2px rgb(0 0 0 / 14%), 0 3px 6px rgb(0 0 0 / 8%);
   }
 
-  :host([modern-layout]) #descriptionInput:not([disabled]):focus-within {
+  #descriptionInput:not([disabled]):focus-within {
     box-shadow: none;
   }
 
@@ -422,18 +416,18 @@ export const repoStyles = css`
          * Plugin configuration.
          */
   /* Keep plugin groups vertical instead of inheriting the form row layout. */
-  :host([modern-layout]) .pluginConfig > .pluginSection {
+  .pluginConfig > .pluginSection {
     display: block;
     margin: 0;
     min-height: 0;
     min-width: 0;
   }
 
-  :host([modern-layout]) .pluginSection + .pluginSection {
+  .pluginSection + .pluginSection {
     margin-top: 16px;
   }
 
-  :host([modern-layout]) .pluginSection h3 {
+  .pluginSection h3 {
     background: color-mix(
       in srgb,
       var(--repo-card-surface) 94%,
@@ -455,7 +449,7 @@ export const repoStyles = css`
          * These appear at the bottom of the configuration page,
          * after all repository and plugin settings.
          */
-  :host([modern-layout]) .saveActions {
+  .saveActions {
     align-items: center;
     border-top: 1px solid var(--repo-card-border);
     display: flex;
@@ -465,36 +459,36 @@ export const repoStyles = css`
     padding: 16px 0 24px;
   }
 
-  :host([modern-layout]) .saveStatus {
+  .saveStatus {
     color: var(--deemphasized-text-color);
     flex: 1 1 200px;
     font-size: 13px;
     line-height: 20px;
   }
 
-  :host([modern-layout]) .saveButtons {
+  .saveButtons {
     display: flex;
     flex-wrap: wrap;
     gap: 8px;
     justify-content: flex-end;
   }
 
-  :host([modern-layout]) .saveButtons gr-button {
+  .saveButtons gr-button {
     --gr-button-padding: 10px 16px;
   }
 
-  :host([modern-layout]) .saveButtons #discardBtn {
+  .saveButtons #discardBtn {
     --button-background-color: transparent;
   }
 
   /*
          * Ref storage conversion dialog.
          */
-  :host([modern-layout]) .warning {
+  .warning {
     color: var(--warning-foreground);
   }
 
-  :host([modern-layout]) .warning gr-icon {
+  .warning gr-icon {
     color: var(--warning-icon-color);
     margin-inline-end: var(--spacing-s);
     vertical-align: bottom;
@@ -504,17 +498,17 @@ export const repoStyles = css`
          * Pin a stable width so toggling the backup option does
          * not resize the dialog.
          */
-  :host([modern-layout]) #convertRefStorageModal gr-dialog {
+  #convertRefStorageModal gr-dialog {
     width: calc(min(36em, 90vw));
   }
 
-  :host([modern-layout]) #keepBackupOption {
+  #keepBackupOption {
     align-items: center;
     display: flex;
     gap: var(--spacing-s);
   }
 
-  :host([modern-layout]) #keepBackupOption label {
+  #keepBackupOption label {
     cursor: pointer;
   }
 
@@ -525,55 +519,55 @@ export const repoStyles = css`
          * rather than squeezing everything into two columns.
          */
   @media only screen and (max-width: 53em) {
-    :host([modern-layout]) {
+    :host {
       --repo-card-padding: 16px;
       --repo-card-gap: 14px;
     }
 
-    :host([modern-layout]) .repoCard {
+    .repoCard {
       border-radius: 10px;
     }
 
-    :host([modern-layout]) .cardHeader {
+    .cardHeader {
       gap: 12px;
       margin-bottom: 16px;
     }
 
-    :host([modern-layout]) .cardIcon {
+    .cardIcon {
       flex-basis: 40px;
       height: 40px;
       width: 40px;
     }
 
-    :host([modern-layout]) .cardHeading h2 {
+    .cardHeading h2 {
       font-size: 18px;
       line-height: 24px;
     }
 
-    :host([modern-layout]) .informationFields {
+    .informationFields {
       align-items: start;
       gap: 8px;
       grid-template-columns: minmax(0, 1fr);
       padding: 0;
     }
 
-    :host([modern-layout]) .informationFields > .descriptionLabel {
+    .informationFields > .descriptionLabel {
       padding-block-start: 0;
     }
 
-    :host([modern-layout]) .informationFields > fieldset:not(:last-child) {
+    .informationFields > fieldset:not(:last-child) {
       margin-bottom: 12px;
     }
 
-    :host([modern-layout]) .refStorageFields section {
+    .refStorageFields section {
       gap: 8px;
     }
 
-    :host([modern-layout]) #convertRefStorageBtn {
+    #convertRefStorageBtn {
       margin-inline-start: auto;
     }
 
-    :host([modern-layout]) .repoCard fieldset .settingRow {
+    .repoCard fieldset .settingRow {
       align-items: stretch;
       gap: 8px;
       grid-template-columns: minmax(0, 1fr);
@@ -581,81 +575,34 @@ export const repoStyles = css`
       padding: 16px 0;
     }
 
-    :host([modern-layout]) .repoCard fieldset .settingRow.edited,
-    :host([modern-layout]) .repoCard fieldset .settingRow:focus-within {
+    .repoCard fieldset .settingRow.edited,
+    .repoCard fieldset .settingRow:focus-within {
       box-shadow: 0 0 0 6px var(--repo-highlight);
     }
 
-    :host([modern-layout]) .repoCard md-outlined-text-field {
+    .repoCard md-outlined-text-field {
       --md-outlined-field-top-space: 12px;
       --md-outlined-field-bottom-space: 12px;
 
       min-height: 44px;
     }
 
-    :host([modern-layout]) .saveActions {
+    .saveActions {
       align-items: stretch;
       flex-direction: column;
       gap: 10px;
     }
 
-    :host([modern-layout]) .saveStatus {
+    .saveStatus {
       flex: 0 1 auto;
     }
 
-    :host([modern-layout]) .saveButtons {
+    .saveButtons {
       justify-content: flex-end;
     }
 
-    :host([modern-layout]) .saveButtons gr-button {
+    .saveButtons gr-button {
       --gr-button-padding: 12px 12px;
     }
-  }
-`;
-
-export const repoLegacyStyles = css`
-  :host(:not([modern-layout])) .info {
-    margin-bottom: var(--spacing-xl);
-  }
-  :host(:not([modern-layout])) #convertRefStorageBtn {
-    margin-left: var(--spacing-m);
-  }
-  :host(:not([modern-layout])) #keepBackupOption {
-    align-items: center;
-    display: flex;
-    gap: var(--spacing-s);
-  }
-  :host(:not([modern-layout])) #keepBackupOption label {
-    cursor: pointer;
-  }
-  /* Pin a stable width so toggling the backup option, which changes the
-           amount of body text, does not resize the dialog. */
-  :host(:not([modern-layout])) #convertRefStorageModal gr-dialog {
-    width: calc(min(36em, 90vw));
-  }
-  :host(:not([modern-layout])) .warning {
-    color: var(--warning-foreground);
-  }
-  :host(:not([modern-layout])) .warning gr-icon {
-    color: var(--warning-icon-color);
-    vertical-align: bottom;
-    margin-right: var(--spacing-s);
-  }
-  :host(:not([modern-layout])) h2.edited:after {
-    color: var(--deemphasized-text-color);
-    content: ' *';
-  }
-  :host(:not([modern-layout])) #options .repositorySettings {
-    display: none;
-  }
-  :host(:not([modern-layout])) #options .repositorySettings.showConfig {
-    display: block;
-  }
-  :host(:not([modern-layout])) gr-autogrow-textarea {
-    background-color: var(--view-background-color);
-    width: 100%;
-  }
-  :host(:not([modern-layout])) gr-autogrow-textarea:focus {
-    border: 2px solid var(--input-focus-border-color);
   }
 `;

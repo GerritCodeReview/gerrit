@@ -7,6 +7,7 @@ acceptance_tests(
     labels = ["server"],
     deps = [
         ":util",
+        "//java/com/google/gerrit/common:annotations",
         "//java/com/google/gerrit/server/logging",
         "//java/com/google/gerrit/server/util/time",
     ],

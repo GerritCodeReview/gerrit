@@ -42,8 +42,8 @@ import java.util.List;
 import java.util.Map;
 import java.util.Optional;
 import java.util.stream.Stream;
-import javax.annotation.Nonnull;
 import org.apache.commons.lang3.builder.EqualsBuilder;
+import org.jspecify.annotations.NonNull;
 import org.junit.Test;
 import org.junit.runner.RunWith;
 import org.junit.runners.Parameterized;
@@ -218,8 +218,7 @@ public class SafeProtoConverterTest {
       return null;
     }
 
-    @Nonnull
-    static Object construct(@Nonnull Class<?> clz) {
+    static @NonNull Object construct(@NonNull Class<?> clz) {
       try {
         Object arbitrary = ArbitraryInstances.get(clz);
         if (arbitrary != null) {

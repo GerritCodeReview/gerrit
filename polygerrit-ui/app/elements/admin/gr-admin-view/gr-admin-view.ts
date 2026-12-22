@@ -3,7 +3,7 @@
  * Copyright 2017 Google LLC
  * SPDX-License-Identifier: Apache-2.0
  */
-import {adminViewLegacyStyles, adminViewStyles} from './gr-admin-view-styles';
+import {adminViewStyles} from './gr-admin-view-styles';
 import '../../shared/gr-button/gr-button';
 import '../../shared/gr-icon/gr-icon';
 import '@material/web/menu/menu';
@@ -13,7 +13,6 @@ import '@material/web/tabs/tabs';
 import {MdTabs} from '@material/web/tabs/tabs';
 import '../gr-admin-group-list/gr-admin-group-list';
 import '../gr-group/gr-group';
-import {GroupNameChangedDetail} from '../gr-group/gr-group';
 import '../gr-group-audit-log/gr-group-audit-log';
 import '../gr-group-members/gr-group-members';
 import '../gr-plugin-list/gr-plugin-list';
@@ -27,12 +26,8 @@ import '../gr-repo-labels/gr-repo-labels';
 import '../gr-repo-list/gr-repo-list';
 import '../gr-server-info/gr-server-info';
 import {navigationToken} from '../../core/gr-navigation/gr-navigation';
-import {
-  AccountDetailInfo,
-  GroupId,
-  GroupName,
-  RepoName,
-} from '../../../types/common';
+import {GroupId, GroupName, RepoName} from '../../../types/common';
+import {GroupNameChangedDetail} from '../gr-group/gr-group';
 import {getAppContext} from '../../../services/app-context';
 import {
   GerritView,
@@ -69,10 +64,6 @@ import {computeMainCodeBrowserWeblink} from '../../../utils/weblink-util';
 import {resolve} from '../../../models/dependency';
 import {subscribe} from '../../lit/subscription-controller';
 import {pluginLoaderToken} from '../../shared/gr-js-api-interface/gr-plugin-loader';
-import '../../shared/gr-dropdown-list/gr-dropdown-list';
-import '../../shared/gr-page-nav/gr-page-nav';
-import {pageNavStyles} from '../../../styles/gr-page-nav-styles';
-import {KnownExperimentId} from '../../../services/flags/flags';
 
 const INTERNAL_GROUP_REGEX = /^[\da-f]{40}$/;
 
@@ -146,6 +137,7 @@ export interface AdminSubsectionLink {
 
 @customElement('gr-admin-view')
 export class GrAdminView extends LitElement {
+  // View and navigation state.
   @state() view?: GerritView;
 
   @state() adminViewState?: AdminViewState;
@@ -159,14 +151,19 @@ export class GrAdminView extends LitElement {
   // private but used in test
   @state() repoName?: RepoName;
 
+  // private but used in test
   @state() groupId?: GroupId;
 
+  // private but used in test
   @state() groupIsInternal?: boolean;
 
+  // private but used in test
   @state() groupName?: GroupName;
 
+  // private but used in test
   @state() subsectionLinks?: AdminSubsectionLink[];
 
+  // private but used in test
   @state() filteredLinks?: NavLink[];
 
   @state() private breadcrumbParentName?: string;
@@ -177,6 +174,7 @@ export class GrAdminView extends LitElement {
 
   private reloading = false;
 
+  // Mobile tab scrolling.
   @state() private canScrollLeft = false;
 
   @state() private canScrollRight = false;
@@ -187,6 +185,8 @@ export class GrAdminView extends LitElement {
 
   private tabViewportWidth = 0;
 
+  // Preserve the logical tab context and physical scrollLeft independently
+  // of the DOM element, including when changing repositories or groups.
   private tabScrollContext?: string;
 
   private tabScrollLeft = 0;
@@ -227,161 +227,100 @@ export class GrAdminView extends LitElement {
 
   private readonly getNavigation = resolve(this, navigationToken);
 
-  private get modernLayout() {
-    return getAppContext().flagsService.isEnabled(
-      KnownExperimentId.ADMIN_MODERN_LAYOUT
+  constructor() {
+    super();
+
+    this.addEventListener('reload', () => window.location.reload());
+
+    subscribe(
+      this,
+      () => this.getAdminViewModel().state$,
+      state => {
+        this.adminViewState = state;
+        if (this.needsReload()) this.reload();
+      }
+    );
+
+    subscribe(
+      this,
+      () => this.getGroupViewModel().state$,
+      state => {
+        this.groupViewState = state;
+        if (this.needsReload()) this.reload();
+      }
+    );
+
+    subscribe(
+      this,
+      () => this.getRepoViewModel().state$,
+      state => {
+        this.repoViewState = state;
+        if (this.needsReload()) this.reload();
+      }
+    );
+
+    subscribe(
+      this,
+      () => this.getRouterModel().routerView$,
+      view => {
+        this.view = view;
+        if (this.needsReload()) this.reload();
+      }
     );
   }
 
-  constructor() {
-    super();
-    this.addEventListener('reload', () => window.location.reload());
-    if (this.modernLayout) {
-      subscribe(
-        this,
-        () => this.getAdminViewModel().state$,
-        state => {
-          this.adminViewState = state;
-          if (this.needsReload()) this.reload();
-        }
-      );
-      subscribe(
-        this,
-        () => this.getGroupViewModel().state$,
-        state => {
-          this.groupViewState = state;
-          if (this.needsReload()) this.reload();
-        }
-      );
-      subscribe(
-        this,
-        () => this.getRepoViewModel().state$,
-        state => {
-          this.repoViewState = state;
-          if (this.needsReload()) this.reload();
-        }
-      );
-      subscribe(
-        this,
-        () => this.getRouterModel().routerView$,
-        view => {
-          this.view = view;
-          if (this.needsReload()) this.reload();
-        }
-      );
-    } else {
-      subscribe(
-        this,
-        () => this.getAdminViewModel().state$,
-        state => {
-          this.adminViewState = state;
-          if (this.legacyNeedsReload()) this.legacyReload();
-        }
-      );
-      subscribe(
-        this,
-        () => this.getGroupViewModel().state$,
-        state => {
-          this.groupViewState = state;
-          if (this.legacyNeedsReload()) this.legacyReload();
-        }
-      );
-      subscribe(
-        this,
-        () => this.getRepoViewModel().state$,
-        state => {
-          this.repoViewState = state;
-          if (this.legacyNeedsReload()) this.legacyReload();
-        }
-      );
-      subscribe(
-        this,
-        () => this.getRouterModel().routerView$,
-        view => {
-          this.view = view;
-          if (this.legacyNeedsReload()) this.legacyReload();
-        }
-      );
-    }
-  }
-
   static override get styles() {
-    return [
-      sharedStyles,
-      adminViewLegacyStyles,
-      pageNavStyles,
-      materialStyles,
-      adminViewStyles,
-    ];
+    return [materialStyles, sharedStyles, adminViewStyles];
   }
 
   override connectedCallback() {
-    this.toggleAttribute('modern-layout', this.modernLayout);
     super.connectedCallback();
-    if (this.modernLayout) {
-      this.reload();
-      this.requestUpdate();
-    } else {
-      this.legacyReload();
-    }
+    this.reload();
+    this.requestUpdate();
   }
 
   override disconnectedCallback() {
-    if (this.modernLayout) {
-      this.tabResizeObserver.disconnect();
-      this.tabViewport = undefined;
-      this.tabStrip = undefined;
-      this.tabViewportWidth = 0;
-      this.tabScrollContext = undefined;
-      this.tabScrollLeft = 0;
-      this.tabScrollRestorePending = false;
-      this.tabSelection = undefined;
-    }
+    this.tabResizeObserver.disconnect();
+    this.tabViewport = undefined;
+    this.tabStrip = undefined;
+    this.tabViewportWidth = 0;
+    this.tabScrollContext = undefined;
+    this.tabScrollLeft = 0;
+    this.tabScrollRestorePending = false;
+    this.tabSelection = undefined;
+
     super.disconnectedCallback();
   }
 
   override willUpdate(changedProperties: PropertyValues) {
-    if (this.modernLayout) {
-      // Capture the outgoing viewport before rendering the new navigation state.
-      this.rememberTabScrollPosition();
-      if (changedProperties.has('groupId')) {
-        void this.computeGroupName();
-      }
-      if (changedProperties.has('repoName')) {
-        void this.loadRepoBrowseUrl(this.repoName);
-      }
-    } else {
-      if (changedProperties.has('groupId')) {
-        this.legacyComputeGroupName();
-      }
+    // Capture the outgoing viewport before rendering the new navigation state.
+    this.rememberTabScrollPosition();
+
+    if (changedProperties.has('groupId')) {
+      void this.computeGroupName();
+    }
+
+    if (changedProperties.has('repoName')) {
+      void this.loadRepoBrowseUrl(this.repoName);
     }
   }
 
   override updated() {
-    if (this.modernLayout) {
-      // A new repository, group or administration view must start at the top.
-      // Keep the scroll position when switching tabs within the same repository
-      // or group, and when updating the current page.
-      if (
-        this.tabScrollContext &&
-        this.tabScrollContext !== this.getTabScrollContext() &&
-        this.isAdminView()
-      ) {
-        window.scrollTo({top: 0, behavior: 'instant'});
-      }
-      this.updateMobileTabs();
-    } else {
-      super.updated(new Map());
+    // A new repository, group or administration view must start at the top.
+    // Keep the scroll position when switching tabs within the same repository
+    // or group, and when updating the current page.
+    if (
+      this.tabScrollContext &&
+      this.tabScrollContext !== this.getTabScrollContext() &&
+      this.isAdminView()
+    ) {
+      window.scrollTo({top: 0, behavior: 'instant'});
     }
+
+    this.updateMobileTabs();
   }
 
   override render() {
-    return this.modernLayout
-      ? this.renderModernLayout()
-      : this.renderLegacyLayout();
-  }
-
-  private renderModernLayout() {
     if (!this.isAdminView()) return nothing;
 
     return html`
@@ -399,25 +338,7 @@ export class GrAdminView extends LitElement {
     `;
   }
 
-  private renderLegacyLayout() {
-    if (!this.isAdminView()) return nothing;
-    return html`
-      <gr-page-nav class="navStyles">
-        <ul class="sectionContent">
-          ${this.filteredLinks?.map(item => this.legacyRenderAdminNav(item))}
-        </ul>
-      </gr-page-nav>
-      ${this.legacyRenderSubsectionLinks()} ${this.renderRepoList()}
-      ${this.renderGroupList()} ${this.renderPluginList()}
-      ${this.renderRepoMain()} ${this.renderGroup()}
-      ${this.renderGroupMembers()} ${this.renderGroupAuditLog()}
-      ${this.renderRepoDetailList()} ${this.renderRepoCommands()}
-      ${this.renderRepoAccess()} ${this.renderRepoDashboards()}
-      ${this.renderRepoSubmitRequirements()} ${this.renderRepoLabels()}
-      ${this.renderServerInfo()}
-    `;
-  }
-
+  /* Desktop navigation */
   private renderSidebar() {
     return html`
       <div class="adminSidebar">
@@ -454,18 +375,6 @@ export class GrAdminView extends LitElement {
     `;
   }
 
-  private legacyRenderAdminNav(item: NavLink) {
-    return html`
-      <li class="sectionTitle ${this.legacyComputeSelectedClass(item.view)}">
-        <a class="title" href=${this.computeLinkURL(item)} rel="noopener"
-          >${item.name}</a
-        >
-      </li>
-      ${item.children?.map(child => this.legacyRenderAdminNavChild(child))}
-      ${this.legacyRenderAdminNavSubsection(item)}
-    `;
-  }
-
   private renderAdminNavChild(child: SubsectionInterface) {
     const url = this.computeLinkURL(child);
 
@@ -474,14 +383,6 @@ export class GrAdminView extends LitElement {
         <a href=${url} rel="noopener">
           ${child.name} ${this.renderExternalLinkIcon(url)}
         </a>
-      </li>
-    `;
-  }
-
-  private legacyRenderAdminNavChild(child: SubsectionInterface) {
-    return html`
-      <li class=${this.legacyComputeSelectedClass(child.view)}>
-        <a href=${this.computeLinkURL(child)} rel="noopener">${child.name}</a>
       </li>
     `;
   }
@@ -512,21 +413,6 @@ export class GrAdminView extends LitElement {
     `;
   }
 
-  private legacyRenderAdminNavSubsection(item: NavLink) {
-    if (!item.subsection) return nothing;
-
-    return html`
-      <!--If a section has a subsection, render that.-->
-      <li class=${this.legacyComputeSelectedClass(item.subsection.view)}>
-        ${this.legacyRenderAdminNavSubsectionUrl(item.subsection)}
-      </li>
-      <!--Loop through the links in the sub-section.-->
-      ${item.subsection?.children?.map(child =>
-        this.legacyRenderAdminNavSubsectionChild(child)
-      )}
-    `;
-  }
-
   private renderAdminNavSubsectionUrl(
     subsection: SubsectionInterface,
     selected: boolean
@@ -547,16 +433,6 @@ export class GrAdminView extends LitElement {
     `;
   }
 
-  private legacyRenderAdminNavSubsectionUrl(subsection?: SubsectionInterface) {
-    if (!subsection!.url) return html`${subsection!.name}`;
-
-    return html`
-      <a class="title" href=${this.computeLinkURL(subsection)} rel="noopener">
-        ${subsection!.name}</a
-      >
-    `;
-  }
-
   private renderAdminNavSubsectionChild(child: SubsectionInterface) {
     const url = this.computeLinkURL(child);
     const selected = !!this.computeSelectedClass(child.view, child.detailType);
@@ -570,19 +446,7 @@ export class GrAdminView extends LitElement {
     `;
   }
 
-  private legacyRenderAdminNavSubsectionChild(child: SubsectionInterface) {
-    return html`
-      <li
-        class="subsectionItem ${this.legacyComputeSelectedClass(
-          child.view,
-          child.detailType
-        )}"
-      >
-        <a href=${this.computeLinkURL(child)}>${child.name}</a>
-      </li>
-    `;
-  }
-
+  /* Mobile breadcrumb */
   private renderSubsectionLinks() {
     if (!this.subsectionLinks?.length) return nothing;
 
@@ -599,26 +463,6 @@ export class GrAdminView extends LitElement {
           ${this.breadcrumbParentName}
         </span>
       </nav>
-    `;
-  }
-
-  private legacyRenderSubsectionLinks() {
-    if (!this.subsectionLinks?.length) return nothing;
-
-    return html`
-      <section class="mainHeader">
-        <span class="breadcrumb">
-          <span class="breadcrumbText">${this.breadcrumbParentName}</span>
-          <gr-icon icon="chevron_right"></gr-icon>
-        </span>
-        <gr-dropdown-list
-          id="pageSelect"
-          value=${ifDefined(this.computeSelectValue())}
-          .items=${this.subsectionLinks}
-          @value-change=${this.legacyHandleSubsectionChange}
-        >
-        </gr-dropdown-list>
-      </section>
     `;
   }
 
@@ -699,6 +543,7 @@ export class GrAdminView extends LitElement {
     `;
   }
 
+  /** Forward the same heading into the list's header grid on mobile. */
   private renderRepoListHeading() {
     const heading = this.getRepoPageHeading();
     if (!heading) return nothing;
@@ -782,6 +627,7 @@ export class GrAdminView extends LitElement {
     `;
   }
 
+  /* Mobile navigation */
   private renderMobileTabBar() {
     return html`<div id="adminTabBar">${this.renderMobileTabs()}</div>`;
   }
@@ -902,6 +748,7 @@ export class GrAdminView extends LitElement {
     `;
   }
 
+  /* External links */
   private renderExternalLinkIcon(url: string, target?: string, slot?: string) {
     if (!this.isExternalLink(url, target)) return nothing;
 
@@ -915,6 +762,7 @@ export class GrAdminView extends LitElement {
     `;
   }
 
+  /* Page containers */
   private renderTablePage() {
     const content = this.renderAdminPage();
     if (content === nothing) return nothing;
@@ -956,6 +804,7 @@ export class GrAdminView extends LitElement {
     `;
   }
 
+  /* Administration pages */
   private renderAdminPage() {
     switch (this.adminViewState?.adminView) {
       case AdminChildView.REPOS:
@@ -980,6 +829,7 @@ export class GrAdminView extends LitElement {
     }
   }
 
+  /* Repository pages */
   private renderRepoPage() {
     const params = this.repoViewState;
     const repo = params?.repo;
@@ -1032,6 +882,7 @@ export class GrAdminView extends LitElement {
     }
   }
 
+  /* Group pages */
   private renderGroupPage() {
     const groupId = this.groupViewState?.groupId;
 
@@ -1057,202 +908,7 @@ export class GrAdminView extends LitElement {
     }
   }
 
-  private renderRepoList() {
-    if (this.view !== GerritView.ADMIN) return nothing;
-    if (this.adminViewState?.adminView !== AdminChildView.REPOS) return nothing;
-
-    return html`
-      <div class="main table">
-        <gr-repo-list
-          class="table"
-          .params=${this.adminViewState}
-        ></gr-repo-list>
-      </div>
-    `;
-  }
-
-  private renderGroupList() {
-    if (this.view !== GerritView.ADMIN) return nothing;
-    if (this.adminViewState?.adminView !== AdminChildView.GROUPS)
-      return nothing;
-
-    return html`
-      <div class="main table">
-        <gr-admin-group-list class="table" .params=${this.adminViewState}>
-        </gr-admin-group-list>
-      </div>
-    `;
-  }
-
-  private renderPluginList() {
-    if (this.view !== GerritView.ADMIN) return nothing;
-    if (this.adminViewState?.adminView !== AdminChildView.PLUGINS)
-      return nothing;
-
-    return html`
-      <div class="main table">
-        <gr-plugin-list
-          class="table"
-          .params=${this.adminViewState}
-        ></gr-plugin-list>
-      </div>
-    `;
-  }
-
-  private renderRepoMain() {
-    if (this.view !== GerritView.REPO) return nothing;
-    const detail = this.repoViewState?.detail ?? RepoDetailView.GENERAL;
-    if (detail !== RepoDetailView.GENERAL) return nothing;
-
-    return html`
-      <div class="main breadcrumbs">
-        <gr-repo .repo=${this.repoViewState?.repo}></gr-repo>
-      </div>
-    `;
-  }
-
-  private renderGroup() {
-    if (this.view !== GerritView.GROUP) return nothing;
-    if (this.groupViewState?.detail !== undefined) return nothing;
-
-    return html`
-      <div class="main breadcrumbs">
-        <gr-group
-          .groupId=${this.groupViewState?.groupId}
-          .canDelete=${this.canDeleteCapability}
-          @name-changed=${(e: CustomEvent<GroupNameChangedDetail>) => {
-            this.updateGroupName(e);
-          }}
-        ></gr-group>
-      </div>
-    `;
-  }
-
-  private renderGroupMembers() {
-    if (this.view !== GerritView.GROUP) return nothing;
-    if (this.groupViewState?.detail !== GroupDetailView.MEMBERS) return nothing;
-
-    return html`
-      <div class="main breadcrumbs">
-        <gr-group-members
-          .groupId=${this.groupViewState?.groupId}
-        ></gr-group-members>
-      </div>
-    `;
-  }
-
-  private renderGroupAuditLog() {
-    if (this.view !== GerritView.GROUP) return nothing;
-    if (this.groupViewState?.detail !== GroupDetailView.LOG) return nothing;
-
-    return html`
-      <div class="main table breadcrumbs">
-        <gr-group-audit-log
-          class="table"
-          .groupId=${this.groupViewState?.groupId}
-        ></gr-group-audit-log>
-      </div>
-    `;
-  }
-
-  private renderRepoDetailList() {
-    if (this.view !== GerritView.REPO) return nothing;
-    const detail = this.repoViewState?.detail;
-    if (detail !== RepoDetailView.BRANCHES && detail !== RepoDetailView.TAGS) {
-      return nothing;
-    }
-
-    return html`
-      <div class="main table breadcrumbs">
-        <gr-repo-detail-list
-          class="table"
-          .params=${this.repoViewState}
-        ></gr-repo-detail-list>
-      </div>
-    `;
-  }
-
-  private renderRepoCommands() {
-    if (this.view !== GerritView.REPO) return nothing;
-    if (this.repoViewState?.detail !== RepoDetailView.COMMANDS) return nothing;
-
-    return html`
-      <div class="main breadcrumbs">
-        <gr-repo-commands
-          .repo=${this.repoViewState.repo}
-          .createEdit=${this.repoViewState.createEdit}
-        ></gr-repo-commands>
-      </div>
-    `;
-  }
-
-  private renderRepoAccess() {
-    if (this.view !== GerritView.REPO) return nothing;
-    if (this.repoViewState?.detail !== RepoDetailView.ACCESS) return nothing;
-
-    return html`
-      <div class="main breadcrumbs">
-        <gr-repo-access .repo=${this.repoViewState.repo}></gr-repo-access>
-      </div>
-    `;
-  }
-
-  private renderRepoDashboards() {
-    if (this.view !== GerritView.REPO) return nothing;
-    if (this.repoViewState?.detail !== RepoDetailView.DASHBOARDS)
-      return nothing;
-
-    return html`
-      <div class="main table breadcrumbs">
-        <gr-repo-dashboards
-          .repo=${this.repoViewState.repo}
-          .params=${this.repoViewState}
-        ></gr-repo-dashboards>
-      </div>
-    `;
-  }
-
-  private renderRepoSubmitRequirements() {
-    if (this.view !== GerritView.REPO) return nothing;
-    if (this.repoViewState?.detail !== RepoDetailView.SUBMIT_REQUIREMENTS)
-      return nothing;
-
-    return html`
-      <div class="main table breadcrumbs">
-        <gr-repo-submit-requirements
-          .repo=${this.repoViewState.repo}
-          .params=${this.repoViewState}
-        ></gr-repo-submit-requirements>
-      </div>
-    `;
-  }
-
-  private renderRepoLabels() {
-    if (this.view !== GerritView.REPO) return nothing;
-    if (this.repoViewState?.detail !== RepoDetailView.LABELS) return nothing;
-
-    return html`
-      <div class="main table breadcrumbs">
-        <gr-repo-labels
-          .repo=${this.repoViewState.repo}
-          .params=${this.repoViewState}
-        ></gr-repo-labels>
-      </div>
-    `;
-  }
-
-  private renderServerInfo() {
-    if (this.view !== GerritView.ADMIN) return nothing;
-    if (this.adminViewState?.adminView !== AdminChildView.SERVER_INFO)
-      return nothing;
-
-    return html`
-      <div class="main table">
-        <gr-server-info class="table"></gr-server-info>
-      </div>
-    `;
-  }
-
+  /* Repository heading */
   private getRepoPageHeading(): PageHeading | undefined {
     if (this.view !== GerritView.REPO) return undefined;
     const repo = this.repoViewState?.repo;
@@ -1269,6 +925,7 @@ export class GrAdminView extends LitElement {
     return REPO_PAGE_HEADINGS[detail];
   }
 
+  /** These pages render their heading and actions together in their own header. */
   private hasSlottedRepoHeading(): boolean {
     if (this.view !== GerritView.REPO || !this.repoViewState?.repo) {
       return false;
@@ -1367,6 +1024,7 @@ export class GrAdminView extends LitElement {
     }
   }
 
+  /* Page selection */
   private isRepoGeneralView() {
     return (
       this.view === GerritView.REPO &&
@@ -1385,34 +1043,27 @@ export class GrAdminView extends LitElement {
 
   private getDetailView() {
     if (this.view === GerritView.REPO) {
-      return this.modernLayout
-        ? this.repoViewState?.detail ?? RepoDetailView.GENERAL
-        : this.repoViewState?.detail;
+      return this.repoViewState?.detail ?? RepoDetailView.GENERAL;
     }
+
     if (this.view === GerritView.GROUP) {
       return this.groupViewState?.detail;
     }
+
     return undefined;
   }
 
+  // private but used in test
   selectedIsCurrentPage(selected: AdminSubsectionLink) {
-    if (this.modernLayout) {
-      return (
-        !!this.view &&
-        selected.parent === (this.repoName ?? this.groupId) &&
-        selected.view === this.view &&
-        selected.detailType === this.getDetailView()
-      );
-    } else {
-      if (!this.view) return false;
-      return (
-        selected.parent === (this.repoName ?? this.groupId) &&
-        selected.view === this.view &&
-        selected.detailType === this.getDetailView()
-      );
-    }
+    return (
+      !!this.view &&
+      selected.parent === (this.repoName ?? this.groupId) &&
+      selected.view === this.view &&
+      selected.detailType === this.getDetailView()
+    );
   }
 
+  // private but used in test
   handleSubsectionChange(e: ValueChangedEvent<string> | string) {
     if (this.reloading) return;
 
@@ -1430,22 +1081,6 @@ export class GrAdminView extends LitElement {
       return;
     }
 
-    this.getNavigation().setUrl(selected.url);
-  }
-
-  legacyHandleSubsectionChange(e: ValueChangedEvent<string>) {
-    if (!this.subsectionLinks) return;
-
-    // The GrDropdownList items are subsectionLinks, so find(...) always return
-    // an item subsectionLinks and never returns undefined
-    const selected = this.subsectionLinks.find(
-      section => section.value === e.detail.value
-    )!;
-
-    // This is when it gets set initially.
-    if (this.selectedIsCurrentPage(selected)) return;
-    if (selected.url === undefined) return;
-    if (this.reloading) return;
     this.getNavigation().setUrl(selected.url);
   }
 
@@ -1470,6 +1105,7 @@ export class GrAdminView extends LitElement {
 
     if (newRepoName !== this.repoName) {
       this.repoName = newRepoName;
+      // Reloads the admin menu.
       needsReload = true;
     }
 
@@ -1486,41 +1122,11 @@ export class GrAdminView extends LitElement {
     );
   }
 
-  legacyNeedsReload(): boolean {
-    if (!this.isAdminView()) return false;
-
-    let needsReload = false;
-    const newRepoName =
-      this.view === GerritView.REPO ? this.repoViewState?.repo : undefined;
-    if (newRepoName !== this.repoName) {
-      this.repoName = newRepoName;
-      // Reloads the admin menu.
-      needsReload = true;
-    }
-    const newGroupId =
-      this.view === GerritView.GROUP ? this.groupViewState?.groupId : undefined;
-    if (newGroupId !== this.groupId) {
-      this.groupId = newGroupId;
-      // Reloads the admin menu.
-      needsReload = true;
-    }
-    if (
-      this.breadcrumbParentName &&
-      (this.view !== GerritView.GROUP || !this.groupViewState?.groupId) &&
-      (this.view !== GerritView.REPO || !this.repoViewState?.repo)
-    ) {
-      needsReload = true;
-    }
-
-    return needsReload;
-  }
-
+  // private but used in test
   computeLinkURL(link?: NavLink | SubsectionInterface) {
-    return this.modernLayout
-      ? link?.view === undefined
-        ? getSafeAdminWebLinkUrl(link?.url) ?? ''
-        : link.url || ''
-      : link?.url || '';
+    return link?.view === undefined
+      ? getSafeAdminWebLinkUrl(link?.url) ?? ''
+      : link.url || '';
   }
 
   private computeSelectedClass(
@@ -1540,39 +1146,7 @@ export class GrAdminView extends LitElement {
       : '';
   }
 
-  private legacyComputeSelectedClass(
-    itemView?: GerritView | AdminChildView,
-    detailType?: GroupDetailView | RepoDetailView
-  ) {
-    if (!this.view) return '';
-    // Group view state is structured differently than admin view state. Compute
-    // selected differently for groups.
-    // TODO(wyatta): Simplify this when all routes work like group view state.
-    if (this.view === GerritView.GROUP && itemView === GerritView.GROUP) {
-      if (!this.groupViewState?.detail && !detailType) {
-        return 'selected';
-      }
-      if (this.groupViewState?.detail === detailType) {
-        return 'selected';
-      }
-      return '';
-    }
-
-    if (this.view === GerritView.REPO && itemView === GerritView.REPO) {
-      if (!this.repoViewState?.detail && !detailType) {
-        return 'selected';
-      }
-      if (this.repoViewState?.detail === detailType) {
-        return 'selected';
-      }
-      return '';
-    }
-    return this.view === GerritView.ADMIN &&
-      itemView === this.adminViewState?.adminView
-      ? 'selected'
-      : '';
-  }
-
+  /* Mobile tab scrolling */
   private updateMobileTabs() {
     const viewport =
       this.shadowRoot?.querySelector<HTMLElement>('.tabViewport') ?? undefined;
@@ -1776,10 +1350,15 @@ export class GrAdminView extends LitElement {
     }
   }
 
+  /* Navigation loading */
   async reload() {
     try {
       this.reloading = true;
       this.adminMenuOpen = false;
+      // There is async barrier inside reload function, we need to clear
+      // subsectionLinks now, because the element might render while waiting for
+      // RestApi responses breaking the invariant that this.view is part of
+      // subsectionLinks if non-empty.
       this.subsectionLinks = [];
 
       const [account] = await Promise.all([
@@ -1866,81 +1445,8 @@ export class GrAdminView extends LitElement {
     }
   }
 
-  async legacyReload() {
-    try {
-      this.reloading = true;
-      // There is async barrier inside reload function, we need to clear
-      // subsectionLinks now, because the element might render while waiting for
-      // RestApi responses breaking the invariant that this.view is part of
-      // subsectionLinks if non-empty.
-      this.subsectionLinks = [];
-      const promises: [Promise<AccountDetailInfo | undefined>, Promise<void>] =
-        [
-          this.restApiService.getAccount(),
-          this.getPluginLoader().awaitPluginsLoaded(),
-        ];
-      const result = await Promise.all(promises);
-      const account = result[0];
-      if (account) {
-        const capabilities = await this.restApiService.getAccountCapabilities([
-          'deleteGroup',
-        ]);
-        this.canDeleteCapability = !!capabilities?.deleteGroup;
-      }
-      let options: AdminNavLinksOption | undefined = undefined;
-      if (this.repoName) {
-        options = {repoName: this.repoName};
-      } else if (this.groupId) {
-        const isAdmin = await this.restApiService.getIsAdmin();
-        const isOwner = await this.restApiService.getIsGroupOwner(
-          this.groupName
-        );
-        options = {
-          groupId: this.groupId,
-          groupName: this.groupName,
-          groupIsInternal: this.groupIsInternal,
-          isAdmin,
-          groupOwner: isOwner,
-        };
-      }
-
-      const res = await getAdminLinks(
-        account,
-        () =>
-          this.restApiService.getAccountCapabilities().then(capabilities => {
-            if (!capabilities) {
-              throw new Error('getAccountCapabilities returns undefined');
-            }
-            return capabilities;
-          }),
-        () => this.getPluginLoader().jsApiService.getAdminMenuLinks(),
-        options
-      );
-      this.filteredLinks = res.links;
-      this.breadcrumbParentName = res.expandedSection
-        ? res.expandedSection.name
-        : '';
-
-      if (!res.expandedSection) {
-        return;
-      }
-      this.subsectionLinks = [res.expandedSection]
-        .concat(res.expandedSection.children ?? [])
-        .map(section => {
-          return {
-            text: !section.detailType ? 'Home' : section.name,
-            value: section.view + (section.detailType ?? ''),
-            view: section.view,
-            url: section.url,
-            detailType: section.detailType,
-            parent: this.groupId ?? this.repoName,
-          };
-        });
-    } finally {
-      this.reloading = false;
-    }
-  }
-
+  /* Group information */
+  // private but used in test
   async computeGroupName() {
     const groupId = this.groupId;
     if (!groupId) return;
@@ -1954,30 +1460,10 @@ export class GrAdminView extends LitElement {
     await this.reload();
   }
 
-  async legacyComputeGroupName() {
-    if (!this.groupId) return;
-
-    const group = await this.restApiService.getGroupConfig(this.groupId);
-    if (!group || !group.name) {
-      return;
-    }
-
-    this.groupName = group.name;
-    this.groupIsInternal = !!group.id.match(INTERNAL_GROUP_REGEX);
-    await this.legacyReload();
-  }
-
   private async updateGroupName(e: CustomEvent<GroupNameChangedDetail>) {
     this.groupName = e.detail.name;
-    if (this.modernLayout) {
-      await this.reload();
-    } else {
-      await this.legacyReload();
-    }
-  }
 
-  private computeSelectValue() {
-    return `${this.view}${this.getDetailView() ?? ''}`;
+    await this.reload();
   }
 }
 

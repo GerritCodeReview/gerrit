@@ -8,7 +8,7 @@ import {css} from 'lit';
 export const GROUP_FIELD_HEIGHT = 44;
 
 export const groupStyles = css`
-  :host([modern-layout]) {
+  :host {
     --group-surface: var(--background-color-primary);
     --group-divider: var(--border-color);
     --group-accent: var(--link-color);
@@ -46,7 +46,7 @@ export const groupStyles = css`
 
   /* Page layout */
 
-  :host([modern-layout]) .main.groupPage {
+  .main.groupPage {
     background-color: transparent;
     box-sizing: border-box;
     display: block;
@@ -57,28 +57,28 @@ export const groupStyles = css`
     width: 100%;
   }
 
-  :host([modern-layout]) #loadedContent,
-  :host([modern-layout]) #form {
+  #loadedContent,
+  #form {
     box-sizing: border-box;
     max-width: 100%;
     min-width: 0;
     width: 100%;
   }
 
-  :host([modern-layout]) #form {
+  #form {
     display: flex;
     flex-direction: column;
     gap: var(--group-card-gap);
   }
 
-  :host([modern-layout]) #loading[hidden],
-  :host([modern-layout]) #loadedContent[hidden] {
+  #loading[hidden],
+  #loadedContent[hidden] {
     display: none;
   }
 
   /* Page heading */
 
-  :host([modern-layout]) .pageHeading {
+  .pageHeading {
     align-items: center;
     display: grid;
     column-gap: 10px;
@@ -92,7 +92,7 @@ export const groupStyles = css`
          * Keep the icon aligned with the group name,
          * independently of the description underneath.
          */
-  :host([modern-layout]) .pageHeading > gr-icon {
+  .pageHeading > gr-icon {
     --gr-icon-size: 22px;
 
     color: var(--primary-text-color);
@@ -101,7 +101,7 @@ export const groupStyles = css`
     flex-shrink: 0;
   }
 
-  :host([modern-layout]) .pageHeading h1 {
+  .pageHeading h1 {
     color: var(--primary-text-color);
     font-size: 26px;
     font-weight: var(--font-weight-bold, 700);
@@ -114,7 +114,7 @@ export const groupStyles = css`
     white-space: normal;
   }
 
-  :host([modern-layout]) .pageHeading p {
+  .pageHeading p {
     color: var(--deemphasized-text-color);
     font-size: 13px;
     grid-column: 2;
@@ -133,14 +133,14 @@ export const groupStyles = css`
          * independently or on desktop.
          */
   @media screen and (max-width: 53em) {
-    :host([modern-layout]) .pageHeading[data-admin-heading] {
+    :host .pageHeading[data-admin-heading] {
       display: none;
     }
   }
 
   /* Configuration panels */
 
-  :host([modern-layout]) .groupCard {
+  .groupCard {
     background-color: var(--group-surface);
     border: 1px solid var(--group-divider);
     border-radius: var(--group-card-radius);
@@ -154,7 +154,7 @@ export const groupStyles = css`
     width: 100%;
   }
 
-  :host([modern-layout]) .cardHeading {
+  .cardHeading {
     align-items: center;
     display: flex;
     gap: 12px;
@@ -162,7 +162,7 @@ export const groupStyles = css`
     min-width: 0;
   }
 
-  :host([modern-layout]) .cardIcon {
+  .cardIcon {
     align-items: center;
     background-color: color-mix(
       in srgb,
@@ -178,13 +178,13 @@ export const groupStyles = css`
     width: 40px;
   }
 
-  :host([modern-layout]) .cardIcon gr-icon {
+  .cardIcon gr-icon {
     --gr-icon-size: 24px;
 
     color: inherit;
   }
 
-  :host([modern-layout]) .cardHeading h2 {
+  .cardHeading h2 {
     color: var(--primary-text-color);
     font-size: 17px;
     font-weight: var(--font-weight-bold, 700);
@@ -193,7 +193,7 @@ export const groupStyles = css`
     overflow-wrap: anywhere;
   }
 
-  :host([modern-layout]) .detailsCard > .cardHeading {
+  .detailsCard > .cardHeading {
     border-block-end: 1px solid var(--group-divider);
     margin-block-end: 20px;
     padding-block-end: 14px;
@@ -201,26 +201,26 @@ export const groupStyles = css`
 
   /* Unsaved changes */
 
-  :host([modern-layout]) h2.edited::after,
-  :host([modern-layout]) h3.edited::after {
+  h2.edited::after,
+  h3.edited::after {
     color: var(--deemphasized-text-color);
     content: ' *';
   }
 
   /* Form fields */
 
-  :host([modern-layout]) .field {
+  .field {
     display: flex;
     flex-direction: column;
     gap: 10px;
     min-width: 0;
   }
 
-  :host([modern-layout]) .detailsCard > .field + .field {
+  .detailsCard > .field + .field {
     margin-block-start: var(--group-field-gap);
   }
 
-  :host([modern-layout]) .fieldLabel {
+  .fieldLabel {
     color: var(--primary-text-color);
     font-size: 14px;
     font-weight: var(--font-weight-medium, 500);
@@ -229,7 +229,7 @@ export const groupStyles = css`
     overflow-wrap: anywhere;
   }
 
-  :host([modern-layout]) .fieldHelp {
+  .fieldHelp {
     color: var(--deemphasized-text-color);
     font-size: 12px;
     line-height: 18px;
@@ -237,7 +237,7 @@ export const groupStyles = css`
     overflow-wrap: anywhere;
   }
 
-  :host([modern-layout]) .fieldRow {
+  .fieldRow {
     align-items: stretch;
     display: grid;
     gap: 10px;
@@ -245,7 +245,7 @@ export const groupStyles = css`
     min-width: 0;
   }
 
-  :host([modern-layout]) .fieldControl {
+  .fieldControl {
     box-sizing: border-box;
     min-width: 0;
     width: 100%;
@@ -257,8 +257,8 @@ export const groupStyles = css`
          * Custom properties on gr-autocomplete are inherited
          * by its internal Material text field.
          */
-  :host([modern-layout]) md-outlined-text-field,
-  :host([modern-layout]) #groupOwnerInput {
+  md-outlined-text-field,
+  #groupOwnerInput {
     --md-outlined-text-field-container-shape: var(--group-field-radius);
 
     --md-outlined-text-field-outline-color: var(--group-divider);
@@ -305,7 +305,7 @@ export const groupStyles = css`
     width: 100%;
   }
 
-  :host([modern-layout]) md-outlined-text-field {
+  md-outlined-text-field {
     background-color: var(--group-surface);
     border-radius: var(--group-field-radius);
   }
@@ -316,8 +316,8 @@ export const groupStyles = css`
          * The name field uses min-height instead of height
          * so validation messages have space to appear.
          */
-  :host([modern-layout]) #groupNameInput,
-  :host([modern-layout]) #groupOwnerInput {
+  #groupNameInput,
+  #groupOwnerInput {
     --md-outlined-field-top-space: calc((var(--group-field-height) - 20px) / 2);
 
     --md-outlined-field-bottom-space: calc(
@@ -327,7 +327,7 @@ export const groupStyles = css`
     min-height: var(--group-field-height);
   }
 
-  :host([modern-layout]) md-outlined-text-field[disabled] {
+  md-outlined-text-field[disabled] {
     background-color: var(--group-subtle-surface);
   }
 
@@ -340,7 +340,7 @@ export const groupStyles = css`
          * autocomplete already contains an outlined field
          * and manages its own suggestions dropdown.
          */
-  :host([modern-layout]) #groupOwnerInput {
+  #groupOwnerInput {
     --gr-autocomplete-height: var(--group-field-height);
 
     --gr-autocomplete-text-field-border-radius: var(--group-field-radius);
@@ -352,13 +352,13 @@ export const groupStyles = css`
     --input-focus-border-color: var(--group-accent);
   }
 
-  :host([modern-layout]) #groupOwnerInput[disabled] {
+  #groupOwnerInput[disabled] {
     --view-background-color: var(--group-subtle-surface);
   }
 
   /* UUID */
 
-  :host([modern-layout]) .uuidContainer {
+  .uuidContainer {
     align-items: center;
     background-color: var(--group-subtle-surface);
     border: 1px solid var(--group-divider);
@@ -372,7 +372,7 @@ export const groupStyles = css`
     padding: 8px 12px;
   }
 
-  :host([modern-layout]) .uuidValue {
+  .uuidValue {
     color: var(--primary-text-color);
     font-family: var(--monospace-font-family, monospace);
     font-size: 12px;
@@ -383,7 +383,7 @@ export const groupStyles = css`
     white-space: normal;
   }
 
-  :host([modern-layout]) .uuidContainer gr-copy-clipboard {
+  .uuidContainer gr-copy-clipboard {
     align-items: center;
     display: inline-flex;
     flex-shrink: 0;
@@ -392,14 +392,14 @@ export const groupStyles = css`
 
   /* Description */
 
-  :host([modern-layout]) .description {
+  .description {
     min-height: 104px;
   }
 
   /* Action buttons */
 
-  :host([modern-layout]) .fieldActions,
-  :host([modern-layout]) .cardActions {
+  .fieldActions,
+  .cardActions {
     align-items: center;
     display: flex;
     flex-wrap: wrap;
@@ -408,11 +408,11 @@ export const groupStyles = css`
     min-width: 0;
   }
 
-  :host([modern-layout]) .cardActions {
+  .cardActions {
     margin-block-start: 16px;
   }
 
-  :host([modern-layout]) .buttonContent {
+  .buttonContent {
     align-items: center;
     display: inline-flex;
     gap: 6px;
@@ -420,14 +420,14 @@ export const groupStyles = css`
     white-space: nowrap;
   }
 
-  :host([modern-layout]) .buttonContent gr-icon {
+  .buttonContent gr-icon {
     --gr-icon-size: 18px;
 
     color: inherit;
     flex: none;
   }
 
-  :host([modern-layout]) .saveButton {
+  .saveButton {
     --gr-button-padding: 8px 14px;
 
     box-sizing: border-box;
@@ -440,7 +440,7 @@ export const groupStyles = css`
     white-space: nowrap;
   }
 
-  :host([modern-layout]) .saveButton::part(md-elevated-button) {
+  .saveButton::part(md-elevated-button) {
     --md-elevated-button-container-shape: 8px;
     --md-elevated-button-container-elevation: 0;
     --md-elevated-button-hover-container-elevation: 0;
@@ -458,7 +458,7 @@ export const groupStyles = css`
 
   /* Group options */
 
-  :host([modern-layout]) .optionRow {
+  .optionRow {
     align-items: center;
     display: grid;
     gap: 12px;
@@ -466,14 +466,14 @@ export const groupStyles = css`
     min-width: 0;
   }
 
-  :host([modern-layout]) .optionContent {
+  .optionContent {
     display: flex;
     flex-direction: column;
     gap: 4px;
     min-width: 0;
   }
 
-  :host([modern-layout]) .optionContent label {
+  .optionContent label {
     color: var(--primary-text-color);
     cursor: pointer;
     font-size: 14px;
@@ -482,7 +482,7 @@ export const groupStyles = css`
     overflow-wrap: anywhere;
   }
 
-  :host([modern-layout]) md-checkbox {
+  md-checkbox {
     --md-checkbox-container-size: 18px;
     --md-checkbox-icon-size: 18px;
 
@@ -499,13 +499,13 @@ export const groupStyles = css`
 
   /* Delete group */
 
-  :host([modern-layout]) .deleteCard {
+  .deleteCard {
     display: grid;
     gap: 12px;
     grid-template-columns: minmax(0, 1fr);
   }
 
-  :host([modern-layout]) .deleteContent {
+  .deleteContent {
     align-items: start;
     display: grid;
     gap: 12px;
@@ -513,7 +513,7 @@ export const groupStyles = css`
     min-width: 0;
   }
 
-  :host([modern-layout]) .deleteContent .cardIcon {
+  .deleteContent .cardIcon {
     background-color: color-mix(
       in srgb,
       var(--group-surface) 88%,
@@ -522,7 +522,7 @@ export const groupStyles = css`
     color: var(--group-error-color);
   }
 
-  :host([modern-layout]) .deleteContent h2 {
+  .deleteContent h2 {
     color: var(--primary-text-color);
     font-size: 16px;
     font-weight: var(--font-weight-medium, 500);
@@ -531,7 +531,7 @@ export const groupStyles = css`
     overflow-wrap: anywhere;
   }
 
-  :host([modern-layout]) .deleteContent p {
+  .deleteContent p {
     color: var(--deemphasized-text-color);
     font-size: 13px;
     line-height: 20px;
@@ -539,7 +539,7 @@ export const groupStyles = css`
     overflow-wrap: anywhere;
   }
 
-  :host([modern-layout]) .deleteButton {
+  .deleteButton {
     --gr-button-padding: 8px 16px;
     --gr-button-text-color: var(--group-error-color);
 
@@ -554,7 +554,7 @@ export const groupStyles = css`
     white-space: nowrap;
   }
 
-  :host([modern-layout]) .deleteButton::part(md-text-button) {
+  .deleteButton::part(md-text-button) {
     --md-text-button-container-shape: 7px;
 
     --md-text-button-label-text-color: var(--group-error-color);
@@ -576,29 +576,29 @@ export const groupStyles = css`
     width: 100%;
   }
 
-  :host([modern-layout]) .deleteButton[disabled] {
+  .deleteButton[disabled] {
     border-color: var(--group-divider);
   }
 
   /* Delete confirmation dialog */
 
-  :host([modern-layout]) gr-dialog {
+  gr-dialog {
     box-sizing: border-box;
     max-width: calc(100vw - 32px);
   }
 
-  :host([modern-layout]) #deleteGroupDialog {
+  #deleteGroupDialog {
     width: 30em;
   }
 
-  :host([modern-layout]) .deleteDialogContent {
+  .deleteDialogContent {
     display: flex;
     flex-direction: column;
     gap: 12px;
     min-width: 0;
   }
 
-  :host([modern-layout]) .deleteDialogContent p {
+  .deleteDialogContent p {
     color: var(--primary-text-color);
     font-size: 14px;
     line-height: 22px;
@@ -606,7 +606,7 @@ export const groupStyles = css`
     overflow-wrap: anywhere;
   }
 
-  :host([modern-layout]) .deleteDialogContent .deleteWarning {
+  .deleteDialogContent .deleteWarning {
     color: var(--group-error-color);
     font-size: 13px;
     line-height: 20px;
@@ -614,7 +614,7 @@ export const groupStyles = css`
 
   /* Loading and error states */
 
-  :host([modern-layout]) .listMessage {
+  .listMessage {
     align-items: center;
     background-color: var(--group-surface);
     border: 1px solid var(--group-divider);
@@ -629,43 +629,43 @@ export const groupStyles = css`
     text-align: center;
   }
 
-  :host([modern-layout]) .listMessage p {
+  .listMessage p {
     margin: 0;
   }
 
   /* Narrow mobile */
 
   @media screen and (max-width: 24em) {
-    :host([modern-layout]) {
+    :host {
       --group-card-padding: 12px;
       --group-card-gap: 12px;
     }
 
-    :host([modern-layout]) .pageHeading h1 {
+    :host .pageHeading h1 {
       font-size: 24px;
       line-height: 32px;
     }
 
-    :host([modern-layout]) .uuidValue {
+    :host .uuidValue {
       font-size: 11px;
     }
 
-    :host([modern-layout]) .uuidContainer {
+    :host .uuidContainer {
       padding-inline: 8px;
     }
 
-    :host([modern-layout]) .saveButton,
-    :host([modern-layout]) .deleteButton {
+    :host .saveButton,
+    :host .deleteButton {
       --gr-button-padding: 8px 12px;
 
       font-size: 12px;
     }
 
-    :host([modern-layout]) .buttonContent {
+    :host .buttonContent {
       gap: 4px;
     }
 
-    :host([modern-layout]) .buttonContent gr-icon {
+    :host .buttonContent gr-icon {
       --gr-icon-size: 16px;
     }
   }
@@ -673,62 +673,62 @@ export const groupStyles = css`
   /* Desktop */
 
   @media screen and (width > 53em) {
-    :host([modern-layout]) {
+    :host {
       --group-card-padding: 24px;
       --group-card-gap: 16px;
       --group-field-gap: 28px;
     }
 
-    :host([modern-layout]) .pageHeading {
+    :host .pageHeading {
       column-gap: var(--spacing-m);
       margin-block-end: 24px;
     }
 
-    :host([modern-layout]) .pageHeading > gr-icon {
+    :host .pageHeading > gr-icon {
       --gr-icon-size: 26px;
     }
 
-    :host([modern-layout]) .pageHeading h1 {
+    :host .pageHeading h1 {
       font-size: 28px;
       line-height: 36px;
     }
 
-    :host([modern-layout]) .pageHeading p {
+    :host .pageHeading p {
       font-size: 14px;
     }
 
-    :host([modern-layout]) .cardIcon {
+    :host .cardIcon {
       flex-basis: 44px;
       height: 44px;
       width: 44px;
     }
 
-    :host([modern-layout]) .cardHeading h2 {
+    :host .cardHeading h2 {
       font-size: 18px;
       line-height: 26px;
     }
 
-    :host([modern-layout]) .fieldRow {
+    :host .fieldRow {
       align-items: start;
       gap: 12px;
       grid-template-columns: minmax(0, 1fr) auto;
     }
 
-    :host([modern-layout]) .fieldRow > .fieldActions {
+    :host .fieldRow > .fieldActions {
       min-height: var(--group-field-height);
     }
 
-    :host([modern-layout]) .fieldActions .saveButton {
+    :host .fieldActions .saveButton {
       min-width: 142px;
     }
 
-    :host([modern-layout]) .deleteCard {
+    :host .deleteCard {
       align-items: center;
       column-gap: 24px;
       grid-template-columns: minmax(0, 1fr) auto;
     }
 
-    :host([modern-layout]) .deleteButton {
+    :host .deleteButton {
       min-width: 142px;
     }
   }
@@ -736,27 +736,13 @@ export const groupStyles = css`
   /* Compact desktop */
 
   @media screen and (53em < width <= 70em) {
-    :host([modern-layout]) {
+    :host {
       --group-card-padding: 20px;
     }
 
-    :host([modern-layout]) .fieldActions .saveButton,
-    :host([modern-layout]) .deleteButton {
+    :host .fieldActions .saveButton,
+    :host .deleteButton {
       min-width: 132px;
     }
-  }
-`;
-
-export const groupLegacyStyles = css`
-  :host(:not([modern-layout])) h3.edited:after {
-    color: var(--deemphasized-text-color);
-    content: ' *';
-  }
-  :host(:not([modern-layout])) gr-autogrow-textarea {
-    background-color: var(--view-background-color);
-    width: 100%;
-  }
-  :host(:not([modern-layout])) gr-autogrow-textarea:focus {
-    border: 2px solid var(--input-focus-border-color);
   }
 `;

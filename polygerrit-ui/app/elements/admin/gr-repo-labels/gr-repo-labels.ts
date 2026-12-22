@@ -3,23 +3,19 @@
  * Copyright 2025 Google LLC
  * SPDX-License-Identifier: Apache-2.0
  */
-import {
-  repoLabelsLegacyStyles,
-  repoLabelsStyles,
-} from './gr-repo-labels-styles';
+import {repoLabelsStyles} from './gr-repo-labels-styles';
 import {ViewportLayoutController} from '../../lit/viewport-layout-controller';
 import '../../shared/gr-button/gr-button';
-import {GrButton} from '../../shared/gr-button/gr-button';
 import '../../shared/gr-copy-clipboard/gr-copy-clipboard';
 import '../../shared/gr-dialog/gr-dialog';
 import '../../shared/gr-icon/gr-icon';
 import '@material/web/checkbox/checkbox';
-import {MdCheckbox} from '@material/web/checkbox/checkbox';
 import '@material/web/select/outlined-select';
-import {type MdOutlinedSelect} from '@material/web/select/outlined-select';
 import '@material/web/select/select-option';
 import '@material/web/textfield/outlined-text-field';
-import {type MdOutlinedTextField} from '@material/web/textfield/outlined-text-field';
+import type {MdCheckbox} from '@material/web/checkbox/checkbox';
+import type {MdOutlinedSelect} from '@material/web/select/outlined-select';
+import type {MdOutlinedTextField} from '@material/web/textfield/outlined-text-field';
 import '../../shared/gr-list-view/gr-list-view';
 import {RepoName} from '../../../types/common';
 import {fireError, firePageError} from '../../../utils/event-util';
@@ -32,11 +28,7 @@ import {html, LitElement, nothing, PropertyValues} from 'lit';
 import {customElement, property, query, state} from 'lit/decorators.js';
 import {repeat} from 'lit/directives/repeat.js';
 import {assertIsDefined} from '../../../utils/common-util';
-import {
-  createRepoUrl,
-  RepoDetailView,
-  RepoViewState,
-} from '../../../models/views/repo';
+import {RepoViewState} from '../../../models/views/repo';
 import {
   BatchLabelInput,
   DeleteLabelInput,
@@ -48,15 +40,9 @@ import {
 import {navigationToken} from '../../core/gr-navigation/gr-navigation';
 import {createChangeUrl} from '../../../models/views/change';
 import {resolve} from '../../../models/dependency';
-import {tableStyles} from '../../../styles/gr-table-styles';
-import {when} from 'lit/directives/when.js';
-import {grFormStyles} from '../../../styles/gr-form-styles';
-import {KnownExperimentId} from '../../../services/flags/flags';
 
 const ITEMS_PER_PAGE = 25;
-
 const MIN_VOTING_VALUE = -32768;
-
 const MAX_VOTING_VALUE = 32767;
 
 const VOTING_VALUE_PATTERN = /^[+-]?\d+$/;
@@ -72,13 +58,6 @@ type TextLabelField = 'name' | 'description' | 'copy_condition';
 
 @customElement('gr-repo-labels')
 export class GrRepoLabels extends LitElement {
-  @state()
-  showCreateDialog = false;
-
-  @state() itemsPerPage = 25;
-
-  @state() showDeleteDialog = false;
-
   @property({type: String})
   repo?: RepoName;
 
@@ -133,6 +112,12 @@ export class GrRepoLabels extends LitElement {
   @state()
   private valuesViews = new Map<string, ValuesView>();
 
+  /**
+   * Keep the editable JSON separate from the parsed values.
+   *
+   * Invalid or partially typed JSON must not be replaced
+   * by the last successfully parsed configuration.
+   */
   @state()
   private valuesText = JSON.stringify(this.newLabel.values ?? {}, null, 2);
 
@@ -153,106 +138,67 @@ export class GrRepoLabels extends LitElement {
 
   private readonly restApiService = getAppContext().restApiService;
 
-  private get modernLayout() {
-    return getAppContext().flagsService.isEnabled(
-      KnownExperimentId.ADMIN_MODERN_LAYOUT
-    );
-  }
-
   constructor() {
     super();
-    if (this.modernLayout) {
-      new ViewportLayoutController(this);
-    } else {
-      if (this.repo) {
-        this.legacyCheckProjectOwner();
-      }
-    }
+
+    new ViewportLayoutController(this);
   }
 
   static override get styles() {
-    return [
-      materialStyles,
-      sharedStyles,
-      modalStyles,
-      tableStyles,
-      grFormStyles,
-      repoLabelsLegacyStyles,
-      repoLabelsStyles,
-    ];
+    return [materialStyles, sharedStyles, modalStyles, repoLabelsStyles];
   }
 
-  override connectedCallback() {
-    this.toggleAttribute('modern-layout', this.modernLayout);
-    super.connectedCallback();
-  }
-
+  /* Repository data */
   override willUpdate(changedProperties: PropertyValues) {
     if (changedProperties.has('params')) {
-      if (this.modernLayout) {
-        this.paramsChanged();
-      } else {
-        this.legacyParamsChanged();
+      this.paramsChanged();
+    }
+
+    if (changedProperties.has('repo')) {
+      ++this.listRequestId;
+      ++this.accessRequestId;
+
+      this.offset = 0;
+      this.valuesViews = new Map();
+      this.isProjectOwner = false;
+      this.disableSaveWithoutReview = true;
+      this.showSaveForReviewButton = false;
+      this.loading = true;
+      this.labels = [];
+      this.loadError = false;
+
+      this.closeLabelEditor();
+      this.closeDeleteDialog();
+
+      if (!changedProperties.has('params')) {
+        this.filter = '';
       }
     }
-    if (this.modernLayout) {
-      if (changedProperties.has('repo')) {
-        ++this.listRequestId;
-        ++this.accessRequestId;
 
-        this.offset = 0;
-        this.valuesViews = new Map();
-        this.isProjectOwner = false;
-        this.disableSaveWithoutReview = true;
-        this.showSaveForReviewButton = false;
-        this.loading = true;
-        this.labels = [];
-        this.loadError = false;
-
-        this.closeLabelEditor();
-        this.closeDeleteDialog();
-
-        if (!changedProperties.has('params')) {
-          this.filter = '';
-        }
-      }
-      if (changedProperties.has('filter')) this.offset = 0;
-      if (changedProperties.has('labels')) {
-        // A deletion or refresh can remove the last page.
-        const lastOffset =
-          Math.max(
-            0,
-            Math.ceil(this.getFilteredLabels().length / ITEMS_PER_PAGE) - 1
-          ) * ITEMS_PER_PAGE;
-        this.offset = Math.min(this.offset, lastOffset);
-      }
+    if (changedProperties.has('filter')) this.offset = 0;
+    if (changedProperties.has('labels')) {
+      // A deletion or refresh can remove the last page.
+      const lastOffset =
+        Math.max(
+          0,
+          Math.ceil(this.getFilteredLabels().length / ITEMS_PER_PAGE) - 1
+        ) * ITEMS_PER_PAGE;
+      this.offset = Math.min(this.offset, lastOffset);
     }
   }
 
   override updated(changedProperties: PropertyValues) {
     if (changedProperties.has('repo')) {
-      if (this.modernLayout) {
-        void this.getLabels();
-        void this.checkProjectOwner();
-      } else {
-        this.legacyGetLabels();
-        this.legacyCheckProjectOwner();
-      }
+      void this.getLabels();
+      void this.checkProjectOwner();
     }
   }
 
   override render() {
-    return this.modernLayout
-      ? this.renderModernLayout()
-      : this.renderLegacyLayout();
-  }
-
-  private renderModernLayout() {
     const labels = this.getFilteredLabels();
 
     return html`
       <gr-list-view
-        ?modern-layout=${this.modernLayout}
         separate-cards
         local-filter
         local-pagination
@@ -279,121 +225,6 @@ export class GrRepoLabels extends LitElement {
       </gr-list-view>
 
       ${this.renderCreateDialog()} ${this.renderDeleteDialog()}
-    `;
-  }
-
-  private renderLegacyLayout() {
-    return html`
-      <gr-list-view
-        .createNew=${this.isProjectOwner}
-        .filter=${this.filter}
-        .itemsPerPage=${this.itemsPerPage}
-        .items=${this.labels}
-        .loading=${this.loading}
-        .offset=${this.offset}
-        .path=${createRepoUrl({
-          repo: this.repo,
-          detail: RepoDetailView.LABELS,
-        })}
-        @create-clicked=${() => this.legacyHandleCreateClick()}
-      >
-        <table id="list" class="genericList">
-          <tbody>
-            <tr class="headerRow">
-              <th class="topHeader">Name</th>
-              <th class="topHeader">Description</th>
-              <th class="topHeader">Function</th>
-              <th class="topHeader">Default Value</th>
-              <th class="topHeader">Copy Condition</th>
-              <th class="topHeader">Allow Post Submit</th>
-              <th class="topHeader">Can Override</th>
-              <th class="topHeader">Ignore Self Approval</th>
-              <th class="topHeader">Branches</th>
-              <th class="topHeader">Values</th>
-              ${when(
-                this.isProjectOwner,
-                () => html`<th class="topHeader"></th>`
-              )}
-            </tr>
-          </tbody>
-          <tbody id="labels">
-            ${when(
-              this.loading,
-              () => html`<tr id="loadingContainer">
-                <td>Loading...</td>
-              </tr>`,
-              () =>
-                html` ${(this.labels ?? []).map(
-                  item => html`
-                    <tr class="table">
-                      <td class="name">${item.name}</td>
-                      <td class="description">${item.description}</td>
-                      <td class="function">
-                        ${item.function}
-                        ${when(
-                          this.isFunctionDeprecated(item.function),
-                          () => html`
-                            <gr-icon
-                              icon="warning"
-                              title="This function is deprecated."
-                            ></gr-icon>
-                          `
-                        )}
-                      </td>
-                      <td class="defaultValue">${item.default_value}</td>
-                      <td class="copyCondition">${item.copy_condition}</td>
-                      <td class="allowPostSubmit">
-                        ${this.legacyRenderCheckmark(item.allow_post_submit)}
-                      </td>
-                      <td class="canOverride">
-                        ${this.legacyRenderCheckmark(item.can_override)}
-                      </td>
-                      <td class="ignoreSelfApproval">
-                        ${this.legacyRenderCheckmark(item.ignore_self_approval)}
-                        ${when(
-                          item.ignore_self_approval,
-                          () => html`
-                            <gr-icon
-                              icon="warning"
-                              title="ignoreSelfApproval is deprecated."
-                            ></gr-icon>
-                          `
-                        )}
-                      </td>
-                      <td class="branches">
-                        ${(item.branches ?? []).join(', ')}
-                      </td>
-                      <td class="values">${JSON.stringify(item.values)}</td>
-                      ${when(
-                        this.isProjectOwner,
-                        () => html`
-                          <td class="actions">
-                            <gr-button
-                              class="editBtn"
-                              link
-                              @click=${() => this.legacyHandleEditClick(item)}
-                            >
-                              Edit
-                            </gr-button>
-                            <gr-button
-                              class="deleteBtn"
-                              link
-                              @click=${() => this.handleDeleteClick(item)}
-                            >
-                              Delete
-                            </gr-button>
-                          </td>
-                        `
-                      )}
-                    </tr>
-                  `
-                )}`
-            )}
-          </tbody>
-        </table>
-      </gr-list-view>
-
-      ${this.legacyRenderCreateDialog()} ${this.legacyRenderDeleteDialog()}
     `;
   }
 
@@ -616,10 +447,7 @@ export class GrRepoLabels extends LitElement {
     `;
   }
 
-  private legacyRenderCheckmark(check?: boolean) {
-    return check ? '✓' : '';
-  }
-
+  /* Dynamic label values */
   private renderValues(item: LabelDefinitionInfo) {
     const view = this.valuesViews.get(item.name) ?? 'formatted';
 
@@ -756,6 +584,7 @@ export class GrRepoLabels extends LitElement {
     `;
   }
 
+  /* Create and edit dialog */
   private renderCreateDialog() {
     if (!this.isProjectOwner) return nothing;
 
@@ -879,296 +708,6 @@ export class GrRepoLabels extends LitElement {
               ?hidden=${!this.showSaveForReviewButton}
               ?disabled=${!canSave}
               @click=${this.handleSaveForReview}
-            >
-              Save for review
-            </gr-button>
-          </div>
-        </gr-dialog>
-      </dialog>
-    `;
-  }
-
-  private legacyRenderCreateDialog() {
-    if (!this.isProjectOwner) return nothing;
-
-    return html`
-      <dialog id="createDialog" tabindex="-1">
-        <gr-dialog .cancelLabel=${''} .confirmLabel=${''}>
-          <div class="header" slot="header">
-            ${this.isEditing ? 'Edit' : 'Create'} Label
-          </div>
-          <div class="main" slot="main">
-            <div class="gr-form-styles">
-              <div id="form">
-                <section>
-                  <div class="title-flex">
-                    <span class="title">Name</span>
-                  </div>
-                  <div class="value-flex">
-                    <span class="value">
-                      <md-outlined-text-field
-                        id="name"
-                        class="showBlueFocusBorder"
-                        ?required=${true}
-                        ?disabled=${this.isEditing}
-                        .value=${this.newLabel.name ?? ''}
-                        @input=${(e: InputEvent) => {
-                          const target = e.target as HTMLInputElement;
-                          this.newLabel = {
-                            ...this.newLabel,
-                            name: target.value,
-                          };
-                        }}
-                      >
-                      </md-outlined-text-field>
-                    </span>
-                  </div>
-                </section>
-                <section>
-                  <div class="title-flex">
-                    <span class="title">Description</span>
-                  </div>
-                  <div class="value-flex">
-                    <span class="value">
-                      <md-outlined-text-field
-                        id="description"
-                        class="showBlueFocusBorder"
-                        .value=${this.newLabel.description ?? ''}
-                        @input=${(e: InputEvent) => {
-                          const target = e.target as HTMLInputElement;
-                          this.newLabel = {
-                            ...this.newLabel,
-                            description: target.value,
-                          };
-                        }}
-                      >
-                      </md-outlined-text-field>
-                    </span>
-                  </div>
-                </section>
-                <section>
-                  <div class="title-flex">
-                    <span class="title">Function</span>
-                  </div>
-                  <div class="value-flex">
-                    <span class="value">
-                      <gr-dropdown-list
-                        .items=${Object.values(LabelDefinitionInfoFunction).map(
-                          fun => {
-                            return {
-                              text: fun,
-                              value: fun,
-                            };
-                          }
-                        )}
-                        .value=${this.newLabel.function ?? ''}
-                        @value-change=${(e: CustomEvent<{value: string}>) => {
-                          const value = e.detail.value;
-                          this.newLabel = {
-                            ...this.newLabel,
-                            function: value
-                              ? (value as LabelDefinitionInfoFunction)
-                              : undefined,
-                          };
-                        }}
-                      ></gr-dropdown-list>
-                      ${when(
-                        this.isFunctionDeprecated(this.newLabel.function),
-                        () => html`
-                          <div class="warning">
-                            <gr-icon icon="warning"></gr-icon>
-                            This function is deprecated.
-                          </div>
-                        `
-                      )}
-                    </span>
-                  </div>
-                </section>
-                <section>
-                  <div class="title-flex">
-                    <span class="title">Default Value</span>
-                  </div>
-                  <div class="value-flex">
-                    <span class="value">
-                      <md-outlined-text-field
-                        id="defaultValue"
-                        class="showBlueFocusBorder"
-                        type="number"
-                        .value=${this.newLabel.default_value?.toString() ?? ''}
-                        @input=${(e: InputEvent) => {
-                          const target = e.target as HTMLInputElement;
-                          this.newLabel = {
-                            ...this.newLabel,
-                            default_value: Number(target.value),
-                          };
-                        }}
-                      >
-                      </md-outlined-text-field>
-                    </span>
-                  </div>
-                </section>
-                <section>
-                  <div class="title-flex">
-                    <span class="title">Copy Condition</span>
-                  </div>
-                  <div class="value-flex">
-                    <span class="value">
-                      <md-outlined-text-field
-                        id="copyCondition"
-                        class="showBlueFocusBorder"
-                        .value=${this.newLabel.copy_condition ?? ''}
-                        @input=${(e: InputEvent) => {
-                          const target = e.target as HTMLInputElement;
-                          this.newLabel = {
-                            ...this.newLabel,
-                            copy_condition: target.value,
-                          };
-                        }}
-                      >
-                      </md-outlined-text-field>
-                    </span>
-                  </div>
-                </section>
-                <section>
-                  <div class="title-flex">
-                    <span class="title">Can Override</span>
-                  </div>
-                  <div class="value-flex">
-                    <span class="value">
-                      <md-checkbox
-                        id="canOverride"
-                        ?checked=${this.newLabel.can_override ?? false}
-                        @change=${(e: Event) => {
-                          this.newLabel = {
-                            ...this.newLabel,
-                            can_override: (e.target as MdCheckbox).checked,
-                          };
-                        }}
-                      ></md-checkbox>
-                    </span>
-                  </div>
-                </section>
-                <section>
-                  <div class="title-flex">
-                    <span class="title">Allow Post Submit</span>
-                  </div>
-                  <div class="value-flex">
-                    <span class="value">
-                      <md-checkbox
-                        id="allowPostSubmit"
-                        ?checked=${this.newLabel.allow_post_submit ?? false}
-                        @change=${(e: Event) => {
-                          this.newLabel = {
-                            ...this.newLabel,
-                            allow_post_submit: (e.target as MdCheckbox).checked,
-                          };
-                        }}
-                      ></md-checkbox>
-                    </span>
-                  </div>
-                </section>
-                <section>
-                  <div class="title-flex">
-                    <span class="title">Ignore Self Approval</span>
-                  </div>
-                  <div class="value-flex">
-                    <span class="value">
-                      <md-checkbox
-                        id="ignoreSelfApproval"
-                        ?checked=${this.newLabel.ignore_self_approval ?? false}
-                        @change=${(e: Event) => {
-                          this.newLabel = {
-                            ...this.newLabel,
-                            ignore_self_approval: (e.target as MdCheckbox)
-                              .checked,
-                          };
-                        }}
-                      ></md-checkbox>
-                      ${when(
-                        this.newLabel.ignore_self_approval,
-                        () => html`
-                          <div class="warning">
-                            <gr-icon icon="warning"></gr-icon>
-                            ignoreSelfApproval is deprecated.
-                          </div>
-                        `
-                      )}
-                    </span>
-                  </div>
-                </section>
-                <section>
-                  <div class="title-flex">
-                    <span class="title">Branches</span>
-                  </div>
-                  <div class="value-flex">
-                    <span class="value">
-                      <textarea
-                        id="branches"
-                        rows="2"
-                        .value=${(this.newLabel.branches ?? []).join('\n')}
-                        @change=${(e: Event) => {
-                          const target = e.target as HTMLTextAreaElement;
-                          this.newLabel = {
-                            ...this.newLabel,
-                            branches: target.value
-                              .split('\n')
-                              .map(b => b.trim())
-                              .filter(Boolean),
-                          };
-                        }}
-                      ></textarea>
-                    </span>
-                  </div>
-                </section>
-                <section>
-                  <div class="title-flex">
-                    <span class="title">Values</span>
-                  </div>
-                  <div class="value-flex">
-                    <span class="value">
-                      <textarea
-                        id="values"
-                        .value=${JSON.stringify(this.newLabel.values, null, 2)}
-                        @change=${(e: Event) => {
-                          const target = e.target as HTMLTextAreaElement;
-                          try {
-                            this.newLabel = {
-                              ...this.newLabel,
-                              values: JSON.parse(
-                                target.value
-                              ) as LabelValueToDescriptionMap,
-                            };
-                          } catch (err) {
-                            fireError(this, 'Invalid JSON');
-                          }
-                        }}
-                      ></textarea>
-                    </span>
-                  </div>
-                </section>
-              </div>
-            </div>
-          </div>
-          <div class="footer" slot="footer">
-            <gr-button @click=${this.legacyHandleCreateCancel} link
-              >Cancel</gr-button
-            >
-            <gr-button
-              class="action save-button"
-              link
-              primary
-              ?disabled=${!this.newLabel.name || this.disableSaveWithoutReview}
-              @click=${this.legacyHandleCreateConfirm}
-            >
-              ${this.isEditing ? 'Save' : 'Create'}
-            </gr-button>
-            <gr-button
-              class="action save-for-review"
-              primary
-              link
-              ?hidden=${!this.showSaveForReviewButton}
-              ?disabled=${!this.newLabel.name}
-              @click=${this.legacyHandleSaveForReview}
             >
               Save for review
             </gr-button>
@@ -1454,42 +993,6 @@ export class GrRepoLabels extends LitElement {
     `;
   }
 
-  private legacyRenderDeleteDialog() {
-    if (!this.isProjectOwner) return nothing;
-
-    return html`
-      <dialog id="deleteDialog" tabindex="-1">
-        <gr-dialog .cancelLabel=${''} .confirmLabel=${''}>
-          <div class="header" slot="header">Delete Label</div>
-          <div class="main" slot="main">
-            Are you sure you want to delete the label
-            "${this.labelToDelete?.name}"?
-          </div>
-          <div class="footer" slot="footer">
-            <gr-button link @click=${this.handleDeleteCancel}>Cancel</gr-button>
-            <gr-button
-              class="action"
-              link
-              ?disabled=${this.disableSaveWithoutReview}
-              @click=${this.legacyHandleDeleteConfirm}
-            >
-              Delete
-            </gr-button>
-            <gr-button
-              class="action"
-              primary
-              link
-              ?hidden=${!this.showSaveForReviewButton}
-              @click=${this.legacyHandleDeleteForReviewConfirm}
-            >
-              Delete for review
-            </gr-button>
-          </div>
-        </gr-dialog>
-      </dialog>
-    `;
-  }
-
   private setValuesView(name: string, view: ValuesView) {
     if (this.valuesViews.get(name) === view) return;
 
@@ -1500,6 +1003,7 @@ export class GrRepoLabels extends LitElement {
     this.valuesViews = views;
   }
 
+  /* Client-side searching */
   private handleLocalFilter(e: CustomEvent<string>) {
     this.filter = e.detail;
     this.offset = 0;
@@ -1537,19 +1041,11 @@ export class GrRepoLabels extends LitElement {
     });
   }
 
+  // Private but used in tests.
   paramsChanged() {
     const filter = this.params?.filter ?? '';
     if (this.filter !== filter) this.offset = 0;
     this.filter = filter;
-  }
-
-  async legacyParamsChanged() {
-    const params = this.params;
-    this.loading = true;
-    this.filter = params?.filter ?? '';
-    this.offset = Number(params?.offset ?? 0);
-
-    await this.legacyGetLabels(this.filter, this.offset);
   }
 
   private async getLabels() {
@@ -1596,35 +1092,6 @@ export class GrRepoLabels extends LitElement {
     }
   }
 
-  private legacyGetLabels(filter?: string, offset?: number) {
-    const repo = this.repo;
-    this.loading = true;
-    if (!repo) {
-      return Promise.resolve();
-    }
-
-    const errFn: ErrorCallback = response => {
-      firePageError(response);
-    };
-
-    return this.restApiService
-      .getRepoLabels(repo, errFn)
-      .then((res?: LabelDefinitionInfo[]) => {
-        if (!res) {
-          return;
-        }
-
-        this.labels = res
-          .filter(item =>
-            filter === undefined
-              ? true
-              : item.name.toLowerCase().includes(filter.toLowerCase())
-          )
-          .slice(offset ?? 0, (offset ?? 0) + this.itemsPerPage);
-        this.loading = false;
-      });
-  }
-
   private async checkProjectOwner() {
     const repo = this.repo;
     const requestId = ++this.accessRequestId;
@@ -1661,20 +1128,6 @@ export class GrRepoLabels extends LitElement {
     }
   }
 
-  private async legacyCheckProjectOwner() {
-    if (!this.repo) return;
-    try {
-      const access = await this.restApiService.getRepoAccessRights(this.repo);
-      this.isProjectOwner = !!access?.is_owner;
-      this.disableSaveWithoutReview =
-        !!access?.require_change_for_config_update;
-      this.showSaveForReviewButton = true;
-    } catch (e) {
-      console.error('Failed to check project owner status:', e);
-      this.isProjectOwner = false;
-    }
-  }
-
   private isFunctionDeprecated(fun?: LabelDefinitionInfoFunction) {
     if (!fun) return false;
 
@@ -1685,6 +1138,7 @@ export class GrRepoLabels extends LitElement {
     );
   }
 
+  /* Create and edit labels */
   private getEmptyLabel(): LabelDefinitionInput {
     return {
       name: '',
@@ -1734,13 +1188,6 @@ export class GrRepoLabels extends LitElement {
     this.createDialog.showModal();
   }
 
-  private legacyHandleCreateClick() {
-    this.isEditing = false;
-    this.newLabel = this.getEmptyLabel();
-    assertIsDefined(this.createDialog, 'createDialog');
-    this.createDialog.showModal();
-  }
-
   private handleEditClick(label: LabelDefinitionInfo) {
     if (!this.isProjectOwner || this.saving) return;
 
@@ -1765,37 +1212,10 @@ export class GrRepoLabels extends LitElement {
     this.createDialog.showModal();
   }
 
-  private legacyHandleEditClick(label: LabelDefinitionInfo) {
-    this.isEditing = true;
-    this.labelToEdit = label;
-    this.newLabel = {
-      name: label.name,
-      description: label.description,
-      function: label.function,
-      default_value: label.default_value,
-      copy_condition: label.copy_condition,
-      allow_post_submit: label.allow_post_submit,
-      can_override: label.can_override,
-      ignore_self_approval: label.ignore_self_approval,
-      values: label.values,
-      branches: label.branches,
-    };
-    assertIsDefined(this.createDialog, 'createDialog');
-    this.createDialog.showModal();
-  }
-
   private handleCreateCancel() {
     if (this.saving) return;
 
     this.closeLabelEditor();
-  }
-
-  private legacyHandleCreateCancel() {
-    assertIsDefined(this.createDialog, 'createDialog');
-    this.createDialog.close();
-    this.newLabel = this.getEmptyLabel();
-    this.labelToEdit = undefined;
-    this.isEditing = false;
   }
 
   private closeLabelEditor() {
@@ -1807,6 +1227,7 @@ export class GrRepoLabels extends LitElement {
     this.resetLabelEditor();
   }
 
+  /* Voting values validation */
   private handleValuesInput(e: Event) {
     const target = e.currentTarget as HTMLTextAreaElement;
 
@@ -1815,6 +1236,15 @@ export class GrRepoLabels extends LitElement {
     this.validateValues();
   }
 
+  /**
+   * Validate the editable voting values JSON.
+   *
+   * Gerrit expects a map of signed integer scores to
+   * non-empty string descriptions.
+   *
+   * Positive scores may include a leading '+' and
+   * whitespace around the score is permitted.
+   */
   private validateValues() {
     this.valuesError = '';
 
@@ -1925,10 +1355,20 @@ export class GrRepoLabels extends LitElement {
     };
   }
 
+  /**
+   * If a default value has not been explicitly provided,
+   * retain the existing label's default when editing.
+   *
+   * New labels use Gerrit's default of zero.
+   */
   private getEffectiveDefaultValue(): number {
     return this.newLabel.default_value ?? this.labelToEdit?.default_value ?? 0;
   }
 
+  /**
+   * The default value must be a valid voting score
+   * and must exist in the configured values.
+   */
   private getDefaultValueError(): string {
     if (this.defaultValueBadInput) {
       return 'The default value must be a whole number.';
@@ -2006,6 +1446,12 @@ export class GrRepoLabels extends LitElement {
     return input;
   }
 
+  /**
+   * Both Save and Save for review use the same validation.
+   *
+   * Invalid or unchanged labels must never be submitted, even if
+   * the corresponding handler is called directly.
+   */
   private canSaveLabel() {
     return (
       this.isProjectOwner &&
@@ -2017,6 +1463,7 @@ export class GrRepoLabels extends LitElement {
     );
   }
 
+  /* Save directly */
   private async handleCreateConfirm() {
     if (!this.repo || !this.canSaveLabel() || this.disableSaveWithoutReview) {
       return;
@@ -2071,48 +1518,7 @@ export class GrRepoLabels extends LitElement {
     }
   }
 
-  private legacyHandleCreateConfirm() {
-    if (!this.repo) return;
-    if (!this.newLabel.name) {
-      return;
-    }
-
-    if (
-      this.isEditing &&
-      this.labelToEdit?.copy_condition &&
-      !this.newLabel.copy_condition
-    ) {
-      this.newLabel.unset_copy_condition = true;
-    }
-
-    const errFn: ErrorCallback = response => {
-      firePageError(response);
-    };
-
-    const promise =
-      this.isEditing && this.labelToEdit
-        ? this.restApiService.updateRepoLabel(
-            this.repo,
-            this.labelToEdit.name,
-            this.newLabel,
-            errFn
-          )
-        : this.restApiService.createRepoLabel(
-            this.repo,
-            this.newLabel.name,
-            this.newLabel,
-            errFn
-          );
-
-    promise.then(() => {
-      this.createDialog?.close();
-      this.newLabel = this.getEmptyLabel();
-      this.labelToEdit = undefined;
-      this.isEditing = false;
-      this.legacyGetLabels(this.filter, this.offset);
-    });
-  }
-
+  /* Save label configuration for review */
   private getLabelChanges(): Partial<LabelDefinitionInput> {
     const original = this.labelToEdit;
     if (!original) return {};
@@ -2238,108 +1644,21 @@ export class GrRepoLabels extends LitElement {
     }
   }
 
-  private async legacyHandleSaveForReview(e: Event) {
-    if (!this.repo) return;
-    if (!this.newLabel.name) {
-      return;
-    }
-    const button = e.target as GrButton;
-    button.loading = true;
-
-    const errFn: ErrorCallback = response => {
-      firePageError(response);
-    };
-
-    if (
-      this.isEditing &&
-      this.labelToEdit?.copy_condition &&
-      !this.newLabel.copy_condition
-    ) {
-      this.newLabel.unset_copy_condition = true;
-    }
-
-    const input: BatchLabelInput = {};
-    if (this.isEditing && this.labelToEdit) {
-      const updatedLabel: Partial<LabelDefinitionInput> = {};
-      const original = this.labelToEdit;
-      const updated = this.newLabel;
-
-      if (updated.description !== original.description) {
-        updatedLabel.description = updated.description;
-      }
-      if (updated.function !== original.function) {
-        updatedLabel.function = updated.function;
-      }
-      if (JSON.stringify(updated.values) !== JSON.stringify(original.values)) {
-        updatedLabel.values = updated.values;
-      }
-      if (updated.default_value !== original.default_value) {
-        updatedLabel.default_value = updated.default_value;
-      }
-      if (
-        JSON.stringify(updated.branches) !== JSON.stringify(original.branches)
-      ) {
-        updatedLabel.branches = updated.branches;
-      }
-      if (updated.can_override !== original.can_override) {
-        updatedLabel.can_override = updated.can_override;
-      }
-      if (updated.copy_condition !== original.copy_condition) {
-        updatedLabel.copy_condition = updated.copy_condition;
-      }
-      if (updated.allow_post_submit !== original.allow_post_submit) {
-        updatedLabel.allow_post_submit = updated.allow_post_submit;
-      }
-      if (updated.ignore_self_approval !== original.ignore_self_approval) {
-        updatedLabel.ignore_self_approval = updated.ignore_self_approval;
-      }
-      if (updated.unset_copy_condition) {
-        updatedLabel.unset_copy_condition = updated.unset_copy_condition;
-      }
-      input.update = {[this.newLabel.name]: updatedLabel};
-    } else {
-      input.create = [this.newLabel];
-    }
-
-    const promise = this.restApiService.saveRepoLabelsForReview(
-      this.repo,
-      input,
-      errFn
-    );
-
-    try {
-      const change = await promise;
-      if (change) {
-        this.getNavigation().setUrl(createChangeUrl({change}));
-      }
-    } finally {
-      button.loading = false;
-      this.createDialog?.close();
-      this.newLabel = this.getEmptyLabel();
-      this.labelToEdit = undefined;
-      this.isEditing = false;
-      await this.legacyGetLabels(this.filter, this.offset);
-    }
-  }
-
+  /* Delete label */
   private handleDeleteClick(label: LabelDefinitionInfo) {
-    if (this.modernLayout) {
-      if (!this.isProjectOwner || this.saving) return;
-    }
+    if (!this.isProjectOwner || this.saving) return;
+
     this.labelToDelete = label;
+
     assertIsDefined(this.deleteDialog, 'deleteDialog');
+
     this.deleteDialog.showModal();
   }
 
   private handleDeleteCancel() {
-    if (this.modernLayout) {
-      if (this.saving) return;
-      this.closeDeleteDialog();
-    } else {
-      assertIsDefined(this.deleteDialog, 'deleteDialog');
-      this.deleteDialog.close();
-      this.labelToDelete = undefined;
-    }
+    if (this.saving) return;
+
+    this.closeDeleteDialog();
   }
 
   private closeDeleteDialog() {
@@ -2409,24 +1728,6 @@ export class GrRepoLabels extends LitElement {
     }
   }
 
-  private legacyHandleDeleteConfirm() {
-    if (!this.repo || !this.labelToDelete) return;
-
-    const errFn: ErrorCallback = response => {
-      firePageError(response);
-    };
-
-    const deleteInput: DeleteLabelInput = {};
-
-    this.restApiService
-      .deleteRepoLabel(this.repo, this.labelToDelete.name, deleteInput, errFn)
-      .then(() => {
-        this.deleteDialog?.close();
-        this.labelToDelete = undefined;
-        this.legacyGetLabels(this.filter, this.offset);
-      });
-  }
-
   private async handleDeleteForReviewConfirm() {
     if (
       !this.repo ||
@@ -2476,35 +1777,6 @@ export class GrRepoLabels extends LitElement {
       }
     } finally {
       this.saving = false;
-    }
-  }
-
-  private async legacyHandleDeleteForReviewConfirm() {
-    if (!this.repo || !this.labelToDelete) return;
-
-    const errFn: ErrorCallback = response => {
-      firePageError(response);
-    };
-
-    const input: BatchLabelInput = {
-      delete: [this.labelToDelete.name],
-    };
-
-    const promise = this.restApiService.saveRepoLabelsForReview(
-      this.repo,
-      input,
-      errFn
-    );
-
-    try {
-      const change = await promise;
-      if (change) {
-        this.getNavigation().setUrl(createChangeUrl({change}));
-      }
-    } finally {
-      this.deleteDialog?.close();
-      this.labelToDelete = undefined;
-      await this.legacyGetLabels(this.filter, this.offset);
     }
   }
 }

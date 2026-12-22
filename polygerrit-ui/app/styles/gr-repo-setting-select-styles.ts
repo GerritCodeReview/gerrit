@@ -6,7 +6,7 @@
 import {css} from 'lit';
 
 export const repoSettingSelectStyles = css`
-  :host([modern-layout]) :is(.settingRow, .section) md-outlined-select {
+  :host :is(.settingRow, .section) md-outlined-select {
     --md-outlined-select-text-field-container-shape: 10px;
     --md-outlined-select-text-field-outline-color: var(
       --repo-control-border,
@@ -77,9 +77,7 @@ export const repoSettingSelectStyles = css`
   }
 
   /* Shade enabled dropdowns so they are distinct from text fields. */
-  :host([modern-layout])
-    :is(.settingRow, .section)
-    md-outlined-select:not([disabled]) {
+  :host :is(.settingRow, .section) md-outlined-select:not([disabled]) {
     --select-background-color: var(
       --repo-select-surface,
       color-mix(
@@ -104,20 +102,16 @@ export const repoSettingSelectStyles = css`
     box-shadow: 0 1px 2px rgb(0 0 0 / 12%), 0 2px 4px rgb(0 0 0 / 6%);
   }
 
-  :host([modern-layout])
-    :is(.settingRow, .section)
-    md-outlined-select:not([disabled]):hover {
+  :host :is(.settingRow, .section) md-outlined-select:not([disabled]):hover {
     box-shadow: 0 1px 2px rgb(0 0 0 / 14%), 0 3px 6px rgb(0 0 0 / 8%);
   }
 
-  :host([modern-layout])
+  :host
     :is(.settingRow, .section)
     md-outlined-select:not([disabled]):focus-within {
     box-shadow: none;
   }
-  :host([modern-layout])
-    :is(.settingRow, .section)
-    md-outlined-select::part(menu) {
+  :host :is(.settingRow, .section) md-outlined-select::part(menu) {
     --md-menu-container-color: var(
       --repo-card-surface,
       var(--background-color-primary)
@@ -125,7 +119,7 @@ export const repoSettingSelectStyles = css`
     --md-menu-container-shape: 10px;
   }
 
-  :host([modern-layout]) :is(.settingRow, .section) md-select-option {
+  :host :is(.settingRow, .section) md-select-option {
     --md-menu-item-label-text-color: var(--primary-text-color);
     --md-menu-item-label-text-font: var(--font-family);
     --md-menu-item-label-text-size: 14px;

@@ -1,0 +1,21 @@
+{
+  "comments": [
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "e4346d98_ac76d73e",
+        "filename": "/PATCHSET_LEVEL",
+        "patchSetId": 6
+      },
+      "lineNbr": 0,
+      "author": {
+        "id": 5425089
+      },
+      "writtenOn": "2026-12-23T02:22:19Z",
+      "side": 1,
+      "message": "Cq-Include-Trybots: luci.gerrit.try:Verify gerrit CL,Verify git-repo CL,Verify git-repohooks CL",
+      "revId": "faaa5119942bbf78047e649b61bac7fe98f88d47",
+      "serverId": "173816e5-2b9a-37c3-8a2e-48639d4f1153"
+    }
+  ]
+}

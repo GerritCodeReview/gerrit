@@ -1,55 +1,11 @@
 load("@rules_java//java:defs.bzl", "java_library")
 
+# Gitiles' third-party dependencies are declared by the gitiles module itself
+# and are pulled # in transitively through the servlet target, so they are no
+# longer re-wrappedchere. See tools/java_deps.MODULE.bazel.
 java_library(
     name = "gitiles",
-    visibility = ["//visibility:public"],
-    exports = [
-        ":cm-autolink",
-        ":commonmark",
-        ":gfm-strikethrough",
-        ":gfm-tables",
-        ":gitiles-servlet",
-        ":prettify",
-    ],
-)
-
-java_library(
-    name = "cm-autolink",
-    data = ["//lib:LICENSE-commonmark"],
-    visibility = ["//visibility:public"],
-    exports = ["@external_deps//:org_commonmark_commonmark_ext_autolink"],
-)
-
-java_library(
-    name = "commonmark",
-    data = ["//lib:LICENSE-commonmark"],
-    visibility = ["//visibility:public"],
-    exports = ["@external_deps//:org_commonmark_commonmark"],
-)
-
-java_library(
-    name = "gfm-strikethrough",
-    data = ["//lib:LICENSE-Apache2.0"],
-    visibility = ["//visibility:public"],
-    exports = ["@external_deps//:org_commonmark_commonmark_ext_gfm_strikethrough"],
-)
-
-java_library(
-    name = "gfm-tables",
-    data = ["//lib:LICENSE-Apache2.0"],
-    visibility = ["//visibility:public"],
-    exports = ["@external_deps//:org_commonmark_commonmark_ext_gfm_tables"],
-)
-
-java_library(
-    name = "gitiles-servlet",
     data = ["//lib:LICENSE-Apache2.0"],
     visibility = ["//visibility:public"],
     exports = ["@gitiles//java/com/google/gitiles:servlet"],
-)
-
-java_library(
-    name = "prettify",
-    visibility = ["//visibility:public"],
-    exports = ["@java-prettify"],
 )

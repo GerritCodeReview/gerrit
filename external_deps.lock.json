@@ -527,23 +527,23 @@
 
     ["org.checkerframework:checker-qual:3.10.0:sources","5f93b80bad8b625f33a240079413e8690667568d6f099c4dbb9f4f50b8e11fad",-951237401],
 
-    ["org.commonmark:commonmark-ext-autolink:0.24.0","013ba4f3ba4850a1de35935d1501587c518f764331d279805da33473e79f5f33",-1497689735,{"requests":[{"force_version":true}],"variants":["org.commonmark:commonmark-ext-autolink:jar:sources"]}],
+    ["org.commonmark:commonmark-ext-autolink:0.24.0","013ba4f3ba4850a1de35935d1501587c518f764331d279805da33473e79f5f33",-330599311,{"requests":[{}],"variants":["org.commonmark:commonmark-ext-autolink:jar:sources"]}],
 
     ["org.commonmark:commonmark-ext-autolink:0.24.0:sources","37709c64e0d9b84cb80fb9795cb74a4bf018cdb9c1f31f343e10e96dd0db1d1f",219277200],
 
-    ["org.commonmark:commonmark-ext-gfm-strikethrough:0.24.0","7385cb637f04dc4cbda4ddca9c2fcd2af7ac536a50e4c8d2c77f4748bb14bf41",1686588809,{"requests":[{"force_version":true}],"variants":["org.commonmark:commonmark-ext-gfm-strikethrough:jar:sources"]}],
+    ["org.commonmark:commonmark-ext-gfm-strikethrough:0.24.0","7385cb637f04dc4cbda4ddca9c2fcd2af7ac536a50e4c8d2c77f4748bb14bf41",-1050056175,{"requests":[{}],"variants":["org.commonmark:commonmark-ext-gfm-strikethrough:jar:sources"]}],
 
     ["org.commonmark:commonmark-ext-gfm-strikethrough:0.24.0:sources","f9f1d0627ccd9994b3aa5c1cdbb247a3383983fd36b56753d1abe3994a3d7a5f",576831775],
 
-    ["org.commonmark:commonmark-ext-gfm-tables:0.24.0","b54dc332f931e6d07c2766144c087b08f3693677e368151a67020b4e95bb4b99",-952141938,{"requests":[{"force_version":true}],"variants":["org.commonmark:commonmark-ext-gfm-tables:jar:sources"]}],
+    ["org.commonmark:commonmark-ext-gfm-tables:0.24.0","b54dc332f931e6d07c2766144c087b08f3693677e368151a67020b4e95bb4b99",-945189498,{"requests":[{}],"variants":["org.commonmark:commonmark-ext-gfm-tables:jar:sources"]}],
 
     ["org.commonmark:commonmark-ext-gfm-tables:0.24.0:sources","15525448cb137992c00ece73d320f45187a187bc906ba967ccc958f42e92c3b9",488763739],
 
-    ["org.commonmark:commonmark-ext-yaml-front-matter:0.24.0","a845baba681ccbf385695fbaa6d58eb40d5ecc68f3edb968c42f074f630e8fec",78473253,{"requests":[{"force_version":true}],"variants":["org.commonmark:commonmark-ext-yaml-front-matter:jar:sources"]}],
+    ["org.commonmark:commonmark-ext-yaml-front-matter:0.24.0","a845baba681ccbf385695fbaa6d58eb40d5ecc68f3edb968c42f074f630e8fec",1918351661,{"requests":[{}],"variants":["org.commonmark:commonmark-ext-yaml-front-matter:jar:sources"]}],
 
     ["org.commonmark:commonmark-ext-yaml-front-matter:0.24.0:sources","5cee64663842f1e7128af9c3e62ef183ea2cf205436d27a08b7cb5be0b20edb6",779968599],
 
-    ["org.commonmark:commonmark:0.24.0","679338e0b7fc15c02d275d598654b01a149893bc28a87992e90123c8d06af25b",11464886,{"requests":[{"force_version":true}],"variants":["org.commonmark:commonmark:jar:sources"]}],
+    ["org.commonmark:commonmark:0.24.0","679338e0b7fc15c02d275d598654b01a149893bc28a87992e90123c8d06af25b",-416659650,{"requests":[{}],"variants":["org.commonmark:commonmark:jar:sources"]}],
 
     ["org.commonmark:commonmark:0.24.0:sources","6380700a0c031e8ec2e3d1a582f9028037eb775ad543485f99cb1c29341936eb",1583781538],
 

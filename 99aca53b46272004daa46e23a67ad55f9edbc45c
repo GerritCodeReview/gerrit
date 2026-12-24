@@ -1,0 +1,21 @@
+{
+  "comments": [
+    {
+      "unresolved": false,
+      "key": {
+        "uuid": "d9f25ff4_ec4c28a3",
+        "filename": "/PATCHSET_LEVEL",
+        "patchSetId": 2
+      },
+      "lineNbr": 0,
+      "author": {
+        "id": 1004034
+      },
+      "writtenOn": "2026-12-24T00:38:13Z",
+      "side": 1,
+      "message": "I think this wasn\u0027t the intention of introducing token lifetimes\n\nInstead you should consider to downport the changes implemented on the serviceuser repo\u0027s master branch adding support for token lifetimes of service users",
+      "revId": "99aca53b46272004daa46e23a67ad55f9edbc45c",
+      "serverId": "173816e5-2b9a-37c3-8a2e-48639d4f1153"
+    }
+  ]
+}

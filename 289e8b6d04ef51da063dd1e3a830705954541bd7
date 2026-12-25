@@ -16,6 +16,24 @@
       "message": "```suggestion\n# longer re-wrapped here. See tools/java_deps.MODULE.bazel.\n```",
       "revId": "289e8b6d04ef51da063dd1e3a830705954541bd7",
       "serverId": "173816e5-2b9a-37c3-8a2e-48639d4f1153"
+    },
+    {
+      "unresolved": false,
+      "key": {
+        "uuid": "413f3fd7_f5944644",
+        "filename": "lib/gitiles/BUILD",
+        "patchSetId": 2
+      },
+      "lineNbr": 5,
+      "author": {
+        "id": 1011323
+      },
+      "writtenOn": "2026-12-25T10:17:46Z",
+      "side": 1,
+      "message": "Fix applied.",
+      "parentUuid": "fd864a76_3c7cf178",
+      "revId": "289e8b6d04ef51da063dd1e3a830705954541bd7",
+      "serverId": "173816e5-2b9a-37c3-8a2e-48639d4f1153"
     }
   ]
 }

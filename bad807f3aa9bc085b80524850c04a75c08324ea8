@@ -1,0 +1,21 @@
+{
+  "comments": [
+    {
+      "unresolved": false,
+      "key": {
+        "uuid": "700c8702_2fd2c682",
+        "filename": "/PATCHSET_LEVEL",
+        "patchSetId": 3
+      },
+      "lineNbr": 0,
+      "author": {
+        "id": 1011323
+      },
+      "writtenOn": "2026-12-25T08:49:43Z",
+      "side": 1,
+      "message": "@sjoshbrown@google.com Can you please restore your LC+1?",
+      "revId": "bad807f3aa9bc085b80524850c04a75c08324ea8",
+      "serverId": "173816e5-2b9a-37c3-8a2e-48639d4f1153"
+    }
+  ]
+}

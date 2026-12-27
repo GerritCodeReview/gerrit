@@ -8,7 +8,7 @@ genrule2(
     cmd = " && ".join([
         "$(execpath //lib/antlr:antlr-tool) -o $$TMP $<",
         "cd $$TMP",
-        "find . -exec touch -t 198001010000 '{}' ';'",
+        "find . -exec touch -ht 198001010000 '{}' +",
         "zip -q $$ROOT/$@ $$(find . -type f)",
     ]),
     tools = [

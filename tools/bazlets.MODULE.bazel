@@ -6,7 +6,7 @@ GERRIT_VERSION = "3.15.1-SNAPSHOT"
 bazel_dep(name = "com_googlesource_gerrit_bazlets")
 git_override(
     module_name = "com_googlesource_gerrit_bazlets",
-    commit = "a149563c735184151b2122c59019b2941af1cb60",
+    commit = "7501b6b3a7295d5475512c27d6000afbf08ae166",
     remote = "https://gerrit.googlesource.com/bazlets",
 )
 

@@ -1862,6 +1862,10 @@ List the branches of a project.
 As result a list of link:#branch-info[BranchInfo] entries is
 returned.
 
+`HEAD` and `refs/meta/config` are listed first, and the other branches
+are sorted by name, with numbers compared by their numeric value, so
+`stable-3.9` is listed before `stable-3.10`.
+
 If the `limit` parameter was set and the number of branches is larger than the
 `limit`, the response header `X-GERRIT-NEXT-PAGE-TOKEN` will be set. Clients
 can pass this token with subsequent requests (using the `next-page-token`
@@ -2758,6 +2762,9 @@ List the tags of a project.
 As result a list of link:#tag-info[TagInfo] entries is returned.
 
 Only includes tags under the `refs/tags/` namespace.
+
+By default the tags are sorted by name, with numbers compared by their
+numeric value, so `v1.9` is listed before `v1.10`.
 
 .Request
 ----

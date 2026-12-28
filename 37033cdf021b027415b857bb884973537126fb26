@@ -1,11 +1,12 @@
 {
   "checks": {
     "gerritforge:codestyle-a6a0e4682515f3521897c5f950d1394f4619d928": {
-      "state": "RUNNING",
-      "url": "https://gerrit-ci.gerritforge.com/job/Gerrit-verifier-pipeline/job/64%252F660964%252F39/1/console",
+      "state": "SUCCESSFUL",
+      "url": "https://gerrit-ci.gerritforge.com/job/Gerrit-codestyle/3047/console",
       "started": "2026-12-28T14:25:51Z",
+      "finished": "2026-12-28T14:29:17Z",
       "created": "2026-12-28T14:25:51Z",
-      "updated": "2026-12-28T14:25:51Z"
+      "updated": "2026-12-28T14:29:18Z"
     },
     "gerritforge:polygerrit-a6a0e4682515f3521897c5f950d1394f4619d928": {
       "state": "RUNNING",

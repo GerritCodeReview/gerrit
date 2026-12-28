@@ -27,6 +27,7 @@ import com.google.gerrit.server.git.GitRepositoryManager;
 import com.google.gerrit.server.securestore.SecureStore;
 import com.google.inject.AbstractModule;
 import com.google.inject.Inject;
+import com.google.inject.Provider;
 import com.google.inject.Provides;
 import com.google.inject.Singleton;
 import java.nio.file.Path;
@@ -47,7 +48,7 @@ class CopyConfigModule extends AbstractModule {
   private final Path sitePath;
   private final SitePaths sitePaths;
   private final TrackingFooters trackingFooters;
-  private final Config gerritServerConfig;
+  private final Provider<Config> gerritServerConfig;
   private final GitRepositoryManager gitRepositoryManager;
   private final String anonymousCowardName;
   private final GerritPersonIdentProvider serverIdentProvider;
@@ -59,7 +60,7 @@ class CopyConfigModule extends AbstractModule {
       @SitePath Path sitePath,
       SitePaths sitePaths,
       TrackingFooters trackingFooters,
-      @GerritServerConfig Config gerritServerConfig,
+      @GerritServerConfig Provider<Config> gerritServerConfig,
       GitRepositoryManager gitRepositoryManager,
       @AnonymousCowardName String anonymousCowardName,
       GerritPersonIdentProvider serverIdentProvider,
@@ -95,7 +96,7 @@ class CopyConfigModule extends AbstractModule {
   @Provides
   @GerritServerConfig
   Config getGerritServerConfig() {
-    return gerritServerConfig;
+    return gerritServerConfig.get();
   }
 
   @Provides

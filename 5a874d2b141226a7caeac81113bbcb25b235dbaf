@@ -18,6 +18,24 @@
       "serverId": "173816e5-2b9a-37c3-8a2e-48639d4f1153"
     },
     {
+      "unresolved": false,
+      "key": {
+        "uuid": "f512c5fa_92a309ad",
+        "filename": "Documentation/config-gerrit.txt",
+        "patchSetId": 3
+      },
+      "lineNbr": 6095,
+      "author": {
+        "id": 4651293
+      },
+      "writtenOn": "2026-12-28T06:12:15Z",
+      "side": 1,
+      "message": "Updated",
+      "parentUuid": "7b54a9cf_068adf8b",
+      "revId": "5a874d2b141226a7caeac81113bbcb25b235dbaf",
+      "serverId": "173816e5-2b9a-37c3-8a2e-48639d4f1153"
+    },
+    {
       "unresolved": true,
       "key": {
         "uuid": "b637ad4d_4223731e",
@@ -31,6 +49,24 @@
       "writtenOn": "2026-12-18T10:11:17Z",
       "side": 1,
       "message": "its converting long to int ?\n\nCould we use -1 as default ? 0 sounds like it could be a valid value ... ?",
+      "revId": "5a874d2b141226a7caeac81113bbcb25b235dbaf",
+      "serverId": "173816e5-2b9a-37c3-8a2e-48639d4f1153"
+    },
+    {
+      "unresolved": false,
+      "key": {
+        "uuid": "22b927fa_e61236bc",
+        "filename": "java/com/google/gerrit/sshd/SshDaemon.java",
+        "patchSetId": 3
+      },
+      "lineNbr": 176,
+      "author": {
+        "id": 4651293
+      },
+      "writtenOn": "2026-12-28T06:12:15Z",
+      "side": 1,
+      "message": "Changed the internal default to -1.\nMath.toIntExact() is needed because the parser returns long but TCP_KEEPIDLE requires Integer, and it prevents silent overflow.",
+      "parentUuid": "b637ad4d_4223731e",
       "revId": "5a874d2b141226a7caeac81113bbcb25b235dbaf",
       "serverId": "173816e5-2b9a-37c3-8a2e-48639d4f1153"
     }

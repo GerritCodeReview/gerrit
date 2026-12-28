@@ -55,7 +55,7 @@ def _impl(ctx):
             ":".join(transitive_jar_paths),
             "-d %s" % dir,
         ]),
-        "find %s -exec touch -t 198001010000 '{}' ';'" % dir,
+        "find %s -exec touch -ht 198001010000 '{}' +" % dir,
         "(cd %s && zip -Xqr ../%s *)" % (dir, ctx.outputs.zip.basename),
     ]
     ctx.actions.run_shell(

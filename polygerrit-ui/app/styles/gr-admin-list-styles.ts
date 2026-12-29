@@ -5,6 +5,17 @@
  */
 import {css} from 'lit';
 
+export const adminMobileTableStyles = css`
+  :host([modern-layout]:not([desktop-layout])) .genericList,
+  :host([modern-layout]:not([desktop-layout])) .genericList tbody {
+    background-color: transparent;
+    display: block;
+    max-width: 100%;
+    min-width: 0;
+    width: 100%;
+  }
+`;
+
 export const adminTableCellStyles = css`
   :host([modern-layout]) .genericList th,
   :host([modern-layout]) .genericList td {

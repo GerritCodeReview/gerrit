@@ -128,3 +128,14 @@ export const adminPaletteStyles = css`
     }
   }
 `;
+
+export const adminPageHeadingIconStyles = css`
+  :host([modern-layout]) .pageHeading > gr-icon {
+    --gr-icon-size: 24px;
+
+    color: var(--primary-text-color);
+    grid-column: 1;
+    grid-row: 1;
+    margin-block-start: 3px;
+  }
+`;

@@ -20,6 +20,24 @@
     {
       "unresolved": true,
       "key": {
+        "uuid": "05dd551f_aa51d05a",
+        "filename": "/PATCHSET_LEVEL",
+        "patchSetId": 1
+      },
+      "lineNbr": 0,
+      "author": {
+        "id": 1054778
+      },
+      "writtenOn": "2026-12-29T21:04:57Z",
+      "side": 1,
+      "message": "I have added a comment to [Issue 601123600](https://issues.gerritcodereview.com/issues/601123600#comment2) on how I reproduce the issue. I managed to reproduce it with the latest master version (5c0f37665) which includes this change. Hence I believe this change is missing something.",
+      "parentUuid": "eae85349_dcd5f16b",
+      "revId": "72cfd3d210485c544ee133fde03fcb79efda15b4",
+      "serverId": "173816e5-2b9a-37c3-8a2e-48639d4f1153"
+    },
+    {
+      "unresolved": true,
+      "key": {
         "uuid": "62ad5ca0_545f9b52",
         "filename": "java/com/google/gerrit/server/update/BatchUpdates.java",
         "patchSetId": 1

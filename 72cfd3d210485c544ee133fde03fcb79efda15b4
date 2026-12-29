@@ -1,5 +1,69 @@
 {
-  "comments": [],
+  "comments": [
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "eae85349_dcd5f16b",
+        "filename": "/PATCHSET_LEVEL",
+        "patchSetId": 1
+      },
+      "lineNbr": 0,
+      "author": {
+        "id": 1006192
+      },
+      "writtenOn": "2026-12-29T07:39:42Z",
+      "side": 1,
+      "message": "Did you raise an issue for the problem you\u0027re fixing here?\n\nI\u0027ve raised Issue 601123600 and Issue 601202605 today, which seem related to this fix. What do you think?",
+      "revId": "72cfd3d210485c544ee133fde03fcb79efda15b4",
+      "serverId": "173816e5-2b9a-37c3-8a2e-48639d4f1153"
+    },
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "62ad5ca0_545f9b52",
+        "filename": "java/com/google/gerrit/server/update/BatchUpdates.java",
+        "patchSetId": 1
+      },
+      "lineNbr": 135,
+      "author": {
+        "id": 1006192
+      },
+      "writtenOn": "2026-12-29T07:39:42Z",
+      "side": 1,
+      "message": "I am wondering if this is enough: what if the thread owning this operation is cancelled?\n\nThe `startNonCancellableOperation()` would simply set a thread-local that is managed by `RequestStateContext.abortIfCancelled()`.\n\nThe JVM thread itself could have been cancelled, which would make the futures fail at their completion and block the execution anyway.\n\nThe `Uninterruptibles.getUninterruptibly()` would still interrupt the execution if the thread is interrupted *before* L149.",
+      "range": {
+        "startLine": 135,
+        "startChar": 11,
+        "endLine": 135,
+        "endChar": 96
+      },
+      "revId": "72cfd3d210485c544ee133fde03fcb79efda15b4",
+      "serverId": "173816e5-2b9a-37c3-8a2e-48639d4f1153"
+    },
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "ef7b698c_1f1bbdd8",
+        "filename": "java/com/google/gerrit/server/update/BatchUpdates.java",
+        "patchSetId": 1
+      },
+      "lineNbr": 158,
+      "author": {
+        "id": 1006192
+      },
+      "writtenOn": "2026-12-29T07:39:42Z",
+      "side": 1,
+      "message": "What if any of the event listeners throw an exception? The execution chain would then be interrupted again.\nWe should wrap the executions with a `try/catch` and log and recover from errors.",
+      "range": {
+        "startLine": 158,
+        "startChar": 37,
+        "endLine": 158,
+        "endChar": 56
+      },
+      "revId": "72cfd3d210485c544ee133fde03fcb79efda15b4",
+      "serverId": "173816e5-2b9a-37c3-8a2e-48639d4f1153"
+    }
+  ],
   "submitRequirementResults": [
     {
       "submitRequirement": {

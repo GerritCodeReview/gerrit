@@ -7,6 +7,8 @@ import '../test/common-test-setup';
 import './gr-app';
 import {assert, fixture, html} from '@open-wc/testing';
 import {GrAppElement} from './gr-app-element';
+import {GerritView} from '../services/router/router-model';
+import {queryAndAssert} from '../test/test-utils';
 
 suite('gr-app-element tests', () => {
   let element: GrAppElement;
@@ -55,5 +57,48 @@ suite('gr-app-element tests', () => {
         <gr-plugin-host id="plugins"> </gr-plugin-host>
       `
     );
+  });
+
+  test('exposes the shared responsive layout on the app root', () => {
+    assert.equal(
+      element.hasAttribute('desktop-layout'),
+      window.matchMedia('screen and (width > 53em)').matches
+    );
+    assert.equal(
+      element.hasAttribute('narrow-layout'),
+      window.matchMedia('screen and (max-width: 24em)').matches
+    );
+  });
+
+  test('keeps the configured app and footer backgrounds on navigation', async () => {
+    element.style.setProperty('--background-color-secondary', '#123456');
+    element.style.setProperty('--footer-background', '#654321');
+    const main = queryAndAssert<HTMLElement>(element, 'main');
+    const footer = queryAndAssert<HTMLElement>(element, 'footer');
+    const mainBackground = getComputedStyle(main).backgroundColor;
+    const mainPadding = getComputedStyle(main).paddingBottom;
+    const footerPadding = getComputedStyle(footer).padding;
+    for (const view of [
+      GerritView.ADMIN,
+      GerritView.REPO,
+      GerritView.GROUP,
+      GerritView.DOCUMENTATION_SEARCH,
+      GerritView.SEARCH,
+      undefined,
+    ]) {
+      element.view = view;
+      await element.updateComplete;
+      assert.equal(
+        getComputedStyle(element).backgroundColor,
+        'rgb(18, 52, 86)'
+      );
+      assert.equal(getComputedStyle(main).backgroundColor, mainBackground);
+      assert.equal(
+        getComputedStyle(footer).backgroundColor,
+        'rgb(101, 67, 33)'
+      );
+      assert.equal(getComputedStyle(main).paddingBottom, mainPadding);
+      assert.equal(getComputedStyle(footer).padding, footerPadding);
+    }
   });
 });

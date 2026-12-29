@@ -5,6 +5,37 @@
  */
 import {css} from 'lit';
 
+export const adminTableCellStyles = css`
+  :host([modern-layout]) .genericList th,
+  :host([modern-layout]) .genericList td {
+    box-sizing: border-box;
+    min-width: 0;
+    text-align: start;
+    vertical-align: middle;
+  }
+`;
+
+export const adminTableEmptyStyles = css`
+  :host([modern-layout]) .genericList .loadingMsg td,
+  :host([modern-layout]) .genericList .emptyRow td {
+    color: var(--deemphasized-text-color);
+    font-size: 14px;
+    padding: 32px 16px;
+    text-align: center;
+  }
+`;
+
+export const adminTableStyles = css`
+  :host([modern-layout]) .genericList {
+    border-collapse: collapse;
+    border-spacing: 0;
+    box-sizing: border-box;
+    max-width: 100%;
+    min-width: 0;
+    width: 100%;
+  }
+`;
+
 /** Top-level admin lists share one desktop table treatment. */
 export const adminListTableStyles = css`
   @media screen and (width > 53em) {

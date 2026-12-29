@@ -7,6 +7,8 @@ import '../../shared/gr-autogrow-textarea/gr-autogrow-textarea';
 import '../../../styles/gr-form-styles';
 import '../../../styles/shared-styles';
 import '../../shared/gr-autocomplete/gr-autocomplete';
+import {GrAutocomplete} from '../../shared/gr-autocomplete/gr-autocomplete';
+import '../../shared/gr-icon/gr-icon';
 import '../../shared/gr-button/gr-button';
 import {navigationToken} from '../../core/gr-navigation/gr-navigation';
 import {
@@ -19,7 +21,7 @@ import {InheritedBooleanInfoConfiguredValue} from '../../../constants/constants'
 import {getAppContext} from '../../../services/app-context';
 import {grFormStyles} from '../../../styles/gr-form-styles';
 import {sharedStyles} from '../../../styles/shared-styles';
-import {css, html, LitElement, PropertyValues} from 'lit';
+import {html, LitElement, nothing, PropertyValues} from 'lit';
 import {customElement, property, query, state} from 'lit/decorators.js';
 import {ValueChangedEvent} from '../../../types/events';
 import {fire, firePageError} from '../../../utils/event-util';
@@ -33,9 +35,11 @@ import {branchName} from '../../../utils/patch-set-util';
 import {GrAutogrowTextarea} from '../../../api/embed';
 import '@material/web/textfield/outlined-text-field';
 import {materialStyles} from '../../../styles/gr-material-styles';
+import {adminCreateFormStyles} from '../../../styles/gr-admin-dialog-styles';
 import '@material/web/checkbox/checkbox';
 import {MdCheckbox} from '@material/web/checkbox/checkbox';
 import {ErrorCallback} from '../../../api/rest';
+import {createChangeDialogStyles} from './gr-create-change-dialog-styles';
 
 const SUGGESTIONS_LIMIT = 15;
 
@@ -52,6 +56,9 @@ declare global {
 export class GrCreateChangeDialog extends LitElement {
   // private but used in test
   @query('#privateChangeCheckBox') privateChangeCheckBox!: MdCheckbox;
+
+  @property({type: Boolean, attribute: 'admin-layout', reflect: true})
+  adminLayout = false;
 
   @property({type: String})
   repoName?: RepoName;
@@ -103,45 +110,39 @@ export class GrCreateChangeDialog extends LitElement {
       grFormStyles,
       formStyles,
       sharedStyles,
-      css`
-        input:not([type='checkbox']),
-        md-outlined-text-field,
-        gr-autocomplete,
-        gr-autogrow-textarea {
-          width: 100%;
-        }
-        .value {
-          width: 32em;
-        }
-        .hide {
-          display: none;
-        }
-        #messageInput {
-          min-width: calc(72ch + 2px + 2 * var(--spacing-m) + 0.4px);
-        }
-        gr-autogrow-textarea:focus {
-          border: 2px solid var(--input-focus-border-color);
-        }
-        @media only screen and (max-width: 40em) {
-          .value {
-            width: 29em;
-          }
-        }
-      `,
+      adminCreateFormStyles,
+      createChangeDialogStyles,
     ];
   }
 
   override render() {
     return html`
       <div class="gr-form-styles">
+        ${this.adminLayout && this.repoName
+          ? html`<div class="repositoryContext">
+              Repository
+              <strong>
+                <gr-icon icon="folder" aria-hidden="true"></gr-icon>
+                <span>${this.repoName}</span>
+              </strong>
+            </div>`
+          : nothing}
         <section class=${this.baseChange ? 'hide' : ''}>
-          <span class="title">Select branch for new change</span>
+          <span class="title"
+            >${this.adminLayout
+              ? 'Destination branch *'
+              : 'Select branch for new change'}</span
+          >
           <span class="value">
             <gr-autocomplete
               id="branchInput"
+              ?floating-suggestions=${this.adminLayout}
+              .suggestionIcon=${this.adminLayout ? 'alt_route' : ''}
               .text=${this.branch ?? ''}
               .query=${this.query}
-              placeholder="Destination branch"
+              placeholder=${this.adminLayout
+                ? 'Search branches'
+                : 'Destination branch'}
               .showBlueFocusBorder=${true}
               @text-changed=${(e: ValueChangedEvent<BranchName>) => {
                 this.branch = e.detail.value;
@@ -151,13 +152,17 @@ export class GrCreateChangeDialog extends LitElement {
           </span>
         </section>
         <section class=${this.baseChange ? 'hide' : ''}>
-          <span class="title">Provide base commit sha1 for change</span>
+          <span class="title"
+            >${this.adminLayout
+              ? 'Base commit SHA-1'
+              : 'Provide base commit sha1 for change'}</span
+          >
           <span class="value">
             <md-outlined-text-field
               id="baseCommitInput"
               class="showBlueFocusBorder"
               maxlength="40"
-              placeholder="(optional)"
+              placeholder=${this.adminLayout ? 'Optional' : '(optional)'}
               .value=${this.baseCommit ?? ''}
               @input=${(e: InputEvent) => {
                 const target = e.target as HTMLInputElement;
@@ -168,13 +173,15 @@ export class GrCreateChangeDialog extends LitElement {
           </span>
         </section>
         <section>
-          <span class="title">Enter topic for new change</span>
+          <span class="title"
+            >${this.adminLayout ? 'Topic' : 'Enter topic for new change'}</span
+          >
           <span class="value">
             <md-outlined-text-field
               id="tagNameInput"
               class="showBlueFocusBorder"
               maxlength="1024"
-              placeholder="(optional)"
+              placeholder=${this.adminLayout ? 'Optional' : '(optional)'}
               .value=${this.topic ?? ''}
               @input=${(e: InputEvent) => {
                 const target = e.target as HTMLInputElement;
@@ -185,16 +192,20 @@ export class GrCreateChangeDialog extends LitElement {
           </span>
         </section>
         <section id="description">
-          <span class="title">Description</span>
+          <span class="title"
+            >${this.adminLayout ? 'Description *' : 'Description'}</span
+          >
           <span class="value">
             <gr-autogrow-textarea
               id="messageInput"
               class="message"
               autocomplete="on"
-              .rows=${4}
+              .rows=${this.adminLayout ? 3 : 4}
               .maxRows=${15}
               .value=${this.subject}
-              placeholder="Insert the description of the change."
+              placeholder=${this.adminLayout
+                ? 'Enter the description of the change'
+                : 'Insert the description of the change.'}
               @input=${(e: InputEvent) => {
                 const value = (e.target as GrAutogrowTextarea).value ?? '';
                 this.subject = value;
@@ -218,24 +229,47 @@ export class GrCreateChangeDialog extends LitElement {
     `;
   }
 
+  override focus() {
+    if (!this.adminLayout) {
+      super.focus();
+      return;
+    }
+    void this.focusBranchInput();
+  }
+
+  private async focusBranchInput() {
+    const input = this.renderRoot.querySelector<GrAutocomplete>('#branchInput');
+    await input?.updateComplete;
+    await input?.focusStart?.updateComplete;
+    if (this.isConnected && (this.closest('dialog')?.open ?? true)) {
+      input?.focus();
+    }
+  }
+
   override willUpdate(changedProperties: PropertyValues) {
     if (changedProperties.has('repoName')) {
       this.loadRepo();
     }
-    if (changedProperties.has('branch') || changedProperties.has('subject')) {
+    if (
+      changedProperties.has('repoName') ||
+      changedProperties.has('branch') ||
+      changedProperties.has('subject')
+    ) {
       this.allowCreate();
     }
   }
 
   private loadRepo() {
-    if (!this.repoName) return;
+    this.repoConfig = undefined;
+    const repo = this.repoName;
+    if (!repo) return;
 
     const errFn: ErrorCallback = response => {
       firePageError(response);
     };
 
-    this.restApiService.getProjectConfig(this.repoName, errFn).then(config => {
-      if (!config) return;
+    this.restApiService.getProjectConfig(repo, errFn).then(config => {
+      if (!config || this.repoName !== repo) return;
       this.repoConfig = config;
     });
   }

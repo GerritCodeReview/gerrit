@@ -214,4 +214,43 @@ suite('gr-change-list-column-requirement tests', () => {
       'Commit-Queue: No votes'
     );
   });
+
+  test('renders not-applicable when disabled requirement omits label atom', async () => {
+    change = {
+      ...change,
+      submit_requirements: [
+        {
+          ...createNonApplicableSubmitRequirementResultInfo(),
+          name: 'Verified',
+          submittability_expression_result: {
+            ...createSubmitRequirementExpressionInfo('is:true'),
+          },
+        },
+      ],
+      labels: {
+        Verified: {
+          values: {'-1': 'Fails', '0': 'No score', '+1': 'Verified'},
+          all: [],
+        },
+      },
+    };
+    element = await fixture<GrChangeListColumnRequirement>(
+      html`<gr-change-list-column-requirement
+        .change=${change}
+        .labelName=${'Verified'}
+      >
+      </gr-change-list-column-requirement>`
+    );
+    assert.shadowDom.equal(
+      element,
+      /* HTML */
+      ` <div
+        class="container not-applicable"
+        title="Requirement not applicable"
+      ></div>`
+    );
+    element.compact = true;
+    await element.updateComplete;
+    assert.isNull(element.shadowRoot!.querySelector('.container'));
+  });
 });

@@ -695,6 +695,52 @@ suite('label-util', () => {
       };
       assert.deepEqual(getTriggerVotes(change), []);
     });
+
+    test('label matching not-applicable requirement without label atom is not trigger vote', () => {
+      const change = {
+        ...createChange(),
+        submit_requirements: [
+          {
+            ...createSubmitRequirementResultInfo(),
+            name: 'Verified',
+            status: SubmitRequirementStatus.NOT_APPLICABLE,
+            submittability_expression_result: {
+              ...createSubmitRequirementExpressionInfo(),
+              expression: 'is:true',
+            },
+            is_legacy: false,
+          },
+        ],
+        labels: {
+          Verified: createDetailedLabelInfo(),
+          'Commit-Queue': createDetailedLabelInfo(),
+        },
+      };
+      assert.deepEqual(getTriggerVotes(change), ['Commit-Queue']);
+    });
+
+    test('label matching satisfied requirement with is:true is not trigger vote', () => {
+      const change = {
+        ...createChange(),
+        submit_requirements: [
+          {
+            ...createSubmitRequirementResultInfo(),
+            name: 'Verified',
+            status: SubmitRequirementStatus.SATISFIED,
+            submittability_expression_result: {
+              ...createSubmitRequirementExpressionInfo(),
+              expression: 'is:true',
+            },
+            is_legacy: false,
+          },
+        ],
+        labels: {
+          Verified: createDetailedLabelInfo(),
+          'Commit-Queue': createDetailedLabelInfo(),
+        },
+      };
+      assert.deepEqual(getTriggerVotes(change), ['Commit-Queue']);
+    });
   });
 
   suite('getApplicableLabels()', () => {

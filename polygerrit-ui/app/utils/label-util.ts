@@ -548,9 +548,12 @@ export function getTriggerVotes(change?: ParsedChangeInfo | ChangeInfo) {
   // Normally there is utility method getRequirements, which filter out
   // not_applicable requirements. In this case we don't want to filter out them,
   // because trigger votes are labels not associated with any requirement.
+  // Also include each submit requirement's name so labels whose inherited
+  // requirement was disabled (e.g. applicableIf=is:false, submittableIf=is:true)
+  // are not misclassified as trigger votes.
   const submitReqs = change?.submit_requirements ?? [];
   const labelAssociatedWithSubmitReqs = submitReqs
-    .flatMap(req => extractAssociatedLabels(req))
+    .flatMap(req => [req.name, ...extractAssociatedLabels(req)])
     .filter(unique);
   return allLabels.filter(
     label => !labelAssociatedWithSubmitReqs.includes(label)

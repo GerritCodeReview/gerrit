@@ -1,0 +1,52 @@
+{
+  "comments": [
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "eb2a9994_43c92233",
+        "filename": "polygerrit-ui/app/models/change/change-model_test.ts",
+        "patchSetId": 3
+      },
+      "lineNbr": 840,
+      "author": {
+        "id": 1030207
+      },
+      "writtenOn": "2026-12-29T23:21:40Z",
+      "side": 1,
+      "message": "This test sets `patchNum: 1 as PatchSetNumber`, which already makes `this.patchNum \u003d\u003d\u003d EDIT` false, so removing the `viewState?.childView \u003d\u003d\u003d ChangeChildView.OVERVIEW \u0026\u0026` guard at `change-model.ts:1250` still passes all tests (while breaking navigation back from the editor when saving an existing edit where `childView \u003d\u003d\u003d ChangeChildView.EDIT` and `patchNum \u003d\u003d\u003d EDIT`). Keep `patchNum: EDIT` from `setup()` here, or add a sibling test with `childView: ChangeChildView.EDIT` and `patchNum: EDIT`, so the `ChangeChildView.OVERVIEW` check is covered.",
+      "range": {
+        "startLine": 827,
+        "startChar": 0,
+        "endLine": 840,
+        "endChar": 9999
+      },
+      "isAi": true,
+      "revId": "40065dee05f4367434a6a273993c376a6f265731",
+      "serverId": "173816e5-2b9a-37c3-8a2e-48639d4f1153"
+    },
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "4078556f_232b65d8",
+        "filename": "polygerrit-ui/app/models/change/files-model_test.ts",
+        "patchSetId": 3
+      },
+      "lineNbr": 281,
+      "author": {
+        "id": 1030207
+      },
+      "writtenOn": "2026-12-29T23:21:40Z",
+      "side": 1,
+      "message": "None of the tests in `suite(\u0027change edit is modified\u0027)` covers the `prev.edit !\u003d\u003d next.edit` predicate in `FilesModel.editModified$` (`files-model.ts:234`), so deleting it still passes all four tests even though `loadSubmittabilityInfo()` and `loadRevisionParents()` routinely emit new `change$` objects with an unchanged edit commit. Consider adding a test that calls `await loadFiles(EDIT)`, emits `changeModel.updateStateChange(changeWithEdit(\u0027edit1\u0027))`, awaits `waitEventLoop()`, and asserts `assert.isFalse(getChangeOrEditFilesStub.called)`.",
+      "range": {
+        "startLine": 273,
+        "startChar": 0,
+        "endLine": 281,
+        "endChar": 9999
+      },
+      "isAi": true,
+      "revId": "40065dee05f4367434a6a273993c376a6f265731",
+      "serverId": "173816e5-2b9a-37c3-8a2e-48639d4f1153"
+    }
+  ]
+}

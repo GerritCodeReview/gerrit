@@ -18,7 +18,7 @@ import {getAppContext} from '../../../services/app-context';
 import {convertToString} from '../../../utils/string-util';
 import {grFormStyles} from '../../../styles/gr-form-styles';
 import {sharedStyles} from '../../../styles/shared-styles';
-import {css, html, LitElement} from 'lit';
+import {html, LitElement} from 'lit';
 import {customElement, property, query, state} from 'lit/decorators.js';
 import {fire} from '../../../utils/event-util';
 import {throwingErrorCallback} from '../../shared/gr-rest-api-interface/gr-rest-apis/gr-rest-api-helper';
@@ -32,7 +32,9 @@ import {branchName} from '../../../utils/patch-set-util';
 import '@material/web/textfield/outlined-text-field';
 import {MdOutlinedTextField} from '@material/web/textfield/outlined-text-field';
 import {materialStyles} from '../../../styles/gr-material-styles';
+import {adminCreateFormStyles} from '../../../styles/gr-admin-dialog-styles';
 import '@material/web/checkbox/checkbox';
+import {createRepoDialogStyles} from './gr-create-repo-dialog-styles';
 
 declare global {
   interface HTMLElementTagNameMap {
@@ -48,6 +50,9 @@ declare global {
 export class GrCreateRepoDialog extends LitElement {
   @query('#repoNameInput')
   input?: MdOutlinedTextField;
+
+  @property({type: Boolean, attribute: 'admin-layout', reflect: true})
+  adminLayout = false;
 
   @property({type: Boolean})
   nameChanged = false;
@@ -105,33 +110,8 @@ export class GrCreateRepoDialog extends LitElement {
       materialStyles,
       grFormStyles,
       sharedStyles,
-      css`
-        :host {
-          display: inline-block;
-        }
-        div.title-flex,
-        div.value-flex {
-          display: flex;
-          flex-direction: column;
-          justify-content: center;
-        }
-        div.gr-form-styles section {
-          margin: var(--spacing-m) 0;
-        }
-        div.gr-form-styles span.title {
-          width: 13em;
-        }
-        section .title gr-icon {
-          vertical-align: top;
-        }
-        section .value gr-autocomplete {
-          display: block;
-          width: 20em;
-        }
-        md-outlined-text-field {
-          width: 20em;
-        }
-      `,
+      adminCreateFormStyles,
+      createRepoDialogStyles,
     ];
   }
 
@@ -141,7 +121,11 @@ export class GrCreateRepoDialog extends LitElement {
         <div id="form">
           <section>
             <div class="title-flex">
-              <span class="title">Repository Name</span>
+              <span class="title"
+                >${this.adminLayout
+                  ? 'Repository name *'
+                  : 'Repository Name'}</span
+              >
             </div>
             <div class="value-flex">
               <span class="value">
@@ -166,7 +150,8 @@ export class GrCreateRepoDialog extends LitElement {
                   If 'true', then you cannot push code to this repo.
                   It will only have a 'refs/meta/config' branch."
                 >
-                  Parent Repo Only <gr-icon icon="info"></gr-icon>
+                  ${this.adminLayout ? 'Parent repo only' : 'Parent Repo Only'}
+                  <gr-icon icon="info"></gr-icon>
                 </gr-tooltip-content>
               </span>
             </div>
@@ -182,14 +167,18 @@ export class GrCreateRepoDialog extends LitElement {
           </section>
           <section ?hidden=${!!this.repoConfig.permissions_only}>
             <div class="title-flex">
-              <span class="title">Default Branch</span>
+              <span class="title"
+                >${this.adminLayout ? 'Default branch' : 'Default Branch'}</span
+              >
             </div>
             <div class="value-flex">
               <span class="value">
                 <md-outlined-text-field
                   id="defaultBranchNameInput"
                   class="showBlueFocusBorder"
-                  placeholder=${`Optional, defaults to '${this.defaultBranch}'`}
+                  placeholder=${this.adminLayout
+                    ? `Optional, defaults to ${this.defaultBranch}`
+                    : `Optional, defaults to '${this.defaultBranch}'`}
                   .value=${convertToString(this.selectedDefaultBranch)}
                   @input=${(e: InputEvent) => {
                     const target = e.target as MdOutlinedTextField;
@@ -207,7 +196,9 @@ export class GrCreateRepoDialog extends LitElement {
                   has-tooltip
                   title="For inheriting access rights and repository configuration"
                 >
-                  Parent Repository <gr-icon icon="info"></gr-icon>
+                  ${this.adminLayout
+                    ? 'Parent repository'
+                    : 'Parent Repository'} <gr-icon icon="info"></gr-icon>
                 </gr-tooltip-content>
               </span>
             </div>
@@ -215,9 +206,13 @@ export class GrCreateRepoDialog extends LitElement {
               <span class="value">
                 <gr-autocomplete
                   id="rightsInheritFromInput"
+                  ?floating-suggestions=${this.adminLayout}
+                  .suggestionIcon=${this.adminLayout ? 'folder' : ''}
                   .text=${convertToString(this.repoConfig.parent)}
                   .query=${this.query}
-                  .placeholder=${"Optional, defaults to 'All-Projects'"}
+                  .placeholder=${this.adminLayout
+                    ? 'Optional, defaults to All-Projects'
+                    : "Optional, defaults to 'All-Projects'"}
                   .showBlueFocusBorder=${true}
                   @text-changed=${this.handleRightsTextChanged}
                 >
@@ -232,7 +227,8 @@ export class GrCreateRepoDialog extends LitElement {
                   has-tooltip
                   title="When the project is created, the 'Owner' access right is automatically assigned to this group."
                 >
-                  Owner Group <gr-icon icon="info"></gr-icon>
+                  ${this.adminLayout ? 'Owner group' : 'Owner Group'}
+                  <gr-icon icon="info"></gr-icon>
                 </gr-tooltip-content>
               </span>
             </div>
@@ -240,6 +236,8 @@ export class GrCreateRepoDialog extends LitElement {
               <span class="value">
                 <gr-autocomplete
                   id="ownerInput"
+                  ?floating-suggestions=${this.adminLayout}
+                  .suggestionIcon=${this.adminLayout ? 'group' : ''}
                   .text=${convertToString(this.repoOwner)}
                   .value=${convertToString(this.repoOwnerId)}
                   .query=${this.queryGroups}
@@ -259,7 +257,9 @@ export class GrCreateRepoDialog extends LitElement {
                   has-tooltip
                   title="Choose 'false', if you want to import an existing repo, 'true' otherwise."
                 >
-                  Create Empty Commit <gr-icon icon="info"></gr-icon>
+                  ${this.adminLayout
+                    ? 'Create empty commit'
+                    : 'Create Empty Commit'} <gr-icon icon="info"></gr-icon>
                 </gr-tooltip-content>
               </span>
             </div>

@@ -678,7 +678,7 @@ export class GrRouter implements Finalizable, NavigationService {
 
     // Middleware
     this.page.registerRoute(/(.*)/, (ctx, next) => {
-      document.body.scrollTop = 0;
+      window.scrollTo({top: 0, behavior: 'instant'});
 
       if (ctx.hash.match(RoutePattern.PLUGIN_SCREEN)) {
         // Redirect all urls using hash #/x/plugin/screen to /x/plugin/screen

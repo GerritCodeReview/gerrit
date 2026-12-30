@@ -6,8 +6,8 @@
 import {css} from 'lit';
 
 export const adminMobileTableStyles = css`
-  :host([modern-layout]:not([desktop-layout])) .genericList,
-  :host([modern-layout]:not([desktop-layout])) .genericList tbody {
+  :host(:not([desktop-layout])) .genericList,
+  :host(:not([desktop-layout])) .genericList tbody {
     background-color: transparent;
     display: block;
     max-width: 100%;
@@ -17,8 +17,8 @@ export const adminMobileTableStyles = css`
 `;
 
 export const adminTableCellStyles = css`
-  :host([modern-layout]) .genericList th,
-  :host([modern-layout]) .genericList td {
+  .genericList th,
+  .genericList td {
     box-sizing: border-box;
     min-width: 0;
     text-align: start;
@@ -27,8 +27,8 @@ export const adminTableCellStyles = css`
 `;
 
 export const adminTableEmptyStyles = css`
-  :host([modern-layout]) .genericList .loadingMsg td,
-  :host([modern-layout]) .genericList .emptyRow td {
+  .genericList .loadingMsg td,
+  .genericList .emptyRow td {
     color: var(--deemphasized-text-color);
     font-size: 14px;
     padding: 32px 16px;
@@ -37,7 +37,7 @@ export const adminTableEmptyStyles = css`
 `;
 
 export const adminTableStyles = css`
-  :host([modern-layout]) .genericList {
+  .genericList {
     border-collapse: collapse;
     border-spacing: 0;
     box-sizing: border-box;
@@ -50,7 +50,7 @@ export const adminTableStyles = css`
 /** Top-level admin lists share one desktop table treatment. */
 export const adminListTableStyles = css`
   @media screen and (width > 53em) {
-    :host([modern-layout]) table#list:is(.genericList, .repoTable) {
+    :host table#list:is(.genericList, .repoTable) {
       background-color: var(--background-color-primary);
       border: 1px solid var(--admin-design-border);
       border-collapse: separate;
@@ -65,7 +65,7 @@ export const adminListTableStyles = css`
       width: 100%;
     }
 
-    :host([modern-layout]) table#list:is(.genericList, .repoTable) :is(th, td) {
+    :host table#list:is(.genericList, .repoTable) :is(th, td) {
       box-sizing: border-box;
       font-family: var(--font-family);
       line-height: var(--admin-table-line-height);
@@ -74,7 +74,7 @@ export const adminListTableStyles = css`
       vertical-align: middle;
     }
 
-    :host([modern-layout]) table#list:is(.genericList, .repoTable) thead th {
+    :host table#list:is(.genericList, .repoTable) thead th {
       background-color: var(--admin-design-header);
       border: none;
       border-block-end: 1px solid var(--admin-design-border);
@@ -85,18 +85,11 @@ export const adminListTableStyles = css`
       text-align: start;
     }
 
-    :host([modern-layout])
-      table#list:is(.genericList, .repoTable)
-      tbody
-      tr.table {
+    :host table#list:is(.genericList, .repoTable) tbody tr.table {
       height: var(--admin-table-row-height);
     }
 
-    :host([modern-layout])
-      table#list:is(.genericList, .repoTable)
-      tbody
-      tr.table
-      td {
+    :host table#list:is(.genericList, .repoTable) tbody tr.table td {
       border: none;
       border-block-end: 1px solid var(--admin-design-border);
       color: var(--primary-text-color);
@@ -108,7 +101,7 @@ export const adminListTableStyles = css`
       );
     }
 
-    :host([modern-layout])
+    :host
       table#list:is(.genericList, .repoTable)
       tbody
       tr.table
@@ -116,7 +109,7 @@ export const adminListTableStyles = css`
       font-size: var(--admin-table-description-font-size);
     }
 
-    :host([modern-layout])
+    :host
       table#list:is(.genericList, .repoTable)
       tbody:last-child
       tr:last-child
@@ -133,22 +126,19 @@ export const adminListTableStyles = css`
  */
 export const adminNestedTableStyles = css`
   @media screen and (width > 53em) {
-    :host([modern-layout]) :is(.desktopTable, .memberList, .valuesSurface) {
+    :host :is(.desktopTable, .memberList, .valuesSurface) {
       border: 1px solid var(--admin-design-border);
       border-radius: var(--admin-table-frame-radius);
       overflow: hidden;
     }
 
-    :host([modern-layout])
-      :is(.desktopTable table, .memberTable, .valuesTable) {
+    :host :is(.desktopTable table, .memberTable, .valuesTable) {
       border-collapse: separate;
       border-spacing: 0;
       width: 100%;
     }
 
-    :host([modern-layout])
-      :is(.desktopTable table, .memberTable, .valuesTable)
-      :is(th, td) {
+    :host :is(.desktopTable table, .memberTable, .valuesTable) :is(th, td) {
       box-sizing: border-box;
       font-family: var(--font-family);
       line-height: var(--admin-table-line-height);
@@ -156,10 +146,7 @@ export const adminNestedTableStyles = css`
       vertical-align: middle;
     }
 
-    :host([modern-layout])
-      :is(.desktopTable table, .memberTable, .valuesTable)
-      thead
-      th {
+    :host :is(.desktopTable table, .memberTable, .valuesTable) thead th {
       background-color: var(--admin-design-header);
       border: none;
       border-block-end: 1px solid var(--admin-design-border);
@@ -171,18 +158,14 @@ export const adminNestedTableStyles = css`
       text-align: start;
     }
 
-    :host([modern-layout])
+    :host
       :is(.desktopTable table, .memberTable, .valuesTable)
       tbody
       tr:not(.referenceRow) {
       height: var(--admin-table-row-height);
     }
 
-    :host([modern-layout])
-      :is(.desktopTable table, .memberTable, .valuesTable)
-      tbody
-      tr
-      td {
+    :host :is(.desktopTable table, .memberTable, .valuesTable) tbody tr td {
       border: none;
       border-block-end: 1px solid var(--admin-design-border);
       color: var(--primary-text-color);
@@ -191,7 +174,7 @@ export const adminNestedTableStyles = css`
       padding: 4px var(--admin-table-cell-inline-padding);
     }
 
-    :host([modern-layout])
+    :host
       :is(.desktopTable table, .memberTable, .valuesTable)
       tbody
       tr
@@ -199,7 +182,7 @@ export const adminNestedTableStyles = css`
       font-weight: var(--font-weight-medium, 500);
     }
 
-    :host([modern-layout])
+    :host
       :is(.desktopTable table, .memberTable, .valuesTable)
       tbody:last-child
       tr:last-child
@@ -211,7 +194,7 @@ export const adminNestedTableStyles = css`
 
 /** Opt in only from redesigned administration list components. */
 export const adminListToolbarStyles = css`
-  :host([modern-layout]) gr-list-view {
+  :host gr-list-view {
     --list-create-action-height: var(--admin-toolbar-action-height);
     --list-create-action-font-size: var(--admin-toolbar-action-font-size);
     --list-create-action-padding: var(--admin-toolbar-action-padding);

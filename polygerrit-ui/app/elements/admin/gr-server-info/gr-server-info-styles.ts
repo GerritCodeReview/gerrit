@@ -22,7 +22,7 @@ import {
 export const serverInfoStyles = [
   adminPaletteStyles,
   css`
-    :host([modern-layout]) {
+    :host {
       --list-inline-padding: var(--admin-mobile-inset);
       --list-after-heading-display: none;
       --list-create-container-display: none;
@@ -41,7 +41,6 @@ export const serverInfoStyles = [
       --server-list-shadow: 0 1px 3px
         color-mix(in srgb, var(--primary-text-color) 12%, transparent);
 
-      background-color: var(--admin-design-page);
       box-sizing: border-box;
       display: block;
       max-width: 100%;
@@ -54,8 +53,8 @@ export const serverInfoStyles = [
   adminPageHeadingStyles,
   adminPageHeadingIconStyles,
   css`
-    :host([modern-layout]) .pageHeading h1,
-    :host([modern-layout]) .pageHeading p {
+    .pageHeading h1,
+    .pageHeading p {
       grid-column: 2;
       margin: 0;
       min-width: 0;
@@ -70,7 +69,7 @@ export const serverInfoStyles = [
   css`
     /* Configuration name */
 
-    :host([modern-layout]) .settingName {
+    .settingName {
       color: var(--primary-text-color);
       font-size: 14px;
       font-weight: var(--font-weight-medium);
@@ -79,13 +78,13 @@ export const serverInfoStyles = [
       white-space: normal;
     }
 
-    :host([modern-layout]) .settingIcon {
+    .settingIcon {
       display: none;
     }
 
     /* Configuration value */
 
-    :host([modern-layout]) .settingValue {
+    .settingValue {
       box-sizing: border-box;
       color: var(--primary-text-color);
       display: inline-block;
@@ -104,7 +103,7 @@ export const serverInfoStyles = [
 
     /* Configuration description */
 
-    :host([modern-layout]) .descriptionText {
+    .descriptionText {
       color: var(--primary-text-color);
       font-size: 13px;
       line-height: 20px;
@@ -114,20 +113,20 @@ export const serverInfoStyles = [
       white-space: normal;
     }
 
-    :host([modern-layout]) .fieldLabel {
+    .fieldLabel {
       color: var(--deemphasized-text-color);
       display: none;
       font-size: 12px;
       line-height: 20px;
     }
 
-    :host([modern-layout]) .placeholder {
+    .placeholder {
       color: var(--deemphasized-text-color);
     }
 
     /* Documentation and metadata links */
 
-    :host([modern-layout]) .metadataChips {
+    .metadataChips {
       align-items: center;
       display: flex;
       flex-wrap: wrap;
@@ -136,18 +135,18 @@ export const serverInfoStyles = [
       min-width: 0;
     }
 
-    :host([modern-layout]) .metadataChip {
+    .metadataChip {
       --md-assist-chip-container-height: 30px;
     }
 
-    :host([modern-layout]) .metadataChip gr-icon {
+    .metadataChip gr-icon {
       --gr-icon-size: 16px;
 
       color: var(--server-list-accent);
       flex-shrink: 0;
     }
 
-    :host([modern-layout]) .metadataChip img {
+    .metadataChip img {
       flex-shrink: 0;
       height: 16px;
       object-fit: contain;
@@ -156,7 +155,7 @@ export const serverInfoStyles = [
 
     /* Loading and empty states */
 
-    :host([modern-layout]) .visuallyHidden {
+    .visuallyHidden {
       position: absolute;
       width: 1px;
       height: 1px;
@@ -167,7 +166,7 @@ export const serverInfoStyles = [
   `,
   adminTableEmptyStyles,
   css`
-    :host([modern-layout]) .emptyState {
+    .emptyState {
       align-items: center;
       display: flex;
       flex-direction: column;
@@ -176,13 +175,13 @@ export const serverInfoStyles = [
       min-width: 0;
     }
 
-    :host([modern-layout]) .emptyState > gr-icon {
+    .emptyState > gr-icon {
       --gr-icon-size: 28px;
 
       color: var(--deemphasized-text-color);
     }
 
-    :host([modern-layout]) .emptyState p {
+    .emptyState p {
       margin: 0;
       overflow-wrap: anywhere;
     }
@@ -194,8 +193,8 @@ export const serverInfoStyles = [
      */
 
     @media screen and (width <= 53em) {
-      :host([modern-layout]) .genericList,
-      :host([modern-layout]) .genericList tbody {
+      .genericList,
+      .genericList tbody {
         background-color: transparent;
         display: block;
         max-width: 100%;
@@ -205,7 +204,7 @@ export const serverInfoStyles = [
 
       /* Mobile configuration cards */
 
-      :host([modern-layout]) .genericList tr.table {
+      .genericList tr.table {
         background-color: var(--server-list-surface);
         border: 1px solid var(--admin-mobile-card-border);
         border-radius: var(--server-card-radius);
@@ -222,11 +221,11 @@ export const serverInfoStyles = [
         width: 100%;
       }
 
-      :host([modern-layout]) .genericList tr.table:last-child {
+      .genericList tr.table:last-child {
         margin-block-end: 0;
       }
 
-      :host([modern-layout]) .genericList tr.table td {
+      .genericList tr.table td {
         border: none;
         display: block;
         max-width: 100%;
@@ -238,7 +237,7 @@ export const serverInfoStyles = [
       }
 
       /* Mobile setting name and value */
-      :host([modern-layout]) .genericList tr.table td.metadataName {
+      .genericList tr.table td.metadataName {
         align-items: center;
         border-block-end: 1px solid var(--server-list-divider);
         display: flex;
@@ -246,7 +245,7 @@ export const serverInfoStyles = [
         padding-block-end: 10px;
       }
 
-      :host([modern-layout]) .settingIcon {
+      .settingIcon {
         --gr-icon-size: 20px;
         background: color-mix(
           in srgb,
@@ -261,51 +260,51 @@ export const serverInfoStyles = [
         padding: 8px;
       }
 
-      :host([modern-layout]) .settingName {
+      .settingName {
         font-size: 15px;
       }
 
-      :host([modern-layout]) .genericList tr.table td.metadataValue {
+      .genericList tr.table td.metadataValue {
         display: grid;
         gap: 4px;
         grid-template-columns: minmax(0, 1fr);
       }
 
-      :host([modern-layout]) .metadataValue .fieldLabel {
+      .metadataValue .fieldLabel {
         display: block;
       }
 
-      :host([modern-layout]) .metadataValue .settingValue {
+      .metadataValue .settingValue {
         justify-self: start;
       }
 
-      :host([modern-layout]) .genericList tr.table td.metadataDescription {
+      .genericList tr.table td.metadataDescription {
         order: 3;
       }
 
-      :host([modern-layout]) .descriptionText {
+      .descriptionText {
         color: var(--deemphasized-text-color);
       }
 
       /* Mobile documentation links */
 
-      :host([modern-layout]) .genericList tr.table td.metadataWebLinks {
+      .genericList tr.table td.metadataWebLinks {
         order: 4;
       }
 
-      :host([modern-layout]) .metadataChips {
+      .metadataChips {
         gap: var(--list-action-gap);
         padding-block: 4px;
       }
 
-      :host([modern-layout]) .metadataChip {
+      .metadataChip {
         --md-assist-chip-container-height: 36px;
         --md-assist-chip-trailing-space: 8px;
       }
 
       /* Keep column headers and empty cells in the accessibility tree. */
-      :host([modern-layout]) .genericList thead,
-      :host([modern-layout]) .genericList tr.table td[data-empty] {
+      .genericList thead,
+      .genericList tr.table td[data-empty] {
         position: absolute;
         width: 1px;
         height: 1px;
@@ -318,14 +317,14 @@ export const serverInfoStyles = [
 
       /* Mobile loading and empty states */
 
-      :host([modern-layout]) .genericList .loadingMsg,
-      :host([modern-layout]) .genericList .emptyRow,
-      :host([modern-layout]) .genericList .loadingMsg td,
-      :host([modern-layout]) .genericList .emptyRow td {
+      .genericList .loadingMsg,
+      .genericList .emptyRow,
+      .genericList .loadingMsg td,
+      .genericList .emptyRow td {
         display: block;
       }
 
-      :host([modern-layout]) .genericList .emptyRow {
+      .genericList .emptyRow {
         background-color: var(--server-list-surface);
         border: 1px solid var(--server-list-divider);
         border-radius: var(--server-card-radius);
@@ -336,7 +335,7 @@ export const serverInfoStyles = [
     /* Narrow mobile layout */
 
     @media screen and (width <= 24em) {
-      :host([modern-layout]) {
+      :host {
         --list-inline-padding: var(--admin-mobile-inset);
       }
     }
@@ -344,7 +343,7 @@ export const serverInfoStyles = [
     /* Desktop layout */
 
     @media screen and (width > 53em) {
-      :host([modern-layout]) {
+      :host {
         --list-inline-padding: var(--admin-desktop-list-inset);
 
         padding: var(--admin-desktop-page-top) var(--list-inline-padding) 24px;
@@ -352,45 +351,45 @@ export const serverInfoStyles = [
 
       /* Desktop page heading */
 
-      :host([modern-layout]) .pageHeading {
+      .pageHeading {
         column-gap: var(--spacing-m);
       }
 
-      :host([modern-layout]) .pageHeading > gr-icon {
+      .pageHeading > gr-icon {
         --gr-icon-size: 28px;
       }
 
-      :host([modern-layout]) .pageHeading h1 {
+      .pageHeading h1 {
         font-size: var(--admin-page-title-font-size);
         line-height: var(--admin-page-title-line-height);
       }
 
-      :host([modern-layout]) .pageHeading p {
+      .pageHeading p {
         font-size: var(--admin-page-subtitle-font-size);
         line-height: var(--admin-page-subtitle-line-height);
       }
 
       /* Desktop configuration table */
 
-      :host([modern-layout]) .genericList {
+      .genericList {
         background-color: var(--server-list-surface);
         display: table;
         table-layout: fixed;
       }
 
-      :host([modern-layout]) .genericList th.metadataName {
+      .genericList th.metadataName {
         width: 20%;
       }
 
-      :host([modern-layout]) .genericList th.metadataValue {
+      .genericList th.metadataValue {
         width: 17%;
       }
 
-      :host([modern-layout]) .genericList th.metadataWebLinks {
+      .genericList th.metadataWebLinks {
         width: 16%;
       }
 
-      :host([modern-layout]) .genericList tr.table:hover {
+      .genericList tr.table:hover {
         background-color: var(--server-list-hover-surface);
       }
     }
@@ -398,26 +397,14 @@ export const serverInfoStyles = [
     /* Compact desktop layout */
 
     @media screen and (53em < width <= 70em) {
-      :host([modern-layout]) {
+      :host {
         --list-inline-padding: var(--admin-desktop-list-inset);
       }
 
-      :host([modern-layout]) .pageHeading h1 {
+      .pageHeading h1 {
         font-size: var(--admin-page-title-font-size);
       }
     }
   `,
   adminListTableStyles,
 ];
-
-export const serverInfoLegacyStyles = css`
-  :host(:not([modern-layout])) .genericList tr td:last-of-type {
-    text-align: left;
-  }
-  :host(:not([modern-layout])) .genericList tr th:last-of-type {
-    text-align: left;
-  }
-  :host(:not([modern-layout])) .placeholder {
-    color: var(--deemphasized-text-color);
-  }
-`;

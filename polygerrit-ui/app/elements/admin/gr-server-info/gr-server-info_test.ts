@@ -8,18 +8,12 @@ import {assert, fixture, html} from '@open-wc/testing';
 import {setViewport} from '@web/test-runner-commands';
 import './gr-server-info';
 import {GrServerInfo} from './gr-server-info';
-import {type GrListView} from '../../shared/gr-list-view/gr-list-view';
-import {type MdOutlinedButton} from '@material/web/button/outlined-button';
-import {type MdAssistChip} from '@material/web/chips/assist-chip';
-import {type MdOutlinedTextField} from '@material/web/textfield/outlined-text-field';
+import type {GrListView} from '../../shared/gr-list-view/gr-list-view';
+import type {MdOutlinedButton} from '@material/web/button/outlined-button';
+import type {MdAssistChip} from '@material/web/chips/assist-chip';
+import type {MdOutlinedTextField} from '@material/web/textfield/outlined-text-field';
 import {createServerInfo} from '../../../test/test-data-generators';
-import {
-  query,
-  queryAll,
-  queryAndAssert,
-  stubFlags as stubExperimentFlags,
-} from '../../../test/test-utils';
-import {KnownExperimentId} from '../../../services/flags/flags';
+import {query, queryAll, queryAndAssert} from '../../../test/test-utils';
 
 suite('gr-server-info tests', () => {
   let element: GrServerInfo;
@@ -47,10 +41,7 @@ suite('gr-server-info tests', () => {
     await listView.updateComplete;
   }
 
-  async function createElement(modernLayout = true) {
-    stubExperimentFlags('isEnabled')
-      .withArgs(KnownExperimentId.ADMIN_MODERN_LAYOUT)
-      .returns(modernLayout);
+  setup(async () => {
     element = await fixture<GrServerInfo>(html`
       <gr-server-info></gr-server-info>
     `);
@@ -65,15 +56,14 @@ suite('gr-server-info tests', () => {
       ],
     };
     await element.updateComplete;
-    if (modernLayout) await getListView().updateComplete;
-  }
+    await getListView().updateComplete;
+  });
 
-  test('renders', async () => {
-    await createElement();
+  test('renders', () => {
     assert.shadowDom.equal(
       element,
       `
-        <gr-list-view local-filter local-pagination modern-layout>
+        <gr-list-view local-filter local-pagination>
           <div class="pageHeading" slot="heading">
             <gr-icon aria-hidden="true" icon="info"></gr-icon>
             <h1>Server Info</h1>
@@ -165,7 +155,6 @@ suite('gr-server-info tests', () => {
   });
 
   test('paginates metadata, resets after filtering, and disables single-page controls', async () => {
-    await createElement();
     element.serverInfo = {
       ...createServerInfo(),
       metadata: Array.from({length: 30}, (_, i) => {
@@ -199,7 +188,6 @@ suite('gr-server-info tests', () => {
   });
 
   test('filters settings by name, value and description', async () => {
-    await createElement();
     for (const filter of ['TEST.NAME', 'test.value', 'test description']) {
       await setFilter(filter);
       assert.deepEqual(getSettingNames(), ['test.name']);
@@ -208,7 +196,6 @@ suite('gr-server-info tests', () => {
   });
 
   test('matches all search terms regardless of case or order', async () => {
-    await createElement();
     await setFilter('  DESCRIPTION  TEST.VALUE  ');
     assert.deepEqual(getSettingNames(), ['test.name']);
 
@@ -217,7 +204,6 @@ suite('gr-server-info tests', () => {
   });
 
   test('shows an empty state when no settings match', async () => {
-    await createElement();
     const status = queryAndAssert(element, '[role="status"]');
     assert.equal(status.textContent?.trim(), '');
 
@@ -240,7 +226,6 @@ suite('gr-server-info tests', () => {
   });
 
   test('clearing the filter restores all settings', async () => {
-    await createElement();
     await setFilter('test.name');
     assert.deepEqual(getSettingNames(), ['test.name']);
 
@@ -254,7 +239,6 @@ suite('gr-server-info tests', () => {
   });
 
   test('shows a loading state until server information is available', async () => {
-    await createElement();
     const serverInfo = element.serverInfo;
     element.serverInfo = undefined;
     await element.updateComplete;
@@ -282,7 +266,6 @@ suite('gr-server-info tests', () => {
   });
 
   test('renders placeholders for missing metadata', async () => {
-    await createElement();
     element.serverInfo = {
       ...createServerInfo(),
       metadata: [{name: 'empty.setting', value: ''}],
@@ -305,7 +288,6 @@ suite('gr-server-info tests', () => {
   });
 
   test('renders valid metadata links and ignores invalid links', async () => {
-    await createElement();
     element.serverInfo = {
       ...createServerInfo(),
       metadata: [
@@ -363,7 +345,6 @@ suite('gr-server-info tests', () => {
   });
 
   test('uses safe, trimmed metadata link and image URLs', async () => {
-    await createElement();
     element.serverInfo = {
       ...createServerInfo(),
       metadata: [
@@ -410,7 +391,6 @@ suite('gr-server-info tests', () => {
   });
 
   test('shows a placeholder when all metadata links are invalid', async () => {
-    await createElement();
     element.serverInfo = {
       ...createServerInfo(),
       metadata: [
@@ -436,7 +416,6 @@ suite('gr-server-info tests', () => {
   });
 
   test('keeps table headers and empty cells accessible on mobile', async () => {
-    await createElement();
     const previousViewport = {
       width: window.innerWidth,
       height: window.innerHeight,
@@ -487,42 +466,5 @@ suite('gr-server-info tests', () => {
     } finally {
       await setViewport(previousViewport);
     }
-  });
-
-  test('renders the legacy layout', async () => {
-    await createElement(false);
-    assert.shadowDom.equal(
-      element,
-      `
-        <main class="gr-form-styles read-only">
-          <table id="list" class="genericList">
-            <tbody>
-              <tr class="headerRow">
-                <th class="metadataName topHeader">Name</th>
-                <th class="metadataValue topHeader">Value</th>
-                <th class="metadataWebLinks topHeader">Links</th>
-                <th class="metadataDescription topHeader">Description</th>
-              </tr>
-            </tbody>
-            <tbody>
-              <tr class="table">
-                <td class="metadataName">accounts.visibility</td>
-                <td class="metadataValue">ALL</td>
-                <td class="metadataWebLinks"></td>
-                <td class="metadataDescription">
-                  Controls visibility of other users' dashboard pages and completion suggestions to web users.
-                </td>
-              </tr>
-              <tr class="table">
-                <td class="metadataName">test.name</td>
-                <td class="metadataValue">test.value</td>
-                <td class="metadataWebLinks"></td>
-                <td class="metadataDescription">test description</td>
-              </tr>
-            </tbody>
-          </table>
-        </main>
-      `
-    );
   });
 });

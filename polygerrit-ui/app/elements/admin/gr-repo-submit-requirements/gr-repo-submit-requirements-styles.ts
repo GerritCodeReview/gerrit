@@ -19,7 +19,7 @@ export const repoSubmitRequirementsStyles = [
   adminStatusStyles,
   adminDialogStyles,
   css`
-    :host([modern-layout]) {
+    :host {
       --requirement-inline-padding: var(--admin-mobile-inset);
       --repo-list-inline-padding: var(--requirement-inline-padding);
 
@@ -37,7 +37,6 @@ export const repoSubmitRequirementsStyles = [
       --requirement-shadow: 0 1px 3px
         color-mix(in srgb, var(--primary-text-color) 12%, transparent);
 
-      background-color: var(--admin-design-page);
       box-sizing: border-box;
       display: block;
       max-width: 100%;
@@ -45,19 +44,20 @@ export const repoSubmitRequirementsStyles = [
       padding: 0 var(--requirement-inline-padding) 16px;
     }
 
-    :host([modern-layout]) gr-list-view[data-no-actions] {
+    gr-list-view[data-no-actions] {
       --list-create-container-display: none;
     }
 
     /* Page heading */
 
-    :host([modern-layout]) dialog#deleteDialog .footer {
+    dialog#deleteDialog .footer {
       display: flex;
       flex-wrap: wrap;
       gap: 8px;
       justify-content: flex-end;
+      padding-block-start: 12px;
     }
-    :host([modern-layout]) dialog#deleteDialog .action {
+    dialog#deleteDialog .action {
       --gr-button-text-color: var(--error-text-color);
       --primary-button-background-color: var(--error-text-color);
       --md-text-button-label-text-color: var(--error-text-color);
@@ -71,14 +71,14 @@ export const repoSubmitRequirementsStyles = [
   adminDetailPageHeadingStyles,
   adminPageHeadingIconStyles,
   css`
-    :host([modern-layout]) .pageHeading h1,
-    :host([modern-layout]) .pageHeading p {
+    .pageHeading h1,
+    .pageHeading p {
       grid-column: 2;
       margin: 0;
       min-width: 0;
     }
 
-    :host([modern-layout]) .pageHeading h1 {
+    .pageHeading h1 {
       color: var(--primary-text-color);
       font-size: var(--admin-page-title-font-size);
       font-weight: var(--font-weight-bold, 700);
@@ -91,14 +91,14 @@ export const repoSubmitRequirementsStyles = [
   css`
     /* Configuration list */
 
-    :host([modern-layout]) .configList {
+    .configList {
       display: flex;
       flex-direction: column;
       gap: var(--list-card-gap);
       min-width: 0;
     }
 
-    :host([modern-layout]) .configCard {
+    .configCard {
       background-color: var(--requirement-surface);
       border: 1px solid var(--requirement-divider);
       border-radius: 12px;
@@ -109,7 +109,7 @@ export const repoSubmitRequirementsStyles = [
 
     /* Card heading */
 
-    :host([modern-layout]) .cardHeading {
+    .cardHeading {
       align-items: center;
       background-color: var(--admin-design-header);
       border-block-end: 1px solid var(--requirement-divider);
@@ -121,7 +121,7 @@ export const repoSubmitRequirementsStyles = [
       padding: var(--list-card-header-padding);
     }
 
-    :host([modern-layout]) .cardTitle {
+    .cardTitle {
       align-items: start;
       display: flex;
       flex: 1 1 120px;
@@ -129,7 +129,7 @@ export const repoSubmitRequirementsStyles = [
       min-width: 0;
     }
 
-    :host([modern-layout]) .cardTitle > gr-icon {
+    .cardTitle > gr-icon {
       --gr-icon-size: 20px;
 
       color: var(--requirement-accent);
@@ -137,11 +137,11 @@ export const repoSubmitRequirementsStyles = [
       margin-block-start: 2px;
     }
 
-    :host([modern-layout]) .cardName {
+    .cardName {
       min-width: 0;
     }
 
-    :host([modern-layout]) .cardHeading h2 {
+    .cardHeading h2 {
       color: var(--primary-text-color);
       font-size: 16px;
       font-weight: var(--font-weight-bold, 700);
@@ -150,7 +150,7 @@ export const repoSubmitRequirementsStyles = [
       overflow-wrap: anywhere;
     }
 
-    :host([modern-layout]) .cardDescription {
+    .cardDescription {
       color: var(--deemphasized-text-color);
       font-size: 13px;
       line-height: 20px;
@@ -161,14 +161,14 @@ export const repoSubmitRequirementsStyles = [
 
     /* Card content */
 
-    :host([modern-layout]) .cardBody {
+    .cardBody {
       min-width: 0;
       padding: var(--list-card-body-padding);
     }
 
     /* Edit and Delete buttons */
 
-    :host([modern-layout]) .cardActions {
+    .cardActions {
       align-items: center;
       display: flex;
       flex-wrap: wrap;
@@ -178,7 +178,7 @@ export const repoSubmitRequirementsStyles = [
       min-width: 0;
     }
 
-    :host([modern-layout]) .cardActions gr-button {
+    .cardActions gr-button {
       --gr-button-padding: 4px 8px;
       --gr-button-text-color: var(--primary-text-color);
 
@@ -195,20 +195,20 @@ export const repoSubmitRequirementsStyles = [
       min-width: 52px;
     }
 
-    :host([modern-layout]) .cardActions .deleteBtn {
+    .cardActions .deleteBtn {
       --gr-button-text-color: var(--requirement-error-color);
 
       min-width: 64px;
     }
 
-    :host([modern-layout]) .cardActionContent {
+    .cardActionContent {
       align-items: center;
       display: inline-flex;
       gap: 4px;
       white-space: nowrap;
     }
 
-    :host([modern-layout]) .cardActionContent gr-icon {
+    .cardActionContent gr-icon {
       --gr-icon-size: 16px;
 
       flex: none;
@@ -216,21 +216,21 @@ export const repoSubmitRequirementsStyles = [
 
     /* Submit requirement expressions */
 
-    :host([modern-layout]) .requirementExpressions {
+    .requirementExpressions {
       display: grid;
       gap: 12px;
       grid-template-columns: minmax(0, 1fr);
       min-width: 0;
     }
 
-    :host([modern-layout]) .expressionField {
+    .expressionField {
       display: flex;
       flex-direction: column;
       gap: 6px;
       min-width: 0;
     }
 
-    :host([modern-layout]) .expressionHeading {
+    .expressionHeading {
       align-items: center;
       display: flex;
       gap: 8px;
@@ -239,7 +239,7 @@ export const repoSubmitRequirementsStyles = [
       min-width: 0;
     }
 
-    :host([modern-layout]) .fieldLabel {
+    .fieldLabel {
       color: var(--deemphasized-text-color);
       font-size: 12px;
       font-weight: var(--font-weight-medium);
@@ -248,14 +248,14 @@ export const repoSubmitRequirementsStyles = [
       overflow-wrap: anywhere;
     }
 
-    :host([modern-layout]) .expressionCopy {
+    .expressionCopy {
       align-items: center;
       display: inline-flex;
       flex: 0 0 auto;
       justify-content: center;
     }
 
-    :host([modern-layout]) .expressionValue {
+    .expressionValue {
       background-color: var(--requirement-subtle-surface);
       border: 1px solid var(--requirement-divider);
       border-radius: 6px;
@@ -276,7 +276,7 @@ export const repoSubmitRequirementsStyles = [
       word-break: normal;
     }
 
-    :host([modern-layout]) .expressionValue.placeholder {
+    .expressionValue.placeholder {
       color: var(--deemphasized-text-color);
       font-family: var(--font-family);
       white-space: normal;
@@ -284,7 +284,7 @@ export const repoSubmitRequirementsStyles = [
 
     /* Allow override */
 
-    :host([modern-layout]) .overrideSetting {
+    .overrideSetting {
       align-items: center;
       display: flex;
       flex-wrap: wrap;
@@ -295,7 +295,7 @@ export const repoSubmitRequirementsStyles = [
 
     /* Loading and empty states */
 
-    :host([modern-layout]) .listMessage {
+    .listMessage {
       align-items: center;
       background-color: var(--requirement-surface);
       border: 1px solid var(--requirement-divider);
@@ -308,18 +308,18 @@ export const repoSubmitRequirementsStyles = [
       text-align: center;
     }
 
-    :host([modern-layout]) .listMessage gr-icon {
+    .listMessage gr-icon {
       --gr-icon-size: 28px;
     }
 
-    :host([modern-layout]) .listMessage p {
+    .listMessage p {
       margin: 0;
       overflow-wrap: anywhere;
     }
 
     /* Create from template */
 
-    :host([modern-layout]) .templateButton {
+    .templateButton {
       --gr-button-text-color: var(--primary-text-color);
       --gr-button-padding: 10px 16px;
 
@@ -332,13 +332,13 @@ export const repoSubmitRequirementsStyles = [
       white-space: nowrap;
     }
 
-    :host([modern-layout]) .template-action-row {
+    .template-action-row {
       display: flex;
       justify-content: flex-end;
       margin-block-end: var(--spacing-l);
     }
 
-    :host([modern-layout]) .select-from-template {
+    .select-from-template {
       --gr-button-text-color: var(--requirement-accent);
     }
 
@@ -357,12 +357,12 @@ export const repoSubmitRequirementsStyles = [
 
     /* Create and Edit dialogs */
 
-    :host([modern-layout]) gr-dialog .main {
+    gr-dialog .main {
       max-height: none;
       overflow: visible;
     }
 
-    :host([modern-layout]) gr-dialog .footer {
+    gr-dialog .footer {
       align-items: center;
       display: flex;
       flex-wrap: wrap;
@@ -373,39 +373,39 @@ export const repoSubmitRequirementsStyles = [
 
     /* The shared gr-dialog scrolls its main slot independently of
          * the header and footer. Avoid a second scrollbar in that slot. */
-    :host([modern-layout]) #createDialog .main {
+    #createDialog .main {
       max-height: none;
       overflow: visible;
     }
 
-    :host([modern-layout]) .requirementDialogHeader {
+    .requirementDialogHeader {
       align-items: flex-start;
       display: flex;
       flex-wrap: wrap;
       gap: 8px 12px;
     }
 
-    :host([modern-layout]) .requirementDialogHeader gr-icon {
+    .requirementDialogHeader gr-icon {
       color: var(--requirement-accent);
       --gr-icon-size: 28px;
 
       flex: none;
     }
 
-    :host([modern-layout]) .requirementDialogHeading {
+    .requirementDialogHeading {
       flex: 1;
       min-width: 0;
     }
 
-    :host([modern-layout]) .requirementDialogTitle {
+    .requirementDialogTitle {
       font-size: 20px;
       font-weight: var(--font-weight-bold);
       line-height: 28px;
       margin: 0;
     }
 
-    :host([modern-layout]) .requirementDialogDescription,
-    :host([modern-layout]) .requiredFields {
+    .requirementDialogDescription,
+    .requiredFields {
       color: var(--deemphasized-text-color);
       font-size: 12px;
       font-weight: normal;
@@ -413,7 +413,7 @@ export const repoSubmitRequirementsStyles = [
       margin: 0;
     }
 
-    :host([modern-layout]) .requiredFields {
+    .requiredFields {
       position: absolute;
       width: 1px;
       height: 1px;
@@ -421,26 +421,26 @@ export const repoSubmitRequirementsStyles = [
       clip-path: inset(50%);
     }
 
-    :host([modern-layout]) .requiredMarker {
+    .requiredMarker {
       color: var(--requirement-error-color);
     }
 
-    :host([modern-layout]) .requirementForm {
+    .requirementForm {
       display: grid;
       gap: 16px;
       min-width: 0;
     }
 
-    :host([modern-layout]) .dialogSection {
+    .dialogSection {
       min-width: 0;
     }
 
-    :host([modern-layout]) .dialogSection + .dialogSection {
+    .dialogSection + .dialogSection {
       border-block-start: 1px solid var(--requirement-divider);
       padding-block-start: 12px;
     }
 
-    :host([modern-layout]) .dialogSectionHeading {
+    .dialogSectionHeading {
       background-color: var(--requirement-subtle-surface);
       border-radius: 6px;
       font-size: 14px;
@@ -450,7 +450,7 @@ export const repoSubmitRequirementsStyles = [
       padding: 6px 10px;
     }
 
-    :host([modern-layout]) .dialogField {
+    .dialogField {
       align-items: start;
       display: grid;
       gap: 6px 16px;
@@ -458,16 +458,16 @@ export const repoSubmitRequirementsStyles = [
       min-width: 0;
     }
 
-    :host([modern-layout]) .dialogField + .dialogField {
+    .dialogField + .dialogField {
       margin-block-start: 12px;
     }
 
-    :host([modern-layout]) .dialogField > label {
+    .dialogField > label {
       font-weight: var(--font-weight-medium);
       padding-block-start: 4px;
     }
 
-    :host([modern-layout]) .dialogCheck {
+    .dialogCheck {
       align-items: center;
       display: flex;
       gap: 8px;
@@ -475,16 +475,18 @@ export const repoSubmitRequirementsStyles = [
       font-weight: var(--font-weight-medium);
     }
 
-    :host([modern-layout]) .dialogCheck md-checkbox {
+    .dialogCheck md-checkbox {
       flex: none;
     }
 
-    :host([modern-layout]) #createDialog .footer {
+    #createDialog .footer {
+      border-block-start: 1px solid var(--requirement-divider);
       box-sizing: border-box;
       min-width: 0;
+      padding-block-start: 12px;
     }
 
-    :host([modern-layout]) md-outlined-text-field {
+    md-outlined-text-field {
       --md-outlined-text-field-error-outline-color: var(
         --requirement-error-color
       );
@@ -506,12 +508,12 @@ export const repoSubmitRequirementsStyles = [
       width: 100%;
     }
 
-    :host([modern-layout]) md-checkbox {
+    md-checkbox {
       --md-checkbox-container-size: 15px;
       --md-checkbox-icon-size: 15px;
     }
 
-    :host([modern-layout]) textarea {
+    textarea {
       background-color: var(--view-background-color);
       border: 1px solid var(--border-color);
       border-radius: 6px;
@@ -526,16 +528,16 @@ export const repoSubmitRequirementsStyles = [
       width: 100%;
     }
 
-    :host([modern-layout]) textarea:focus {
+    textarea:focus {
       border-color: var(--input-focus-border-color);
       outline: 1px solid var(--input-focus-border-color);
     }
 
-    :host([modern-layout]) textarea::placeholder {
+    textarea::placeholder {
       color: var(--deemphasized-text-color);
     }
 
-    :host([modern-layout]) .fieldHelp {
+    .fieldHelp {
       color: var(--deemphasized-text-color);
       font-size: 12px;
       line-height: 18px;
@@ -545,7 +547,7 @@ export const repoSubmitRequirementsStyles = [
 
     /* Dialog validation status */
 
-    :host([modern-layout]) .dialogStatus {
+    .dialogStatus {
       align-items: flex-start;
       color: var(--deemphasized-text-color);
       display: flex;
@@ -557,7 +559,7 @@ export const repoSubmitRequirementsStyles = [
       overflow-wrap: anywhere;
     }
 
-    :host([modern-layout]) .dialogStatus gr-icon {
+    .dialogStatus gr-icon {
       --gr-icon-size: 16px;
 
       color: inherit;
@@ -565,41 +567,41 @@ export const repoSubmitRequirementsStyles = [
       margin-block-start: 1px;
     }
 
-    :host([modern-layout]) .dialogStatus.invalid {
+    .dialogStatus.invalid {
       color: var(--requirement-error-color);
     }
 
-    :host([modern-layout]) .dialogStatus span {
+    .dialogStatus span {
       min-width: 0;
       overflow-wrap: anywhere;
     }
 
-    :host([modern-layout]) .dialogStatus[hidden] {
+    .dialogStatus[hidden] {
       display: none;
     }
 
     /* Mobile layout */
 
     @media screen and (max-width: 53em) {
-      :host([modern-layout]) .expressionField[data-empty] {
+      :host .expressionField[data-empty] {
         display: none;
       }
 
-      :host([modern-layout]) .expressionValue {
+      :host .expressionValue {
         padding: 8px 10px;
       }
 
-      :host([modern-layout]) .requirementExpressions {
+      :host .requirementExpressions {
         gap: 12px;
       }
 
-      :host([modern-layout]) .overrideSetting {
+      :host .overrideSetting {
         border-block-start: 1px solid var(--requirement-divider);
         margin-block-start: 8px;
         padding-block-start: 8px;
       }
 
-      :host([modern-layout]) .templateButton {
+      :host .templateButton {
         --gr-button-padding: 8px 12px;
 
         font-size: 12px;
@@ -607,45 +609,45 @@ export const repoSubmitRequirementsStyles = [
 
       /* Keep the complete form visible when there is enough room.
            * The shared dialog still scrolls on shorter viewports. */
-      :host([modern-layout]) .requirementForm {
+      .requirementForm {
         gap: 8px;
       }
 
-      :host([modern-layout]) .dialogSection + .dialogSection {
+      .dialogSection + .dialogSection {
         padding-block-start: 8px;
       }
 
-      :host([modern-layout]) .dialogSectionHeading {
+      .dialogSectionHeading {
         margin-block-end: 8px;
         padding-block: 4px;
       }
 
-      :host([modern-layout]) .dialogField {
+      .dialogField {
         gap: 4px;
         grid-template-columns: minmax(0, 1fr);
       }
 
-      :host([modern-layout]) .dialogField + .dialogField {
+      .dialogField + .dialogField {
         margin-block-start: 8px;
       }
 
-      :host([modern-layout]) .dialogField > label {
+      .dialogField > label {
         padding-block-start: 0;
       }
 
-      :host([modern-layout]) #description {
+      #description {
         min-height: 64px;
       }
 
-      :host([modern-layout]) #createDialog .footer {
+      #createDialog .footer {
         padding-block-start: 8px;
       }
 
-      :host([modern-layout]) .requiredFields {
+      .requiredFields {
         flex-basis: 100%;
       }
 
-      :host([modern-layout]) .template-action-row {
+      :host .template-action-row {
         justify-content: flex-start;
       }
     }
@@ -653,21 +655,21 @@ export const repoSubmitRequirementsStyles = [
     /* Narrow mobile layout */
 
     @media screen and (max-width: 24em) {
-      :host([modern-layout]) {
+      :host {
         --requirement-inline-padding: var(--admin-mobile-inset);
       }
 
-      :host([modern-layout]) .cardHeading,
-      :host([modern-layout]) .cardBody {
+      :host .cardHeading,
+      :host .cardBody {
         padding-inline: 10px;
       }
 
-      :host([modern-layout]) .pageHeading h1 {
+      :host .pageHeading h1 {
         font-size: var(--admin-page-title-font-size);
         line-height: var(--admin-page-title-line-height);
       }
 
-      :host([modern-layout]) .templateButton {
+      :host .templateButton {
         --gr-button-padding: 8px 10px;
 
         font-size: 11px;
@@ -677,32 +679,32 @@ export const repoSubmitRequirementsStyles = [
     /* Desktop layout */
 
     @media screen and (width > 53em) {
-      :host([modern-layout]) {
+      :host {
         --requirement-inline-padding: 28px;
 
         padding: var(--admin-desktop-page-top) var(--requirement-inline-padding)
           24px;
       }
 
-      :host([modern-layout]) .pageHeading {
+      :host .pageHeading {
         column-gap: var(--spacing-m);
       }
 
-      :host([modern-layout]) .pageHeading > gr-icon {
+      :host .pageHeading > gr-icon {
         --gr-icon-size: 28px;
       }
 
-      :host([modern-layout]) .pageHeading h1 {
+      :host .pageHeading h1 {
         font-size: var(--admin-page-title-font-size);
         line-height: var(--admin-page-title-line-height);
       }
 
-      :host([modern-layout]) .pageHeading p {
+      :host .pageHeading p {
         font-size: var(--admin-page-subtitle-font-size);
         line-height: var(--admin-page-subtitle-line-height);
       }
 
-      :host([modern-layout]) .requirementExpressions {
+      :host .requirementExpressions {
         align-items: start;
         grid-template-columns: repeat(3, minmax(0, 1fr));
       }
@@ -711,24 +713,24 @@ export const repoSubmitRequirementsStyles = [
     /* Compact desktop layout */
 
     @media screen and (53em < width <= 70em) {
-      :host([modern-layout]) {
+      :host {
         --requirement-inline-padding: 16px;
       }
 
-      :host([modern-layout]) .pageHeading h1 {
+      :host .pageHeading h1 {
         font-size: var(--admin-page-title-font-size);
       }
 
-      :host([modern-layout]) .cardHeading,
-      :host([modern-layout]) .cardBody {
+      :host .cardHeading,
+      :host .cardBody {
         padding-inline: 16px;
       }
 
-      :host([modern-layout]) .requirementExpressions {
+      :host .requirementExpressions {
         grid-template-columns: minmax(0, 1fr);
       }
 
-      :host([modern-layout]) .templateButton {
+      :host .templateButton {
         --gr-button-padding: 8px 12px;
 
         font-size: 12px;
@@ -737,75 +739,3 @@ export const repoSubmitRequirementsStyles = [
   `,
   adminListToolbarStyles,
 ];
-
-export const repoSubmitRequirementsLegacyStyles = css`
-  :host(:not([modern-layout])) {
-    display: block;
-    margin-bottom: var(--spacing-xxl);
-  }
-  :host(:not([modern-layout])) .actions {
-    display: flex;
-    justify-content: flex-end;
-    margin-bottom: var(--spacing-m);
-    padding: var(--spacing-l);
-  }
-  :host(:not([modern-layout])) .createButton {
-    margin-left: var(--spacing-m);
-  }
-  :host(:not([modern-layout])) .select-from-template {
-    margin-bottom: var(--spacing-m);
-  }
-  :host(:not([modern-layout])) .template-action-row {
-    margin-bottom: var(--spacing-l);
-  }
-  :host(:not([modern-layout])) .deleteBtn {
-    --gr-button-padding: var(--spacing-s) var(--spacing-m);
-  }
-  :host(:not([modern-layout])) div.title-flex,
-  :host(:not([modern-layout])) div.value-flex {
-    display: flex;
-    flex-direction: column;
-    justify-content: center;
-  }
-  :host(:not([modern-layout])) input {
-    width: 20em;
-    box-sizing: border-box;
-  }
-  :host(:not([modern-layout])) div.gr-form-styles section {
-    margin: var(--spacing-m) 0;
-  }
-  :host(:not([modern-layout])) div.gr-form-styles span.title {
-    width: 13em;
-  }
-  :host(:not([modern-layout])) section .title gr-icon {
-    vertical-align: top;
-  }
-  :host(:not([modern-layout])) textarea {
-    width: 20em;
-    min-height: 100px;
-    resize: vertical;
-    box-sizing: border-box;
-    background-color: var(--view-background-color);
-    color: var(--primary-text-color);
-  }
-  :host(:not([modern-layout])) textarea:focus {
-    outline: none;
-    box-shadow: none;
-    border: 2px solid var(--input-focus-border-color);
-    margin: -1px;
-  }
-  :host(:not([modern-layout])) textarea::placeholder {
-    color: var(--deemphasized-text-color);
-  }
-  :host(:not([modern-layout])) gr-dialog {
-    width: 36em;
-  }
-  :host(:not([modern-layout])) gr-dialog .footer {
-    width: 100%;
-    display: flex;
-    justify-content: flex-end;
-  }
-  :host(:not([modern-layout])) md-outlined-text-field {
-    width: 20em;
-  }
-`;

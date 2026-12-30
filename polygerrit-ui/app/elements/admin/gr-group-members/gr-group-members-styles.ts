@@ -10,7 +10,7 @@ import {adminNestedTableStyles} from '../../../styles/gr-admin-list-styles';
 export const groupMembersStyles = [
   adminPaletteStyles,
   css`
-    :host([modern-layout]) {
+    :host {
       --members-surface: var(--background-color-primary);
       --members-divider: var(--admin-design-border);
       --members-accent: var(--link-color);
@@ -24,12 +24,11 @@ export const groupMembersStyles = [
         var(--members-surface) 94%,
         var(--primary-text-color)
       );
-      background-color: var(--admin-design-page);
       display: block;
       min-width: 0;
       width: 100%;
     }
-    :host([modern-layout]) .main.membersPage {
+    .main.membersPage {
       background-color: transparent;
       box-sizing: border-box;
       margin: 0 auto;
@@ -37,20 +36,20 @@ export const groupMembersStyles = [
       min-width: 0;
       width: 100%;
     }
-    :host([modern-layout]) #loadedContent,
-    :host([modern-layout]) #form {
+    #loadedContent,
+    #form {
       min-width: 0;
       width: 100%;
     }
-    :host([modern-layout]) #form {
+    #form {
       display: flex;
       flex-direction: column;
       gap: var(--members-card-gap);
     }
-    :host([modern-layout]) [hidden] {
+    [hidden] {
       display: none !important;
     }
-    :host([modern-layout]) .pageHeading {
+    .pageHeading {
       align-items: center;
       display: var(--admin-detail-heading-display, grid);
       grid-template-columns: auto minmax(0, 1fr);
@@ -58,13 +57,13 @@ export const groupMembersStyles = [
       row-gap: 4px;
       margin: 0 0 16px;
     }
-    :host([modern-layout]) .pageHeading > gr-icon {
+    .pageHeading > gr-icon {
       --gr-icon-size: 22px;
       color: var(--primary-text-color);
       grid-column: 1;
       grid-row: 1;
     }
-    :host([modern-layout]) .pageHeading h1 {
+    .pageHeading h1 {
       color: var(--primary-text-color);
       font-size: var(--admin-page-title-font-size);
       font-weight: var(--font-weight-bold, 700);
@@ -74,7 +73,7 @@ export const groupMembersStyles = [
       margin: 0;
       overflow-wrap: anywhere;
     }
-    :host([modern-layout]) .pageHeading p {
+    .pageHeading p {
       grid-column: 2;
       grid-row: 2;
       color: var(--deemphasized-text-color);
@@ -82,7 +81,7 @@ export const groupMembersStyles = [
       line-height: var(--admin-page-subtitle-line-height);
       margin: 0;
     }
-    :host([modern-layout]) .memberCard {
+    .memberCard {
       background-color: var(--members-surface);
       border: 1px solid var(--members-divider);
       border-radius: 12px;
@@ -95,7 +94,7 @@ export const groupMembersStyles = [
       min-width: 0;
       padding: var(--members-card-padding);
     }
-    :host([modern-layout]) .cardHeading {
+    .cardHeading {
       align-items: center;
       display: grid;
       grid-template-columns: auto minmax(0, 1fr) auto;
@@ -109,7 +108,7 @@ export const groupMembersStyles = [
       margin-inline: calc(-1 * var(--members-card-padding));
       padding: 10px var(--members-card-padding);
     }
-    :host([modern-layout]) .cardIcon {
+    .cardIcon {
       align-items: center;
       background-color: color-mix(
         in srgb,
@@ -123,17 +122,17 @@ export const groupMembersStyles = [
       justify-content: center;
       width: 40px;
     }
-    :host([modern-layout]) .cardIcon gr-icon {
+    .cardIcon gr-icon {
       --gr-icon-size: 24px;
       color: inherit;
     }
-    :host([modern-layout]) .cardHeadingContent {
+    .cardHeadingContent {
       display: flex;
       flex-direction: column;
       gap: 4px;
       min-width: 0;
     }
-    :host([modern-layout]) .cardHeadingTitle {
+    .cardHeadingTitle {
       align-items: baseline;
       display: flex;
       flex-wrap: wrap;
@@ -141,7 +140,7 @@ export const groupMembersStyles = [
       gap: 0 8px;
       min-width: 0;
     }
-    :host([modern-layout]) .cardHeading h2 {
+    .cardHeading h2 {
       color: var(--primary-text-color);
       font-size: 17px;
       font-weight: var(--font-weight-bold, 700);
@@ -149,25 +148,25 @@ export const groupMembersStyles = [
       margin: 0;
       overflow-wrap: anywhere;
     }
-    :host([modern-layout]) .cardHeading p {
+    .cardHeading p {
       color: var(--deemphasized-text-color);
       font-size: 13px;
       line-height: 20px;
       margin: 0;
     }
-    :host([modern-layout]) .itemCount {
+    .itemCount {
       color: var(--deemphasized-text-color);
       font-size: 12px;
       white-space: nowrap;
     }
-    :host([modern-layout]) .addRow {
+    .addRow {
       align-items: center;
       display: grid;
       grid-template-columns: minmax(0, 1fr);
       gap: 8px;
       min-width: 0;
     }
-    :host([modern-layout]) gr-autocomplete {
+    gr-autocomplete {
       --gr-autocomplete-height: var(--members-field-height);
       --gr-autocomplete-text-field-border-radius: var(--members-radius);
       --gr-autocomplete-text-field-padding: 0;
@@ -192,10 +191,10 @@ export const groupMembersStyles = [
       width: 100%;
     }
     /* Local filtering and add controls */
-    :host([modern-layout]) .listToolbar {
+    .listToolbar {
       min-width: 0;
     }
-    :host([modern-layout]) .listFilter {
+    .listFilter {
       --md-outlined-text-field-container-shape: var(--members-radius);
       --md-outlined-text-field-outline-color: var(--members-divider);
       --md-outlined-text-field-hover-outline-color: var(
@@ -214,15 +213,15 @@ export const groupMembersStyles = [
       min-width: 0;
       width: 100%;
     }
-    :host([modern-layout]) .listFilter gr-icon {
+    .listFilter gr-icon {
       --gr-icon-size: 20px;
       color: var(--deemphasized-text-color);
     }
-    :host([modern-layout]) .clearFilterButton {
+    .clearFilterButton {
       --md-icon-button-icon-size: 20px;
       --md-icon-button-icon-color: var(--deemphasized-text-color);
     }
-    :host([modern-layout]) .pageButton {
+    .pageButton {
       --md-outlined-button-container-shape: var(--members-radius);
       --md-outlined-button-container-height: 36px;
       --md-outlined-button-outline-color: var(--members-divider);
@@ -243,7 +242,7 @@ export const groupMembersStyles = [
       --md-outlined-button-trailing-space: 10px;
       white-space: nowrap;
     }
-    :host([modern-layout]) md-filled-button.toggleAddButton {
+    md-filled-button.toggleAddButton {
       --md-filled-button-container-color: var(
         --primary-button-background-color
       );
@@ -279,8 +278,8 @@ export const groupMembersStyles = [
       --md-filled-button-trailing-space: 12px;
       white-space: nowrap;
     }
-    :host([modern-layout]) .closeAddButton,
-    :host([modern-layout]) .cancelAddButton {
+    .closeAddButton,
+    .cancelAddButton {
       --md-text-button-container-height: 36px;
       --md-text-button-container-shape: var(--members-radius);
       --md-text-button-label-text-font: var(--font-family);
@@ -299,19 +298,19 @@ export const groupMembersStyles = [
       --md-text-button-icon-label-space: 6px;
       white-space: nowrap;
     }
-    :host([modern-layout]) .addActions {
+    .addActions {
       display: flex;
       justify-content: flex-end;
       align-items: center;
       gap: 8px;
       min-width: 0;
     }
-    :host([modern-layout]) .toggleAddButton gr-icon,
-    :host([modern-layout]) .pageButton gr-icon {
+    .toggleAddButton gr-icon,
+    .pageButton gr-icon {
       --gr-icon-size: 18px;
       color: inherit;
     }
-    :host([modern-layout]) .addRow:not([hidden]) {
+    .addRow:not([hidden]) {
       background-color: color-mix(
         in srgb,
         var(--members-surface) 96%,
@@ -321,27 +320,27 @@ export const groupMembersStyles = [
       border-radius: var(--members-radius);
       padding: 12px;
     }
-    :host([modern-layout]) .addSearchLabel {
+    .addSearchLabel {
       grid-column: 1 / -1;
       font-weight: var(--font-weight-bold, 700);
       color: var(--primary-text-color);
     }
-    :host([modern-layout]) .addRow gr-autocomplete {
+    .addRow gr-autocomplete {
       background-color: var(--members-surface);
       border-radius: var(--members-radius);
     }
-    :host([modern-layout]) .addRow gr-icon[slot='leading-icon'],
-    :host([modern-layout]) .clearAddSearch gr-icon {
+    .addRow gr-icon[slot='leading-icon'],
+    .clearAddSearch gr-icon {
       --gr-icon-size: 18px;
       color: var(--deemphasized-text-color);
     }
-    :host([modern-layout]) .clearAddSearch {
+    .clearAddSearch {
       --md-icon-button-state-layer-width: 32px;
       --md-icon-button-state-layer-height: 32px;
       --md-icon-button-icon-size: 18px;
     }
     /* Each list has independent pagination. */
-    :host([modern-layout]) .listFooter {
+    .listFooter {
       align-items: center;
       display: flex;
       flex-wrap: wrap;
@@ -349,12 +348,12 @@ export const groupMembersStyles = [
       justify-content: space-between;
       min-width: 0;
     }
-    :host([modern-layout]) .resultCount {
+    .resultCount {
       color: var(--deemphasized-text-color);
       font-size: 12px;
       line-height: 20px;
     }
-    :host([modern-layout]) .pagination {
+    .pagination {
       align-items: center;
       display: flex;
       flex-wrap: wrap;
@@ -362,7 +361,7 @@ export const groupMembersStyles = [
       justify-content: center;
       margin: 0;
     }
-    :host([modern-layout]) .pageNumber {
+    .pageNumber {
       align-items: center;
       background-color: var(--primary-button-background-color);
       border-radius: 6px;
@@ -376,7 +375,7 @@ export const groupMembersStyles = [
       min-width: 36px;
       padding-inline: 8px;
     }
-    :host([modern-layout]) .pageNumber .visuallyHidden {
+    .pageNumber .visuallyHidden {
       position: absolute;
       width: 1px;
       height: 1px;
@@ -384,51 +383,51 @@ export const groupMembersStyles = [
       clip-path: inset(50%);
       white-space: nowrap;
     }
-    :host([modern-layout]:not([desktop-layout])) .listFooter {
+    :host(:not([desktop-layout])) .listFooter {
       justify-content: center;
     }
-    :host([modern-layout]:not([desktop-layout])) .resultCount {
+    :host(:not([desktop-layout])) .resultCount {
       flex-basis: 100%;
       text-align: center;
     }
-    :host([modern-layout][narrow-layout]) .pageButton {
+    :host([narrow-layout]) .pageButton {
       --md-outlined-button-leading-space: 8px;
       --md-outlined-button-trailing-space: 8px;
       --md-outlined-button-label-text-size: 12px;
     }
-    :host([modern-layout][narrow-layout]) md-filled-button.toggleAddButton {
+    :host([narrow-layout]) md-filled-button.toggleAddButton {
       --md-filled-button-leading-space: 10px;
       --md-filled-button-with-icon-leading-space: 8px;
       --md-filled-button-trailing-space: 10px;
       --md-filled-button-label-text-size: 12px;
     }
-    :host([modern-layout][narrow-layout]) .closeAddButton,
-    :host([modern-layout][narrow-layout]) .cancelAddButton {
+    :host([narrow-layout]) .closeAddButton,
+    :host([narrow-layout]) .cancelAddButton {
       --md-text-button-label-text-size: 12px;
     }
-    :host([modern-layout][narrow-layout]) .addRow {
+    :host([narrow-layout]) .addRow {
       padding: 10px;
     }
-    :host([modern-layout][very-narrow-layout]) .cardHeading {
+    :host([very-narrow-layout]) .cardHeading {
       grid-template-columns: auto minmax(0, 1fr);
     }
-    :host([modern-layout][very-narrow-layout]) .toggleAddButton {
+    :host([very-narrow-layout]) .toggleAddButton {
       grid-column: 2;
       justify-self: start;
     }
-    :host([modern-layout]) .buttonContent {
+    .buttonContent {
       align-items: center;
       display: inline-flex;
       gap: 6px;
       justify-content: center;
       white-space: nowrap;
     }
-    :host([modern-layout]) .buttonContent gr-icon {
+    .buttonContent gr-icon {
       --gr-icon-size: 18px;
       color: inherit;
       flex: none;
     }
-    :host([modern-layout]) .addButton {
+    .addButton {
       --gr-button-padding: 8px 14px;
       --md-elevated-button-container-shape: var(--members-radius);
       --md-elevated-button-container-height: 40px;
@@ -439,24 +438,24 @@ export const groupMembersStyles = [
       font-size: 13px;
       white-space: nowrap;
     }
-    :host([modern-layout]) .addButton::part(md-elevated-button) {
+    .addButton::part(md-elevated-button) {
       width: 100%;
       min-height: 40px;
       box-shadow: none;
     }
-    :host([modern-layout]) .memberList {
+    .memberList {
       border: 1px solid var(--members-divider);
       border-radius: var(--members-radius);
       min-width: 0;
     }
-    :host([modern-layout]) .memberTable {
+    .memberTable {
       border-collapse: separate;
       border-spacing: 0;
       table-layout: fixed;
       width: 100%;
     }
-    :host([modern-layout]) .memberTable th,
-    :host([modern-layout]) .memberTable td {
+    .memberTable th,
+    .memberTable td {
       box-sizing: border-box;
       color: var(--primary-text-color);
       font-size: 13px;
@@ -468,42 +467,42 @@ export const groupMembersStyles = [
       vertical-align: middle;
     }
 
-    :host([modern-layout]) .memberTable th {
+    .memberTable th {
       /* Match the shared list header in these independent tables. */
       background: var(--admin-design-header);
       border-block-end: 1px solid var(--members-divider);
       font-weight: var(--font-weight-medium, 500);
     }
-    :host([modern-layout]) .memberTable th:first-child {
+    .memberTable th:first-child {
       border-start-start-radius: 7px;
     }
-    :host([modern-layout]) .memberTable th:last-child {
+    .memberTable th:last-child {
       border-start-end-radius: 7px;
     }
-    :host([modern-layout]) .memberTable tr + tr td {
+    .memberTable tr + tr td {
       border-block-start: 1px solid var(--members-divider);
     }
-    :host([modern-layout]) .nameHeader,
-    :host([modern-layout]) .groupNameHeader {
+    .nameHeader,
+    .groupNameHeader {
       width: 37%;
     }
-    :host([modern-layout]) .deleteHeader,
-    :host([modern-layout]) .deleteIncludedHeader {
+    .deleteHeader,
+    .deleteIncludedHeader {
       width: 136px;
     }
-    :host([modern-layout]) .memberTable .deleteColumn {
+    .memberTable .deleteColumn {
       text-align: end;
     }
-    :host([modern-layout]) .nameColumn {
+    .nameColumn {
       font-weight: var(--font-weight-medium, 500);
     }
-    :host([modern-layout]) .memberIdentity {
+    .memberIdentity {
       align-items: center;
       display: flex;
       gap: 10px;
       min-width: 0;
     }
-    :host([modern-layout]) .memberAvatar {
+    .memberAvatar {
       align-items: center;
       background-color: var(--admin-design-header);
       border-radius: 50%;
@@ -514,18 +513,18 @@ export const groupMembersStyles = [
       justify-content: center;
       width: 32px;
     }
-    :host([modern-layout]) #includedGroups a.memberIdentity {
+    #includedGroups a.memberIdentity {
       max-width: 100%;
       width: fit-content;
     }
-    :host([modern-layout]) .includedGroupName {
+    .includedGroupName {
       min-width: 0;
     }
-    :host([modern-layout]) .memberAvatar gr-icon {
+    .memberAvatar gr-icon {
       --gr-icon-size: 18px;
       color: inherit;
     }
-    :host([modern-layout]) gr-account-label {
+    gr-account-label {
       /* gr-account-label sizes its avatar to line-height-normal minus 2px. */
       --line-height-normal: 34px;
 
@@ -533,21 +532,20 @@ export const groupMembersStyles = [
       max-width: 100%;
       min-width: 0;
     }
-    :host([modern-layout])
-      gr-account-label[avatarshown]::part(gr-account-label-text) {
+    gr-account-label[avatarshown]::part(gr-account-label-text) {
       margin-inline-start: 7px;
     }
-    :host([modern-layout]) a {
+    a {
       color: var(--primary-text-color);
       text-decoration: none;
     }
-    :host([modern-layout]) a.memberIdentity:hover .includedGroupName {
+    a.memberIdentity:hover .includedGroupName {
       text-decoration: underline;
     }
-    :host([modern-layout]) .memberTable .secondaryValue {
+    .memberTable .secondaryValue {
       color: var(--deemphasized-text-color);
     }
-    :host([modern-layout]) .removeButton {
+    .removeButton {
       --gr-button-padding: 6px 12px;
       --gr-button-text-color: var(--members-error);
       --md-text-button-container-shape: 7px;
@@ -563,15 +561,15 @@ export const groupMembersStyles = [
       font-size: 13px;
       white-space: nowrap;
     }
-    :host([modern-layout][desktop-layout]) .removeButton {
+    :host([desktop-layout]) .removeButton {
       --gr-button-padding: 4px 10px;
     }
 
-    :host([modern-layout]) .removeButton::part(md-text-button) {
+    .removeButton::part(md-text-button) {
       min-height: 32px;
     }
-    :host([modern-layout]) .emptyState,
-    :host([modern-layout]) .loadingState {
+    .emptyState,
+    .loadingState {
       color: var(--deemphasized-text-color);
       display: flex;
       flex-direction: column;
@@ -583,128 +581,128 @@ export const groupMembersStyles = [
       font-size: 13px;
       line-height: 20px;
     }
-    :host([modern-layout]) .emptyState {
+    .emptyState {
       background: var(--members-subtle-surface);
       border-radius: 7px;
     }
-    :host([modern-layout]) .emptyState strong {
+    .emptyState strong {
       color: var(--primary-text-color);
     }
-    :host([modern-layout]) .emptyState p {
+    .emptyState p {
       margin: 0;
     }
-    :host([modern-layout]) .emptyState gr-icon {
+    .emptyState gr-icon {
       --gr-icon-size: 24px;
     }
-    :host([modern-layout]) .confirmDialog {
+    .confirmDialog {
       max-width: calc(100vw - 32px);
     }
     /* Compact rows on mobile; no horizontally scrolling table. */
-    :host([modern-layout]:not([desktop-layout])) .memberCard {
+    :host(:not([desktop-layout])) .memberCard {
       gap: 10px;
     }
 
-    :host([modern-layout]:not([desktop-layout])) .memberTable,
-    :host([modern-layout]:not([desktop-layout])) .memberTable tbody {
+    :host(:not([desktop-layout])) .memberTable,
+    :host(:not([desktop-layout])) .memberTable tbody {
       display: block;
       width: 100%;
     }
-    :host([modern-layout]:not([desktop-layout])) .memberTable thead {
+    :host(:not([desktop-layout])) .memberTable thead {
       display: none;
     }
-    :host([modern-layout]:not([desktop-layout])) .memberTable tr {
+    :host(:not([desktop-layout])) .memberTable tr {
       display: grid;
       grid-template-columns: minmax(0, 1fr) auto;
       gap: 2px 8px;
       align-items: center;
       padding: 8px;
     }
-    :host([modern-layout]:not([desktop-layout])) .memberTable tr.memberRow {
+    :host(:not([desktop-layout])) .memberTable tr.memberRow {
       min-height: 48px;
       box-sizing: border-box;
       padding-inline-start: 50px;
       position: relative;
     }
-    :host([modern-layout]:not([desktop-layout])) .memberAvatar {
+    :host(:not([desktop-layout])) .memberAvatar {
       inset-block-start: 50%;
       inset-inline-start: 8px;
       position: absolute;
       transform: translateY(-50%);
     }
     /* Align account avatars with the included-group icons on mobile. */
-    :host([modern-layout]:not([desktop-layout])) #groupMembers .memberIdentity {
+    :host(:not([desktop-layout])) #groupMembers .memberIdentity {
       margin-inline-start: -42px;
     }
-    :host([modern-layout]:not([desktop-layout])) .memberTable tr + tr {
+    :host(:not([desktop-layout])) .memberTable tr + tr {
       border-block-start: 1px solid var(--members-divider);
     }
-    :host([modern-layout]:not([desktop-layout])) .memberTable td {
+    :host(:not([desktop-layout])) .memberTable td {
       border: none;
       display: block;
       padding: 0;
       width: auto;
     }
-    :host([modern-layout]:not([desktop-layout])) .nameColumn {
+    :host(:not([desktop-layout])) .nameColumn {
       grid-column: 1;
       grid-row: 1;
     }
-    :host([modern-layout]:not([desktop-layout])) .detailColumn {
+    :host(:not([desktop-layout])) .detailColumn {
       grid-column: 1;
       grid-row: 2;
     }
-    :host([modern-layout]:not([desktop-layout])) .detailColumn[data-empty] {
+    :host(:not([desktop-layout])) .detailColumn[data-empty] {
       display: none;
     }
-    :host([modern-layout]:not([desktop-layout])) .deleteColumn {
+    :host(:not([desktop-layout])) .deleteColumn {
       grid-column: 2;
       grid-row: 1 / span 2;
     }
-    :host([modern-layout][narrow-layout]) {
+    :host([narrow-layout]) {
       --members-card-padding: var(--admin-section-body-padding);
     }
-    :host([modern-layout][narrow-layout]) .buttonContent {
+    :host([narrow-layout]) .buttonContent {
       gap: 4px;
     }
-    :host([modern-layout][narrow-layout]) .buttonContent gr-icon {
+    :host([narrow-layout]) .buttonContent gr-icon {
       --gr-icon-size: 16px;
     }
-    :host([modern-layout][narrow-layout]) .addButton {
+    :host([narrow-layout]) .addButton {
       --gr-button-padding: 8px 10px;
     }
-    :host([modern-layout][narrow-layout]) .removeButton {
+    :host([narrow-layout]) .removeButton {
       --gr-button-padding: 6px 8px;
     }
-    :host([modern-layout][desktop-layout]) {
+    :host([desktop-layout]) {
       --members-card-padding: 18px;
       --members-card-gap: 16px;
     }
-    :host([modern-layout][desktop-layout]) .pageHeading {
+    :host([desktop-layout]) .pageHeading {
       column-gap: 12px;
       margin-block-end: 24px;
     }
-    :host([modern-layout][desktop-layout]) .pageHeading > gr-icon {
+    :host([desktop-layout]) .pageHeading > gr-icon {
       --gr-icon-size: 26px;
     }
-    :host([modern-layout][desktop-layout]) .pageHeading h1 {
+    :host([desktop-layout]) .pageHeading h1 {
       font-size: var(--admin-page-title-font-size);
       line-height: var(--admin-page-title-line-height);
     }
-    :host([modern-layout][desktop-layout]) .pageHeading p {
+    :host([desktop-layout]) .pageHeading p {
       font-size: var(--admin-page-subtitle-font-size);
     }
-    :host([modern-layout][desktop-layout]) .cardIcon {
+    :host([desktop-layout]) .cardIcon {
       height: 44px;
       width: 44px;
     }
-    :host([modern-layout][desktop-layout]) .cardHeading h2 {
+    :host([desktop-layout]) .cardHeading h2 {
       font-size: 18px;
       line-height: 26px;
     }
-    :host([modern-layout][desktop-layout]) .addButton {
+    :host([desktop-layout]) .addButton {
       min-width: 116px;
     }
 
-    :host([modern-layout]) .cardHeading .cardIcon {
+    :host .cardHeading .cardIcon {
       background-color: transparent;
       border-radius: 0;
       color: var(--members-accent);
@@ -712,64 +710,15 @@ export const groupMembersStyles = [
       height: 24px;
       width: 24px;
     }
-    :host([modern-layout]) .cardHeading h2 {
+    :host .cardHeading h2 {
       line-height: 24px;
     }
-    :host([modern-layout]) .cardHeadingContent {
+    :host .cardHeadingContent {
       gap: 0;
     }
-    :host([modern-layout]) .cardHeading p {
+    :host .cardHeading p {
       line-height: 18px;
     }
   `,
   adminNestedTableStyles,
 ];
-
-export const groupMembersLegacyStyles = css`
-  :host(:not([modern-layout])) .input {
-    width: 15em;
-  }
-  :host(:not([modern-layout])) gr-autocomplete {
-    width: 20em;
-  }
-  :host(:not([modern-layout])) a {
-    color: var(--primary-text-color);
-    text-decoration: none;
-  }
-  :host(:not([modern-layout])) a:hover {
-    text-decoration: underline;
-  }
-  :host(:not([modern-layout])) th {
-    border-bottom: 1px solid var(--border-color);
-    font-weight: var(--font-weight-medium);
-    text-align: left;
-  }
-  :host(:not([modern-layout])) .canModify #groupMemberSearchInput,
-  :host(:not([modern-layout])) .canModify #saveGroupMember,
-  :host(:not([modern-layout])) .canModify .deleteHeader,
-  :host(:not([modern-layout])) .canModify .deleteColumn,
-  :host(:not([modern-layout])) .canModify #includedGroupSearchInput,
-  :host(:not([modern-layout])) .canModify #saveIncludedGroups,
-  :host(:not([modern-layout])) .canModify .deleteIncludedHeader,
-  :host(:not([modern-layout])) .canModify #saveIncludedGroups {
-    display: none;
-  }
-
-  :host([modern-layout]) .cardHeading .cardIcon {
-    background-color: transparent;
-    border-radius: 0;
-    color: var(--members-accent);
-    flex: 0 0 24px;
-    height: 24px;
-    width: 24px;
-  }
-  :host([modern-layout]) .cardHeading h2 {
-    line-height: 24px;
-  }
-  :host([modern-layout]) .cardHeadingContent {
-    gap: 0;
-  }
-  :host([modern-layout]) .cardHeading p {
-    line-height: 18px;
-  }
-`;

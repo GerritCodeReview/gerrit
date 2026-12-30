@@ -21,7 +21,7 @@ export const repoListStyles = [
   adminDialogStyles,
   adminLinkChipStyles,
   css`
-    :host([modern-layout]) {
+    :host {
       --repo-list-inline-padding: var(--admin-desktop-list-inset);
       --repo-list-surface: var(--background-color-primary);
       --repo-list-accent: var(--link-color);
@@ -44,7 +44,6 @@ export const repoListStyles = [
       --repo-list-shadow: 0 1px 3px
         color-mix(in srgb, var(--primary-text-color) 12%, transparent);
 
-      background-color: var(--admin-design-page);
       box-sizing: border-box;
       display: block;
       max-width: 100%;
@@ -55,7 +54,7 @@ export const repoListStyles = [
 
     /* Page heading */
 
-    :host([modern-layout]) .pageHeading {
+    .pageHeading {
       align-items: start;
       display: grid;
       gap: 4px var(--spacing-m);
@@ -63,7 +62,7 @@ export const repoListStyles = [
       min-width: 0;
     }
 
-    :host([modern-layout]) .pageHeading > gr-icon {
+    .pageHeading > gr-icon {
       --gr-icon-size: 28px;
 
       color: var(--primary-text-color);
@@ -72,14 +71,14 @@ export const repoListStyles = [
       margin-block-start: 3px;
     }
 
-    :host([modern-layout]) .pageHeading h1,
-    :host([modern-layout]) .pageHeading p {
+    .pageHeading h1,
+    .pageHeading p {
       grid-column: 2;
       margin: 0;
       min-width: 0;
     }
 
-    :host([modern-layout]) .pageHeading h1 {
+    .pageHeading h1 {
       color: var(--primary-text-color);
       font-size: var(--admin-page-title-font-size);
       font-weight: var(--font-weight-bold, 700);
@@ -87,7 +86,7 @@ export const repoListStyles = [
       line-height: var(--admin-page-title-line-height);
     }
 
-    :host([modern-layout]) .pageHeading p {
+    .pageHeading p {
       color: var(--deemphasized-text-color);
       font-size: var(--admin-page-subtitle-font-size);
       grid-row: 2;
@@ -96,7 +95,7 @@ export const repoListStyles = [
 
     /* Git branch icon */
 
-    :host([modern-layout]) .branchIcon {
+    .branchIcon {
       --gr-icon-size: 18px;
 
       color: var(--repo-list-accent);
@@ -109,19 +108,19 @@ export const repoListStyles = [
       width: 18px;
     }
 
-    :host([modern-layout]) md-outlined-button[disabled] .branchIcon {
+    md-outlined-button[disabled] .branchIcon {
       color: var(--deemphasized-text-color);
     }
 
     /* Keep both header actions compact without changing other lists. */
-    :host([modern-layout]) gr-list-view {
+    gr-list-view {
       --admin-list-action-gap: 8px;
     }
 
     /* Create Change buttons */
 
-    :host([modern-layout]) #createChangeButton,
-    :host([modern-layout]) md-outlined-button.createChangeButton {
+    #createChangeButton,
+    md-outlined-button.createChangeButton {
       --md-outlined-button-container-shape: 9px;
       --md-outlined-button-outline-color: var(--admin-design-field-border);
 
@@ -154,7 +153,7 @@ export const repoListStyles = [
       white-space: nowrap;
     }
 
-    :host([modern-layout]) #createChangeButton {
+    #createChangeButton {
       --md-outlined-button-container-height: var(--admin-toolbar-action-height);
       --md-outlined-button-container-shape: 10px;
       --md-outlined-button-label-text-size: var(
@@ -173,22 +172,22 @@ export const repoListStyles = [
       width: max-content;
     }
 
-    :host([modern-layout]) #createChangeButton .branchIcon {
+    #createChangeButton .branchIcon {
       --gr-icon-size: var(--admin-toolbar-action-icon-size);
       height: var(--admin-toolbar-action-icon-size);
       width: var(--admin-toolbar-action-icon-size);
     }
 
-    :host([modern-layout]) #createChangeButton[hidden] {
+    #createChangeButton[hidden] {
       display: none;
     }
 
-    :host([modern-layout]) .createChangeAction {
+    .createChangeAction {
       display: inline-flex;
       max-width: 100%;
     }
 
-    :host([modern-layout]) md-outlined-button.createChangeButton {
+    md-outlined-button.createChangeButton {
       --md-outlined-button-container-height: 32px;
       --md-outlined-button-label-text-size: 13px;
       --md-outlined-button-leading-space: 10px;
@@ -198,7 +197,7 @@ export const repoListStyles = [
       max-width: 100%;
     }
 
-    :host([modern-layout]) md-outlined-button.createChangeButton[disabled] {
+    md-outlined-button.createChangeButton[disabled] {
       box-shadow: none;
       color: var(--deemphasized-text-color);
       background-color: var(--admin-design-disabled);
@@ -206,74 +205,73 @@ export const repoListStyles = [
 
     /* Desktop repository table */
 
-    :host([modern-layout][desktop-layout]) .repoTable tbody tr.table:hover {
+    :host([desktop-layout]) .repoTable tbody tr.table:hover {
       background-color: var(--repo-list-hover-surface);
     }
 
-    :host([modern-layout]) .repoTable th.name {
+    .repoTable th.name {
       width: var(--admin-table-name-column-width);
     }
 
-    :host([modern-layout]) .repoTable th.description {
+    .repoTable th.description {
       width: auto;
     }
 
-    :host([modern-layout]) .repoTable th.status {
+    .repoTable th.status {
       width: 112px;
     }
 
-    :host([modern-layout]) .repoTable th.repositoryBrowser {
+    .repoTable th.repositoryBrowser {
       width: 10.5%;
     }
 
-    :host([modern-layout][desktop-layout])
+    :host([desktop-layout])
       .repoTable:has(.repositoryBrowserGroup[data-multiple])
       th.repositoryBrowser {
       width: clamp(180px, 15%, 230px);
     }
 
-    :host([modern-layout]) .repoTable th.changesLink {
+    .repoTable th.changesLink {
       width: 10%;
     }
 
-    :host([modern-layout]) .repoTable th.actions {
+    .repoTable th.actions {
       width: 180px;
     }
 
     /* Do not let the fixed table columns truncate the action label. */
-    :host([modern-layout][desktop-layout]) .createChangeAction,
-    :host([modern-layout][desktop-layout])
-      md-outlined-button.createChangeButton {
+    :host([desktop-layout]) .createChangeAction,
+    :host([desktop-layout]) md-outlined-button.createChangeButton {
       max-width: none;
       min-width: max-content;
     }
 
-    :host([modern-layout]) .repoTable td.actions {
+    .repoTable td.actions {
       text-align: end;
     }
 
     /* Repository name */
 
-    :host([modern-layout]) .repoNameContent {
+    .repoNameContent {
       align-items: flex-start;
       display: flex;
       gap: var(--spacing-m);
       min-width: 0;
     }
 
-    :host([modern-layout]) .repoNameContent > gr-icon {
+    .repoNameContent > gr-icon {
       --gr-icon-size: 22px;
 
       color: var(--primary-text-color);
       flex-shrink: 0;
     }
 
-    :host([modern-layout]) .repoNameDetails {
+    .repoNameDetails {
       flex: 1 1 auto;
       min-width: 0;
     }
 
-    :host([modern-layout]) .repoNameLink {
+    .repoNameLink {
       color: var(--primary-text-color);
       font-size: var(--admin-table-body-font-size);
       font-weight: var(--font-weight-medium);
@@ -284,11 +282,11 @@ export const repoListStyles = [
       text-decoration: none;
     }
 
-    :host([modern-layout]) .repoNameLink:hover {
+    .repoNameLink:hover {
       text-decoration: underline;
     }
 
-    :host([modern-layout]) .repoChevron {
+    .repoChevron {
       display: none;
     }
 
@@ -296,7 +294,7 @@ export const repoListStyles = [
 
     /* Repository status filter */
 
-    :host([modern-layout]) .statusFilter {
+    .statusFilter {
       --md-outlined-select-text-field-container-shape: var(
         --list-button-radius
       );
@@ -358,10 +356,10 @@ export const repoListStyles = [
       min-width: 0;
       width: 200px;
     }
-    :host([modern-layout]) .statusFilter::part(field) {
+    .statusFilter::part(field) {
       height: 100%;
     }
-    :host([modern-layout]) .statusFilter[data-filtered] {
+    .statusFilter[data-filtered] {
       --md-outlined-select-text-field-outline-color: var(--list-accent);
       --md-outlined-select-text-field-hover-outline-color: var(--list-accent);
       --md-outlined-select-text-field-input-text-color: var(--list-accent);
@@ -379,46 +377,57 @@ export const repoListStyles = [
         --font-weight-medium
       );
     }
-    :host([modern-layout]) .statusFilter::part(menu) {
+    .statusFilter::part(menu) {
       --md-menu-container-color: var(--list-surface);
       --md-menu-container-shape: 10px;
     }
-    :host([modern-layout]) .statusFilter md-select-option {
+    .statusFilter md-select-option {
       --md-menu-item-label-text-color: var(--primary-text-color);
       --md-menu-item-label-text-font: var(--font-family);
       --md-menu-item-label-text-size: 13px;
       --md-menu-item-label-text-line-height: 20px;
       --md-menu-item-one-line-container-height: 44px;
     }
-    :host([modern-layout]) .statusOption .nonHidden {
+    .statusOption .nonHidden {
       visibility: hidden;
     }
-    :host([modern-layout]) .statusOption {
+    .statusOption {
       align-items: center;
       display: flex;
       gap: 10px;
       white-space: nowrap;
     }
-    :host([modern-layout]:not([desktop-layout])) .statusFilter {
-      --md-outlined-select-text-field-input-text-size: 12px;
+    :host(:not([desktop-layout])) .statusFilter {
+      --md-outlined-select-text-field-input-text-size: var(
+        --admin-mobile-filter-font-size
+      );
+      --md-outlined-select-text-field-input-text-line-height: var(
+        --admin-mobile-filter-line-height
+      );
       --md-outlined-select-text-field-trailing-icon-size: 18px;
       --md-outlined-field-leading-space: 10px;
       --md-outlined-field-content-space: 6px;
       --md-outlined-field-with-trailing-content-trailing-space: 8px;
+      --md-outlined-field-top-space: calc(
+        (var(--list-filter-height) - var(--admin-mobile-filter-line-height)) / 2
+      );
+      --md-outlined-field-bottom-space: calc(
+        (var(--list-filter-height) - var(--admin-mobile-filter-line-height)) / 2
+      );
       width: clamp(116px, 32%, 160px);
     }
-    :host([modern-layout][very-narrow-layout]) .statusFilter {
+    :host([very-narrow-layout]) .statusFilter {
       width: 100%;
     }
 
     /* Repository navigation chips */
 
-    :host([modern-layout]) .desktopBrowserLinks {
+    .desktopBrowserLinks {
       max-width: 100%;
       min-width: 0;
     }
 
-    :host([modern-layout]) .repositoryChips {
+    .repositoryChips {
       align-items: center;
       display: flex;
       flex-wrap: wrap;
@@ -427,22 +436,22 @@ export const repoListStyles = [
       min-width: 0;
     }
 
-    :host([modern-layout]) .repositoryChip {
+    .repositoryChip {
       --md-assist-chip-container-height: 32px;
       --md-assist-chip-outline-color: var(--admin-design-field-border);
 
       color: var(--repo-list-accent);
     }
 
-    :host([modern-layout]) .repositoryChip gr-icon {
+    .repositoryChip gr-icon {
       --gr-icon-size: 16px;
 
       color: var(--repo-list-accent);
       flex-shrink: 0;
     }
 
-    :host([modern-layout]) .repositoryChip img,
-    :host([modern-layout]) .repositoryChip .branchIcon {
+    .repositoryChip img,
+    .repositoryChip .branchIcon {
       flex-shrink: 0;
       height: 16px;
       object-fit: contain;
@@ -451,12 +460,12 @@ export const repoListStyles = [
 
     /* Browser names are server-supplied and may span multiple lines.
      Use actual links so their labels can wrap without clipping. */
-    :host([modern-layout]) .repositoryBrowserGroup {
+    .repositoryBrowserGroup {
       min-width: 0;
       max-width: 100%;
     }
 
-    :host([modern-layout]) .browserLinkRow {
+    .browserLinkRow {
       display: flex;
       flex-wrap: wrap;
       align-items: center;
@@ -465,15 +474,13 @@ export const repoListStyles = [
       max-width: 100%;
     }
 
-    :host([modern-layout])
-      .repositoryBrowserGroup[data-multiple]
-      .repositoryChips {
+    .repositoryBrowserGroup[data-multiple] .repositoryChips {
       flex-direction: column;
       align-items: flex-start;
       gap: 4px;
     }
 
-    :host([modern-layout]) .repositoryBrowserLink {
+    .repositoryBrowserLink {
       align-items: center;
       background-color: var(--repo-list-surface);
       border: 1px solid var(--admin-design-field-border);
@@ -493,14 +500,14 @@ export const repoListStyles = [
       text-decoration: none;
     }
 
-    :host([modern-layout]) .browserLinkLabel {
+    .browserLinkLabel {
       min-width: 0;
       overflow-wrap: anywhere;
       white-space: normal;
     }
 
-    :host([modern-layout]) .repositoryBrowserLink img,
-    :host([modern-layout]) .repositoryBrowserLink gr-icon {
+    .repositoryBrowserLink img,
+    .repositoryBrowserLink gr-icon {
       --gr-icon-size: 16px;
       display: block;
       flex: none;
@@ -509,42 +516,41 @@ export const repoListStyles = [
       width: 16px;
     }
 
-    :host([modern-layout]) .repositoryBrowserLink gr-icon {
+    .repositoryBrowserLink gr-icon {
       overflow: hidden;
     }
 
-    :host([modern-layout]) .repositoryBrowserLink:hover {
+    .repositoryBrowserLink:hover {
       background-color: var(--repo-list-hover-surface);
       border-color: var(--repo-list-accent);
     }
 
-    :host([modern-layout]:not([desktop-layout]))
-      .repositoryBrowserGroup[data-multiple] {
+    :host(:not([desktop-layout])) .repositoryBrowserGroup[data-multiple] {
       flex-basis: 100%;
       width: 100%;
     }
 
-    :host([modern-layout]:not([desktop-layout])) .browserGroupLabel {
+    :host(:not([desktop-layout])) .browserGroupLabel {
       color: var(--deemphasized-text-color);
       font-size: 12px;
       line-height: 18px;
       margin-block-end: 4px;
     }
 
-    :host([modern-layout]:not([desktop-layout])) .repositoryBrowserLink {
+    :host(:not([desktop-layout])) .repositoryBrowserLink {
       min-height: var(--admin-mobile-row-action-height);
       padding-block: 4px;
       position: relative;
       z-index: 2;
     }
 
-    :host([modern-layout]) .emptyValue {
+    .emptyValue {
       color: var(--deemphasized-text-color);
     }
 
     /* Keyboard navigation */
 
-    :host([modern-layout]) a:focus-visible {
+    a:focus-visible {
       border-radius: 4px;
       outline: 2px solid var(--repo-list-accent);
       outline-offset: 2px;
@@ -552,16 +558,16 @@ export const repoListStyles = [
 
     /* Loading and empty states */
 
-    :host([modern-layout]) .repoTable .loadingMsg td,
-    :host([modern-layout]) .repoTable .emptyRow td,
-    :host([modern-layout]) .repoCards .loadingMsg,
-    :host([modern-layout]) .repoCards .emptyRow {
+    .repoTable .loadingMsg td,
+    .repoTable .emptyRow td,
+    .repoCards .loadingMsg,
+    .repoCards .emptyRow {
       color: var(--deemphasized-text-color);
       padding: 32px 16px;
       text-align: center;
     }
 
-    :host([modern-layout]) .queryError {
+    .queryError {
       display: flex;
       flex-direction: column;
       gap: 4px;
@@ -569,14 +575,14 @@ export const repoListStyles = [
       overflow-wrap: anywhere;
     }
 
-    :host([modern-layout]) .queryError > span {
+    .queryError > span {
       color: inherit;
       font: inherit;
       white-space: normal;
     }
 
-    :host([modern-layout]) .repoTable tbody.loading,
-    :host([modern-layout]) .repoTable .loadingMsg:not(.loading) {
+    .repoTable tbody.loading,
+    .repoTable .loadingMsg:not(.loading) {
       display: none;
     }
 
@@ -585,62 +591,55 @@ export const repoListStyles = [
          * Equivalent to the previous 53em < width <= 70em.
          */
 
-    :host([modern-layout][compact-desktop-layout]) {
+    :host([compact-desktop-layout]) {
       --repo-list-inline-padding: var(--admin-desktop-list-inset);
     }
 
-    :host([modern-layout][compact-desktop-layout]) .repoTable th.status {
+    :host([compact-desktop-layout]) .repoTable th.status {
       width: 108px;
     }
 
-    :host([modern-layout][compact-desktop-layout]) .repoStatus {
+    :host([compact-desktop-layout]) .repoStatus {
       --admin-status-icon-size: 14px;
       font-size: 12px;
       gap: 6px;
       padding-inline: 8px;
     }
 
-    :host([modern-layout][compact-desktop-layout])
-      .repoTable
-      th.repositoryBrowser {
+    :host([compact-desktop-layout]) .repoTable th.repositoryBrowser {
       width: 13%;
     }
 
-    :host([modern-layout][compact-desktop-layout])
+    :host([compact-desktop-layout])
       .repoTable:has(.repositoryBrowserGroup[data-multiple])
       th.repositoryBrowser {
       width: 168px;
     }
 
-    :host([modern-layout][compact-desktop-layout]) .repoTable th.changesLink {
+    :host([compact-desktop-layout]) .repoTable th.changesLink {
       width: 96px;
     }
 
-    :host([modern-layout][compact-desktop-layout]) .repoTable th.actions {
+    :host([compact-desktop-layout]) .repoTable th.actions {
       width: 168px;
     }
 
-    :host([modern-layout][compact-desktop-layout])
-      md-outlined-button.createChangeButton {
+    :host([compact-desktop-layout]) md-outlined-button.createChangeButton {
       --md-outlined-button-label-text-size: 12px;
       --md-outlined-button-leading-space: 8px;
       --md-outlined-button-trailing-space: 8px;
       --md-outlined-button-with-icon-leading-space: 8px;
     }
 
-    :host([modern-layout][compact-desktop-layout]) .repositoryChip {
+    :host([compact-desktop-layout]) .repositoryChip {
       --md-assist-chip-label-text-size: 11px;
       --md-assist-chip-leading-space: 8px;
       --md-assist-chip-trailing-space: 8px;
       --md-assist-chip-with-leading-icon-leading-space: 6px;
     }
 
-    :host([modern-layout][compact-desktop-layout]) .repoNameContent {
+    :host([compact-desktop-layout]) .repoNameContent {
       gap: var(--spacing-s);
-    }
-
-    :host([modern-layout][compact-desktop-layout]) .pageHeading h1 {
-      font-size: var(--admin-page-title-font-size);
     }
 
     /*
@@ -649,38 +648,38 @@ export const repoListStyles = [
          * No viewport-width media queries are used.
          */
 
-    :host([modern-layout]:not([desktop-layout])) {
+    :host(:not([desktop-layout])) {
       --repo-list-inline-padding: var(--admin-mobile-inset);
 
       padding: 0 var(--repo-list-inline-padding) 16px;
     }
 
     /* Keep the two filter controls close together on mobile. */
-    :host([modern-layout]:not([desktop-layout])) gr-list-view {
+    :host(:not([desktop-layout])) gr-list-view {
       --list-mobile-filter-gap: 6px;
     }
 
-    :host([modern-layout]:not([desktop-layout])) .pageHeading {
+    :host(:not([desktop-layout])) .pageHeading {
       column-gap: 10px;
     }
 
-    :host([modern-layout]:not([desktop-layout])) .pageHeading > gr-icon {
+    :host(:not([desktop-layout])) .pageHeading > gr-icon {
       --gr-icon-size: 24px;
     }
 
-    :host([modern-layout]:not([desktop-layout])) .pageHeading h1 {
+    :host(:not([desktop-layout])) .pageHeading h1 {
       font-size: var(--admin-page-title-font-size);
       line-height: var(--admin-page-title-line-height);
     }
 
-    :host([modern-layout]:not([desktop-layout])) .pageHeading p {
+    :host(:not([desktop-layout])) .pageHeading p {
       font-size: var(--admin-page-subtitle-font-size);
       line-height: var(--admin-page-subtitle-line-height);
     }
 
     /* Mobile repository cards */
 
-    :host([modern-layout]:not([desktop-layout])) .repoCards {
+    :host(:not([desktop-layout])) .repoCards {
       list-style: none;
       margin: 0;
       min-width: 0;
@@ -688,7 +687,7 @@ export const repoListStyles = [
       width: 100%;
     }
 
-    :host([modern-layout]:not([desktop-layout])) .repoCard {
+    :host(:not([desktop-layout])) .repoCard {
       --repo-card-radius: var(--admin-card-radius);
       --repo-card-icon-size: var(--admin-mobile-card-icon-size);
       --repo-card-padding: var(--admin-mobile-card-padding);
@@ -720,16 +719,15 @@ export const repoListStyles = [
       width: 100%;
     }
 
-    :host([modern-layout]:not([desktop-layout]))
-      .repoCard:not(:has(.description)) {
+    :host(:not([desktop-layout])) .repoCard:not(:has(.description)) {
       --repo-card-actions-row: 2;
     }
 
-    :host([modern-layout]:not([desktop-layout])) .repoCard:last-child {
+    :host(:not([desktop-layout])) .repoCard:last-child {
       margin-block-end: 0;
     }
 
-    :host([modern-layout]:not([desktop-layout])) .repoCard > div {
+    :host(:not([desktop-layout])) .repoCard > div {
       box-sizing: border-box;
       max-width: 100%;
       min-width: 0;
@@ -739,13 +737,13 @@ export const repoListStyles = [
 
     /* Mobile repository name */
 
-    :host([modern-layout]:not([desktop-layout])) .repoCard .name {
+    :host(:not([desktop-layout])) .repoCard .name {
       grid-column: 1;
       grid-row: 1;
       position: static;
     }
 
-    :host([modern-layout]:not([desktop-layout])) .repoNameContent {
+    :host(:not([desktop-layout])) .repoNameContent {
       align-items: center;
       gap: var(--repo-card-icon-gap);
       min-width: 0;
@@ -753,13 +751,13 @@ export const repoListStyles = [
     }
 
     /* Without a description the action row must clear the folder icon. */
-    :host([modern-layout]:not([desktop-layout]))
+    :host(:not([desktop-layout]))
       .repoCard:not(:has(.description))
       .repoNameContent {
       min-height: var(--repo-card-icon-size);
     }
 
-    :host([modern-layout]:not([desktop-layout])) .repoNameContent > gr-icon {
+    :host(:not([desktop-layout])) .repoNameContent > gr-icon {
       --gr-icon-size: 22px;
 
       align-items: center;
@@ -778,21 +776,21 @@ export const repoListStyles = [
       width: var(--repo-card-icon-size);
     }
 
-    :host([modern-layout]:not([desktop-layout])) .repoNameDetails {
+    :host(:not([desktop-layout])) .repoNameDetails {
       flex: 1 1 0;
       min-width: 0;
       position: static;
     }
 
-    :host([modern-layout]:not([desktop-layout])) .repoNameLink {
+    :host(:not([desktop-layout])) .repoNameLink {
       display: inline-flex;
       align-items: center;
       gap: 4px;
       width: fit-content;
       max-width: 100%;
-      font-size: 14px;
+      font-size: var(--admin-mobile-card-title-font-size);
       font-weight: var(--font-weight-bold, 700);
-      line-height: 22px;
+      line-height: var(--admin-mobile-card-title-line-height);
       min-width: 0;
       overflow-wrap: anywhere;
       position: static;
@@ -800,7 +798,7 @@ export const repoListStyles = [
       word-break: normal;
     }
 
-    :host([modern-layout]:not([desktop-layout])) .repoNameLink span {
+    :host(:not([desktop-layout])) .repoNameLink span {
       display: block;
       max-width: 100%;
       min-width: 0;
@@ -812,7 +810,7 @@ export const repoListStyles = [
     /* Stretch the native repository link over the entire mobile card.
          * Individual navigation chips and buttons sit above this link.
          */
-    :host([modern-layout]:not([desktop-layout])) .repoNameLink::after {
+    :host(:not([desktop-layout])) .repoNameLink::after {
       border-radius: var(--repo-card-radius);
       content: '';
       cursor: pointer;
@@ -822,29 +820,27 @@ export const repoListStyles = [
       -webkit-tap-highlight-color: transparent;
     }
 
-    :host([modern-layout]:not([desktop-layout])) .repoNameLink:hover {
+    :host(:not([desktop-layout])) .repoNameLink:hover {
       text-decoration: none;
     }
 
-    :host([modern-layout]:not([desktop-layout])) .repoNameLink:focus-visible {
+    :host(:not([desktop-layout])) .repoNameLink:focus-visible {
       outline: none;
     }
 
-    :host([modern-layout]:not([desktop-layout]))
-      .repoNameLink:focus-visible::after {
+    :host(:not([desktop-layout])) .repoNameLink:focus-visible::after {
       outline: 2px solid var(--repo-list-accent);
       outline-offset: -2px;
     }
 
-    :host([modern-layout]:not([desktop-layout]))
-      .repoCard:has(.repoNameLink:active) {
+    :host(:not([desktop-layout])) .repoCard:has(.repoNameLink:active) {
       background-color: var(--repo-list-pressed-surface);
       border-color: var(--repo-list-accent);
     }
 
     /* Mobile repository status */
 
-    :host([modern-layout]:not([desktop-layout])) .repoCard .status {
+    :host(:not([desktop-layout])) .repoCard .status {
       align-self: start;
       grid-column: 2;
       grid-row: 1;
@@ -854,7 +850,7 @@ export const repoListStyles = [
 
     /* Mobile repository chevron */
 
-    :host([modern-layout]:not([desktop-layout])) .repoChevron {
+    :host(:not([desktop-layout])) .repoChevron {
       --gr-icon-size: 20px;
 
       color: var(--primary-text-color);
@@ -865,7 +861,7 @@ export const repoListStyles = [
       position: static;
     }
 
-    :host([modern-layout]:not([desktop-layout]))
+    :host(:not([desktop-layout]))
       .repoCard:has(.repoNameLink:active)
       .repoChevron {
       color: var(--repo-list-accent);
@@ -873,18 +869,18 @@ export const repoListStyles = [
 
     /* Mobile description */
 
-    :host([modern-layout]:not([desktop-layout])) .repoCard .description {
+    :host(:not([desktop-layout])) .repoCard .description {
       color: var(--deemphasized-text-color);
-      font-size: 12px;
+      font-size: var(--admin-mobile-card-description-font-size);
       grid-column: 1 / -1;
       grid-row: var(--repo-card-description-row);
-      line-height: 18px;
+      line-height: var(--admin-mobile-card-description-line-height);
       overflow-wrap: anywhere;
     }
 
     /* Separate the description from the actions without adding space to
    * cards that have no description. */
-    :host([modern-layout]:not([desktop-layout]))
+    :host(:not([desktop-layout]))
       .repoCard:has(.description)
       .repositoryBrowser {
       margin-block-start: 4px;
@@ -892,14 +888,14 @@ export const repoListStyles = [
 
     /* Mobile navigation chips */
 
-    :host([modern-layout]:not([desktop-layout])) .repoCard .repositoryBrowser {
+    :host(:not([desktop-layout])) .repoCard .repositoryBrowser {
       align-self: center;
       grid-column: 1 / -1;
       grid-row: var(--repo-card-actions-row);
     }
 
-    :host([modern-layout]:not([desktop-layout])) .mobileActionRow,
-    :host([modern-layout]:not([desktop-layout])) .mobileChangeActions {
+    :host(:not([desktop-layout])) .mobileActionRow,
+    :host(:not([desktop-layout])) .mobileChangeActions {
       align-items: center;
       display: flex;
       flex-wrap: wrap;
@@ -909,17 +905,17 @@ export const repoListStyles = [
     }
 
     /* Keep the two change actions together when the browser links wrap. */
-    :host([modern-layout]:not([desktop-layout])) .mobileChangeActions {
+    :host(:not([desktop-layout])) .mobileChangeActions {
       flex: 0 1 auto;
     }
 
-    :host([modern-layout]:not([desktop-layout])) .mobileRepositoryChips {
+    :host(:not([desktop-layout])) .mobileRepositoryChips {
       display: flex;
       flex: 0 1 auto;
       position: static;
     }
 
-    :host([modern-layout]:not([desktop-layout])) .repositoryChips {
+    :host(:not([desktop-layout])) .repositoryChips {
       align-items: center;
       flex-wrap: wrap;
       gap: var(--list-action-gap) 8px;
@@ -928,7 +924,7 @@ export const repoListStyles = [
       padding-block: 0;
     }
 
-    :host([modern-layout]:not([desktop-layout])) .repositoryChip {
+    :host(:not([desktop-layout])) .repositoryChip {
       --md-assist-chip-container-height: var(--admin-mobile-row-action-height);
       --md-assist-chip-container-shape: 7px;
       --md-assist-chip-label-text-size: 12px;
@@ -948,7 +944,7 @@ export const repoListStyles = [
     }
 
     /* The mobile row uses a real filled Material button. */
-    :host([modern-layout]:not([desktop-layout])) .createChangeAction {
+    :host(:not([desktop-layout])) .createChangeAction {
       cursor: default;
       display: inline-flex;
       flex: 0 1 auto;
@@ -958,8 +954,7 @@ export const repoListStyles = [
       z-index: 2;
     }
 
-    :host([modern-layout]:not([desktop-layout]))
-      md-filled-button.createChangeButton {
+    :host(:not([desktop-layout])) md-filled-button.createChangeButton {
       --md-filled-button-container-color: var(
         --primary-button-background-color
       );
@@ -1016,7 +1011,7 @@ export const repoListStyles = [
       max-width: 100%;
     }
 
-    :host([modern-layout]:not([desktop-layout]))
+    :host(:not([desktop-layout]))
       md-filled-button.createChangeButton
       .branchIcon {
       --gr-icon-size: 16px;
@@ -1025,29 +1020,29 @@ export const repoListStyles = [
       width: 16px;
     }
 
-    :host([modern-layout]:not([desktop-layout]))
+    :host(:not([desktop-layout]))
       md-filled-button.createChangeButton[disabled]
       .branchIcon {
       color: var(--deemphasized-text-color);
     }
 
-    :host([modern-layout]:not([desktop-layout])) .repositoryChip gr-icon {
+    :host(:not([desktop-layout])) .repositoryChip gr-icon {
       --gr-icon-size: 16px;
     }
 
-    :host([modern-layout]:not([desktop-layout])) .repositoryChip img,
-    :host([modern-layout]:not([desktop-layout])) .repositoryChip .branchIcon {
+    :host(:not([desktop-layout])) .repositoryChip img,
+    :host(:not([desktop-layout])) .repositoryChip .branchIcon {
       height: 16px;
       width: 16px;
     }
 
     /* Narrow mobile layout */
 
-    :host([modern-layout]:not([desktop-layout])[narrow-layout]) {
+    :host(:not([desktop-layout])[narrow-layout]) {
       --repo-list-inline-padding: var(--admin-mobile-inset);
     }
 
-    :host([modern-layout]:not([desktop-layout])[narrow-layout]) .repoCard {
+    :host(:not([desktop-layout])[narrow-layout]) .repoCard {
       --repo-card-icon-size: var(--admin-mobile-card-icon-size);
       --repo-card-icon-gap: 8px;
       --repo-card-padding: var(--admin-mobile-card-padding);
@@ -1056,32 +1051,28 @@ export const repoListStyles = [
 
     /* Exceptionally narrow mobile layout */
 
-    :host([modern-layout]:not([desktop-layout])[very-narrow-layout]) .repoCard {
+    :host(:not([desktop-layout])[very-narrow-layout]) .repoCard {
       --repo-card-actions-row: 4;
     }
 
-    :host([modern-layout]:not([desktop-layout])[very-narrow-layout])
+    :host(:not([desktop-layout])[very-narrow-layout])
       .repoCard:not(:has(.description)) {
       --repo-card-actions-row: 3;
     }
 
-    :host([modern-layout]:not([desktop-layout])[very-narrow-layout])
-      .repoCard
-      .name {
+    :host(:not([desktop-layout])[very-narrow-layout]) .repoCard .name {
       grid-column: 1 / 3;
       grid-row: 1;
     }
 
-    :host([modern-layout]:not([desktop-layout])[very-narrow-layout])
-      .repoCard
-      .status {
+    :host(:not([desktop-layout])[very-narrow-layout]) .repoCard .status {
       grid-column: 1 / 3;
       grid-row: 3;
       justify-self: start;
       padding-inline-start: var(--repo-card-text-inset);
     }
 
-    :host([modern-layout]:not([desktop-layout])[very-narrow-layout])
+    :host(:not([desktop-layout])[very-narrow-layout])
       .repoCard:not(:has(.description))
       .status {
       grid-row: 2;
@@ -1092,14 +1083,13 @@ export const repoListStyles = [
          * remain safe to use for non-width-related styling.
          */
     @media (hover: hover) and (pointer: fine) {
-      :host([modern-layout]:not([desktop-layout]))
-        .repoCard:has(.repoNameLink:hover) {
+      :host(:not([desktop-layout])) .repoCard:has(.repoNameLink:hover) {
         background-color: var(--repo-list-hover-surface);
       }
     }
 
     @media (prefers-reduced-motion: reduce) {
-      :host([modern-layout]:not([desktop-layout])) .repoCard {
+      :host(:not([desktop-layout])) .repoCard {
         transition: none;
       }
     }
@@ -1179,43 +1169,19 @@ export const repoListStyles = [
       margin: 0;
     }
 
-    :host([modern-layout][desktop-layout]) gr-list-view {
+    :host([desktop-layout]) gr-list-view {
       --list-filter-max-width: 68%;
     }
 
-    :host([modern-layout][desktop-layout]) gr-list-view:has(> .statusFilter) {
+    :host([desktop-layout]) gr-list-view:has(> .statusFilter) {
       --list-filter-max-width: 83%;
     }
 
-    :host([modern-layout][compact-desktop-layout]) gr-list-view,
-    :host([modern-layout][compact-desktop-layout])
-      gr-list-view:has(> .statusFilter) {
+    :host([compact-desktop-layout]) gr-list-view,
+    :host([compact-desktop-layout]) gr-list-view:has(> .statusFilter) {
       --list-filter-max-width: 100%;
     }
   `,
   adminListTableStyles,
   adminListToolbarStyles,
 ];
-
-export const repoListLegacyStyles = css`
-  :host(:not([modern-layout])) .genericList tr td:last-of-type {
-    text-align: left;
-  }
-  :host(:not([modern-layout])) .genericList tr th:last-of-type {
-    text-align: left;
-  }
-  :host(:not([modern-layout])) .readOnly {
-    text-align: center;
-  }
-  :host(:not([modern-layout])) .changesLink,
-  :host(:not([modern-layout])) .name,
-  :host(:not([modern-layout])) .repositoryBrowser,
-  :host(:not([modern-layout])) .readOnly {
-    white-space: nowrap;
-  }
-  @media screen and (max-width: 50em) {
-    :host(:not([modern-layout])) #repoBranchPicker {
-      height: 90vh;
-    }
-  }
-`;

@@ -13,7 +13,7 @@ import {adminListTableStyles} from '../../../styles/gr-admin-list-styles';
 export const documentationSearchStyles = [
   adminPaletteStyles,
   css`
-    :host([modern-layout]) {
+    :host {
       --documentation-surface: var(--background-color-primary);
       --documentation-divider: var(--admin-design-border);
       --documentation-accent: var(--link-color);
@@ -33,12 +33,12 @@ export const documentationSearchStyles = [
       padding: 0 var(--documentation-inline-padding) 24px;
     }
 
-    :host([modern-layout]) gr-list-view {
+    gr-list-view {
       margin-inline: auto;
       max-width: 1120px;
     }
 
-    :host([modern-layout]) .pageHeading {
+    .pageHeading {
       align-items: start;
       display: grid;
       gap: 4px 10px;
@@ -48,28 +48,28 @@ export const documentationSearchStyles = [
   `,
   adminPageHeadingIconStyles,
   css`
-    :host([modern-layout]) .pageHeading h1,
-    :host([modern-layout]) .pageHeading p {
+    .pageHeading h1,
+    .pageHeading p {
       grid-column: 2;
       margin: 0;
       min-width: 0;
       overflow-wrap: anywhere;
     }
 
-    :host([modern-layout]) .pageHeading h1 {
+    .pageHeading h1 {
       color: var(--primary-text-color);
       font-size: var(--admin-page-title-font-size);
       font-weight: var(--font-weight-bold, 700);
       line-height: var(--admin-page-title-line-height);
     }
 
-    :host([modern-layout]) .pageHeading p {
+    .pageHeading p {
       color: var(--deemphasized-text-color);
       font-size: var(--admin-page-subtitle-font-size);
       line-height: var(--admin-page-subtitle-line-height);
     }
 
-    :host([modern-layout]) .genericList {
+    .genericList {
       border-collapse: collapse;
       border-spacing: 0;
       box-sizing: border-box;
@@ -77,12 +77,12 @@ export const documentationSearchStyles = [
       width: 100%;
     }
 
-    :host([modern-layout]) .genericList td {
+    .genericList td {
       border-block-end: 1px solid var(--documentation-divider);
       padding: 0;
     }
 
-    :host([modern-layout]) .documentationLink {
+    .documentationLink {
       align-items: center;
       box-sizing: border-box;
       color: var(--primary-text-color);
@@ -96,41 +96,41 @@ export const documentationSearchStyles = [
       text-decoration: none;
     }
 
-    :host([modern-layout]) .documentationLink span {
+    .documentationLink span {
       flex: 1;
       min-width: 0;
       overflow-wrap: anywhere;
     }
 
-    :host([modern-layout]) .documentationLink gr-icon {
+    .documentationLink gr-icon {
       --gr-icon-size: 20px;
 
       color: var(--deemphasized-text-color);
       flex: none;
     }
 
-    :host([modern-layout]) .documentationLink:focus-visible {
+    .documentationLink:focus-visible {
       border-radius: 6px;
       outline: 2px solid var(--documentation-accent);
       outline-offset: -2px;
     }
 
     @media (hover: hover) and (pointer: fine) {
-      :host([modern-layout]) .documentationLink:hover {
+      .documentationLink:hover {
         background-color: var(--documentation-hover-surface);
       }
 
-      :host([modern-layout]) .documentationLink:hover span {
+      .documentationLink:hover span {
         text-decoration: underline;
       }
     }
 
-    :host([modern-layout]) .message td {
+    .message td {
       padding: 40px 16px;
       text-align: center;
     }
 
-    :host([modern-layout]) .emptyState {
+    .emptyState {
       align-items: center;
       color: var(--deemphasized-text-color);
       display: flex;
@@ -139,11 +139,11 @@ export const documentationSearchStyles = [
       gap: 12px;
     }
 
-    :host([modern-layout]) .emptyState gr-icon {
+    .emptyState gr-icon {
       --gr-icon-size: 32px;
     }
 
-    :host([modern-layout]) .visuallyHidden {
+    .visuallyHidden {
       position: absolute;
       width: 1px;
       height: 1px;
@@ -152,7 +152,7 @@ export const documentationSearchStyles = [
       white-space: nowrap;
     }
 
-    :host([modern-layout]) .resultCount {
+    .resultCount {
       color: var(--deemphasized-text-color);
       font-size: 12px;
       padding: 12px 16px 0;
@@ -160,57 +160,57 @@ export const documentationSearchStyles = [
     }
 
     @media screen and (width > 53em) {
-      :host([modern-layout]) {
+      :host {
         padding-block-start: 24px;
       }
 
-      :host([modern-layout]) .pageHeading h1 {
+      .pageHeading h1 {
         font-size: var(--admin-page-title-font-size);
         line-height: var(--admin-page-title-line-height);
       }
     }
 
     @media screen and (width <= 53em) {
-      :host([modern-layout]) {
+      :host {
         --list-after-heading-display: none;
         --documentation-inline-padding: var(--admin-mobile-inset);
         --list-inline-padding: var(--documentation-inline-padding);
       }
 
-      :host([modern-layout]) .pageHeading {
+      .pageHeading {
         gap: 4px 10px;
       }
 
-      :host([modern-layout]) .pageHeading > gr-icon {
+      .pageHeading > gr-icon {
         --gr-icon-size: 24px;
       }
 
-      :host([modern-layout]) .pageHeading p {
+      .pageHeading p {
         font-size: var(--admin-page-subtitle-font-size);
         line-height: var(--admin-page-subtitle-line-height);
       }
 
-      :host([modern-layout]) #list.genericList,
-      :host([modern-layout]) #list.genericList > tbody,
-      :host([modern-layout]) #list.genericList > tbody > tr,
-      :host([modern-layout]) #list.genericList > tbody > tr > td {
+      #list.genericList,
+      #list.genericList > tbody,
+      #list.genericList > tbody > tr,
+      #list.genericList > tbody > tr > td {
         box-sizing: border-box;
         display: block;
         width: 100%;
       }
 
-      :host([modern-layout]) #list.genericList > thead {
+      #list.genericList > thead {
         display: none;
       }
 
-      :host([modern-layout]) #list.genericList {
+      #list.genericList {
         background-color: var(--documentation-surface);
         border: 1px solid var(--documentation-divider);
         border-radius: 12px;
         overflow: hidden;
       }
 
-      :host([modern-layout]) #list.genericList > tbody > tr.table {
+      #list.genericList > tbody > tr.table {
         background: none;
         border: 0;
         border-radius: 0;
@@ -219,61 +219,58 @@ export const documentationSearchStyles = [
         padding: 0;
       }
 
-      :host([modern-layout]) #list.genericList > tbody > tr.table + tr.table {
+      #list.genericList > tbody > tr.table + tr.table {
         border-block-start: 1px solid var(--documentation-divider);
       }
 
-      :host([modern-layout]) #list.genericList > tbody > tr > td {
+      #list.genericList > tbody > tr > td {
         border-block-end: 0;
       }
 
-      :host([modern-layout]) #list.genericList > tbody > tr.table > td.name {
+      #list.genericList > tbody > tr.table > td.name {
         border: 0;
         margin: 0;
         padding: 0;
       }
 
-      :host([modern-layout]) #list.genericList .documentationLink {
+      #list.genericList .documentationLink {
         display: grid;
         grid-template-columns: 22px minmax(0, 1fr) 18px;
         align-items: center;
         min-height: 44px;
         padding: var(--list-card-padding);
         gap: 12px;
-        font-size: 16px;
+        font-size: var(--admin-mobile-card-title-font-size);
         font-weight: 600;
-        line-height: 22px;
+        line-height: var(--admin-mobile-card-title-line-height);
       }
 
-      :host([modern-layout]) #list.genericList .documentationLink gr-icon {
+      #list.genericList .documentationLink gr-icon {
         --gr-icon-size: 22px;
         margin: 0;
       }
 
-      :host([modern-layout])
-        #list.genericList
-        .documentationLink
-        gr-icon:last-child {
+      #list.genericList .documentationLink gr-icon:last-child {
         --gr-icon-size: 18px;
         justify-self: end;
       }
 
-      :host([modern-layout]) #list.genericList .documentationLink span {
+      #list.genericList .documentationLink span {
         white-space: normal;
       }
 
       @media (width <= 380px) {
-        :host([modern-layout]) #list.genericList .documentationLink {
+        #list.genericList .documentationLink {
           padding-inline: 14px;
         }
       }
     }
   `,
   css`
-    :host([modern-layout]) .pageHeading {
+    .pageHeading {
       grid-template-columns: auto minmax(0, 1fr);
     }
-    :host([modern-layout]) .documentationIndexLink {
+    .documentationIndexLink {
       --md-outlined-button-container-height: 40px;
       --md-outlined-button-container-shape: 8px;
       --md-outlined-button-outline-color: var(--documentation-divider);
@@ -296,43 +293,40 @@ export const documentationSearchStyles = [
       white-space: nowrap;
     }
 
-    :host([modern-layout]) .documentationIndexLink gr-icon {
+    .documentationIndexLink gr-icon {
       --gr-icon-size: 18px;
     }
-    :host([modern-layout]) .resultCount {
+    .resultCount {
       padding: 0 0 10px;
       text-align: end;
     }
     @media screen and (width > 53em) {
-      :host([modern-layout]) .genericList {
+      .genericList {
         border: 1px solid var(--documentation-divider);
         border-collapse: separate;
         border-radius: 10px;
         overflow: hidden;
       }
-      :host([modern-layout]) .genericList tr:last-child td {
+      .genericList tr:last-child td {
         border-block-end: 0;
       }
-      :host([modern-layout]) .documentationLink {
+      .documentationLink {
         color: var(--documentation-accent);
       }
-      :host([modern-layout]) .documentationLink gr-icon:last-child {
+      .documentationLink gr-icon:last-child {
         display: none;
       }
     }
     @media screen and (width <= 53em) {
-      :host([modern-layout]) #list.genericList .documentationLink {
+      #list.genericList .documentationLink {
         display: flex;
-        font-size: 14px;
+        font-size: var(--admin-mobile-card-title-font-size);
         gap: 8px;
       }
-      :host([modern-layout]) #list.genericList .documentationLink span {
+      #list.genericList .documentationLink span {
         flex: 0 1 auto;
       }
-      :host([modern-layout])
-        #list.genericList
-        .documentationLink
-        gr-icon:first-child {
+      #list.genericList .documentationLink gr-icon:first-child {
         --gr-icon-size: 18px;
         align-items: center;
         background-color: color-mix(
@@ -352,7 +346,7 @@ export const documentationSearchStyles = [
   adminListTableStyles,
   css`
     @media screen and (width > 53em) {
-      :host([modern-layout]) .documentationLink {
+      .documentationLink {
         min-height: var(--admin-table-row-height);
         padding: 4px var(--admin-table-cell-inline-padding);
       }

@@ -130,7 +130,7 @@ export const adminPaletteStyles = css`
 `;
 
 export const adminLinkChipStyles = css`
-  :host([modern-layout]) md-assist-chip {
+  md-assist-chip {
     --md-assist-chip-container-shape: 7px;
     --md-assist-chip-outline-color: var(
       --admin-design-field-border,
@@ -167,7 +167,7 @@ export const adminLinkChipStyles = css`
 `;
 
 export const adminAccessButtonStyles = css`
-  :host([modern-layout]) gr-button {
+  gr-button {
     flex-shrink: 0;
     --gr-button-padding: 4px 10px;
     --md-text-button-container-height: 32px;
@@ -177,8 +177,8 @@ export const adminAccessButtonStyles = css`
 `;
 
 export const adminAccessDeleteButtonPartStyles = css`
-  :host([modern-layout]) #deleteBtn::part(md-text-button),
-  :host([modern-layout]) #removeBtn::part(md-text-button) {
+  #deleteBtn::part(md-text-button),
+  #removeBtn::part(md-text-button) {
     --md-text-button-container-shape: 7px;
     --md-text-button-label-text-color: var(--access-danger);
     --md-text-button-hover-label-text-color: var(--access-danger);
@@ -189,8 +189,8 @@ export const adminAccessDeleteButtonPartStyles = css`
 `;
 
 export const adminAccessDeleteButtonStyles = css`
-  :host([modern-layout]) #deleteBtn,
-  :host([modern-layout]) #removeBtn {
+  #deleteBtn,
+  #removeBtn {
     --gr-button-text-color: var(--access-danger);
     --md-text-button-label-text-color: var(--access-danger);
     --md-text-button-hover-label-text-color: var(--access-danger);
@@ -204,9 +204,9 @@ export const adminAccessDeleteButtonStyles = css`
 `;
 
 export const adminAccessFieldStyles = css`
-  :host([modern-layout]) md-outlined-select,
-  :host([modern-layout]) md-outlined-text-field,
-  :host([modern-layout]) gr-autocomplete {
+  md-outlined-select,
+  md-outlined-text-field,
+  gr-autocomplete {
     --md-outlined-select-text-field-container-shape: 8px;
     --md-outlined-text-field-container-shape: 8px;
     --md-outlined-select-text-field-outline-color: var(--access-divider);
@@ -230,7 +230,7 @@ export const adminAccessFieldStyles = css`
 `;
 
 export const adminActionButtonContentStyles = css`
-  :host([modern-layout]) .buttonContent {
+  .buttonContent {
     display: inline-flex;
     align-items: center;
     justify-content: center;
@@ -240,7 +240,7 @@ export const adminActionButtonContentStyles = css`
 `;
 
 export const adminDetailPageHeadingStyles = css`
-  :host([modern-layout]) .pageHeading {
+  .pageHeading {
     align-items: start;
     display: var(--admin-detail-heading-display, grid);
     gap: 4px 10px;
@@ -250,7 +250,7 @@ export const adminDetailPageHeadingStyles = css`
 `;
 
 export const adminPageHeadingDescriptionStyles = css`
-  :host([modern-layout]) .pageHeading p {
+  .pageHeading p {
     color: var(--deemphasized-text-color);
     font-size: var(--admin-page-subtitle-font-size);
     grid-row: 2;
@@ -259,7 +259,7 @@ export const adminPageHeadingDescriptionStyles = css`
 `;
 
 export const adminPageHeadingIconStyles = css`
-  :host([modern-layout]) .pageHeading > gr-icon {
+  .pageHeading > gr-icon {
     --gr-icon-size: 24px;
 
     color: var(--primary-text-color);
@@ -270,7 +270,7 @@ export const adminPageHeadingIconStyles = css`
 `;
 
 export const adminPageHeadingStyles = css`
-  :host([modern-layout]) .pageHeading {
+  .pageHeading {
     align-items: start;
     display: grid;
     gap: 4px 10px;
@@ -280,7 +280,7 @@ export const adminPageHeadingStyles = css`
 `;
 
 export const adminPageHeadingTitleStyles = css`
-  :host([modern-layout]) .pageHeading h1 {
+  .pageHeading h1 {
     color: var(--primary-text-color);
     font-size: var(--admin-page-title-font-size);
     font-weight: var(--font-weight-bold, 700);
@@ -389,7 +389,7 @@ export const adminStatusStyles = css`
 `;
 
 export const repoSettingSelectStyles = css`
-  :host([modern-layout]) :is(.settingRow, .section) md-outlined-select {
+  :host :is(.settingRow, .section) md-outlined-select {
     --md-outlined-select-text-field-container-shape: 10px;
     --md-outlined-select-text-field-outline-color: var(
       --repo-control-border,
@@ -460,9 +460,7 @@ export const repoSettingSelectStyles = css`
   }
 
   /* Shade enabled dropdowns so they are distinct from text fields. */
-  :host([modern-layout])
-    :is(.settingRow, .section)
-    md-outlined-select:not([disabled]) {
+  :host :is(.settingRow, .section) md-outlined-select:not([disabled]) {
     --select-background-color: var(
       --repo-select-surface,
       color-mix(
@@ -487,20 +485,16 @@ export const repoSettingSelectStyles = css`
     box-shadow: 0 1px 2px rgb(0 0 0 / 12%), 0 2px 4px rgb(0 0 0 / 6%);
   }
 
-  :host([modern-layout])
-    :is(.settingRow, .section)
-    md-outlined-select:not([disabled]):hover {
+  :host :is(.settingRow, .section) md-outlined-select:not([disabled]):hover {
     box-shadow: 0 1px 2px rgb(0 0 0 / 14%), 0 3px 6px rgb(0 0 0 / 8%);
   }
 
-  :host([modern-layout])
+  :host
     :is(.settingRow, .section)
     md-outlined-select:not([disabled]):focus-within {
     box-shadow: none;
   }
-  :host([modern-layout])
-    :is(.settingRow, .section)
-    md-outlined-select::part(menu) {
+  :host :is(.settingRow, .section) md-outlined-select::part(menu) {
     --md-menu-container-color: var(
       --repo-card-surface,
       var(--background-color-primary)
@@ -508,7 +502,7 @@ export const repoSettingSelectStyles = css`
     --md-menu-container-shape: 10px;
   }
 
-  :host([modern-layout]) :is(.settingRow, .section) md-select-option {
+  :host :is(.settingRow, .section) md-select-option {
     --md-menu-item-label-text-color: var(--primary-text-color);
     --md-menu-item-label-text-font: var(--font-family);
     --md-menu-item-label-text-size: 14px;

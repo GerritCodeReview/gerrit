@@ -13,7 +13,7 @@ export const adminViewStyles = [
   adminPaletteStyles,
   adminStatusStyles,
   css`
-    :host([modern-layout]) {
+    :host {
       --admin-sidebar-width: clamp(200px, 13.5vw, 248px);
       --admin-access-index-width: clamp(180px, 18vw, 248px);
       --admin-nav-accent: var(--link-color);
@@ -35,35 +35,35 @@ export const adminViewStyles = [
       min-width: 0;
     }
 
-    :host([modern-layout]) .adminLayout,
-    :host([modern-layout]) .adminContent {
+    .adminLayout,
+    .adminContent {
       min-width: 0;
     }
 
-    :host([modern-layout]) .adminContent {
+    .adminContent {
       box-sizing: border-box;
     }
 
-    :host([modern-layout]) .main {
+    .main {
       margin: 0;
       min-width: 0;
     }
 
     /* Breadcrumb */
 
-    :host([modern-layout]) .mainHeader {
+    .mainHeader {
       align-items: center;
       box-sizing: border-box;
       display: flex;
       min-width: 0;
     }
 
-    :host([modern-layout]) .breadcrumbSeparator {
+    .breadcrumbSeparator {
       color: var(--deemphasized-text-color);
       flex-shrink: 0;
     }
 
-    :host([modern-layout]) .breadcrumbName {
+    .breadcrumbName {
       color: var(--primary-text-color);
       font-weight: var(--font-weight-normal, 400);
       min-width: 0;
@@ -72,7 +72,7 @@ export const adminViewStyles = [
       white-space: nowrap;
     }
 
-    :host([modern-layout]) .breadcrumbLink {
+    .breadcrumbLink {
       color: var(--admin-nav-accent);
       flex: none;
       font-size: 12px;
@@ -80,12 +80,12 @@ export const adminViewStyles = [
       text-decoration: none;
     }
 
-    :host([modern-layout]) .bottomNavigation,
-    :host([modern-layout]) .moreSheet {
+    .bottomNavigation,
+    .moreSheet {
       display: none;
     }
 
-    :host([modern-layout]) .navIcon {
+    .navIcon {
       --gr-icon-size: 20px;
       color: inherit;
       flex: none;
@@ -93,23 +93,23 @@ export const adminViewStyles = [
 
     /* Keyboard focus */
 
-    :host([modern-layout]) .navStyles a:focus-visible,
-    :host([modern-layout]) .mobileTabs a:focus-visible,
-    :host([modern-layout]) gr-button:focus-visible {
+    .navStyles a:focus-visible,
+    .mobileTabs a:focus-visible,
+    gr-button:focus-visible {
       outline: 2px solid var(--admin-nav-accent);
       outline-offset: -2px;
     }
 
     /* Repository heading */
 
-    :host([modern-layout]) .mobileRepoHeading,
-    :host([modern-layout]) .repoListHeading,
-    :host([modern-layout]) .mobileTabBar,
-    :host([modern-layout]) .repoDescription {
+    .mobileRepoHeading,
+    .repoListHeading,
+    .mobileTabBar,
+    .repoDescription {
       display: none;
     }
 
-    :host([modern-layout]) .mobileRepoHeading {
+    .mobileRepoHeading {
       align-items: center;
       box-sizing: border-box;
       flex-wrap: wrap;
@@ -121,7 +121,7 @@ export const adminViewStyles = [
          * Align the folder icon with the repository name rather
          * than the combined height of the name and description.
          */
-    :host([modern-layout]) .repoTitle {
+    .repoTitle {
       align-items: center;
       display: grid;
       flex: 1 1 auto;
@@ -130,40 +130,42 @@ export const adminViewStyles = [
       row-gap: 4px;
     }
 
-    :host([modern-layout]) .repoTitle > gr-icon {
+    .repoTitle > gr-icon {
       color: var(--primary-text-color);
       grid-column: 1;
       grid-row: 1;
     }
 
-    :host([modern-layout]) .repoTitle h1,
-    :host([modern-layout]) .repoDescription {
+    .repoTitle h1,
+    .repoDescription {
       grid-column: 2;
       margin: 0;
       min-width: 0;
       overflow-wrap: anywhere;
     }
 
-    :host([modern-layout]) .repoTitle h1 {
+    .repoTitle h1 {
       color: var(--primary-text-color);
+      font-size: var(--admin-page-title-font-size);
+      line-height: var(--admin-page-title-line-height);
       font-weight: var(--font-weight-bold, 700);
       grid-row: 1;
       white-space: normal;
     }
 
-    :host([modern-layout]) .repoGeneralHeading h1 {
+    .repoGeneralHeading h1 {
       display: flex;
       align-items: center;
       flex-wrap: wrap;
       gap: 4px 8px;
     }
 
-    :host([modern-layout]) .repoHeadingName {
+    .repoHeadingName {
       min-width: 0;
       overflow-wrap: anywhere;
     }
 
-    :host([modern-layout]) .repoDescription {
+    .repoDescription {
       color: var(--deemphasized-text-color);
       font-size: var(--admin-page-subtitle-font-size);
       font-weight: var(--font-weight-normal, 400);
@@ -171,21 +173,21 @@ export const adminViewStyles = [
       line-height: var(--admin-page-subtitle-line-height);
     }
 
-    :host([modern-layout]) .repoDetailHeading .repoTitle,
-    :host([modern-layout]) .mobileGroupHeading .repoTitle {
+    .repoDetailHeading .repoTitle,
+    .mobileGroupHeading .repoTitle {
       flex: 1 1 100%;
       min-width: 0;
     }
 
     /* Repository actions */
 
-    :host([modern-layout]) .repoActions {
+    .repoActions {
       align-items: center;
       display: flex;
       flex: 0 0 auto;
     }
 
-    :host([modern-layout]) .repoGeneralHeading .repoActions {
+    .repoGeneralHeading .repoActions {
       flex-wrap: wrap;
       grid-column: 3;
       grid-row: 1 / 3;
@@ -194,7 +196,7 @@ export const adminViewStyles = [
       min-width: 0;
     }
 
-    :host([modern-layout]) .repoAction {
+    .repoAction {
       --button-background-color: var(--admin-header-surface);
       --gr-button-text-color: var(--admin-nav-accent);
 
@@ -206,49 +208,49 @@ export const adminViewStyles = [
       white-space: nowrap;
     }
 
-    :host([modern-layout]) .repoAction[primary] {
+    .repoAction[primary] {
       border-color: var(--primary-button-background-color);
     }
 
-    :host([modern-layout]) .repoAction gr-icon {
+    .repoAction gr-icon {
       --gr-icon-size: 16px;
 
       color: inherit;
       flex-shrink: 0;
     }
 
-    :host([modern-layout]) .viewChangesContent {
+    .viewChangesContent {
       align-items: center;
       display: inline-flex;
       gap: 6px;
     }
 
-    :host([modern-layout]) .browseLabel {
+    .browseLabel {
       margin-inline-end: var(--spacing-s);
     }
 
     /* External navigation links */
 
-    :host([modern-layout]) .navStyles .externalLink {
+    .navStyles .externalLink {
       --gr-icon-size: 14px;
 
       color: inherit;
       flex-shrink: 0;
     }
 
-    :host([modern-layout]) #adminTabHome,
-    :host([modern-layout]) #adminTabBar {
+    #adminTabHome,
+    #adminTabBar {
       display: contents;
     }
 
     /* Main content */
 
-    :host([modern-layout]) .main.detailMain {
+    .main.detailMain {
       box-sizing: border-box;
       min-width: 0;
     }
 
-    :host([modern-layout]) gr-repo {
+    gr-repo {
       display: block;
       min-width: 0;
     }
@@ -256,7 +258,7 @@ export const adminViewStyles = [
     /* Desktop */
 
     @media screen and (width > 53em) {
-      :host([modern-layout]) {
+      :host {
         --admin-repo-max-width: 1120px;
         --admin-desktop-inset: 24px;
         --admin-nav-background: var(--admin-header-surface);
@@ -284,19 +286,19 @@ export const adminViewStyles = [
         );
       }
 
-      :host([modern-layout]) .adminLayout {
+      .adminLayout {
         display: grid;
         grid-template-columns: var(--admin-sidebar-width) minmax(0, 1fr);
       }
 
-      :host([modern-layout]) .adminContent {
+      .adminContent {
         grid-column: 2;
         position: relative;
       }
 
       /* Sidebar */
 
-      :host([modern-layout]) .adminSidebar {
+      .adminSidebar {
         background-color: var(--admin-nav-background);
         border-inline-end: 1px solid var(--admin-sidebar-divider);
         box-sizing: border-box;
@@ -308,7 +310,7 @@ export const adminViewStyles = [
         min-width: 0;
       }
 
-      :host([modern-layout]) .navStyles {
+      .navStyles {
         box-sizing: border-box;
         position: sticky;
         inset-block-start: var(--main-header-height, 48px);
@@ -329,13 +331,13 @@ export const adminViewStyles = [
       @supports (animation-timeline: --admin-sidebar-end) and
         (view-timeline-name: --admin-sidebar-end) and (view-timeline-inset: 0px)
         and (animation-range: exit) {
-        :host([modern-layout]) .adminSidebar {
+        .adminSidebar {
           view-timeline-name: --admin-sidebar-end;
           view-timeline-axis: block;
           view-timeline-inset: var(--main-header-height, 48px) 0px;
         }
 
-        :host([modern-layout]) .navStyles {
+        .navStyles {
           animation: admin-sidebar-height 1ms linear both;
           animation-timeline: --admin-sidebar-end;
           animation-range: exit;
@@ -354,13 +356,13 @@ export const adminViewStyles = [
         }
       }
 
-      :host([modern-layout]) .navStyles ul {
+      .navStyles ul {
         list-style: none;
         margin: 0;
         padding: 12px 10px;
       }
 
-      :host([modern-layout]) .navStyles li {
+      .navStyles li {
         background-color: transparent;
         border: none;
         border-radius: 8px;
@@ -372,8 +374,8 @@ export const adminViewStyles = [
         white-space: normal;
       }
 
-      :host([modern-layout]) .navStyles li a,
-      :host([modern-layout]) .navStyles li.subsectionTitle > span {
+      .navStyles li a,
+      .navStyles li.subsectionTitle > span {
         align-items: center;
         background-color: transparent;
         border-radius: 8px;
@@ -395,64 +397,64 @@ export const adminViewStyles = [
 
       /* Main navigation destinations */
 
-      :host([modern-layout]) .navStyles li.sectionTitle > a {
+      .navStyles li.sectionTitle > a {
         font-weight: var(--font-weight-normal, 400);
         min-height: 44px;
         padding-inline: 12px;
       }
 
-      :host([modern-layout]) .navLabel {
+      .navLabel {
         flex: 1 1 auto;
         min-width: 0;
       }
 
       /* Repository and group names */
 
-      :host([modern-layout]) .navStyles li.subsectionTitle {
+      .navStyles li.subsectionTitle {
         margin-inline-start: 8px;
       }
 
-      :host([modern-layout]) .navStyles li.subsectionTitle a,
-      :host([modern-layout]) .navStyles li.subsectionTitle > span {
+      .navStyles li.subsectionTitle a,
+      .navStyles li.subsectionTitle > span {
         font-weight: var(--font-weight-medium, 500);
         padding-inline-start: 24px;
       }
 
-      :host([modern-layout]) .navStyles li.subsectionTitle > span {
+      .navStyles li.subsectionTitle > span {
         font-size: 14px;
       }
 
       /* Nested navigation destinations */
 
-      :host([modern-layout]) .navStyles li.subsectionItem {
+      .navStyles li.subsectionItem {
         margin-inline-start: 24px;
       }
 
-      :host([modern-layout]) .navStyles li.subsectionItem > a {
+      .navStyles li.subsectionItem > a {
         min-height: 38px;
         padding-inline: 20px 12px;
       }
 
       /* Navigation interaction states */
 
-      :host([modern-layout]) .navStyles li a:hover {
+      .navStyles li a:hover {
         background-color: var(--admin-nav-hover);
         color: var(--primary-text-color);
         text-decoration: none;
       }
 
-      :host([modern-layout]) .navStyles li.parentSelected > a {
+      .navStyles li.parentSelected > a {
         color: var(--admin-nav-accent);
       }
 
-      :host([modern-layout]) .navStyles li.selected > a {
+      .navStyles li.selected > a {
         background-color: var(--admin-nav-selected);
         color: var(--admin-nav-accent);
         font-weight: var(--font-weight-medium);
         position: relative;
       }
 
-      :host([modern-layout]) .navStyles li.selected > a::before {
+      .navStyles li.selected > a::before {
         background-color: var(--admin-nav-accent);
         border-radius: 4px 0 0 4px;
         content: '';
@@ -462,7 +464,7 @@ export const adminViewStyles = [
         width: 3px;
       }
 
-      :host([modern-layout]) .navStyles li.selected > a:hover {
+      .navStyles li.selected > a:hover {
         background-color: color-mix(
           in srgb,
           var(--admin-nav-selected) 94%,
@@ -471,64 +473,63 @@ export const adminViewStyles = [
       }
 
       /* Reserve room for the reference index owned by gr-repo-access. */
-      :host([modern-layout])
-        .adminContent:has(> .main > gr-repo-access[reference-index-open]) {
+      .adminContent:has(> .main > gr-repo-access[reference-index-open]) {
         padding-inline-start: var(--admin-access-index-width);
       }
 
       /* Sidebar dividers and external links */
 
-      :host([modern-layout]) .navStyles li.sectionDivider {
+      .navStyles li.sectionDivider {
         border-top: 1px solid var(--admin-sidebar-divider);
         border-radius: 0;
         margin: 12px var(--spacing-s);
       }
 
-      :host([modern-layout]) .navStyles li.sectionDivider:last-child {
+      .navStyles li.sectionDivider:last-child {
         display: none;
       }
 
-      :host([modern-layout]) .navStyles .externalLink {
+      .navStyles .externalLink {
         margin-inline-start: var(--spacing-xs);
         vertical-align: middle;
       }
 
-      :host([modern-layout]) .navStyles li.sectionTitle .externalLink {
+      .navStyles li.sectionTitle .externalLink {
         margin-inline-start: auto;
       }
 
       /* Main content */
 
-      :host([modern-layout]) .mainHeader,
-      :host([modern-layout]) .repoDetailHeading,
-      :host([modern-layout]) .mobileGroupHeading {
+      .mainHeader,
+      .repoDetailHeading,
+      .mobileGroupHeading {
         display: none;
       }
 
-      :host([modern-layout]) .repoGeneralHeading,
-      :host([modern-layout]) .main.detailMain.breadcrumbs {
+      .repoGeneralHeading,
+      .main.detailMain.breadcrumbs {
         margin-inline: auto;
         max-width: var(--admin-repo-max-width);
         width: calc(100% - 2 * var(--admin-desktop-inset));
       }
 
-      :host([modern-layout]) .main.detailMain.breadcrumbs {
+      .main.detailMain.breadcrumbs {
         background-color: transparent;
         padding: 0;
       }
 
-      :host([modern-layout]) .main.detailMain.breadcrumbs:not(:has(> gr-repo)) {
+      .main.detailMain.breadcrumbs:not(:has(> gr-repo)) {
         padding-block-start: var(--admin-desktop-inset);
       }
 
-      :host([modern-layout]) gr-repo {
+      gr-repo {
         --view-background-color: var(--admin-header-surface);
         --shell-command-background-color: var(--admin-command-surface);
       }
 
       /* Repository heading and actions */
 
-      :host([modern-layout]) .repoGeneralHeading {
+      .repoGeneralHeading {
         column-gap: var(--spacing-m);
         display: grid;
         grid-template-columns: auto minmax(0, 1fr) auto;
@@ -536,29 +537,29 @@ export const adminViewStyles = [
         row-gap: 4px;
       }
 
-      :host([modern-layout]) .repoGeneralHeading .repoTitle {
+      .repoGeneralHeading .repoTitle {
         display: contents;
       }
 
-      :host([modern-layout]) .repoTitle,
-      :host([modern-layout]) .repoActions {
+      .repoTitle,
+      .repoActions {
         column-gap: var(--spacing-m);
       }
 
-      :host([modern-layout]) .repoTitle > gr-icon {
+      .repoTitle > gr-icon {
         --gr-icon-size: 26px;
       }
 
-      :host([modern-layout]) .repoTitle h1 {
+      .repoTitle h1 {
         font-size: var(--admin-page-title-font-size);
         line-height: var(--admin-page-title-line-height);
       }
 
-      :host([modern-layout]) .repoDescription {
+      .repoDescription {
         display: block;
       }
 
-      :host([modern-layout]) .repoAction {
+      .repoAction {
         --gr-button-padding: 7px 15px;
 
         font-size: 14px;
@@ -568,18 +569,18 @@ export const adminViewStyles = [
     /* Mobile */
 
     @media only screen and (max-width: 53em) {
-      :host([modern-layout]) .adminSidebar {
+      .adminSidebar {
         display: none;
       }
 
-      :host([modern-layout]) {
+      :host {
         --admin-bottom-nav-height: 64px;
         padding-block-end: calc(
           var(--admin-bottom-nav-height) + env(safe-area-inset-bottom, 0px)
         );
       }
 
-      :host([modern-layout]) .bottomNavigation {
+      .bottomNavigation {
         position: fixed;
         inset-inline: 0;
         inset-block-end: 0;
@@ -593,7 +594,7 @@ export const adminViewStyles = [
         box-sizing: border-box;
       }
 
-      :host([modern-layout]) .bottomNavigation a {
+      .bottomNavigation a {
         flex: 1 1 0;
         min-width: 0;
         display: flex;
@@ -614,7 +615,7 @@ export const adminViewStyles = [
         cursor: pointer;
       }
 
-      :host([modern-layout]) .bottomNavigation .moreTrigger {
+      .bottomNavigation .moreTrigger {
         flex: 1 1 0;
         min-width: 0;
         display: flex;
@@ -655,7 +656,7 @@ export const adminViewStyles = [
         --md-text-button-label-text-weight: var(--font-weight-medium);
       }
 
-      :host([modern-layout]) .bottomIcon {
+      .bottomIcon {
         display: flex;
         align-items: center;
         justify-content: center;
@@ -664,27 +665,27 @@ export const adminViewStyles = [
         border-radius: 16px;
       }
 
-      :host([modern-layout]) .bottomIcon gr-icon {
+      .bottomIcon gr-icon {
         --gr-icon-size: 22px;
         color: inherit;
       }
 
-      :host([modern-layout]) .bottomNavigation .navActive {
+      .bottomNavigation .navActive {
         color: var(--admin-nav-accent);
         font-weight: var(--font-weight-medium);
       }
 
-      :host([modern-layout]) .navActive .bottomIcon {
+      .navActive .bottomIcon {
         background: var(--admin-nav-selected);
       }
 
-      :host([modern-layout]) .bottomNavigation :focus-visible,
-      :host([modern-layout]) .moreSheet a:focus-visible {
+      .bottomNavigation :focus-visible,
+      .moreSheet a:focus-visible {
         outline: 2px solid var(--admin-nav-accent);
         outline-offset: -2px;
       }
 
-      :host([modern-layout]) .moreSheet[open] {
+      .moreSheet[open] {
         display: block;
         position: fixed;
         inset: auto 0
@@ -710,7 +711,7 @@ export const adminViewStyles = [
         overflow: auto;
       }
 
-      :host([modern-layout]) .moreSheet::backdrop {
+      .moreSheet::backdrop {
         background: linear-gradient(
           to bottom,
           rgb(28 45 70 / 38%) 0,
@@ -727,7 +728,7 @@ export const adminViewStyles = [
         );
       }
 
-      :host([modern-layout]) .sheetContent {
+      .sheetContent {
         padding: 8px 16px 12px;
       }
 
@@ -758,7 +759,7 @@ export const adminViewStyles = [
         --md-icon-button-state-layer-shape: 50%;
       }
 
-      :host([modern-layout]) .sheetHeading {
+      .sheetHeading {
         display: flex;
         justify-content: space-between;
         align-items: center;
@@ -766,18 +767,18 @@ export const adminViewStyles = [
         padding-block-end: 8px;
       }
 
-      :host([modern-layout]) .sheetHeading h2 {
+      .sheetHeading h2 {
         font-size: 20px;
         margin: 0;
       }
 
-      :host([modern-layout]) .moreSheet ul {
+      .moreSheet ul {
         list-style: none;
         margin: 0;
         padding: 0;
       }
 
-      :host([modern-layout]) .moreSheet a {
+      .moreSheet a {
         display: grid;
         grid-template-columns: auto minmax(0, 1fr) auto;
         align-items: center;
@@ -790,7 +791,7 @@ export const adminViewStyles = [
 
       /* Breadcrumb */
 
-      :host([modern-layout]) .mainHeader {
+      .mainHeader {
         background-color: var(--admin-header-surface);
         gap: 6px;
         margin: 0;
@@ -799,18 +800,18 @@ export const adminViewStyles = [
         width: 100%;
       }
 
-      :host([modern-layout]) .breadcrumbName,
-      :host([modern-layout]) .breadcrumbSeparator {
+      .breadcrumbName,
+      .breadcrumbSeparator {
         font-size: 12px;
       }
 
-      :host([modern-layout]) .breadcrumbName {
+      .breadcrumbName {
         line-height: 20px;
       }
 
       /* Repository heading and actions */
 
-      :host([modern-layout]) .mobileRepoHeading {
+      .mobileRepoHeading {
         background-color: var(--admin-header-surface);
         display: flex;
         gap: 12px;
@@ -818,30 +819,30 @@ export const adminViewStyles = [
         width: 100%;
       }
 
-      :host([modern-layout]) .repoTitle {
+      .repoTitle {
         column-gap: 10px;
       }
 
-      :host([modern-layout]) .repoTitle > gr-icon {
+      .repoTitle > gr-icon {
         --gr-icon-size: 22px;
       }
 
-      :host([modern-layout]) .repoTitle h1 {
+      .repoTitle h1 {
         font-size: var(--admin-page-title-font-size);
         line-height: var(--admin-page-title-line-height);
       }
 
-      :host([modern-layout]) .repoDescription {
+      .repoDescription {
         display: block;
         font-size: var(--admin-page-subtitle-font-size);
         line-height: var(--admin-page-subtitle-line-height);
       }
 
-      :host([modern-layout]) .repoActions {
+      .repoActions {
         gap: 8px;
       }
 
-      :host([modern-layout]) .repoAction {
+      .repoAction {
         --gr-button-padding: 7px 11px;
 
         font-size: 12px;
@@ -849,12 +850,12 @@ export const adminViewStyles = [
 
       /* Main content */
 
-      :host([modern-layout]) .main.detailMain,
-      :host([modern-layout]) .main.table {
+      .main.detailMain,
+      .main.table {
         background-color: var(--admin-content-surface);
       }
 
-      :host([modern-layout]) .main.detailMain.breadcrumbs {
+      .main.detailMain.breadcrumbs {
         margin: 0;
         max-width: none;
         padding: 12px;
@@ -862,7 +863,7 @@ export const adminViewStyles = [
 
       /* Top-level tabs live above the page, outside the list header.
            * Let the heading and visible actions determine its natural height. */
-      :host([modern-layout]) .main.table[data-admin-list] {
+      .main.table[data-admin-list] {
         --admin-list-tabs-display: none;
         --admin-list-header-row-gap: 8px;
         --admin-list-action-row-gap: 0px;
@@ -871,18 +872,18 @@ export const adminViewStyles = [
         --admin-list-filter-top-spacing: var(--admin-mobile-filter-gap);
       }
 
-      :host([modern-layout]) gr-repo {
+      gr-repo {
         --view-background-color: var(--admin-content-surface);
         --shell-command-background-color: var(--admin-content-surface);
       }
 
       /* Keep group headings compact and consistent across the three tabs. */
-      :host([modern-layout]) .mobileGroupHeading {
+      .mobileGroupHeading {
         align-items: start;
         min-height: 96px;
       }
 
-      :host([modern-layout]) .main[data-group-detail-heading] {
+      .main[data-group-detail-heading] {
         --admin-detail-heading-display: none;
         --admin-list-tabs-display: none;
         --admin-list-header-display: none;
@@ -892,7 +893,7 @@ export const adminViewStyles = [
 
       /* Scrollable tab bar */
 
-      :host([modern-layout]) .mobileTabBar {
+      .mobileTabBar {
         align-items: stretch;
         background-color: var(--admin-header-surface);
         border-top: 1px solid var(--admin-nav-divider);
@@ -907,15 +908,15 @@ export const adminViewStyles = [
         width: 100%;
       }
 
-      :host([modern-layout]) .mobileTabBar:dir(rtl) {
+      .mobileTabBar:dir(rtl) {
         direction: ltr;
       }
 
-      :host([modern-layout]) .mobileTabBar:dir(rtl) .tabViewport {
+      .mobileTabBar:dir(rtl) .tabViewport {
         direction: rtl;
       }
 
-      :host([modern-layout]) .tabViewport {
+      .tabViewport {
         min-width: 0;
         overflow-x: auto;
         overflow-y: hidden;
@@ -924,11 +925,11 @@ export const adminViewStyles = [
         scrollbar-width: none;
       }
 
-      :host([modern-layout]) .tabViewport::-webkit-scrollbar {
+      .tabViewport::-webkit-scrollbar {
         display: none;
       }
 
-      :host([modern-layout]) .tabScrollButton {
+      .tabScrollButton {
         --button-background-color: transparent;
         --gr-button-text-color: var(--admin-nav-accent);
         --gr-button-padding: 12px 2px;
@@ -940,13 +941,13 @@ export const adminViewStyles = [
         min-width: 0;
       }
 
-      :host([modern-layout]) .tabScrollButton gr-icon {
+      .tabScrollButton gr-icon {
         --gr-icon-size: 20px;
 
         color: inherit;
       }
 
-      :host([modern-layout]) .mobileTabs {
+      .mobileTabs {
         box-sizing: border-box;
         max-width: none;
         min-width: max-content;
@@ -955,7 +956,7 @@ export const adminViewStyles = [
 
       /* Material Web tabs */
 
-      :host([modern-layout]) md-tabs.mobileTabs {
+      md-tabs.mobileTabs {
         --md-primary-tab-container-color: transparent;
         --md-primary-tab-container-height: 44px;
         --md-primary-tab-container-shape: 0;
@@ -987,7 +988,7 @@ export const adminViewStyles = [
         overflow: visible;
       }
 
-      :host([modern-layout]) md-tabs.mobileTabs md-primary-tab {
+      md-tabs.mobileTabs md-primary-tab {
         box-sizing: border-box;
         flex: 0 0 auto;
         margin: 0;
@@ -996,7 +997,7 @@ export const adminViewStyles = [
         width: max-content;
       }
 
-      :host([modern-layout]) .tabLabel {
+      .tabLabel {
         display: inline-block;
         flex-shrink: 0;
         padding-inline: 12px;
@@ -1004,7 +1005,7 @@ export const adminViewStyles = [
       }
 
       /* Shared repository heading dimensions on mobile. */
-      :host([modern-layout]) {
+      :host {
         --repo-mobile-title-height: 44px;
         --repo-mobile-header-min-height: 110px;
         --repo-mobile-title-line-height: var(--admin-page-title-line-height);
@@ -1013,8 +1014,8 @@ export const adminViewStyles = [
         --repo-mobile-header-padding: 8px 16px 16px;
       }
 
-      :host([modern-layout]) .repoGeneralHeading,
-      :host([modern-layout]) .repoDetailHeading {
+      .repoGeneralHeading,
+      .repoDetailHeading {
         display: grid;
         grid-template-columns: auto minmax(0, 1fr) auto;
         grid-template-rows: minmax(var(--repo-mobile-title-height), auto) auto;
@@ -1026,15 +1027,15 @@ export const adminViewStyles = [
         padding: var(--repo-mobile-header-padding);
       }
 
-      :host([modern-layout]) .repoGeneralHeading .repoTitle,
-      :host([modern-layout]) .repoDetailHeading .repoTitle,
-      :host([modern-layout]) .repoListHeading {
+      .repoGeneralHeading .repoTitle,
+      .repoDetailHeading .repoTitle,
+      .repoListHeading {
         display: contents;
       }
 
-      :host([modern-layout]) .repoGeneralHeading .repoTitle > gr-icon,
-      :host([modern-layout]) .repoDetailHeading .repoTitle > gr-icon,
-      :host([modern-layout]) .repoListHeading > gr-icon {
+      .repoGeneralHeading .repoTitle > gr-icon,
+      .repoDetailHeading .repoTitle > gr-icon,
+      .repoListHeading > gr-icon {
         align-self: end;
         margin-block-end: calc(
           (var(--repo-mobile-title-line-height) - 22px) / 2 + 2px
@@ -1043,9 +1044,9 @@ export const adminViewStyles = [
         grid-row: 1;
       }
 
-      :host([modern-layout]) .repoGeneralHeading .repoTitle h1,
-      :host([modern-layout]) .repoDetailHeading .repoTitle h1,
-      :host([modern-layout]) .repoListHeading h1 {
+      .repoGeneralHeading .repoTitle h1,
+      .repoDetailHeading .repoTitle h1,
+      .repoListHeading h1 {
         align-self: end;
         margin-block-end: 2px;
         grid-column: 2;
@@ -1055,9 +1056,9 @@ export const adminViewStyles = [
         white-space: normal;
       }
 
-      :host([modern-layout]) .repoGeneralHeading .repoDescription,
-      :host([modern-layout]) .repoDetailHeading .repoDescription,
-      :host([modern-layout]) .repoListHeading .repoDescription {
+      .repoGeneralHeading .repoDescription,
+      .repoDetailHeading .repoDescription,
+      .repoListHeading .repoDescription {
         align-self: start;
         display: block;
         grid-column: 2 / -1;
@@ -1066,19 +1067,19 @@ export const adminViewStyles = [
         margin: 0;
       }
 
-      :host([modern-layout]) .repoGeneralHeading {
+      .repoGeneralHeading {
         grid-template-columns: auto minmax(0, 1fr);
         grid-template-rows: minmax(var(--repo-mobile-title-height), auto) auto auto;
       }
 
-      :host([modern-layout]) .repoGeneralHeading .repoActions {
+      .repoGeneralHeading .repoActions {
         grid-column: 1 / -1;
         grid-row: 3;
         justify-self: start;
         margin-block-start: var(--spacing-s);
       }
 
-      :host([modern-layout]) .main[data-repo-detail-heading] {
+      .main[data-repo-detail-heading] {
         --admin-detail-heading-display: none;
         --admin-list-header-margin: 0;
         --admin-list-header-padding: 0;
@@ -1095,12 +1096,11 @@ export const adminViewStyles = [
            * controls together. Share the header, tabs, controls and content rows
            * with the parent grid so the tabs never need to move in the DOM.
            */
-      :host([modern-layout])
-        .main.detailMain.breadcrumbs:has(> gr-repo-access) {
+      .main.detailMain.breadcrumbs:has(> gr-repo-access) {
         padding: 0;
       }
 
-      :host([modern-layout]) .main[data-repo-list-heading] {
+      .main[data-repo-list-heading] {
         --admin-list-shared-heading-display: contents;
         --admin-list-header-display: grid;
         --admin-list-header-align: center;
@@ -1122,8 +1122,7 @@ export const adminViewStyles = [
       }
 
       @supports (grid-template-rows: subgrid) {
-        :host([modern-layout])
-          .adminContent:has(> .main[data-repo-list-heading]) {
+        .adminContent:has(> .main[data-repo-list-heading]) {
           display: grid;
           grid-template-columns: minmax(0, 1fr);
           /* Breadcrumb, heading, tabs, controls and page content. */
@@ -1132,22 +1131,18 @@ export const adminViewStyles = [
             auto auto auto;
         }
 
-        :host([modern-layout])
-          .adminContent:has(> .main[data-repo-list-heading])
-          > .mainHeader {
+        .adminContent:has(> .main[data-repo-list-heading]) > .mainHeader {
           grid-column: 1;
           grid-row: 1;
         }
 
-        :host([modern-layout])
-          .adminContent:has(> .main[data-repo-list-heading])
-          .mobileTabBar {
+        .adminContent:has(> .main[data-repo-list-heading]) .mobileTabBar {
           grid-column: 1;
           grid-row: 3;
           z-index: 1;
         }
 
-        :host([modern-layout]) .main[data-repo-list-heading] {
+        .main[data-repo-list-heading] {
           --admin-page-display: grid;
           --admin-page-rows: subgrid;
           --admin-page-row: 1 / -1;
@@ -1161,7 +1156,7 @@ export const adminViewStyles = [
           padding: 0;
         }
 
-        :host([modern-layout]) .main[data-repo-list-heading] > * {
+        .main[data-repo-list-heading] > * {
           display: grid;
           grid-template-columns: minmax(0, 1fr);
           grid-template-rows: subgrid;
@@ -1176,111 +1171,33 @@ export const adminViewStyles = [
 
     @media only screen and (max-width: 30em) {
       /* Only reserve additional height where long titles need to wrap. */
-      :host([modern-layout]) {
+      :host {
         --repo-mobile-header-min-height: 132px;
         --repo-mobile-title-line-height: var(--admin-page-title-line-height);
       }
 
-      :host([modern-layout]) .repoAction {
+      .repoAction {
         --gr-button-padding: 7px 9px;
       }
 
-      :host([modern-layout]) .main[data-repo-list-heading] {
+      .main[data-repo-list-heading] {
         --admin-list-action-direction: column;
         --admin-list-action-align: flex-end;
         --admin-list-action-gap: 4px;
       }
 
-      :host([modern-layout]) .repoGeneralHeading h1,
-      :host([modern-layout]) .repoDetailHeading h1,
-      :host([modern-layout]) .repoListHeading h1 {
+      .repoGeneralHeading h1,
+      .repoDetailHeading h1,
+      .repoListHeading h1 {
         font-size: var(--admin-page-title-font-size);
         line-height: var(--admin-page-title-line-height);
       }
     }
 
     @media screen and (max-width: 22.5em) {
-      :host([modern-layout]) {
+      :host {
         --repo-mobile-header-min-height: 152px;
       }
     }
   `,
 ];
-
-export const adminViewLegacyStyles = css`
-  :host(:not([modern-layout])) {
-    display: block;
-  }
-  :host(:not([modern-layout])) .main {
-    margin: var(--spacing-xxl) auto;
-    max-width: 50em;
-  }
-  :host(:not([modern-layout])) .mainHeader {
-    margin-left: 14em;
-    padding: var(--spacing-l) 0 var(--spacing-l) var(--spacing-xxl);
-  }
-  :host(:not([modern-layout])) .main.table,
-  :host(:not([modern-layout])) .mainHeader {
-    margin-top: 0;
-    margin-right: 0;
-    margin-left: 14em;
-    max-width: none;
-  }
-  :host(:not([modern-layout])) h2.edited:after {
-    color: var(--deemphasized-text-color);
-    content: ' *';
-  }
-  :host(:not([modern-layout])) .loading {
-    color: var(--deemphasized-text-color);
-    padding: var(--spacing-l);
-  }
-  @media only screen and (max-width: 70em) {
-    :host(:not([modern-layout])) .main {
-      margin: var(--spacing-xxl) 0 var(--spacing-xxl) 15em;
-    }
-    :host(:not([modern-layout])) .main.table {
-      margin-left: 14em;
-    }
-  }
-  @media only screen and (max-width: 53em) {
-    :host(:not([modern-layout])) .loading {
-      padding: 0 var(--spacing-l);
-    }
-    :host(:not([modern-layout])) .main {
-      margin: var(--spacing-xxl) var(--spacing-l);
-    }
-    :host(:not([modern-layout])) .main.table {
-      margin: 0;
-    }
-    :host(:not([modern-layout])) .mainHeader {
-      margin-left: 0;
-      padding: var(--spacing-m) 0 var(--spacing-m) var(--spacing-l);
-    }
-  }
-
-  :host(:not([modern-layout])) .breadcrumbText {
-    /* Same as dropdown trigger so chevron spacing is consistent. */
-    padding: 5px 4px;
-  }
-  :host(:not([modern-layout])) gr-icon {
-    margin: 0 var(--spacing-xs);
-  }
-  :host(:not([modern-layout])) .breadcrumb {
-    align-items: center;
-    display: flex;
-  }
-  :host(:not([modern-layout])) .mainHeader {
-    align-items: baseline;
-    border-bottom: 1px solid var(--border-color);
-    display: flex;
-  }
-  :host(:not([modern-layout])) .selectText {
-    display: none;
-  }
-  :host(:not([modern-layout])) .selectText.show {
-    display: inline-block;
-  }
-  :host(:not([modern-layout])) .main.breadcrumbs:not(.table) {
-    margin-top: var(--spacing-l);
-  }
-`;

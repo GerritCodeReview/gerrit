@@ -82,6 +82,65 @@ suite('gr-autocomplete-dropdown', () => {
       );
     });
 
+    test('keeps the default popup and opts into the styled floating layout', async () => {
+      assert.equal(element.style.position, 'fixed');
+      element.floatingLayout = true;
+      element.suggestionIcon = 'folder';
+      element.filterText = '1';
+      const anchor = element.fitController.getPositionTarget();
+      anchor.style.width = '250px';
+      anchor.style.height = '40px';
+      await element.updateComplete;
+      assert.equal(getComputedStyle(element).position, 'fixed');
+      assert.closeTo(element.getBoundingClientRect().width, 250, 1);
+      assert.closeTo(
+        element.getBoundingClientRect().top,
+        anchor.getBoundingClientRect().bottom + 5,
+        1
+      );
+      assert.equal(queryAndAssert(element, 'mark').textContent, '1');
+      assert.lengthOf(element.shadowRoot!.querySelectorAll('gr-icon'), 2);
+      element.floatingLayout = false;
+      await element.updateComplete;
+      assert.equal(element.style.position, 'fixed');
+      assert.isNull(element.shadowRoot!.querySelector('mark'));
+      assert.isNull(element.shadowRoot!.querySelector('gr-icon'));
+    });
+
+    test('renders account avatars and details only in floating suggestions', async () => {
+      element.suggestions = [
+        {
+          name: 'Jane Roe <jane@example.com>',
+          text: 'Jane Roe <jane@example.com>',
+          value: '123',
+          account: {name: 'Jane Roe'},
+          displayText: 'Jane Roe',
+          detail: 'jane@example.com',
+        },
+      ];
+      await element.updateComplete;
+      assert.isNull(element.shadowRoot!.querySelector('gr-avatar'));
+      element.floatingLayout = true;
+      element.filterText = 'Jane';
+      await element.updateComplete;
+      assert.isTrue(
+        queryAndAssert(element, 'gr-avatar').hasAttribute('generate-avatar')
+      );
+      assert.equal(
+        queryAndAssert(element, '.suggestionDetail').textContent?.trim(),
+        'jane@example.com'
+      );
+      assert.equal(queryAndAssert(element, 'mark').textContent, 'Jane');
+      const listener = sinon.stub();
+      element.addEventListener('item-selected', listener);
+      queryAndAssert<HTMLElement>(element, 'gr-avatar').click();
+      assert.isTrue(listener.calledOnce);
+      assert.equal(
+        listener.firstCall.args[0].detail.selected,
+        queryAndAssert(element, 'li')
+      );
+    });
+
     test('shows labels', () => {
       const els = queryAll<HTMLElement>(suggestionsEl(), 'li');
       assert.equal(els[0].innerText.trim(), '1\nhi');

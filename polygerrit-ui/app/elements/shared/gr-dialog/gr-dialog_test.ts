@@ -3,6 +3,7 @@
  * Copyright 2016 Google LLC
  * SPDX-License-Identifier: Apache-2.0
  */
+import {MdIconButton} from '@material/web/iconbutton/icon-button';
 import * as sinon from 'sinon';
 import '../../../test/common-test-setup';
 import './gr-dialog';
@@ -21,6 +22,73 @@ suite('gr-dialog tests', () => {
   setup(async () => {
     element = await fixture<GrDialog>(html` <gr-dialog></gr-dialog> `);
     await element.updateComplete;
+  });
+
+  test('renders an optional trailing confirm icon', async () => {
+    element.confirmLabel = 'Next';
+    element.confirmIcon = 'chevron_right';
+    await element.updateComplete;
+    const icon = element.shadowRoot!.querySelector('#confirm gr-icon');
+    assert.equal(icon?.getAttribute('icon'), 'chevron_right');
+    element.confirmIcon = '';
+    await element.updateComplete;
+    assert.isNull(element.shadowRoot!.querySelector('#confirm gr-icon'));
+  });
+
+  test('admin confirm chevron inherits the enabled and disabled button colour', async () => {
+    element.adminLayout = true;
+    element.confirmLabel = 'Next';
+    element.confirmIcon = 'chevron_right';
+    element.style.setProperty('--admin-dialog-action-height', '40px');
+    element.style.setProperty('--admin-dialog-action-padding', '0 16px');
+    element.style.setProperty('--admin-dialog-action-min-width', '80px');
+    element.style.setProperty('--admin-dialog-icon-action-min-width', '96px');
+    await element.updateComplete;
+    const confirm = queryAndAssert<GrButton>(element, '#confirm');
+    await confirm.updateComplete;
+    const icon = confirm.querySelector('gr-icon')!;
+    const button = queryAndAssert<HTMLElement>(confirm, 'md-elevated-button');
+    assert.equal(getComputedStyle(icon).color, getComputedStyle(button).color);
+    assert.isAtLeast(button.getBoundingClientRect().height, 40);
+    assert.isAtLeast(button.getBoundingClientRect().width, 96);
+    assert.equal(getComputedStyle(button).paddingInlineStart, '16px');
+    assert.equal(getComputedStyle(button).paddingInlineEnd, '16px');
+    const cancel = queryAndAssert<HTMLElement>(
+      element.cancelButton,
+      'md-text-button'
+    );
+    assert.isAtLeast(cancel.getBoundingClientRect().width, 80);
+    assert.equal(getComputedStyle(cancel).paddingInlineStart, '16px');
+    assert.isAtLeast(
+      queryAndAssert<HTMLElement>(button, 'button').getBoundingClientRect()
+        .height,
+      40
+    );
+    element.disabled = true;
+    await element.updateComplete;
+    await confirm.updateComplete;
+    assert.equal(getComputedStyle(icon).color, getComputedStyle(button).color);
+  });
+
+  test('admin layout tokens do not affect default callers', () => {
+    const control = queryAndAssert<HTMLElement>(element, 'header');
+    const original = getComputedStyle(control).paddingTop;
+    element.style.setProperty('--admin-dialog-header-padding', '0px');
+    assert.equal(getComputedStyle(control).paddingTop, original);
+    element.setAttribute('admin-layout', '');
+    assert.equal(getComputedStyle(control).paddingTop, '0px');
+    element.removeAttribute('admin-layout');
+    assert.equal(getComputedStyle(control).paddingTop, original);
+  });
+
+  test('admin layout keeps the footer outside the scrolling body', async () => {
+    element.adminLayout = true;
+    await element.updateComplete;
+    const body = queryAndAssert<HTMLElement>(element, '.overflow-container');
+    const footer = queryAndAssert<HTMLElement>(element, 'footer');
+    assert.equal(getComputedStyle(body).overflowY, 'auto');
+    assert.equal(getComputedStyle(footer).flexShrink, '0');
+    assert.equal(getComputedStyle(footer).flexWrap, 'wrap');
   });
 
   test('renders', async () => {
@@ -172,5 +240,24 @@ suite('gr-dialog tests', () => {
     assert.isNull(element.shadowRoot!.querySelector('#cancel'));
     assert.isNull(element.shadowRoot!.querySelector('#confirm'));
     assert.isNull(element.shadowRoot!.querySelector('.flex-space'));
+  });
+  test('admin layout provides a close action and filled confirm', async () => {
+    assert.isNull(element.shadowRoot!.querySelector('.adminClose'));
+    element.adminLayout = true;
+    await element.updateComplete;
+    const close = queryAndAssert<MdIconButton>(element, '.adminClose');
+    const cancel = sinon.stub();
+    element.addEventListener('cancel', cancel);
+    await close.updateComplete;
+    close.click();
+    sinon.assert.calledOnce(cancel);
+    assert.isFalse(element.confirmButton!.hasAttribute('link'));
+    element.disableCancel = true;
+    await element.updateComplete;
+    assert.isTrue(close.disabled);
+    element.adminLayout = false;
+    await element.updateComplete;
+    assert.isNull(element.shadowRoot!.querySelector('.adminClose'));
+    assert.isTrue(element.confirmButton!.hasAttribute('link'));
   });
 });

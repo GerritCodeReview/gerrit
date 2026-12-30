@@ -12,6 +12,11 @@ export interface AutocompleteSuggestion<T = string> {
   label?: string;
   value?: T;
   text?: string;
+  /** Optional account information for the floating suggestion layout. */
+  account?: AccountInfo;
+  /** Display-only text; name remains the value inserted into the field. */
+  displayText?: string;
+  detail?: string;
 }
 
 const SELF_EXPRESSION = 'self';

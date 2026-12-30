@@ -3,6 +3,7 @@
  * Copyright 2016 Google LLC
  * SPDX-License-Identifier: Apache-2.0
  */
+import {MdIconButton} from '@material/web/iconbutton/icon-button';
 import * as sinon from 'sinon';
 import '../../../test/common-test-setup';
 import './gr-autocomplete';
@@ -20,6 +21,7 @@ import {
   GrAutocompleteDropdown,
 } from '../gr-autocomplete-dropdown/gr-autocomplete-dropdown';
 import {assert, fixture, html} from '@open-wc/testing';
+import {setViewport} from '@web/test-runner-commands';
 import {Key, Modifier} from '../../../utils/dom-util';
 import {MdOutlinedTextField} from '@material/web/textfield/outlined-text-field';
 
@@ -38,6 +40,244 @@ suite('gr-autocomplete tests', () => {
   setup(async () => {
     element = await fixture(html`<gr-autocomplete></gr-autocomplete>`);
     element.debounceWait = 10;
+  });
+
+  suite('floating suggestions', () => {
+    setup(async () => {
+      element.floatingSuggestions = true;
+      element.suggestionIcon = 'folder';
+      element.threshold = 0;
+      element.style.width = '280px';
+      await element.updateComplete;
+    });
+
+    test('matches the input width in loading and empty states', async () => {
+      const pending = mockPromise<AutocompleteSuggestion[]>();
+      element.query = () => pending;
+      element.focus();
+      await waitUntil(() => !suggestionsEl().isHidden);
+      await suggestionsEl().updateComplete;
+      const dropdown = suggestionsEl();
+      assert.isTrue(dropdown.floatingLayout);
+      assert.equal(getComputedStyle(dropdown).position, 'fixed');
+      assert.closeTo(
+        dropdown.getBoundingClientRect().width,
+        inputEl().getBoundingClientRect().width,
+        1
+      );
+      assert.isAtLeast(
+        dropdown.getBoundingClientRect().top,
+        inputEl().getBoundingClientRect().bottom
+      );
+      pending.resolve([]);
+      await waitUntil(
+        () => element.queryStatus?.type === AutocompleteQueryStatusType.EMPTY
+      );
+      await dropdown.updateComplete;
+      assert.include(dropdown.shadowRoot!.textContent, 'No matching results');
+      assert.isFalse(dropdown.isHidden);
+    });
+
+    test('opens above the field when there is not enough room below', async () => {
+      element.style.position = 'fixed';
+      element.style.bottom = '20px';
+      element.style.left = '20px';
+      element.query = () =>
+        Promise.resolve(
+          Array.from({length: 15}, (_, i) => {
+            return {
+              name: 'repository-' + i,
+              value: String(i),
+            };
+          })
+        );
+      const initial = element.getBoundingClientRect();
+      element.focus();
+      await waitUntil(() => element.suggestions.length === 15);
+      const dropdown = suggestionsEl();
+      await dropdown.updateComplete;
+      const bounds = dropdown.getBoundingClientRect();
+      assert.closeTo(bounds.bottom, initial.top - 5, 1);
+      assert.closeTo(bounds.left, initial.left, 1);
+      assert.closeTo(bounds.width, initial.width, 1);
+      assert.isAtLeast(bounds.top, 8);
+      assert.isAbove(dropdown.scrollHeight, dropdown.clientHeight);
+      assert.closeTo(element.getBoundingClientRect().height, initial.height, 1);
+      assert.closeTo(element.getBoundingClientRect().top, initial.top, 1);
+      dropdown.scrollTop = 40;
+      assert.isAbove(dropdown.scrollTop, 0);
+      element.setFocus(false);
+      await dropdown.updateComplete;
+      assert.isTrue(dropdown.isHidden);
+      assert.equal(
+        dropdown.style.getPropertyValue('--floating-suggestions-top'),
+        ''
+      );
+    });
+
+    test('shows more results with scrolling only after the visible rows', async () => {
+      const previousViewport = {
+        width: window.innerWidth,
+        height: window.innerHeight,
+      };
+      try {
+        element.style.position = 'fixed';
+        element.style.top = '20px';
+        element.style.left = '20px';
+        for (const [width, minimumRows] of [
+          [1200, 8],
+          [375, 6],
+        ]) {
+          await setViewport({width, height: 900});
+          element.query = () =>
+            Promise.resolve(
+              Array.from({length: 15}, (_, i) => {
+                return {
+                  name: 'Account ' + i,
+                  value: String(i),
+                  account: {name: 'Account ' + i},
+                  detail: 'account' + i + '@example.com',
+                };
+              })
+            );
+          element.focus();
+          element.setFocus(true);
+          element.updateSuggestions();
+          await waitUntil(() => element.suggestions.length === 15);
+          const dropdown = suggestionsEl();
+          await dropdown.updateComplete;
+          const bounds = dropdown.getBoundingClientRect();
+          const rows = Array.from(dropdown.shadowRoot!.querySelectorAll('li'));
+          assert.lengthOf(rows, 15);
+          assert.isAtLeast(
+            rows.filter(
+              row => row.getBoundingClientRect().bottom <= bounds.bottom
+            ).length,
+            minimumRows
+          );
+          assert.isAbove(dropdown.scrollHeight, dropdown.clientHeight);
+          element.setFocus(false);
+          await dropdown.updateComplete;
+        }
+      } finally {
+        await setViewport(previousViewport);
+      }
+    });
+
+    test('does not restore stale results after clearing a floating field', async () => {
+      element.threshold = 1;
+      const pending = mockPromise<AutocompleteSuggestion[]>();
+      const query = sinon.stub().returns(pending);
+      element.query = query;
+      element.focus();
+      element.text = 'test';
+      await waitUntil(() => query.called);
+      element.clear();
+      await element.updateComplete;
+      pending.resolve([{name: 'test', value: 'test'}]);
+      await element.latestSuggestionUpdateComplete;
+      await suggestionsEl().updateComplete;
+      assert.isEmpty(element.suggestions);
+      assert.isTrue(suggestionsEl().isHidden);
+    });
+
+    test('toggles suggestions and commits a highlighted result', async () => {
+      element.query = () =>
+        Promise.resolve([{name: 'gerrit', value: 'gerrit'}]);
+      element.text = 'ger';
+      const trigger = queryAndAssert<MdIconButton>(
+        element,
+        '.suggestionsTrigger'
+      );
+      await trigger.updateComplete;
+      trigger.click();
+      await waitUntil(() => element.suggestions.length === 1);
+      await suggestionsEl().updateComplete;
+      assert.equal(trigger.ariaExpanded, 'true');
+      assert.equal(queryAndAssert(suggestionsEl(), 'mark').textContent, 'ger');
+      await trigger.updateComplete;
+      trigger.click();
+      await waitUntil(() => suggestionsEl().isHidden);
+      assert.equal(trigger.ariaExpanded, 'false');
+      await trigger.updateComplete;
+      trigger.click();
+      await waitUntil(() => element.suggestions.length === 1);
+      await suggestionsEl().updateComplete;
+      const commit = sinon.stub();
+      element.addEventListener('commit', commit);
+      queryAndAssert<HTMLElement>(suggestionsEl(), 'mark').click();
+      await waitUntil(() => commit.calledOnce);
+      assert.equal(commit.firstCall.args[0].detail.value, 'gerrit');
+      assert.isTrue(suggestionsEl().isHidden);
+      assert.equal(element.text, 'gerrit');
+    });
+
+    test('closes on disabling and ignores an outdated query', async () => {
+      const pending = mockPromise<AutocompleteSuggestion[]>();
+      element.query = () => pending;
+      element.focus();
+      await waitUntil(() => !suggestionsEl().isHidden);
+      element.disabled = true;
+      await element.updateComplete;
+      pending.resolve([{name: 'gerrit', value: 'gerrit'}]);
+      await element.latestSuggestionUpdateComplete;
+      assert.isTrue(suggestionsEl().isHidden);
+      assert.isTrue(
+        queryAndAssert<MdIconButton>(element, '.suggestionsTrigger').disabled
+      );
+    });
+
+    test('selects a result with the keyboard and closes the list', async () => {
+      element.query = () =>
+        Promise.resolve([
+          {name: 'gerrit', value: 'gerrit'},
+          {name: 'gerrit/plugins', value: 'gerrit/plugins'},
+        ]);
+      element.focus();
+      await waitUntil(() => element.suggestions.length === 2);
+      await suggestionsEl().updateComplete;
+      const committed = sinon.stub();
+      element.addEventListener('commit', committed);
+      pressKey(inputEl(), Key.DOWN);
+      const selected = suggestionsEl().getCursorTarget()!;
+      assert.equal(selected.getAttribute('aria-label'), 'gerrit/plugins');
+      pressKey(selected, Key.ENTER);
+      await waitUntil(() => committed.calledOnce);
+      assert.equal(committed.firstCall.args[0].detail.value, 'gerrit/plugins');
+      assert.isTrue(suggestionsEl().isHidden);
+    });
+
+    test('closes when focus moves to another autocomplete', async () => {
+      const other = await fixture<GrAutocomplete>(
+        html`<gr-autocomplete floating-suggestions></gr-autocomplete>`
+      );
+      other.query = () => Promise.resolve([{name: 'master', value: 'master'}]);
+      other.threshold = 0;
+      const pending = mockPromise<AutocompleteSuggestion[]>();
+      element.query = () => pending;
+      element.focus();
+      await waitUntil(() => !suggestionsEl().isHidden);
+      other.focus();
+      await waitUntil(() => suggestionsEl().isHidden);
+      pending.resolve([{name: 'gerrit', value: 'gerrit'}]);
+      await element.latestSuggestionUpdateComplete;
+      assert.isTrue(suggestionsEl().isHidden);
+      await waitUntil(() => other.suggestions.length === 1);
+      assert.isFalse(other.suggestionsDropdown!.isHidden);
+    });
+
+    test('restores the original popup when the opt-in is removed', async () => {
+      element.query = () =>
+        Promise.resolve([{name: 'gerrit', value: 'gerrit'}]);
+      element.focus();
+      await waitUntil(() => element.suggestions.length === 1);
+      element.floatingSuggestions = false;
+      await element.updateComplete;
+      await suggestionsEl().updateComplete;
+      assert.isFalse(suggestionsEl().floatingLayout);
+      assert.equal(getComputedStyle(suggestionsEl()).position, 'fixed');
+      assert.isNull(element.shadowRoot!.querySelector('.suggestionsTrigger'));
+    });
   });
 
   test('renders', () => {

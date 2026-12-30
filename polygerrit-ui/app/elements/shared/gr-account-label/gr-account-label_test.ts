@@ -5,6 +5,8 @@
  */
 import '../../../test/common-test-setup';
 import './gr-account-label';
+import '../../core/gr-account-dropdown/gr-account-dropdown';
+import {GrAccountDropdown} from '../../core/gr-account-dropdown/gr-account-dropdown';
 import {
   query,
   queryAndAssert,
@@ -20,7 +22,7 @@ import {
   createPluginConfig,
   createServerInfo,
 } from '../../../test/test-data-generators';
-import {assert, fixture, html} from '@open-wc/testing';
+import {assert, fixture, html, waitUntil} from '@open-wc/testing';
 import {GrButton} from '../gr-button/gr-button';
 
 suite('gr-account-label tests', () => {
@@ -112,6 +114,137 @@ suite('gr-account-label tests', () => {
         </div>
       `
     );
+  });
+
+  suite('generated avatars', () => {
+    const pluginConfig = {
+      ...createServerInfo(),
+      plugin: {...createPluginConfig(), has_avatars: true},
+    };
+
+    setup(async () => {
+      element.account = kermit;
+      element.config = pluginConfig;
+      await element.updateComplete;
+    });
+
+    test('preserves existing avatar behaviour when not opted in', async () => {
+      assert.isFalse(element.generateAvatar);
+      assert.isUndefined(query(element, '.generated-avatar'));
+      assert.isDefined(query(element, 'gr-avatar'));
+      element.config = {
+        ...pluginConfig,
+        plugin: {...pluginConfig.plugin, has_avatars: false},
+      };
+      await element.updateComplete;
+      assert.isUndefined(query(element, '.generated-avatar'));
+      assert.isUndefined(query(element, 'gr-avatar'));
+    });
+
+    test('matches the header avatar even with a different display name', async () => {
+      element.generateAvatar = true;
+      element.clickable = true;
+      element.account = {
+        ...kermit,
+        name: 'Paladox',
+        display_name: 'Reviewer',
+        avatars: [],
+      };
+      element.config = {
+        ...pluginConfig,
+        plugin: {...pluginConfig.plugin, has_avatars: false},
+      };
+      await element.updateComplete;
+
+      const header = await fixture<GrAccountDropdown>(
+        html`<gr-account-dropdown></gr-account-dropdown>`
+      );
+      header.account = element.account;
+      header.config = element.config;
+      await header.updateComplete;
+      const headerAvatar = queryAndAssert<HTMLElement>(
+        header,
+        '.generated-avatar'
+      );
+      const avatar = queryAndAssert<HTMLElement>(element, '.generated-avatar');
+      assert.equal(avatar.textContent?.trim(), 'P');
+      assert.equal(
+        avatar.textContent?.trim(),
+        headerAvatar.textContent?.trim()
+      );
+      assert.equal(
+        avatar.style.backgroundColor,
+        headerAvatar.style.backgroundColor
+      );
+      assert.equal(avatar.getAttribute('aria-hidden'), 'true');
+      assert.isNotNull(avatar.closest('a.ownerLink'));
+      assert.isTrue(element.avatarShown);
+      assert.equal(
+        queryAndAssert(element, '#hovercardTarget').textContent?.trim(),
+        'Reviewer'
+      );
+      assert.isUndefined(query(element, 'gr-avatar'));
+    });
+
+    test('generates an avatar when enabled but the account has no image', async () => {
+      element.generateAvatar = true;
+      for (const avatars of [undefined, []]) {
+        element.account = {...kermit, avatars};
+        await element.updateComplete;
+        assert.equal(
+          queryAndAssert(element, '.generated-avatar').textContent?.trim(),
+          'K'
+        );
+        assert.isTrue(element.avatarShown);
+        assert.isUndefined(query(element, 'gr-avatar'));
+      }
+    });
+
+    test('switches between image and generated avatar as data changes', async () => {
+      element.generateAvatar = true;
+      element.account = {
+        ...kermit,
+        avatars: [
+          {
+            url: 'data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7',
+            height: 32,
+          },
+        ],
+      };
+      await element.updateComplete;
+      const avatar = queryAndAssert<HTMLElement>(element, 'gr-avatar');
+      await waitUntil(() => !avatar.hidden);
+      assert.isUndefined(query(element, '.generated-avatar'));
+      const imageWidth = avatar.getBoundingClientRect().width;
+      element.account = {...kermit, avatars: []};
+      await element.updateComplete;
+      assert.equal(
+        queryAndAssert(element, '.generated-avatar').getBoundingClientRect()
+          .width,
+        imageWidth
+      );
+      assert.isUndefined(query(element, 'gr-avatar'));
+    });
+
+    test('hideAvatar suppresses both image and generated avatars', async () => {
+      element.generateAvatar = true;
+      element.hideAvatar = true;
+      for (const avatars of [
+        [],
+        [
+          {
+            url: 'data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7',
+            height: 32,
+          },
+        ],
+      ]) {
+        element.account = {...kermit, avatars};
+        await element.updateComplete;
+        assert.isFalse(element.avatarShown);
+        assert.isUndefined(query(element, '.generated-avatar'));
+        assert.isUndefined(query(element, 'gr-avatar'));
+      }
+    });
   });
 
   suite('_computeName', () => {

@@ -9,7 +9,8 @@ import '../gr-icon/gr-icon';
 import '../../plugins/gr-endpoint-decorator/gr-endpoint-decorator';
 import '../../plugins/gr-endpoint-param/gr-endpoint-param';
 import {getAppContext} from '../../../services/app-context';
-import {getDisplayName} from '../../../utils/display-name-util';
+import {getDisplayName, getUserName} from '../../../utils/display-name-util';
+import {getGeneratedAvatar} from '../../../utils/avatar-util';
 import {
   isDetailedAccount,
   isSelf,
@@ -73,6 +74,10 @@ export class GrAccountLabel extends LitElement {
 
   @property({type: Boolean})
   hideAvatar = false;
+
+  /** Show an initial-based avatar when no plugin avatar is available. */
+  @property({type: Boolean, attribute: 'generate-avatar'})
+  generateAvatar = false;
 
   @property({type: Boolean, reflect: true})
   selectionChipStyle = false;
@@ -162,9 +167,22 @@ export class GrAccountLabel extends LitElement {
         :host([selected]) gr-icon.attention {
           color: var(--chip-selected-text-color);
         }
-        gr-avatar {
+        gr-avatar,
+        .generated-avatar {
           height: calc(var(--line-height-normal) - 2px);
           width: calc(var(--line-height-normal) - 2px);
+        }
+        .generated-avatar {
+          align-items: center;
+          border-radius: 50%;
+          color: #fff;
+          display: inline-flex;
+          flex-shrink: 0;
+          font-size: calc((var(--line-height-normal) - 2px) / 2);
+          font-weight: 500;
+          justify-content: center;
+          line-height: 1;
+          user-select: none;
         }
         .accountStatusDecorator,
         .hovercardTargetWrapper {
@@ -247,7 +265,13 @@ export class GrAccountLabel extends LitElement {
       this.hasUnforcedAttention(highlightAttention, account, change);
     this.deselected = !this.selected;
     const hasAvatars = !!config?.plugin?.has_avatars;
-    this.avatarShown = !this.hideAvatar && hasAvatars;
+    const showAvatar =
+      !this.hideAvatar &&
+      hasAvatars &&
+      (!this.generateAvatar || !!account.avatars?.length);
+    const showGeneratedAvatar =
+      !this.hideAvatar && this.generateAvatar && !showAvatar;
+    this.avatarShown = showAvatar || showGeneratedAvatar;
 
     return html`
       <div class="container">
@@ -309,8 +333,10 @@ export class GrAccountLabel extends LitElement {
               hasAttention: this.attentionIconShown,
             })}
           >
-            ${this.avatarShown
+            ${showAvatar
               ? html`<gr-avatar .account=${account} imageSize="32"></gr-avatar>`
+              : showGeneratedAvatar
+              ? this.renderGeneratedAvatar(account)
               : ''}
             <span
               tabindex=${this.hideHovercard ? '-1' : '0'}
@@ -351,6 +377,19 @@ export class GrAccountLabel extends LitElement {
       // For re-evaluation of everything that depends on 'change'.
       if (this.change) this.change = {...this.change};
     });
+  }
+
+  private renderGeneratedAvatar(account: AccountInfo) {
+    const {initial, color} = getGeneratedAvatar(
+      getUserName(this.config, account)
+    );
+    // The account name already provides the accessible text for the link.
+    return html`<span
+      class="generated-avatar"
+      style="background-color: ${color}"
+      aria-hidden="true"
+      >${initial}</span
+    >`;
   }
 
   private maybeRenderLink(span: TemplateResult) {

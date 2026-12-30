@@ -6,6 +6,7 @@
 import '../../../test/common-test-setup';
 import './gr-avatar';
 import {GrAvatar} from './gr-avatar';
+import {getGeneratedAvatar} from '../../../utils/avatar-util';
 import {AvatarInfo} from '../../../types/common';
 import {
   createAccountWithEmailOnly,
@@ -13,7 +14,12 @@ import {
   createServerInfo,
 } from '../../../test/test-data-generators';
 import {assert, fixture, html} from '@open-wc/testing';
-import {isVisible, queryAndAssert, stubRestApi} from '../../../test/test-utils';
+import {
+  isVisible,
+  queryAndAssert,
+  stubRestApi,
+  waitUntil,
+} from '../../../test/test-utils';
 
 suite('gr-avatar tests', () => {
   let element: GrAvatar;
@@ -51,6 +57,61 @@ suite('gr-avatar tests', () => {
     );
 
     assert.isFalse(isVisible(element));
+  });
+
+  test('generates the header avatar only when opted in', async () => {
+    stubRestApi('getConfig').resolves(undefined);
+    element = await fixture(
+      html`<gr-avatar
+        generate-avatar
+        .account=${{name: 'Jane Roe'}}
+      ></gr-avatar>`
+    );
+    assert.isFalse(element.hidden);
+    const initial = queryAndAssert<HTMLElement>(element, '.generatedInitial');
+    const expected = getGeneratedAvatar('Jane Roe');
+    assert.equal(initial.textContent?.trim(), expected.initial);
+    const colour = document.createElement('span');
+    colour.style.backgroundColor = expected.color;
+    assert.equal(initial.style.backgroundColor, colour.style.backgroundColor);
+    element.generateAvatar = false;
+    await element.updateComplete;
+    assert.isTrue(element.hidden);
+    assert.isNull(element.shadowRoot!.querySelector('.generatedInitial'));
+  });
+
+  test('prefers a plugin avatar and restores the fallback after account changes', async () => {
+    stubRestApi('getConfig').resolves({
+      ...createServerInfo(),
+      plugin: {has_avatars: true, js_resource_paths: []},
+    });
+    const photo =
+      'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mNk+A8AAQUBAScY42YAAAAASUVORK5CYII=';
+    const account = {
+      ...createAccountWithId(123),
+      name: 'Jane Roe',
+      avatars: [{height: 32, url: photo}],
+    };
+    element = await fixture(
+      html`<gr-avatar
+        generate-avatar
+        .account=${account}
+        .imageSize=${32}
+      ></gr-avatar>`
+    );
+    await waitUntil(() => !!element.style.backgroundImage);
+    await element.updateComplete;
+    assert.isNull(element.shadowRoot!.querySelector('.generatedInitial'));
+    element.account = {name: 'Jerry Davis'};
+    await element.updateComplete;
+    assert.equal(element.style.backgroundImage, '');
+    assert.equal(
+      queryAndAssert(element, '.generatedInitial').textContent?.trim(),
+      'J'
+    );
+    element.account = undefined;
+    await element.updateComplete;
+    assert.isTrue(element.hidden);
   });
 
   suite('config has avatars', () => {

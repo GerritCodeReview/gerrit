@@ -444,6 +444,38 @@ suite('gr-list-view tests', () => {
       assert.isFalse(pageButton('#prevArrow').disabled);
     });
 
+    test('local filtering alone hides pagination but local paging shows it', async () => {
+      element.localFilter = true;
+      await element.updateComplete;
+      assert.isNull(element.shadowRoot!.querySelector('nav.pagination'));
+      element.localPagination = true;
+      await element.updateComplete;
+      assert.exists(element.shadowRoot!.querySelector('#prevArrow'));
+      assert.exists(element.shadowRoot!.querySelector('#nextArrow'));
+      assert.isNull(element.shadowRoot!.querySelector('#firstArrow'));
+      assert.isNull(element.shadowRoot!.querySelector('#lastArrow'));
+    });
+
+    test('local pagination advances one page and respects boundaries', async () => {
+      const setUrl = sinon.stub(testResolver(navigationToken), 'setUrl');
+      const changed = sinon.spy();
+      element.addEventListener('local-page-changed', changed);
+      element.localPagination = true;
+      element.itemsPerPage = 30;
+      element.items = Array.from({length: 63});
+      element.offset = 30;
+      await element.updateComplete;
+      pageButton('#nextArrow').click();
+      assert.equal(changed.lastCall.args[0].detail, 60);
+      element.offset = 60;
+      await element.updateComplete;
+      await pageButton('#nextArrow').updateComplete;
+      assert.isTrue(pageButton('#nextArrow').disabled);
+      pageButton('#prevArrow').click();
+      assert.equal(changed.lastCall.args[0].detail, 30);
+      assert.isFalse(setUrl.called);
+    });
+
     test('createNew button appears correctly', async () => {
       const button = queryAndAssert<MdFilledButton>(element, '#createNew');
       assert.isTrue(button.hidden);

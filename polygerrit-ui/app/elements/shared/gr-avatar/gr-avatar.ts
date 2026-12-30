@@ -4,9 +4,12 @@
  * SPDX-License-Identifier: Apache-2.0
  */
 import {getBaseUrl} from '../../../utils/url-util';
-import {AccountInfo} from '../../../types/common';
+import {AccountInfo, ServerInfo} from '../../../types/common';
+import {getGeneratedAvatar} from '../../../utils/avatar-util';
+import {getUserName} from '../../../utils/display-name-util';
 import {getAppContext} from '../../../services/app-context';
-import {css, html, LitElement} from 'lit';
+import {css, html, LitElement, nothing} from 'lit';
+import {styleMap} from 'lit/directives/style-map.js';
 import {customElement, property, state} from 'lit/decorators.js';
 import {pluginLoaderToken} from '../gr-js-api-interface/gr-plugin-loader';
 import {resolve} from '../../../models/dependency';
@@ -23,7 +26,13 @@ export class GrAvatar extends LitElement {
   @property({type: Number})
   imageSize = 16;
 
+  /** Opt in to the same generated avatar used by the account dropdown. */
+  @property({type: Boolean, attribute: 'generate-avatar', reflect: true})
+  generateAvatar = false;
+
   @state() private hasAvatars = false;
+
+  @state() private serverConfig?: ServerInfo;
 
   private readonly restApiService = getAppContext().restApiService;
 
@@ -45,13 +54,37 @@ export class GrAvatar extends LitElement {
             var(--gray-background)
           );
         }
+        :host([generate-avatar]:not([hidden])) {
+          background-position: center;
+          display: inline-flex;
+          align-items: center;
+          justify-content: center;
+        }
+        .generatedInitial {
+          align-items: center;
+          border-radius: inherit;
+          color: white;
+          display: flex;
+          font-size: var(--generated-avatar-font-size, 14px);
+          font-weight: var(--font-weight-medium, 500);
+          height: 100%;
+          justify-content: center;
+          width: 100%;
+        }
       `,
     ];
   }
 
   override render() {
-    this.updateHostVisibilityAndImage();
-    return html``;
+    const generated = this.updateHostVisibilityAndImage();
+    return generated
+      ? html`<span
+          class="generatedInitial"
+          style=${styleMap({backgroundColor: generated.color})}
+          aria-hidden="true"
+          >${generated.initial}</span
+        >`
+      : nothing;
   }
 
   override connectedCallback() {
@@ -60,23 +93,32 @@ export class GrAvatar extends LitElement {
       this.restApiService.getConfig(),
       this.getPluginLoader().awaitPluginsLoaded(),
     ]).then(([cfg]) => {
+      this.serverConfig = cfg;
       this.hasAvatars = Boolean(cfg?.plugin?.has_avatars);
       this.updateHostVisibilityAndImage();
     });
   }
 
   private updateHostVisibilityAndImage() {
-    if (!this.hasAvatars || !this.account) {
+    if (!this.account || (!this.hasAvatars && !this.generateAvatar)) {
       this.hidden = true;
+      if (this.generateAvatar) this.style.backgroundImage = '';
       return;
     }
     this.hidden = false;
 
-    const url = this.buildAvatarURL(this.account);
+    const url =
+      this.generateAvatar && !this.hasAvatars
+        ? ''
+        : this.buildAvatarURL(this.account);
     // Fallback to empty string to make sure that the user,
     // which doesn't have an avatar set, does not reuse
     // someone elses.
     this.style.backgroundImage = url ? `url("${url}")` : '';
+    if (this.generateAvatar && !url) {
+      return getGeneratedAvatar(getUserName(this.serverConfig, this.account));
+    }
+    return undefined;
   }
 
   private getAccounts(account: AccountInfo) {

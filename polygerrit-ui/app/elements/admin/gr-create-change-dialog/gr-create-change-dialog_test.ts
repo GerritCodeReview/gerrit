@@ -13,6 +13,8 @@ import {createChange, createConfig} from '../../../test/test-data-generators';
 import {queryAndAssert, stubRestApi} from '../../../test/test-utils';
 import {assert, fixture, html} from '@open-wc/testing';
 import {GrAutogrowTextarea} from '../../shared/gr-autogrow-textarea/gr-autogrow-textarea';
+import {GrAutocomplete} from '../../shared/gr-autocomplete/gr-autocomplete';
+import {setViewport} from '@web/test-runner-commands';
 
 suite('gr-create-change-dialog tests', () => {
   let element: GrCreateChangeDialog;
@@ -35,6 +37,100 @@ suite('gr-create-change-dialog tests', () => {
       html`<gr-create-change-dialog></gr-create-change-dialog>`
     );
     element.repoName = 'test-repo' as RepoName;
+  });
+
+  test('admin layout tokens do not affect default callers', () => {
+    const control = queryAndAssert<HTMLElement>(element, '#description');
+    const original = getComputedStyle(control).flexDirection;
+    element.style.setProperty('--admin-dialog-section-direction', 'column');
+    assert.equal(getComputedStyle(control).flexDirection, original);
+    element.setAttribute('admin-layout', '');
+    assert.equal(getComputedStyle(control).flexDirection, 'column');
+    element.removeAttribute('admin-layout');
+    assert.equal(getComputedStyle(control).flexDirection, original);
+  });
+
+  test('admin layout uses the branch search and optional field copy', async () => {
+    element.adminLayout = true;
+    await element.updateComplete;
+    assert.equal(
+      queryAndAssert(element, '#branchInput').getAttribute('placeholder'),
+      'Search branches'
+    );
+    assert.equal(
+      queryAndAssert(element, '#baseCommitInput').getAttribute('placeholder'),
+      'Optional'
+    );
+    assert.equal(
+      queryAndAssert(element, '#tagNameInput').getAttribute('placeholder'),
+      'Optional'
+    );
+  });
+
+  test('admin layout aligns field outlines and stacks both optional fields on mobile', async () => {
+    const viewport = {width: window.innerWidth, height: window.innerHeight};
+    element.adminLayout = true;
+    await element.updateComplete;
+    const branch = queryAndAssert<GrAutocomplete>(element, '#branchInput');
+    await branch.updateComplete;
+    assert.isTrue(branch.floatingSuggestions);
+    const base = queryAndAssert<HTMLElement>(element, '#baseCommitInput');
+    const topic = queryAndAssert<HTMLElement>(element, '#tagNameInput');
+    const message = queryAndAssert<GrAutogrowTextarea>(
+      element,
+      '#messageInput'
+    );
+    await message.updateComplete;
+
+    function outline(field: HTMLElement) {
+      return queryAndAssert<HTMLElement>(
+        queryAndAssert<HTMLElement>(field, 'md-outlined-field'),
+        '.container'
+      );
+    }
+
+    try {
+      await setViewport({width: 1280, height: 800});
+      const desktopHeight = outline(branch.input!).getBoundingClientRect()
+        .height;
+      assert.isAbove(desktopHeight, 0);
+      assert.closeTo(
+        outline(base).getBoundingClientRect().height,
+        desktopHeight,
+        1
+      );
+      assert.closeTo(
+        outline(topic).getBoundingClientRect().height,
+        desktopHeight,
+        1
+      );
+      assert.isBelow(
+        base.getBoundingClientRect().right,
+        topic.getBoundingClientRect().left
+      );
+
+      await setViewport({width: 499, height: 931});
+      const mobileHeight = outline(branch.input!).getBoundingClientRect()
+        .height;
+      assert.isAbove(mobileHeight, 0);
+      assert.closeTo(
+        outline(base).getBoundingClientRect().height,
+        mobileHeight,
+        1
+      );
+      assert.closeTo(
+        outline(topic).getBoundingClientRect().height,
+        mobileHeight,
+        1
+      );
+      assert.isAtMost(
+        base.getBoundingClientRect().bottom,
+        topic.getBoundingClientRect().top
+      );
+      assert.isAbove(message.getBoundingClientRect().height, mobileHeight);
+    } finally {
+      await setViewport(viewport);
+    }
   });
 
   test('render', () => {
@@ -197,5 +293,22 @@ suite('gr-create-change-dialog tests', () => {
     const branches = await element.getRepoBranchesSuggestions('test-branch');
     assert.equal(branches.length, 1);
     assert.equal(branches[0].name, 'test-branch');
+  });
+  test('admin layout shows the repository and allows fields to shrink', async () => {
+    element.adminLayout = true;
+    await element.updateComplete;
+    const context = queryAndAssert<HTMLElement>(element, '.repositoryContext');
+    assert.include(context.textContent, 'test-repo');
+    assert.equal(
+      queryAndAssert(context, 'gr-icon').getAttribute('icon'),
+      'folder'
+    );
+    const form = queryAndAssert<HTMLElement>(element, '.gr-form-styles');
+    assert.equal(getComputedStyle(form).display, 'grid');
+    const message = queryAndAssert<HTMLElement>(element, '#messageInput');
+    assert.equal(getComputedStyle(message).minWidth, '0px');
+    element.adminLayout = false;
+    await element.updateComplete;
+    assert.isNull(element.shadowRoot!.querySelector('.repositoryContext'));
   });
 });

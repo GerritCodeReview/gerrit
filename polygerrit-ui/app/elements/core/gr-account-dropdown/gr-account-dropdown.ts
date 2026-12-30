@@ -6,6 +6,7 @@
 import '../../shared/gr-dropdown/gr-dropdown';
 import '../../shared/gr-avatar/gr-avatar';
 import {getUserName} from '../../../utils/display-name-util';
+import {getGeneratedAvatar} from '../../../utils/avatar-util';
 import {AccountInfo, DropdownLink, ServerInfo} from '../../../types/common';
 import {fire} from '../../../utils/event-util';
 import {DropdownContent} from '../../shared/gr-dropdown/gr-dropdown';
@@ -18,20 +19,6 @@ import {subscribe} from '../../lit/subscription-controller';
 import {materialStyles} from '../../../styles/gr-material-styles';
 
 const INTERPOLATE_URL_PATTERN = /\${([\w]+)}/g;
-
-const AVATAR_COLORS = [
-  '#283593', // Indigo 800
-  '#00695c', // Teal 800
-  '#c62828', // Red 800
-  '#6a1b9a', // Purple 800
-  '#1565c0', // Blue 800
-  '#2e7d32', // Green 800
-  '#d84315', // Deep Orange 800
-  '#37474f', // Blue Grey 800
-  '#00838f', // Cyan 800
-  '#4e342e', // Brown 800
-  '#4527a0', // Deep Purple 800
-];
 
 declare global {
   interface HTMLElementTagNameMap {
@@ -136,6 +123,7 @@ export class GrAccountDropdown extends LitElement {
   }
 
   override render() {
+    const {initial, color} = getGeneratedAvatar(this.accountName(this.account));
     return html`<gr-dropdown
       .items=${this.links}
       .topContent=${this.topContent}
@@ -154,11 +142,11 @@ export class GrAccountDropdown extends LitElement {
           ></gr-avatar>`
         : html`<span
             class="generated-avatar"
-            style="background-color: ${this.getAvatarColor()}"
+            style="background-color: ${color}"
             role="img"
             aria-label=${this.accountName(this.account)}
             title=${this.accountName(this.account)}
-            >${this.getAvatarInitial()}</span
+            >${initial}</span
           >`}
     </gr-dropdown>`;
   }
@@ -221,23 +209,6 @@ export class GrAccountDropdown extends LitElement {
       INTERPOLATE_URL_PATTERN,
       (_, p1) => replacements[p1] || ''
     );
-  }
-
-  private getAvatarInitial() {
-    const name = this.accountName(this.account).trim();
-    return Array.from(name)[0]?.toLocaleUpperCase() || '?';
-  }
-
-  private getAvatarColor() {
-    const name = this.accountName(this.account).trim().toLowerCase();
-
-    let hash = 0;
-
-    for (let i = 0; i < name.length; i++) {
-      hash = (hash * 31 + name.charCodeAt(i)) | 0;
-    }
-
-    return AVATAR_COLORS[(hash >>> 0) % AVATAR_COLORS.length];
   }
 
   private accountName(account?: AccountInfo) {

@@ -8,7 +8,7 @@ import {BranchName, RepoName} from '../../../types/common';
 import {getAppContext} from '../../../services/app-context';
 import {grFormStyles} from '../../../styles/gr-form-styles';
 import {sharedStyles} from '../../../styles/shared-styles';
-import {css, html, LitElement, PropertyValues} from 'lit';
+import {html, LitElement, nothing, PropertyValues} from 'lit';
 import {customElement, property, state} from 'lit/decorators.js';
 import {fire, fireAlert, fireReload} from '../../../utils/event-util';
 import {RepoDetailView} from '../../../models/views/repo';
@@ -17,6 +17,7 @@ import {materialStyles} from '../../../styles/gr-material-styles';
 import '@material/web/select/outlined-select';
 import '@material/web/select/select-option';
 import {convertToString} from '../../../utils/string-util';
+import {createPointerDialogStyles} from './gr-create-pointer-dialog-styles';
 
 declare global {
   interface HTMLElementTagNameMap {
@@ -29,6 +30,9 @@ declare global {
 
 @customElement('gr-create-pointer-dialog')
 export class GrCreatePointerDialog extends LitElement {
+  @property({type: Boolean, attribute: 'admin-layout', reflect: true})
+  adminLayout = false;
+
   @property({type: String})
   detailType?: string;
 
@@ -56,17 +60,7 @@ export class GrCreatePointerDialog extends LitElement {
       materialStyles,
       grFormStyles,
       sharedStyles,
-      css`
-        :host {
-          display: inline-block;
-        }
-        input {
-          width: 20em;
-        }
-        md-outlined-text-field {
-          width: 20em;
-        }
-      `,
+      createPointerDialogStyles,
     ];
   }
 
@@ -75,10 +69,14 @@ export class GrCreatePointerDialog extends LitElement {
       <div class="gr-form-styles">
         <div id="form">
           <section id="itemNameSection">
-            <span class="title">${this.detailType} name</span>
+            <span class="title"
+              >${this.detailType} name${this.adminLayout ? ' *' : ''}</span
+            >
             <md-outlined-text-field
               class="showBlueFocusBorder"
-              placeholder="${this.detailType} Name"
+              placeholder=${this.adminLayout
+                ? ''
+                : `${this.detailType ?? ''} Name`}
               .value=${this.itemName ?? ''}
               @input=${(e: InputEvent) => {
                 const target = e.target as HTMLInputElement;
@@ -115,7 +113,11 @@ export class GrCreatePointerDialog extends LitElement {
             </div>
           </section>
           <section id="itemRevisionSection" ?hidden=${!!this.createEmptyCommit}>
-            <span class="title">Initial Revision</span>
+            <span class="title"
+              >${this.adminLayout
+                ? 'Initial revision *'
+                : 'Initial Revision'}</span
+            >
             <md-outlined-text-field
               class="showBlueFocusBorder"
               placeholder="Revision (Branch or SHA-1)"
@@ -134,7 +136,10 @@ export class GrCreatePointerDialog extends LitElement {
             <span class="title">Annotation</span>
             <md-outlined-text-field
               class="showBlueFocusBorder"
-              placeholder="Annotation (Optional)"
+              placeholder=${this.adminLayout
+                ? 'Optional'
+                : 'Annotation (Optional)'}
+              type=${this.adminLayout ? 'textarea' : nothing}
               .value=${this.itemAnnotation ?? ''}
               @input=${(e: InputEvent) => {
                 const target = e.target as HTMLInputElement;
@@ -146,6 +151,16 @@ export class GrCreatePointerDialog extends LitElement {
         </div>
       </div>
     `;
+  }
+
+  override focus() {
+    if (this.adminLayout) {
+      this.renderRoot
+        .querySelector<HTMLElement>('#itemNameSection md-outlined-text-field')
+        ?.focus();
+    } else {
+      super.focus();
+    }
   }
 
   override updated(changedProperties: PropertyValues) {

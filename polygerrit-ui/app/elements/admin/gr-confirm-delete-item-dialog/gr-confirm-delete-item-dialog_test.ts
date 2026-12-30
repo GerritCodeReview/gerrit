@@ -20,6 +20,52 @@ suite('gr-confirm-delete-item-dialog tests', () => {
     );
   });
 
+  test('admin layout tokens do not affect default callers', async () => {
+    const control = queryAndAssert<HTMLElement>(element, '.main > div');
+    const original = getComputedStyle(control).paddingTop;
+    element.style.setProperty('--admin-dialog-delete-item-padding', '12px');
+    assert.equal(getComputedStyle(control).paddingTop, original);
+    const dialog = queryAndAssert<GrDialog>(element, 'gr-dialog');
+    assert.isFalse(dialog.hasAttribute('admin-layout'));
+    element.setAttribute('admin-layout', '');
+    await element.updateComplete;
+    assert.isTrue(dialog.hasAttribute('admin-layout'));
+    assert.equal(
+      getComputedStyle(queryAndAssert<HTMLElement>(element, '.main > div'))
+        .paddingTop,
+      '12px'
+    );
+    element.removeAttribute('admin-layout');
+    await element.updateComplete;
+    assert.isFalse(dialog.hasAttribute('admin-layout'));
+    assert.equal(
+      getComputedStyle(queryAndAssert<HTMLElement>(element, '.main > div'))
+        .paddingTop,
+      original
+    );
+  });
+
+  test('admin layout shows the long reference and its repository', async () => {
+    element.adminLayout = true;
+    element.itemTypeName = 'Branch';
+    element.item = 'stable-2.14-2020.11.notedb-refs-tags';
+    element.repository = 'gerrit';
+    await element.updateComplete;
+    assert.equal(
+      queryAndAssert(element, '.main strong').textContent,
+      element.item
+    );
+    assert.include(queryAndAssert(element, '.main').textContent, 'gerrit');
+    assert.include(
+      queryAndAssert(element, '.warning').textContent,
+      'reference will be removed'
+    );
+    assert.equal(
+      queryAndAssert<GrDialog>(element, 'gr-dialog').confirmLabel,
+      'Delete branch'
+    );
+  });
+
   test('render', () => {
     assert.shadowDom.equal(
       element,

@@ -28,6 +28,17 @@ suite('gr-create-pointer-dialog tests', () => {
     );
   });
 
+  test('admin layout tokens do not affect default callers', () => {
+    const control = queryAndAssert<HTMLElement>(element, '#itemNameSection');
+    const original = getComputedStyle(control).flexDirection;
+    element.style.setProperty('--admin-dialog-section-direction', 'column');
+    assert.equal(getComputedStyle(control).flexDirection, original);
+    element.setAttribute('admin-layout', '');
+    assert.equal(getComputedStyle(control).flexDirection, 'column');
+    element.removeAttribute('admin-layout');
+    assert.equal(getComputedStyle(control).flexDirection, original);
+  });
+
   test('render', () => {
     assert.shadowDom.equal(
       element,

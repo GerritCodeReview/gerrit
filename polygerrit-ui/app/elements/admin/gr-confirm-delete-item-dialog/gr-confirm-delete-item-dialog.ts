@@ -4,10 +4,12 @@
  * SPDX-License-Identifier: Apache-2.0
  */
 import '../../shared/gr-dialog/gr-dialog';
+import '../../shared/gr-icon/gr-icon';
 import {sharedStyles} from '../../../styles/shared-styles';
-import {css, html, LitElement} from 'lit';
+import {html, LitElement, nothing} from 'lit';
 import {customElement, property} from 'lit/decorators.js';
 import {fireNoBubble} from '../../../utils/event-util';
+import {confirmDeleteItemDialogStyles} from './gr-confirm-delete-item-dialog-styles';
 
 declare global {
   interface HTMLElementTagNameMap {
@@ -33,35 +35,61 @@ export class GrConfirmDeleteItemDialog extends LitElement {
   item?: string;
 
   @property({type: String})
+  repository?: string;
+
+  @property({type: String})
   itemTypeName?: string;
 
+  @property({type: Boolean, attribute: 'admin-layout', reflect: true})
+  adminLayout = false;
+
   static override get styles() {
-    return [
-      sharedStyles,
-      css`
-        :host {
-          display: block;
-          width: 30em;
-        }
-      `,
-    ];
+    return [sharedStyles, confirmDeleteItemDialogStyles];
   }
 
   override render() {
     const item = this.item ?? 'UNKNOWN ITEM';
     const itemTypeName = this.itemTypeName ?? 'UNKNOWN ITEM TYPE';
     return html` <gr-dialog
-      confirm-label="Delete ${itemTypeName}"
+      ?admin-layout=${this.adminLayout}
+      ?destructive=${this.adminLayout}
+      confirm-label="Delete ${this.adminLayout
+        ? itemTypeName.toLowerCase()
+        : itemTypeName}"
       confirm-on-enter=""
       @confirm=${this._handleConfirmTap}
       @cancel=${this._handleCancelTap}
     >
-      <div class="header" slot="header">${itemTypeName} Deletion</div>
+      ${this.adminLayout
+        ? html`<div class="header" slot="header">
+            <gr-icon icon="delete" aria-hidden="true"></gr-icon>
+            <div>
+              <h2>Delete ${itemTypeName}</h2>
+              <p>Confirm deletion</p>
+            </div>
+          </div>`
+        : html`<div class="header" slot="header">
+            ${itemTypeName} Deletion
+          </div>`}
       <div class="main" slot="main">
-        <label for="branchInput">
-          Do you really want to delete the following ${itemTypeName}?
-        </label>
-        <div>${item}</div>
+        ${this.adminLayout
+          ? html`<div>
+                <span class="contextLabel">${itemTypeName} to delete</span>
+                <strong>${item}</strong>
+                ${this.repository
+                  ? html`<span class="contextLabel">Repository</span>${this
+                        .repository}`
+                  : nothing}
+              </div>
+              <p class="warning">
+                <gr-icon icon="warning" aria-hidden="true"></gr-icon>
+                The ${itemTypeName.toLowerCase()} reference will be removed from
+                this repository. This action cannot be undone.
+              </p>`
+          : html`<label for="branchInput">
+                Do you really want to delete the following ${itemTypeName}?
+              </label>
+              <div>${item}</div>`}
       </div>
     </gr-dialog>`;
   }

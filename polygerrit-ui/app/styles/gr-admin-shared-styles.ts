@@ -166,6 +166,16 @@ export const adminLinkChipStyles = css`
   }
 `;
 
+export const adminDetailPageHeadingStyles = css`
+  :host([modern-layout]) .pageHeading {
+    align-items: start;
+    display: var(--admin-detail-heading-display, grid);
+    gap: 4px 10px;
+    grid-template-columns: auto minmax(0, 1fr);
+    min-width: 0;
+  }
+`;
+
 export const adminPageHeadingDescriptionStyles = css`
   :host([modern-layout]) .pageHeading p {
     color: var(--deemphasized-text-color);
